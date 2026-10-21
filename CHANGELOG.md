@@ -1,0 +1,71 @@
+# Changelog
+
+## Coordinated release — approved 2026-10-21
+
+- Refresh README and release instructions against current source version authorities; preserve historical verification dates.
+- Record first-publication, registry-lock and host-adoption gates separately.
+- Patch Vitest and its coverage package to 4.1.12 after fresh advisory checks; preserve runtime dependencies and public APIs.
+- Raise servicePhilosophy/SQLPhilosophy minima to the coordinated verified candidates and use the patched setuptools build baseline; no domain API changes.
+
+## Python 0.5.0 (unpublished candidate)
+
+- Remove Company ownership from portable default models, fields and local repository/service APIs.
+- Preserve local relationships, lifecycle guards and host-owned transactions.
+- Verify Company-free schema creation and clean isolated artifacts; host adoption remains gated.
+
+## 0.1.0 — unpublished extraction
+
+Initial domain operations extracted from existing host code; see docs/README.md for exact scope and remaining work.
+
+### Continued unpublished candidate extraction
+
+`learning_core.validation` owns course step ordering validation with an explicit host-supplied ordering policy. `CourseLifecycleService` owns draft edits, start, complete, archive, revert and duplicate decisions and their established errors. `CourseLifecyclePort` keeps company-scoped reads, snapshot/timestamp persistence, bulk attempts/enrollments and learner response projection in the host adapter.
+
+`CourseProgressService` owns completion aggregation and activity reconciliation. `EnrollmentCompletionService` owns enrollment transition and certificate issuance ordering. Their ports provide activity integration, typed completion timestamps, scoped enrollment reads and persistence. A host must retain the completed-run guard and certificate idempotence. Missing/malformed persistence timestamps are normalized at the adapter boundary. No service commits transactions.
+
+DeliveryPlus supplies the ports and exposes overridable service factories; its original moved validation implementation was removed. Simulator activity, assessment assignment integration, entitlements, risk/remediation, learner URLs and database model ownership remain project responsibilities.
+
+### Candidate tooling verification
+
+Updated Vitest and its coverage package to 4.1.11 to remove inherited development-tool advisories; npm audit reports zero vulnerabilities in this candidate dependency graph. Strict checks, package tests and builds passed.
+
+## Python 0.1.1 — unpublished candidate
+
+Generic repository mechanics now inherit sqlPhilosophy 0.3.1; retain domain queries, scope overrides and caller-owned transactions. TypeScript remains 0.1.0.
+
+### Consistent Python service layout
+
+Service classes and their ports now live under `services/base.py` and domain modules in `services/`, alongside `repositories/`. Consumers, tests, documentation and isolated artifact checks use explicit defining-module imports. No legacy module aliases remain; behavior is unchanged.
+
+## Python 0.1.2 — unpublished candidate
+
+Moved substantial domain persistence and edit-service behavior out of DeliveryPlus. Host bindings preserve models, SQL predicates, serialization, clocks, state values and transactions. TypeScript is unchanged.
+
+## Python 0.2.0 (unreleased)
+
+- Own domain field contracts and ready-to-use models alongside repositories and services.
+- Replace column bindings, mapped-ID callbacks, serialized view ports and per-operation service factories with direct repository composition.
+- Preserve host tables, IDs, query ordering, error messages and caller-owned transactions.
+- Reject mixed-session service composition; retain optional SDK factory objects without factory type parameters in domain APIs.
+- Validate shipped models and persistence with disposable PostgreSQL tests.
+
+## Python 0.3.0 (unreleased)
+
+- Remove platform-core dependency, identity relationships and shared ORM registry; keep opaque company/profile IDs and all learning-owned fields and queries.
+- Require an explicit host-resolved audience when publishing drafts; deduplicate recipient IDs and reject missing/invalid audiences before writes.
+- Keep cross-domain membership and profile/department report joins in DeliveryPlus, preserving its existing database foreign keys and caller-owned transactions.
+- Verify standalone persistence without platform installed and installed-host schema equality.
+
+### Explicit learner registry names
+
+Rename the Python registry classes to `LearnerBase` and `LearnerContract`; update all imports without compatibility aliases. Table definitions and behavior are unchanged.
+
+### Remove obsolete extraction plumbing
+
+Retire LearningRepository/AsyncLearningRepository and their per-column projection APIs. Course, lesson and step repositories now use sqlPhilosophy directly, preserving host scope, tie ordering, missing-key handling and transactions. Sync-only learning no longer requests async SDK extras or async-only test dependencies. The local candidate remains unpublished.
+
+## Python 0.4.0 (unreleased)
+
+- Replace the course-step campaign scalar with an opaque scenario-version reference across models, projection, copying and snapshot hashing. Hosts own scenario foreign keys and tenant/publication validation.
+- Pass the course run ID to progress activity callbacks so an assessment completed in one run cannot satisfy another. Hosts must update the callback signature.
+- Verify run isolation with standalone PostgreSQL persistence tests; TypeScript remains 0.1.0.
