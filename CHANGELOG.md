@@ -1,0 +1,22 @@
+# Changelog
+
+## Coordinated release — approved 2026-10-21
+
+- Refresh README and release instructions against current source version authorities; preserve historical verification dates.
+- Record first-publication, registry-lock and host-adoption gates separately.
+- Patch Vitest and its coverage package to 4.1.12 after fresh advisory checks; preserve runtime dependencies and public APIs.
+- Preserve existing controlled presentation exports and independent peer boundaries; no runtime API changes.
+
+## 0.1.0 — unpublished extraction
+
+Initial domain operations extracted from existing host code; see docs/README.md for exact scope and remaining work.
+
+## 0.1.1 — unpublished candidate
+
+The 0.1.1 candidate exports LessonMetadataEditor from `/lessons`, shared CSS from `/styles.css`, and the controlled LessonForm from `/form`. Projects supply form state, validation feedback, metadata change/blur callbacks, submission/cancellation and the content-editor slot. DeliveryPlus administration and workspace both consume this form through their existing page adapters. react-bootstrap is a peer matching the existing host renderer.
+
+### Candidate tooling verification
+
+Updated Vitest and its coverage package to 4.1.11 to remove inherited development-tool advisories; npm audit reports zero vulnerabilities in this candidate dependency graph. Strict checks, package tests and builds passed.
+
+- Repair npm peer-range syntax (space-separated comparisons instead of rejected comma syntax), preserving the same supported peer versions.

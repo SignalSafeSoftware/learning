@@ -1,0 +1,64 @@
+{
+    "name": "@signalsafe/learning-react",
+    "version": "0.1.1",
+    "license": "MIT",
+    "files": [
+        "dist",
+        "README.md",
+        "LICENSE",
+        "docs"
+    ],
+    "type": "module",
+    "sideEffects": [
+        "**/*.css"
+    ],
+    "exports": {
+        "./lessons": {
+            "types": "./dist/LessonMetadataEditor.d.ts",
+            "import": "./dist/LessonMetadataEditor.js"
+        },
+        "./styles.css": "./dist/LessonMetadataEditor.css",
+        "./form": {
+            "types": "./dist/LessonForm.d.ts",
+            "import": "./dist/LessonForm.js"
+        }
+    },
+    "publishConfig": {
+        "access": "public"
+    },
+    "scripts": {
+        "build": "tsc -p tsconfig.json && node -e \"require('fs').copyFileSync('src/LessonMetadataEditor.css','dist/LessonMetadataEditor.css')\"",
+        "typecheck": "tsc --noEmit",
+        "lint": "oxlint --deny-warnings src",
+        "format:check": "oxfmt --check .",
+        "test": "vitest run --configLoader runner --no-cache",
+        "publish:dry-run": "npm publish --dry-run --ignore-scripts",
+        "prepublishOnly": "npm run build"
+    },
+    "devDependencies": {
+        "@mdxeditor/editor": "4.2.5",
+        "@testing-library/jest-dom": "6.9.1",
+        "@testing-library/react": "16.3.0",
+        "@types/react": "18.3.3",
+        "@types/react-dom": "18.3.7",
+        "@types/react-test-renderer": "18.3.1",
+        "@vitest/coverage-v8": "4.1.12",
+        "jsdom": "25.0.1",
+        "oxfmt": "0.72.0",
+        "oxlint": "1.76.0",
+        "react": "18.3.1",
+        "react-bootstrap": "2.10.10",
+        "react-dom": "18.3.1",
+        "react-test-renderer": "18.3.1",
+        "typescript": "5.9.3",
+        "vitest": "4.1.12"
+    },
+    "peerDependencies": {
+        "@mdxeditor/editor": ">=4.2.5 <5",
+        "react": "^18.3.1",
+        "react-bootstrap": ">=2.10 <3"
+    },
+    "engines": {
+        "node": ">=22.12.0"
+    }
+}
