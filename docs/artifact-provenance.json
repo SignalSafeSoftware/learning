@@ -1,7 +1,7 @@
 {
-    "candidate": "0.1.1",
-    "published": false,
-    "artifacts": {
-        "typescript/artifacts/signalsafe-learning-react-0.1.1.tgz": "c510634d0978149e376309b3b43dc68340e8df9d8579d14d789aa23aab791164"
-    }
+  "candidate": "0.1.1",
+  "published": false,
+  "artifacts": {
+    "typescript/artifacts/signalsafe-learning-react-0.1.1.tgz": "c510634d0978149e376309b3b43dc68340e8df9d8579d14d789aa23aab791164"
+  }
 }
