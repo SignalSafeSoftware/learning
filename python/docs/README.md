@@ -1,8 +1,8 @@
 # Learning models and services
 
-Python 0.5.0 is an unpublished breaking Company-free candidate. Twelve learning defaults,
+Python 0.5.1 is the maintenance candidate for the published Company-free API. Twelve learning defaults,
 field contracts, repositories and services have no Company columns, FKs or scoping arguments.
-TypeScript remains 0.1.0. Learning still has no platform-core dependency. Hosts add genuine
+TypeScript remains independently versioned at 0.1.1. Learning still has no platform-core dependency. Hosts add genuine
 local identity/simulation/scenario-version FKs when composing contracts on their own registry.
 
 ```python
