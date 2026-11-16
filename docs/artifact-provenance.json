@@ -1,16 +1,16 @@
 {
-  "versions": {
-    "python": "0.5.0",
-    "typescript": "0.1.0"
-  },
-  "dependencies": {
-    "servicephilosophy": ">=0.1.1,<0.2",
-    "sqlphilosophy": ">=0.3.2,<0.4"
-  },
-  "published": false,
-  "artifacts": {
-    "typescript/artifacts/signalsafe-learning-core-0.1.0.tgz": "d912aac1f49e01427dd5210b1c860d11ec04b0fbc59b7ae12626c4281ab612a0",
-    "python/dist/signalsafe_learning_core-0.5.0-py3-none-any.whl": "9462ba4f41851840eb340e785dc3b5fbed090c7774d330d071f873dcca31a60b",
-    "python/dist/signalsafe_learning_core-0.5.0.tar.gz": "654d21ffb91a1e7f850dd33c973d165bb275b2f96d9b557554e65bde67608744"
-  }
+    "versions": {
+        "python": "0.5.0",
+        "typescript": "0.1.0"
+    },
+    "dependencies": {
+        "servicephilosophy": ">=0.1.1,<0.2",
+        "sqlphilosophy": ">=0.3.2,<0.4"
+    },
+    "published": false,
+    "artifacts": {
+        "typescript/artifacts/signalsafe-learning-core-0.1.0.tgz": "d912aac1f49e01427dd5210b1c860d11ec04b0fbc59b7ae12626c4281ab612a0",
+        "python/dist/signalsafe_learning_core-0.5.0-py3-none-any.whl": "9462ba4f41851840eb340e785dc3b5fbed090c7774d330d071f873dcca31a60b",
+        "python/dist/signalsafe_learning_core-0.5.0.tar.gz": "654d21ffb91a1e7f850dd33c973d165bb275b2f96d9b557554e65bde67608744"
+    }
 }
