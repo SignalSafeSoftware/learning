@@ -2,7 +2,7 @@
 
 [Current state and planned customer-database migration](docs/current-state-summary.md) separates the implemented package/adopted pins from future breaking changes.
 
-Release 0.1.2, approved 2026-10-21. See [documentation](docs/README.md) and [TypeScript usage](typescript/docs/README.md). Maintained code and build outputs live under typescript/.
+Candidate 0.2.0, prepared 2026-11-15. Supports React 18.3.1 and 19.3.1 through verified packed-consumer checks. See [documentation](docs/README.md) and [TypeScript usage](typescript/docs/README.md). Maintained code and build outputs live under typescript/.
 
 Controlled lesson form and Markdown metadata editor. It has no core or platform dependency. Form state and rendering callbacks stay here; hosts call learning-core for domain content validation.
 
