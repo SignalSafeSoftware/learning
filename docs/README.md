@@ -1,6 +1,6 @@
 # learning-react adoption
 
-[Current state and planned customer-database migration](current-state-summary.md) is the current architecture/disposition summary. The usage and adoption descriptions below document the existing artifacts; the current lesson presentation remains host-independent and declares no core-package dependency.
+[Current state and planned customer-database migration](current-state-summary.md) is the current architecture/disposition summary. The usage and adoption descriptions below document published 0.2.0; the lesson presentation remains host-independent and declares no core-package dependency.
 
 Controlled lesson form and Markdown metadata editor. It has no core or platform dependency. Form state and rendering callbacks stay here; hosts call learning-core for domain content validation.
 
