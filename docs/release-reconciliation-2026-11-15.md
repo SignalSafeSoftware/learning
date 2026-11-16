@@ -15,3 +15,5 @@ The prior 0.1.2 maintenance tag and this candidate are separate immutable releas
 ## Release and host boundaries
 
 Use the established trusted `ts-v0.2.0` workflow only after independent review and passing combined CI. Do not publish from a developer machine, move tags, weaken strictness or alter package ownership, authorization or persistence. Python publication is not part of either UI package.
+
+The refreshed original dependency PR head is also reconciled with this tested main graph. Its ancestry is retained without reverting matching React peers or the cross-platform lock.
