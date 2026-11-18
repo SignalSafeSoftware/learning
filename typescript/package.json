@@ -37,7 +37,7 @@
         "check:peers": "node ../scripts/check_react_peers.mjs"
     },
     "devDependencies": {
-        "@mdxeditor/editor": "4.2.5",
+        "@mdxeditor/editor": "4.5.0",
         "@testing-library/jest-dom": "7.0.1",
         "@testing-library/react": "16.3.3",
         "@types/react": "19.3.0",
