@@ -22,7 +22,9 @@ class CourseState(StringEnum):
 
 class CourseStepType(StringEnum):
     BASELINE = "baseline_sim"
+    BASELINE_TEST = "baseline_test"
     LESSON = "lesson"
+    PRACTICE = "practice_scenario"
     FINAL_TEST = "final_test"
     POST = "post_sim"
 
@@ -30,7 +32,9 @@ class CourseStepType(StringEnum):
     def ordered(cls) -> tuple[str, ...]:
         return (
             cls.BASELINE.value,
+            cls.BASELINE_TEST.value,
             cls.LESSON.value,
+            cls.PRACTICE.value,
             cls.FINAL_TEST.value,
             cls.POST.value,
         )
