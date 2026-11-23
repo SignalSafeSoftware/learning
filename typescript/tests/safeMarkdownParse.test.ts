@@ -104,21 +104,6 @@ describe('dynamic block parsing', () => {
         expect(parseClosedDynamicBlock('::: !!! :::')).toBeNull();
         expect(parseClosedDynamicBlock('not a block')).toBeNull();
     });
-
-    it('covers leading-space scan path for closed blocks', () => {
-        const originalTrim = String.prototype.trim;
-        try {
-            String.prototype.trim = function trimIdentity() {
-                return String(this);
-            };
-            expect(parseClosedDynamicBlock(':::   checkpoint id="x" :::')).toEqual({
-                type: 'checkpoint',
-                attrsRaw: 'id="x" ',
-            });
-        } finally {
-            String.prototype.trim = originalTrim;
-        }
-    });
 });
 
 describe('isNumericRunId', () => {

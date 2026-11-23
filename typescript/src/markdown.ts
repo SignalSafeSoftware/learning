@@ -42,7 +42,7 @@ function skipAttrSpaces(raw: string, i: number): number {
 
 function readAttrKey(raw: string, i: number): { key: string; i: number } | null {
     const keyStart = i;
-    while (i < raw.length && isAttrNameChar(raw[i] ?? '')) {
+    while (i < raw.length && isAttrNameChar(raw.charAt(i))) {
         i++;
     }
     if (i === keyStart) {
@@ -61,7 +61,7 @@ function readQuotedAttrValue(raw: string, i: number): { value: string; i: number
         i++;
     }
     const value = raw.slice(valStart, i).trim();
-    if (i < raw.length && raw[i] === '"') {
+    if (i < raw.length) {
         i++;
     }
     return { value, i };
@@ -120,7 +120,7 @@ export function startsDynamicBlockLine(trimmed: string): boolean {
     while (i < trimmed.length && trimmed[i] === ' ') {
         i++;
     }
-    return i < trimmed.length && isWordChar(trimmed[i] ?? '');
+    return i < trimmed.length && isWordChar(trimmed.charAt(i));
 }
 
 /**
@@ -140,11 +140,8 @@ export function parseClosedDynamicBlock(
     }
     const inner = line.slice(3, closeAt).trim();
     let i = 0;
-    while (i < inner.length && inner[i] === ' ') {
-        i++;
-    }
     const typeStart = i;
-    while (i < inner.length && isWordChar(inner[i] ?? '')) {
+    while (i < inner.length && isWordChar(inner.charAt(i))) {
         i++;
     }
     if (i === typeStart) {
@@ -199,7 +196,7 @@ export function isMarkdownHeadingWithTrailingSpace(line: string): boolean {
     while (i < line.length && line[i] === '#') {
         i++;
     }
-    return i > 0 && i <= 6 && (line[i] ?? '') === ' ' && line.endsWith(' ');
+    return i <= 6 && (line[i] ?? '') === ' ' && line.endsWith(' ');
 }
 
 export function parseBulletListItem(line: string): string | null {
@@ -220,8 +217,8 @@ export function parseOrderedListItem(line: string): { num: number; text: string 
     }
     const numStart = i;
     while (i < line.length) {
-        const ch = line[i];
-        if (ch === undefined || ch < '0' || ch > '9') {
+        const ch = line.charAt(i);
+        if (ch < '0' || ch > '9') {
             break;
         }
         i++;
@@ -235,7 +232,7 @@ export function parseOrderedListItem(line: string): { num: number; text: string 
 
 export function isCodeFenceLine(line: string): boolean {
     const t = line.trim();
-    return t === '```' || (t.startsWith('```') && t.slice(3).trim() === '');
+    return t === '```';
 }
 
 export function lineHasTrailingWhitespace(line: string): boolean {

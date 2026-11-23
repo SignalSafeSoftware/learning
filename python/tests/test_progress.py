@@ -2,6 +2,7 @@
 
 from datetime import UTC, datetime, timedelta
 
+import pytest
 from sqlalchemy.orm import Session
 
 from learning_core.models.defaults import (
@@ -23,6 +24,8 @@ from learning_core.repositories.steps import CoursestepRepository
 from learning_core.services.progress import (
     CourseProgressService,
     EnrollmentCompletionService,
+    current_time,
+    no_activity,
 )
 
 NOW = datetime(2026, 10, 14, tzinfo=UTC)
@@ -94,7 +97,8 @@ def test_completion_dates_missing_and_activity_fallback(
     )
     assert service.progress.count() == 2
     row = service.attempts.get_run_row_by_id(run_id)
-    assert row is not None and row["status"] == "completed"
+    assert row is not None
+    assert row["status"] == "completed"
 
 
 def test_empty_course_and_override(session: Session, profile: int) -> None:
@@ -122,7 +126,8 @@ def test_empty_course_and_override(session: Session, profile: int) -> None:
     )
     assert service.progress.count() == 0
     row = service.attempts.get_run_row_by_id(run_id)
-    assert row is not None and row["status"] == "in_progress"
+    assert row is not None
+    assert row["status"] == "in_progress"
     assert service._step_progress_status(False, True) == "project"
 
 
@@ -137,7 +142,8 @@ def test_enrollment_missing_incomplete_and_certificate_order(
             self, *, profile_id: int, course_id: int, issued_at: datetime
         ) -> None:
             row = enrollments.get_status_row(profile_id=profile_id, course_id=course_id)
-            assert row is not None and row["status"] == "completed"
+            assert row is not None
+            assert row["status"] == "completed"
             super().issue_if_missing(
                 profile_id=profile_id,
                 course_id=course_id,
@@ -164,14 +170,18 @@ def test_enrollment_missing_incomplete_and_certificate_order(
     )
     service.synchronize(course_id=course_id, profile_id=profile, run_id=run_id)
     row = enrollments.get_status_row(course_id=course_id, profile_id=profile)
-    assert (
-        row is not None and row["status"] == "in_progress" and certificates.count() == 0
-    )
+    assert row is not None
+    assert row["status"] == "in_progress"
+    assert certificates.count() == 0
+    service.synchronize(course_id=course_id, profile_id=profile, run_id=run_id)
+    assert certificates.count() == 0
     service.completion = lambda _course, _run, _member: (True, None)
     service.synchronize(course_id=course_id, profile_id=profile, run_id=run_id)
     service.synchronize(course_id=course_id, profile_id=profile, run_id=run_id)
     stored = certificates.get_stored_row(course_id=course_id, profile_id=profile)
-    assert stored is not None and stored["issued_at"] == NOW and certificates.count() == 1
+    assert stored is not None
+    assert stored["issued_at"] == NOW
+    assert certificates.count() == 1
     session.rollback()
     assert certificates.count() == enrollments.count() == 0
 
@@ -198,4 +208,49 @@ def test_activity_completion_is_isolated_to_its_course_run(
     assert service.completed_dates(first)
     assert not service.completed_dates(second)
     second_row = service.attempts.get_run_row_by_id(second)
-    assert second_row is not None and second_row["status"] == "in_progress"
+    assert second_row is not None
+    assert second_row["status"] == "in_progress"
+
+
+def test_default_activity_and_prerequisite_states(session: Session) -> None:
+    service = CourseProgressService(
+        CoursestepRepository(CourseStep, session),
+        CourseRunStepProgressRepository(CourseRunStepProgress, session),
+        CourseAttemptRepository(CourseAttempt, session),
+    )
+    assert current_time().tzinfo is UTC
+    assert service.clock().tzinfo is UTC
+    assert no_activity(501, {}, 1) == (False, None)
+    assert service._step_progress_status(False, False) == "locked"
+    assert service._step_progress_status(False, True) == "ready"
+    assert service._step_progress_status(True, False) == "completed"
+    course = CourseRepository(Course, session).create_draft("Mixed")
+    assert service.required_steps(course) == []
+    required = step(service, course, 1)
+    optional = step(service, course, 2)
+    optional.required = False
+    session.flush()
+    assert [row["id"] for row in service.required_steps(course)] == [required.id]
+
+
+def test_enrollment_completion_requires_one_transaction() -> None:
+    with Session() as own, Session() as foreign:
+        enrollments = CourseEnrollmentRepository(CourseEnrollment, own)
+        certificates = CourseCertificateRepository(CourseCertificate, foreign)
+        with pytest.raises(ValueError, match="same session"):
+            EnrollmentCompletionService(
+                enrollments,
+                certificates,
+                completion=lambda _course, _run, _profile: (False, None),
+            )
+
+
+def test_progress_repositories_require_one_transaction() -> None:
+    with Session() as own, Session() as foreign:
+        steps = CoursestepRepository(CourseStep, own)
+        progress_repository = CourseRunStepProgressRepository(
+            CourseRunStepProgress, foreign
+        )
+        attempts = CourseAttemptRepository(CourseAttempt, own)
+        with pytest.raises(ValueError, match="same session"):
+            CourseProgressService(steps, progress_repository, attempts)

@@ -1,14 +1,25 @@
 """Host scope survives projections on actual domain repositories."""
 
-from sqlalchemy import select
+import pytest
 from sqlalchemy.orm import Session
 from sqlphilosophy.sync.query import StatementQueryBuilder
+from sqlphilosophy.sync.repository import LoadRelations
+from sqlphilosophy.types import PrimaryKey
 
-from learning_core.models.defaults import Course, CourseStep, Lesson
+from learning_core.models.defaults import (
+    Course,
+    CourseAttempt,
+    CourseEnrollment,
+    CourseStep,
+    Lesson,
+)
+from learning_core.repositories.courseattempt import CourseAttemptRepository
+from learning_core.repositories.courseenrollment import CourseEnrollmentRepository
 from learning_core.repositories.courses import CourseRepository
 from learning_core.repositories.lessons import LessonRepository
 from learning_core.repositories.steps import CoursestepRepository
 from learning_core.services.lessons import LessonService
+from learning_core.services.lifecycle import CourseLifecycleService
 
 
 class ScopedCourses(CourseRepository[Course]):
@@ -42,7 +53,13 @@ class ScopedSteps(CoursestepRepository[CourseStep]):
         self, query: StatementQueryBuilder[CourseStep]
     ) -> StatementQueryBuilder[CourseStep]:
         return query.where(
-            CourseStep.course_id.in_(select(Course.id).where(Course.id == self.course_id))
+            CourseStep.course_id.in_(
+                CourseRepository(Course, self.session)
+                .statement()
+                .select_columns(Course.id)
+                .where(Course.id == self.course_id)
+                .build_select()
+            )
         )
 
 
@@ -52,7 +69,8 @@ def test_host_scope_and_ordering_survive_domain_projections(session: Session) ->
     foreign_id = courses.create_draft("Foreign")
     scoped = ScopedCourses(session, own_id)
     own = scoped.get_row(course_id=own_id)
-    assert own is not None and own["name"] == "Own"
+    assert own is not None
+    assert own["name"] == "Own"
     assert scoped.get_row(course_id=foreign_id) is None
 
     steps = CoursestepRepository[CourseStep](CourseStep, session)
@@ -98,3 +116,33 @@ def test_host_scope_and_ordering_survive_domain_projections(session: Session) ->
     assert scoped_lessons.get_key_by_id(own_lesson.id) is None
     session.rollback()
     assert courses.count() == steps.count() == lessons.count() == 0
+
+
+def test_scoped_hosts_reject_invisible_write_readback(session: Session) -> None:
+    courses = ScopedCourses(session, 999999)
+    lifecycle = CourseLifecycleService(
+        courses,
+        CoursestepRepository(CourseStep, session),
+        CourseAttemptRepository(CourseAttempt, session),
+        CourseEnrollmentRepository(CourseEnrollment, session),
+    )
+    with pytest.raises(RuntimeError, match="course row missing"):
+        lifecycle.create_course(name="Outside scope")
+
+
+class ScopedLessonReadback(ScopedLessons):
+    """A host also applies its ownership policy to primary-key readback."""
+
+    def get_by_id(
+        self, obj_id: PrimaryKey, load_relations: LoadRelations | None = None
+    ) -> Lesson | None:
+        del load_relations
+        return self.find_entity(criteria=(self.model.id == str(obj_id),))
+
+
+def test_host_scoped_lesson_readback_reports_unavailable_creation(
+    session: Session,
+) -> None:
+    service = LessonService(ScopedLessonReadback(session, "visible"))
+    with pytest.raises(RuntimeError, match="not persisted"):
+        service.create_lesson({"key": "outside"})
