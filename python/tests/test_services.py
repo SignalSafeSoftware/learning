@@ -3,6 +3,7 @@
 import hashlib
 import json
 from collections.abc import Sequence
+from uuid import NAMESPACE_OID, uuid5
 
 from learning_core.services.base import CourseSnapshotStep, LearningService
 
@@ -42,3 +43,9 @@ def test_snapshot_matches_established_host_serialization() -> None:
         )
         == "host:" + expected
     )
+
+
+def test_certificate_identity_is_stable_and_profile_scoped() -> None:
+    expected = str(uuid5(NAMESPACE_OID, "program-certificate:42:501"))
+    assert LearningService[None]._certificate_id(42, 501) == expected
+    assert LearningService[None]._certificate_id(42, 502) != expected

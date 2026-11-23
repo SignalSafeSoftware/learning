@@ -26,6 +26,8 @@ from sqlphilosophy.types import JSONObject
 
 from learning_core.models.base import LearnerContract
 
+COURSE_FOREIGN_KEY = "content_course.id"
+
 
 class CourseModel(TimestampModel, LearnerContract):
     __abstract__ = True
@@ -54,7 +56,7 @@ class CourseAttemptModel(TimestampModel, LearnerContract):
 
     id: Mapped[int] = mapped_column(BigInteger, primary_key=True, autoincrement=True)
 
-    course_id: Mapped[int] = mapped_column(BigInteger, ForeignKey("content_course.id"))
+    course_id: Mapped[int] = mapped_column(BigInteger, ForeignKey(COURSE_FOREIGN_KEY))
 
     profile_id: Mapped[int] = mapped_column(BigInteger)
 
@@ -76,7 +78,7 @@ class CourseBatchModel(TimestampModel, LearnerContract):
 
     id: Mapped[int] = mapped_column(BigInteger, primary_key=True, autoincrement=True)
 
-    course_id: Mapped[int] = mapped_column(BigInteger, ForeignKey("content_course.id"))
+    course_id: Mapped[int] = mapped_column(BigInteger, ForeignKey(COURSE_FOREIGN_KEY))
 
     name: Mapped[str] = mapped_column(String(200))
 
@@ -120,7 +122,7 @@ class CourseCertificateModel(TimestampModel, LearnerContract):
 
     profile_id: Mapped[int] = mapped_column(BigInteger)
 
-    course_id: Mapped[int] = mapped_column(BigInteger, ForeignKey("content_course.id"))
+    course_id: Mapped[int] = mapped_column(BigInteger, ForeignKey(COURSE_FOREIGN_KEY))
 
     issued_at: Mapped[datetime] = mapped_column(DateTime(timezone=True))
 
@@ -136,7 +138,7 @@ class CourseEnrollmentModel(TimestampModel, LearnerContract):
 
     id: Mapped[int] = mapped_column(BigInteger, primary_key=True, autoincrement=True)
 
-    course_id: Mapped[int] = mapped_column(BigInteger, ForeignKey("content_course.id"))
+    course_id: Mapped[int] = mapped_column(BigInteger, ForeignKey(COURSE_FOREIGN_KEY))
 
     profile_id: Mapped[int] = mapped_column(BigInteger)
 
@@ -172,7 +174,7 @@ class CourseMetricsModel(LearnerContract):
 
     id: Mapped[int] = mapped_column(BigInteger, primary_key=True, autoincrement=True)
 
-    course_id: Mapped[int] = mapped_column(BigInteger, ForeignKey("content_course.id"))
+    course_id: Mapped[int] = mapped_column(BigInteger, ForeignKey(COURSE_FOREIGN_KEY))
 
     baseline_fail_rate: Mapped[float] = mapped_column(Float)
 
@@ -194,7 +196,7 @@ class CourseProgressModel(TimestampModel, LearnerContract):
 
     id: Mapped[int] = mapped_column(BigInteger, primary_key=True, autoincrement=True)
 
-    course_id: Mapped[int] = mapped_column(BigInteger, ForeignKey("content_course.id"))
+    course_id: Mapped[int] = mapped_column(BigInteger, ForeignKey(COURSE_FOREIGN_KEY))
 
     profile_id: Mapped[int] = mapped_column(BigInteger)
 
@@ -212,7 +214,7 @@ class CourseStepModel(TimestampModel, LearnerContract):
 
     id: Mapped[int] = mapped_column(BigInteger, primary_key=True, autoincrement=True)
 
-    course_id: Mapped[int] = mapped_column(BigInteger, ForeignKey("content_course.id"))
+    course_id: Mapped[int] = mapped_column(BigInteger, ForeignKey(COURSE_FOREIGN_KEY))
 
     order: Mapped[int] = mapped_column(SmallInteger)
 
@@ -278,7 +280,7 @@ class DailyCourseMetricsModel(LearnerContract):
 
     id: Mapped[int] = mapped_column(BigInteger, primary_key=True, autoincrement=True)
 
-    course_id: Mapped[int] = mapped_column(BigInteger, ForeignKey("content_course.id"))
+    course_id: Mapped[int] = mapped_column(BigInteger, ForeignKey(COURSE_FOREIGN_KEY))
 
     date_: Mapped[date] = mapped_column("date", Date)
 

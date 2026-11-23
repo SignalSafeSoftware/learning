@@ -17,17 +17,8 @@ import {
     stripHtmlTags,
 } from './markdown.js';
 
-const ALLOWED_BLOCK_TYPES = new Set(['checkpoint', 'sim_ref', 'scenario_ref']);
-
-function validateCheckpointLine(trimmed: string): string | null {
-    const block = parseClosedDynamicBlock(trimmed);
-    if (block?.type !== 'checkpoint') {
-        return null;
-    }
-    const attrs = parseQuotedAttributes(
-        block.attrsRaw,
-        new Set(['id', 'question', 'options', 'answer']),
-    );
+function validateCheckpointLine(attrsRaw: string): string | null {
+    const attrs = parseQuotedAttributes(attrsRaw, new Set(['id', 'question', 'options', 'answer']));
     const question = (attrs['question'] ?? '').trim();
     const optionsRaw = (attrs['options'] ?? '').trim();
     const answer = (attrs['answer'] ?? '').trim();
@@ -49,12 +40,8 @@ function validateCheckpointLine(trimmed: string): string | null {
     return null;
 }
 
-function validateSimRefLine(trimmed: string): string | null {
-    const block = parseClosedDynamicBlock(trimmed);
-    if (block?.type !== 'sim_ref') {
-        return null;
-    }
-    const attrs = parseQuotedAttributes(block.attrsRaw, new Set(['channel', 'run_id', 'label']));
+function validateSimRefLine(attrsRaw: string): string | null {
+    const attrs = parseQuotedAttributes(attrsRaw, new Set(['channel', 'run_id', 'label']));
     const channel = (attrs['channel'] ?? '').toLowerCase().trim();
     const run_id = (attrs['run_id'] ?? '').trim();
     if (!LESSON_SIMULATION_CHANNELS.has(channel))
@@ -63,13 +50,9 @@ function validateSimRefLine(trimmed: string): string | null {
     return null;
 }
 
-function validateScenarioRefLine(trimmed: string): string | null {
-    const block = parseClosedDynamicBlock(trimmed);
-    if (block?.type !== 'scenario_ref') {
-        return null;
-    }
+function validateScenarioRefLine(attrsRaw: string): string | null {
     const attrs = parseQuotedAttributes(
-        block.attrsRaw,
+        attrsRaw,
         new Set(['scenario_id', 'scenario_version_id', 'label']),
     );
     const scenario_id = (attrs['scenario_id'] ?? '').trim();
@@ -86,15 +69,8 @@ export interface LessonContentValidationResult {
     warnings: string[];
 }
 
-function getCheckpointId(trimmed: string): string | null {
-    const block = parseClosedDynamicBlock(trimmed);
-    if (block?.type !== 'checkpoint') {
-        return null;
-    }
-    const attrs = parseQuotedAttributes(
-        block.attrsRaw,
-        new Set(['id', 'question', 'options', 'answer']),
-    );
+function getCheckpointId(attrsRaw: string): string | null {
+    const attrs = parseQuotedAttributes(attrsRaw, new Set(['id', 'question', 'options', 'answer']));
     const id = (attrs['id'] ?? '').trim();
     return id || null;
 }
@@ -124,37 +100,30 @@ function validateDynamicBlockLine(
     }
 
     const blockType = blockMatch.type;
-    if (!ALLOWED_BLOCK_TYPES.has(blockType)) {
-        state.errors.push(
-            `Line ${lineNum}: Unknown dynamic block type "${blockType}". Use :::checkpoint, :::sim_ref, or :::scenario_ref.`,
-        );
-        return true;
-    }
-
-    const validationError = getDynamicBlockValidationError(blockType, trimmed);
+    const validationError = getDynamicBlockValidationError(blockType, blockMatch.attrsRaw);
     if (validationError) {
         state.errors.push(`Line ${lineNum}: ${validationError}`);
         return true;
     }
 
     if (blockType === 'checkpoint') {
-        const id = getCheckpointId(trimmed);
+        const id = getCheckpointId(blockMatch.attrsRaw);
         if (id) state.checkpointIds.push({ line: lineNum, id });
     }
 
     return true;
 }
 
-function getDynamicBlockValidationError(blockType: string, trimmed: string): string | null {
+function getDynamicBlockValidationError(blockType: string, attrsRaw: string): string | null {
     switch (blockType) {
         case 'checkpoint':
-            return validateCheckpointLine(trimmed);
+            return validateCheckpointLine(attrsRaw);
         case 'sim_ref':
-            return validateSimRefLine(trimmed);
+            return validateSimRefLine(attrsRaw);
         case 'scenario_ref':
-            return validateScenarioRefLine(trimmed);
+            return validateScenarioRefLine(attrsRaw);
         default:
-            return null;
+            return `Unknown dynamic block type "${blockType}". Use :::checkpoint, :::sim_ref, or :::scenario_ref.`;
     }
 }
 
@@ -214,15 +183,6 @@ function addTrailingWhitespaceWarnings(lines: string[], state: LessonValidationS
     );
 }
 
-function dedupeWarnings(warnings: string[]): string[] {
-    const seenWarn = new Set<string>();
-    return warnings.filter((warning) => {
-        if (seenWarn.has(warning)) return false;
-        seenWarn.add(warning);
-        return true;
-    });
-}
-
 export function validateLessonContent(md: string): LessonContentValidationResult {
     const raw = stripHtmlTags(md ?? '');
     const lines = raw.split(/\r?\n/);
@@ -233,8 +193,7 @@ export function validateLessonContent(md: string): LessonContentValidationResult
         h1Count: 0,
     };
 
-    for (let i = 0; i < lines.length; i++) {
-        const line = lines[i] ?? '';
+    for (const [i, line] of lines.entries()) {
         const trimmed = line.trim();
         const lineNum = i + 1;
 
@@ -252,5 +211,5 @@ export function validateLessonContent(md: string): LessonContentValidationResult
 
     addTrailingWhitespaceWarnings(lines, state);
 
-    return { errors: state.errors, warnings: dedupeWarnings(state.warnings) };
+    return { errors: state.errors, warnings: state.warnings };
 }

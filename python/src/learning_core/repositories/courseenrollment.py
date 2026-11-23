@@ -5,7 +5,7 @@ from datetime import UTC, datetime
 
 from sqlalchemy import desc, func
 from sqlalchemy.orm import join as orm_join
-from sqlphilosophy.sql import combine_and, row_int
+from sqlphilosophy.sql import row_int
 from sqlphilosophy.sync.protocols import RepositoryFactory
 from sqlphilosophy.sync.repository import BaseRepository
 from sqlphilosophy.types import RowMapping, SqlFilters, SqlSelect
@@ -214,7 +214,7 @@ class CourseEnrollmentRepository[T: CourseEnrollmentModel](
                 "attempt_id": attempt_id,
                 "status": status,
             },
-            _WRITABLE | frozenset({"batch_id"}),
+            _WRITABLE | frozenset({"batch_id", "due_at"}),
         )
         return False
 
@@ -267,10 +267,7 @@ class CourseEnrollmentRepository[T: CourseEnrollmentModel](
             .label("completed"),
             func.array_agg(self.model.profile_id).label("profile_ids"),
         )
-        combined = combine_and(*criteria)
-        if combined is not None:
-            builder = builder.where(combined)
-        return dict(builder.mappings().one())
+        return dict(builder.where(*criteria).mappings().one())
 
     def nullify_assigned_by(self, profile_ids: Sequence[int]) -> None:
         if not profile_ids:

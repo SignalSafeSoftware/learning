@@ -28,7 +28,7 @@
         "typecheck": "tsc --noEmit",
         "lint": "oxlint --deny-warnings src",
         "format:check": "oxfmt --check .",
-        "test": "vitest run --configLoader runner --no-cache",
+        "test": "vitest run --configLoader runner --no-cache --coverage",
         "prepublishOnly": "npm run build",
         "pack:dry-run": "npm pack --dry-run --ignore-scripts"
     },

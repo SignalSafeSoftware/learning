@@ -85,19 +85,21 @@ def test_lesson_creation_owns_provenance_and_timestamp_fields(session: Session) 
     master_id = uuid4()
     service = LessonService(repository, clock=lambda: NOW, new_id=lambda: master_id)
     master = service.create_lesson({"key": "master", "is_master": False}, is_master=True)
-    assert master.id == master_id and master.is_master
-    assert (
-        master.content_updated_at is None
-        and master.summary == master.content_markdown == ""
-    )
-    assert master.created_on == NOW and master.updated_on == NOW
+    assert master.id == master_id
+    assert master.is_master
+    assert master.content_updated_at is None
+    assert master.summary == master.content_markdown == ""
+    assert master.created_on == NOW
+    assert master.updated_on == NOW
     local_id = uuid4()
     service.new_id = lambda: local_id
     own = service.create_lesson(
         {"key": "own", "content_markdown": "Body", "is_master": True}
     )
-    assert own.id == local_id and not own.is_master
-    assert own.content_updated_at == NOW and own.content_markdown == "Body"
+    assert own.id == local_id
+    assert not own.is_master
+    assert own.content_updated_at == NOW
+    assert own.content_markdown == "Body"
 
 
 def test_lesson_update_allowlist_and_content_timestamp(session: Session) -> None:
@@ -108,16 +110,19 @@ def test_lesson_update_allowlist_and_content_timestamp(session: Session) -> None
     assert service.update_lesson(created.id, {"ignored": True}) is created
     assert created.content_updated_at == NOW
     assert service.update_lesson(created.id, {"title": "New"}) is created
-    assert created.title == "New" and created.content_updated_at == NOW
+    assert created.title == "New"
+    assert created.content_updated_at == NOW
     assert (
         service.update_lesson(created.id, {"is_master": True, "content_markdown": ""})
         is created
     )
-    assert not created.is_master and created.content_updated_at == later
+    assert not created.is_master
+    assert created.content_updated_at == later
     assert service.update_lesson(UUID(int=0), {"ignored": True}) is None
     master = service.create_lesson({"key": "master"}, is_master=True)
     assert (
         service.update_lesson(master.id, {"title": "Catalog edit"}, allow_master=True)
         is master
     )
-    assert master.title == "Catalog edit" and master.is_master
+    assert master.title == "Catalog edit"
+    assert master.is_master
