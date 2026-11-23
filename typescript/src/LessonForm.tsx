@@ -1,5 +1,5 @@
 /** Portable lesson form presentation; hosts own validation, transport and content tools. */
-import type { ChangeEvent, FocusEvent, FormEvent, ReactNode } from 'react';
+import type { ChangeEvent, FocusEvent, SyntheticEvent, ReactNode } from 'react';
 import FormModule from '#bootstrap/Form';
 import ButtonModule from '#bootstrap/Button';
 import AlertModule from '#bootstrap/Alert';
@@ -25,7 +25,7 @@ export interface LessonFormBinding {
     errors: Partial<Record<keyof LessonFormValues, string>>;
     touched: Partial<Record<keyof LessonFormValues, boolean>>;
     isSubmitting: boolean;
-    handleSubmit: (event: FormEvent<HTMLFormElement>) => void;
+    handleSubmit: (event: SyntheticEvent<HTMLFormElement>) => void;
     handleChange: (event: ChangeEvent<HTMLInputElement | HTMLTextAreaElement>) => void;
     handleBlur: (event: FocusEvent<HTMLInputElement | HTMLTextAreaElement>) => void;
 }
