@@ -1,4 +1,4 @@
-import type { FormEvent } from 'react';
+import type { SyntheticEvent } from 'react';
 import { cleanup, fireEvent, render, screen } from '@testing-library/react';
 import { afterEach, expect, it, vi } from 'vitest';
 import { LessonForm } from '../src/LessonForm.js';
@@ -16,7 +16,7 @@ vi.mock('../src/LessonMetadataEditor.js', () => ({
     ),
 }));
 it('delegates metadata edits, submit and cancellation while preserving edit-key locking', () => {
-    const submit = vi.fn((event: FormEvent<HTMLFormElement>) => event.preventDefault());
+    const submit = vi.fn((event: SyntheticEvent<HTMLFormElement>) => event.preventDefault());
     const cancel = vi.fn();
     const metadata = vi.fn();
     const blur = vi.fn();

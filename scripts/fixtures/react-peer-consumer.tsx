@@ -1,6 +1,6 @@
 import { afterEach, expect, it, vi } from "vitest";
 import { cleanup, fireEvent, render, screen, waitFor } from "@testing-library/react";
-import type { FormEvent } from "react";
+import type { SyntheticEvent } from "react";
 import { LessonForm, type LessonFormBinding } from "@signalsafe/learning-react/form";
 import LessonMetadataEditor from "@signalsafe/learning-react/lessons";
 
@@ -34,7 +34,7 @@ it("loads and replaces Markdown through the actual packed editor without spuriou
   );
 });
 it("preserves packed form submission, cancellation, host content and edit-key locking", () => {
-  const submit = vi.fn((event: FormEvent<HTMLFormElement>) => event.preventDefault());
+  const submit = vi.fn((event: SyntheticEvent<HTMLFormElement>) => event.preventDefault());
   const cancel = vi.fn();
   const formik: LessonFormBinding = {
     values: {
