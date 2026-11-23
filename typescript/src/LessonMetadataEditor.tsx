@@ -1,3 +1,4 @@
+/// <reference types="./styles.d.ts" preserve="true" />
 import { useEffect, useId, useRef } from 'react';
 import {
     MDXEditor,
@@ -22,6 +23,17 @@ export interface LessonMetadataEditorProps {
     disabled?: boolean;
     onChange: (markdown: string) => void;
     onBlur?: () => void;
+}
+
+function MetadataToolbar() {
+    return (
+        <>
+            <UndoRedo />
+            <BlockTypeSelect />
+            <BoldItalicUnderlineToggles options={['Bold', 'Italic']} />
+            <ListsToggle options={['bullet', 'number']} />
+        </>
+    );
 }
 
 export default function LessonMetadataEditor({
@@ -74,14 +86,7 @@ export default function LessonMetadataEditor({
                     markdownShortcutPlugin(),
                     toolbarPlugin({
                         toolbarClassName: 'lesson-metadata-toolbar',
-                        toolbarContents: () => (
-                            <>
-                                <UndoRedo />
-                                <BlockTypeSelect />
-                                <BoldItalicUnderlineToggles options={['Bold', 'Italic']} />
-                                <ListsToggle options={['bullet', 'number']} />
-                            </>
-                        ),
+                        toolbarContents: MetadataToolbar,
                     }),
                 ]}
             />

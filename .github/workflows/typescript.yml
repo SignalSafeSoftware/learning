@@ -27,7 +27,7 @@ jobs:
       - run: npm run typecheck --workspace @signalsafe/learning-react
       - run: npm run lint --workspace @signalsafe/learning-react
       - run: npm run format:check --workspace @signalsafe/learning-react
-      - run: npm run test --workspace @signalsafe/learning-react
+      - run: npm run test:coverage --workspace @signalsafe/learning-react
       - run: npm run build
       - run: npm run pack:dry-run --workspace @signalsafe/learning-react
       - run: node scripts/check_npm_artifact.mjs

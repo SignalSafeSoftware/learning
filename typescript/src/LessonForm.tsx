@@ -1,6 +1,12 @@
 /** Portable lesson form presentation; hosts own validation, transport and content tools. */
 import type { ChangeEvent, FocusEvent, FormEvent, ReactNode } from 'react';
-import { Form, Button, Alert } from 'react-bootstrap';
+import FormModule from '#bootstrap/Form';
+import ButtonModule from '#bootstrap/Button';
+import AlertModule from '#bootstrap/Alert';
+// Normalize the declared default wrapper and native CommonJS default.
+const Form = FormModule.default ?? FormModule;
+const Button = ButtonModule.default ?? ButtonModule;
+const Alert = AlertModule.default ?? AlertModule;
 import LessonMetadataEditor from './LessonMetadataEditor.js';
 export interface LessonFormValues {
     key: string;
