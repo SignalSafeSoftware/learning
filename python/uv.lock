@@ -543,7 +543,7 @@ wheels = [
 
 [[package]]
 name = "signalsafe-learning-core"
-version = "0.5.2"
+version = "0.5.3"
 source = { editable = "." }
 dependencies = [
     { name = "servicephilosophy" },
@@ -565,7 +565,7 @@ dev = [
 requires-dist = [
     { name = "servicephilosophy", specifier = ">=0.1.2,<0.2" },
     { name = "sqlalchemy", specifier = ">=2,<3" },
-    { name = "sqlphilosophy", specifier = ">=0.3.4,<0.4" },
+    { name = "sqlphilosophy", specifier = ">=0.3.4,<0.5" },
 ]
 
 [package.metadata.requires-dev]
@@ -652,15 +652,15 @@ wheels = [
 
 [[package]]
 name = "sqlphilosophy"
-version = "0.3.5"
+version = "0.4.0"
 source = { registry = "https://pypi.org/simple" }
 dependencies = [
     { name = "servicephilosophy" },
     { name = "sqlalchemy" },
 ]
-sdist = { url = "https://files.pythonhosted.org/packages/30/3c/965d1a2c2585a45c8bf9b8a8d455993ce5385115436b2f77033941ba3fb8/sqlphilosophy-0.3.5.tar.gz", hash = "sha256:ffe4588c2d7fcaa79e52e2e58d4eade2a99f6ad9738f0f785552a3a6192cbbc3", size = 35925, upload-time = "2026-11-16T03:21:30.204Z" }
+sdist = { url = "https://files.pythonhosted.org/packages/fb/fd/46e7a135651d5fb1b5fc0843b6713344d554ccce82b0f74cac881248d223/sqlphilosophy-0.4.0.tar.gz", hash = "sha256:b7db812e6a74a01a5f184794b3294022241fe4491145997815422f82ac9767dd", size = 36882, upload-time = "2026-11-24T19:56:54.288Z" }
 wheels = [
-    { url = "https://files.pythonhosted.org/packages/c6/a0/f3b80f63e7703cfbd379ec81b16a51dcec8484f8786786a056a0ba3b0ba1/sqlphilosophy-0.3.5-py3-none-any.whl", hash = "sha256:25831a3326e2396c755a6c57b882812b6e664e746832338d087fb3b90b9af996", size = 40567, upload-time = "2026-11-16T03:21:29.027Z" },
+    { url = "https://files.pythonhosted.org/packages/a1/b2/5ab90dfa22ea7de2ebd8b213a3c56afe9c7da47b4b99a03996a2e0b2ca85/sqlphilosophy-0.4.0-py3-none-any.whl", hash = "sha256:929aefbab36fea8c2ec8659a928ba69cc83935892fa2e581c9aeef841f5f6199", size = 41132, upload-time = "2026-11-24T19:56:53.137Z" },
 ]
 
 [[package]]
