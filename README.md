@@ -1,5 +1,10 @@
 # learning-react
 
+[![Build](https://github.com/SignalSafeSoftware/learning-react/actions/workflows/ci.yml/badge.svg?branch=main&event=push)](https://github.com/SignalSafeSoftware/learning-react/actions/workflows/ci.yml)
+[![npm version](https://img.shields.io/npm/v/@signalsafe/learning-react?logo=npm)](https://www.npmjs.com/package/@signalsafe/learning-react)
+[![npm downloads per month](https://img.shields.io/npm/dm/@signalsafe/learning-react?label=downloads%2Fmonth)](https://www.npmjs.com/package/@signalsafe/learning-react)
+[![License: MIT](https://img.shields.io/badge/license-MIT-blue)](https://github.com/SignalSafeSoftware/learning-react/blob/main/LICENSE)
+
 [Current state and planned customer-database migration](docs/current-state-summary.md) separates the implemented package/adopted pins from future breaking changes.
 
 Published 0.2.0, verified 2026-11-15. Supports React 18.3.1 and 19.3.1 through verified packed-consumer checks. See [documentation](docs/README.md) and [TypeScript usage](typescript/docs/README.md). Maintained code and build outputs live under typescript/.
