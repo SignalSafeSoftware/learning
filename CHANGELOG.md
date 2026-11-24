@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.2.1 — 2026-11-23
+
+- Publish npm releases through GitHub Actions OIDC trusted publishing.
+- Document the designated publisher, validation and token retirement process.
+
 ## TypeScript 0.2.0 — 2026-11-15 published React compatibility release
 
 - Published through immutable `ts-v0.2.0` after Node 22/24 CI; actual npm archive verification matched all 10 reviewed members.
