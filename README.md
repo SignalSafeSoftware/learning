@@ -1,5 +1,11 @@
 # learning-core
 
+[![Build](https://github.com/SignalSafeSoftware/learning-core/actions/workflows/ci.yml/badge.svg?branch=main&event=push)](https://github.com/SignalSafeSoftware/learning-core/actions/workflows/ci.yml)
+[![npm version](https://img.shields.io/npm/v/@signalsafe/learning-core?logo=npm)](https://www.npmjs.com/package/@signalsafe/learning-core)
+[![npm downloads per month](https://img.shields.io/npm/dm/@signalsafe/learning-core?label=downloads%2Fmonth)](https://www.npmjs.com/package/@signalsafe/learning-core)
+[![PyPI version](https://img.shields.io/pypi/v/signalsafe-learning-core?logo=pypi)](https://pypi.org/project/signalsafe-learning-core/)
+[![License: MIT](https://img.shields.io/badge/license-MIT-blue)](https://github.com/SignalSafeSoftware/learning-core/blob/main/LICENSE)
+
 [Current state and planned customer-database migration](docs/current-state-summary.md) separates the implemented package/adopted pins from future breaking changes.
 
 Python 0.5.1 is the Company-free release approved on 2026-10-21 that owns domain models, repositories and services. TypeScript remains 0.1.1; versions and releases are independent.
