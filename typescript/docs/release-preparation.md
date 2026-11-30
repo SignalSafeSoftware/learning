@@ -58,3 +58,7 @@ The extraction candidate passed 471 owner tests with 100% handwritten per-file c
 The immutable 15-package local review manifest has SHA-256 `468d82186ad1e32e6f836b2951cb00504ffed65a0a69d42a8b45bcc919becf81`; learning-react's sealed archive has SHA-256 `8f8cdbfd913668258bc923873f54d1a585300f6144015115cbe79d55c4abf588`. This preparation does not modify either archive or its receipts. The local cohort proves candidate behavior; it does not resolve the missing registry dependencies or repair canonical locks.
 
 A future archive containing finalized release documentation or lock metadata receives a new reviewed identity. Compare every runtime JavaScript, declaration, CSS and resource byte with the sealed candidate and record the new archive hash; never overwrite or relabel the preserved cohort.
+
+## Supported Node floor
+
+Normal installation and release tooling require Node 24 or newer, matching the declared dependency graph. Existing Node 22 CI jobs are supplemental compatibility checks; they do not advertise supported strict installation on Node 22. React 18/19 browser support and every existing CI gate remain unchanged.

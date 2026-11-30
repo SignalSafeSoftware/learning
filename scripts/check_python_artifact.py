@@ -35,8 +35,7 @@ with zipfile.ZipFile(wheel) as package:
     expected_runtime = {
         str(path.relative_to(ROOT / "python/src"))
         for path in (ROOT / "python/src" / module).rglob("*")
-        if path.is_file()
-        and (path.suffix in {".py", ".json"} or path.name == "py.typed")
+        if path.is_file() and (path.suffix in {".py", ".json"} or path.name == "py.typed")
     }
     assert shipped_runtime == expected_runtime, (
         "Wheel runtime/resources differ from source"
