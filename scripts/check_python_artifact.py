@@ -1,5 +1,7 @@
 """Check isolated installed Python artifacts without host imports."""
 
+import hashlib
+import json
 import subprocess
 import sys
 import tarfile
@@ -12,6 +14,7 @@ ROOT = Path(__file__).resolve().parents[1]
 PROJECT = tomllib.loads((ROOT / "python/pyproject.toml").read_text())["project"]
 VERSION = PROJECT["version"]
 DISTRIBUTION = PROJECT["name"].replace("-", "_")
+EXPECTED_RUNTIME_FILE_COUNT = 70
 wheel = ROOT / "python/dist" / f"{DISTRIBUTION}-{VERSION}-py3-none-any.whl"
 with zipfile.ZipFile(wheel) as package:
     assert "learning_core/py.typed" in package.namelist()
@@ -26,6 +29,24 @@ with zipfile.ZipFile(wheel) as package:
         for path in (ROOT / "python/src" / module).rglob("*.py")
     }
     assert shipped == expected, "Wheel contains stale or missing Python modules"
+    shipped_runtime = {
+        name for name in package.namelist() if name.startswith(module + "/")
+    }
+    expected_runtime = {
+        str(path.relative_to(ROOT / "python/src"))
+        for path in (ROOT / "python/src" / module).rglob("*")
+        if path.is_file()
+        and (path.suffix in {".py", ".json"} or path.name == "py.typed")
+    }
+    assert shipped_runtime == expected_runtime, (
+        "Wheel runtime/resources differ from source"
+    )
+    assert len(shipped_runtime) == EXPECTED_RUNTIME_FILE_COUNT
+    runtime_hashes = {}
+    for name in shipped_runtime:
+        data = package.read(name)
+        assert data == (ROOT / "python/src" / name).read_bytes(), name
+        runtime_hashes[name] = hashlib.sha256(data).hexdigest()
 
     metadata_name = next(
         name for name in package.namelist() if name.endswith(".dist-info/METADATA")
@@ -45,12 +66,11 @@ with tempfile.TemporaryDirectory(prefix="learning-core-wheel-") as directory:
             "install",
             "--python",
             str(python),
-            "--find-links",
-            str(ROOT / "python/vendor"),
             str(wheel),
         ],
         check=True,
     )
+    subprocess.run(["uv", "pip", "check", "--python", str(python)], check=True)
     subprocess.run(
         [
             str(python),
@@ -74,11 +94,13 @@ from learning_core.repositories.courseattempt import CourseAttemptRepository
 from learning_core.repositories.courseenrollment import CourseEnrollmentRepository
 configure_mappers()
 session = Session()
-service = CourseLifecycleService(
+repositories = (
     CourseRepository(Course, session), CoursestepRepository(CourseStep, session),
     CourseAttemptRepository(CourseAttempt, session),
     CourseEnrollmentRepository(CourseEnrollment, session),
 )
+service = CourseLifecycleService(repositories[0])
+assert all(repository.session is session for repository in repositories)
 assert service.repository.session is session
 assert len(LearnerBase.metadata.tables) == 12
 for table in LearnerBase.metadata.tables.values():
@@ -88,9 +110,24 @@ for table in LearnerBase.metadata.tables.values():
 assert "scenario_version_id" in CourseStep.__table__.columns
 assert "campaign_id" not in CourseStep.__table__.columns
 from importlib.util import find_spec
-assert find_spec('platform_core') is None
+assert all(find_spec(name) is None for name in ['platform_core', 'backend', 'phobos', 'vega'])
 assert all(not name.startswith('management_') for name in LearnerBase.metadata.tables)
+from importlib import import_module, metadata
+from pathlib import Path
+import hashlib, json, pkgutil, sys
+import learning_core
+assert Path(learning_core.__file__).is_relative_to(Path(sys.prefix))
+for item in pkgutil.walk_packages(learning_core.__path__, 'learning_core.'):
+    import_module(item.name)
+distribution = metadata.distribution('signalsafe-learning-core')
+installed = {
+    str(item): hashlib.sha256(distribution.locate_file(item).read_bytes()).hexdigest()
+    for item in distribution.files
+    if str(item).startswith('learning_core/') and '__pycache__' not in str(item)
+}
+assert installed == json.loads(sys.argv[1])
 """,
+            json.dumps(runtime_hashes),
         ],
         cwd=directory,
         check=True,
