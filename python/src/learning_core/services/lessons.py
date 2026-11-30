@@ -43,7 +43,7 @@ class LessonService[T: LessonModel](LearningService[RepositoryFactory]):
         self.clock = clock
         self.new_id = new_id
 
-    def create_lesson(self, fields: RowMapping, *, is_master: bool = False) -> T:
+    def create_lesson(self, fields: RowMapping) -> T:
         new_id = str(self.new_id())
         now = self.clock()
         content_markdown = fields.get("content_markdown") or ""
@@ -55,7 +55,7 @@ class LessonService[T: LessonModel](LearningService[RepositoryFactory]):
             "description": fields.get("description", ""),
             "category": fields.get("category", ""),
             "is_active": bool(fields.get("is_active", True)),
-            "is_master": is_master,
+            "is_master": False,
             "summary": fields.get("summary", "") or "",
             "content_markdown": content_markdown,
             "estimated_minutes": fields.get("estimated_minutes"),
@@ -70,14 +70,7 @@ class LessonService[T: LessonModel](LearningService[RepositoryFactory]):
             raise RuntimeError("lesson was not persisted")
         return lesson
 
-    def update_lesson(
-        self, lesson_id: UUID | str, fields: RowMapping, *, allow_master: bool = False
-    ) -> T | None:
-        if (
-            not allow_master
-            and self.repository.get_owned_entity(lesson_id=lesson_id) is None
-        ):
-            return None
+    def update_lesson(self, lesson_id: UUID | str, fields: RowMapping) -> T | None:
         updates = {
             key: value for key, value in fields.items() if key in LESSON_WRITABLE_FIELDS
         }

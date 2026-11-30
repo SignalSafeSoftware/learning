@@ -1,12 +1,8 @@
 import { describe, expect, it } from 'vitest';
 import {
     isCodeFenceLine,
-    isEmptyMarkdownHeading,
-    isH1MarkdownLine,
-    isMarkdownHeadingWithTrailingSpace,
     isNumericRunId,
     isSafeLessonId,
-    lineHasTrailingWhitespace,
     parseBulletListItem,
     parseClosedDynamicBlock,
     parseInlineMarkdown,
@@ -15,7 +11,7 @@ import {
     parseQuotedAttributes,
     startsDynamicBlockLine,
     stripHtmlTags,
-} from '../src/markdown.js';
+} from '../src/content/legacyMarkdown.js';
 
 describe('stripHtmlTags', () => {
     it('removes tags and keeps text', () => {
@@ -125,14 +121,6 @@ describe('markdown structure helpers', () => {
         expect(parseMarkdownHeading('#### Not a heading')).toBeNull();
     });
 
-    it('detects empty and h1 lines for lint', () => {
-        expect(isEmptyMarkdownHeading('## ')).toBe(true);
-        expect(isH1MarkdownLine('# Title')).toBe(true);
-        expect(isH1MarkdownLine('## Not h1')).toBe(false);
-        expect(isMarkdownHeadingWithTrailingSpace('## Title ')).toBe(true);
-        expect(isMarkdownHeadingWithTrailingSpace('plain')).toBe(false);
-    });
-
     it('parses bullet and ordered list lines', () => {
         expect(parseBulletListItem('  - item')).toBe('item');
         expect(parseBulletListItem('* other')).toBe('other');
@@ -141,14 +129,10 @@ describe('markdown structure helpers', () => {
         expect(parseOrderedListItem('not a list')).toBeNull();
     });
 
-    it('detects code fence and trailing whitespace lines', () => {
+    it('detects code fence lines', () => {
         expect(isCodeFenceLine('```')).toBe(true);
         expect(isCodeFenceLine('```   ')).toBe(true);
         expect(isCodeFenceLine('```typescript')).toBe(false);
-        expect(lineHasTrailingWhitespace('trailing ')).toBe(true);
-        expect(lineHasTrailingWhitespace('trailing\t')).toBe(true);
-        expect(lineHasTrailingWhitespace('clean')).toBe(false);
-        expect(lineHasTrailingWhitespace('')).toBe(false);
     });
 });
 
@@ -191,4 +175,13 @@ describe('parseInlineMarkdown', () => {
             { type: 'text', value: '`unterminated' },
         ]);
     });
+});
+
+it('preserves historical permissive quoted values and incomplete list rejection', () => {
+    expect(parseQuotedAttributes('label=" unfinished', new Set(['label']))).toEqual({
+        label: 'unfinished',
+    });
+    expect(parseOrderedListItem('1')).toBeNull();
+    expect(parseOrderedListItem('1.')).toBeNull();
+    expect(parseOrderedListItem('1.x')).toBeNull();
 });

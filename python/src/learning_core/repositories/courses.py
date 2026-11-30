@@ -3,17 +3,12 @@
 from datetime import UTC, datetime
 
 from sqlalchemy import desc, func
-from sqlphilosophy.sql import row_opt_str
 from sqlphilosophy.sync.protocols import RepositoryFactory
 from sqlphilosophy.sync.repository import BaseRepository
 from sqlphilosophy.types import RowMapping
 
 from learning_core.enums import CourseState
 from learning_core.models.contracts import CourseModel
-
-WRITABLE_COURSE_FIELDS = frozenset(
-    {"name", "state", "started_at", "completed_at", "snapshot_hash"}
-)
 
 
 class CourseRepository[T: CourseModel](BaseRepository[T, RepositoryFactory]):
@@ -73,16 +68,6 @@ class CourseRepository[T: CourseModel](BaseRepository[T, RepositoryFactory]):
         )
         return int(course.id)
 
-    def start_draft_course(self, course_id: int, *, started_at: datetime) -> None:
-        self.set_state(
-            course_id,
-            {
-                "state": CourseState.RUNNING.value,
-                "started_at": started_at,
-                "updated_on": started_at,
-            },
-        )
-
     def update_name_if_draft(self, course_id: int, name: str) -> int:
         exists = (
             self.statement()
@@ -104,19 +89,6 @@ class CourseRepository[T: CourseModel](BaseRepository[T, RepositoryFactory]):
             touch_updated_on=True,
         )
 
-    def set_state(self, course_id: int, values: RowMapping) -> None:
-        writable_values = {k: v for k, v in values.items() if k in WRITABLE_COURSE_FIELDS}
-        if "updated_on" in values:
-            writable_values["updated_on"] = values["updated_on"]
-        if not writable_values:
-            return
-        self.update_partial(
-            course_id,
-            writable_values,
-            frozenset(writable_values.keys()),
-            touch_updated_on=False,
-        )
-
     def get_row(self, *, course_id: int) -> RowMapping | None:
         return self.find_row(
             criteria=(self.model.id == course_id,),
@@ -131,46 +103,3 @@ class CourseRepository[T: CourseModel](BaseRepository[T, RepositoryFactory]):
                 self.model.updated_on,
             ),
         )
-
-    def mark_completed(self, course_id: int) -> None:
-        course = self.get_by_id(course_id)
-        if course is None:
-            return
-        course.state = CourseState.COMPLETED.value
-        course.completed_at = func.now()
-        course.updated_on = func.now()
-        self._session.flush()
-
-    def mark_archived(self, course_id: int) -> None:
-        course = self.get_by_id(course_id)
-        if course is None:
-            return
-        course.state = CourseState.ARCHIVED.value
-        course.updated_on = func.now()
-        self._session.flush()
-
-    def reset_to_draft(self, course_id: int) -> None:
-        course = self.get_by_id(course_id)
-        if course is None:
-            return
-        course.state = CourseState.DRAFT.value
-        course.started_at = None
-        course.completed_at = None
-        course.snapshot_hash = None
-        course.updated_on = func.now()
-        self._session.flush()
-
-    def duplicate_as_draft(self, source_row: RowMapping) -> int:
-        mapping = source_row._mapping if hasattr(source_row, "_mapping") else source_row
-        now = self.now()
-        course = self.create(
-            is_master=False,
-            name=f"{row_opt_str(mapping, 'name') or ''} (Copy)",
-            state=CourseState.DRAFT.value,
-            started_at=None,
-            completed_at=None,
-            snapshot_hash=None,
-            created_on=now,
-            updated_on=now,
-        )
-        return int(course.id)

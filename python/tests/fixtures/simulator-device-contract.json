@@ -1,0 +1,5262 @@
+{
+  "base": {
+    "schema_version": 1,
+    "entry_point": {
+      "app": "email",
+      "screen": "fixture",
+      "target": {
+        "kind": "conversation",
+        "id": "fixture"
+      }
+    },
+    "device": {
+      "main_menu_items": [
+        {
+          "id": "fixture",
+          "label": "fixture",
+          "app": "email"
+        }
+      ],
+      "secondary_defaults": {
+        "email": "fixture",
+        "messages": "fixture",
+        "internet": "fixture",
+        "phone": "fixture",
+        "home": "fixture"
+      }
+    },
+    "contacts": [
+      {
+        "id": "fixture",
+        "display_name": "fixture",
+        "number": "fixture",
+        "email": "fixture",
+        "phone_numbers": [
+          {
+            "label": "fixture",
+            "value": "fixture",
+            "number": "fixture"
+          }
+        ],
+        "email_addresses": [
+          {
+            "label": "fixture",
+            "value": "fixture",
+            "number": "fixture"
+          }
+        ]
+      }
+    ],
+    "directory": [
+      {
+        "id": "fixture",
+        "label": "fixture",
+        "contact_id": "fixture",
+        "number": "fixture",
+        "url": "fixture",
+        "description": "fixture"
+      }
+    ],
+    "phone": {
+      "history": [
+        {
+          "id": "fixture",
+          "number": "fixture",
+          "name": "fixture",
+          "direction": "in",
+          "timestamp": "fixture",
+          "duration_seconds": 1
+        }
+      ],
+      "contacts": [
+        "fixture"
+      ],
+      "dial": {
+        "digits": "fixture"
+      },
+      "incoming_call": {
+        "phone_number": "fixture",
+        "caller_name": "fixture",
+        "caller_title": "fixture",
+        "transcript": "fixture",
+        "avatar_url": "fixture"
+      },
+      "voicemail": {
+        "phone_number": "fixture",
+        "transcript": "fixture",
+        "caller_name": "fixture",
+        "timestamp": "fixture"
+      }
+    },
+    "email": {
+      "messages": [
+        {
+          "id": "fixture",
+          "subject": "fixture",
+          "from": "fixture",
+          "from_addr": "fixture",
+          "from_display_name": "fixture",
+          "to": "fixture",
+          "cc": "fixture",
+          "date_at": "fixture",
+          "unread": true,
+          "body": "fixture",
+          "snippet": "fixture",
+          "bcc": "fixture",
+          "reply_to": "fixture",
+          "return_path": "fixture",
+          "links": [
+            {
+              "href": "fixture",
+              "text": "fixture",
+              "title": "fixture"
+            }
+          ],
+          "attachment_name": "fixture",
+          "attachment_type": "fixture",
+          "attachment_behavior": "fixture",
+          "folder_id": "fixture"
+        }
+      ],
+      "detail": {
+        "id": "fixture",
+        "subject": "fixture",
+        "from": "fixture",
+        "from_addr": "fixture",
+        "from_display_name": "fixture",
+        "to": "fixture",
+        "cc": "fixture",
+        "date_at": "fixture",
+        "unread": true,
+        "body": "fixture",
+        "snippet": "fixture",
+        "bcc": "fixture",
+        "reply_to": "fixture",
+        "return_path": "fixture",
+        "links": [
+          {
+            "href": "fixture",
+            "text": "fixture",
+            "title": "fixture"
+          }
+        ],
+        "attachment_name": "fixture",
+        "attachment_type": "fixture",
+        "attachment_behavior": "fixture"
+      }
+    },
+    "messages": {
+      "threads": [
+        {
+          "id": "fixture",
+          "contact_name": "fixture",
+          "contact_number": "fixture",
+          "snippet": "fixture",
+          "last_at": "fixture",
+          "unread": true
+        }
+      ],
+      "thread_detail": {
+        "id": "fixture",
+        "sender_display_name": "fixture",
+        "sender_number": "fixture",
+        "last_at": "fixture",
+        "unread": true,
+        "messages": [
+          {
+            "id": "fixture",
+            "from": "them",
+            "sender_number": "fixture",
+            "text": "fixture",
+            "delay_seconds": 1,
+            "timestamp": "fixture",
+            "attachment": {
+              "label": "fixture",
+              "url": "fixture"
+            }
+          }
+        ]
+      }
+    },
+    "internet": {
+      "pages": [
+        {
+          "id": "fixture",
+          "url": "fixture",
+          "title": "fixture",
+          "layout": "fixture",
+          "content": "fixture",
+          "submit_target_page_id": "fixture",
+          "logo_url": "fixture",
+          "warning_banner": "fixture",
+          "show_media_placeholder": true,
+          "buttons": [
+            {
+              "label": "fixture",
+              "href": "fixture",
+              "target_page_id": "fixture"
+            }
+          ]
+        }
+      ],
+      "forms": [
+        {
+          "id": "fixture",
+          "page_id": "fixture",
+          "fields": [
+            {
+              "name": "fixture",
+              "type": "text",
+              "label": "fixture"
+            }
+          ]
+        }
+      ]
+    },
+    "home": {
+      "home": {
+        "widgets": [
+          {
+            "id": "fixture",
+            "type": "fixture",
+            "label": "fixture"
+          }
+        ]
+      },
+      "store": {
+        "featured_apps": [
+          {
+            "id": "fixture",
+            "name": "fixture"
+          }
+        ]
+      },
+      "settings": {
+        "sections": [
+          {
+            "id": "fixture",
+            "title": "fixture"
+          }
+        ]
+      }
+    }
+  },
+  "calls_base": {
+    "schema_version": 1,
+    "entry_point": {
+      "app": "email",
+      "screen": "fixture",
+      "target": {
+        "kind": "conversation",
+        "id": "fixture"
+      }
+    },
+    "device": {
+      "main_menu_items": [
+        {
+          "id": "fixture",
+          "label": "fixture",
+          "app": "email"
+        }
+      ],
+      "secondary_defaults": {
+        "email": "fixture",
+        "messages": "fixture",
+        "internet": "fixture",
+        "phone": "fixture",
+        "home": "fixture"
+      }
+    },
+    "contacts": [
+      {
+        "id": "fixture",
+        "display_name": "fixture",
+        "number": "fixture",
+        "email": "fixture",
+        "phone_numbers": [
+          {
+            "label": "fixture",
+            "value": "fixture",
+            "number": "fixture"
+          }
+        ],
+        "email_addresses": [
+          {
+            "label": "fixture",
+            "value": "fixture",
+            "number": "fixture"
+          }
+        ]
+      }
+    ],
+    "directory": [
+      {
+        "id": "fixture",
+        "label": "fixture",
+        "contact_id": "fixture",
+        "number": "fixture",
+        "url": "fixture",
+        "description": "fixture"
+      }
+    ],
+    "phone": {
+      "calls": [
+        {
+          "id": "fixture",
+          "type": "incoming",
+          "name": "fixture",
+          "number": "fixture",
+          "timestamp": "fixture",
+          "duration_seconds": 1,
+          "transcript": "fixture",
+          "avatar_url": "fixture",
+          "caller_title": "fixture"
+        }
+      ],
+      "contacts": [
+        "fixture"
+      ],
+      "dial": {
+        "digits": "fixture"
+      }
+    },
+    "email": {
+      "messages": [
+        {
+          "id": "fixture",
+          "subject": "fixture",
+          "from": "fixture",
+          "from_addr": "fixture",
+          "from_display_name": "fixture",
+          "to": "fixture",
+          "cc": "fixture",
+          "date_at": "fixture",
+          "unread": true,
+          "body": "fixture",
+          "snippet": "fixture",
+          "bcc": "fixture",
+          "reply_to": "fixture",
+          "return_path": "fixture",
+          "links": [
+            {
+              "href": "fixture",
+              "text": "fixture",
+              "title": "fixture"
+            }
+          ],
+          "attachment_name": "fixture",
+          "attachment_type": "fixture",
+          "attachment_behavior": "fixture",
+          "folder_id": "fixture"
+        }
+      ],
+      "detail": {
+        "id": "fixture",
+        "subject": "fixture",
+        "from": "fixture",
+        "from_addr": "fixture",
+        "from_display_name": "fixture",
+        "to": "fixture",
+        "cc": "fixture",
+        "date_at": "fixture",
+        "unread": true,
+        "body": "fixture",
+        "snippet": "fixture",
+        "bcc": "fixture",
+        "reply_to": "fixture",
+        "return_path": "fixture",
+        "links": [
+          {
+            "href": "fixture",
+            "text": "fixture",
+            "title": "fixture"
+          }
+        ],
+        "attachment_name": "fixture",
+        "attachment_type": "fixture",
+        "attachment_behavior": "fixture"
+      }
+    },
+    "messages": {
+      "threads": [
+        {
+          "id": "fixture",
+          "contact_name": "fixture",
+          "contact_number": "fixture",
+          "snippet": "fixture",
+          "last_at": "fixture",
+          "unread": true
+        }
+      ],
+      "thread_detail": {
+        "id": "fixture",
+        "sender_display_name": "fixture",
+        "sender_number": "fixture",
+        "last_at": "fixture",
+        "unread": true,
+        "messages": [
+          {
+            "id": "fixture",
+            "from": "them",
+            "sender_number": "fixture",
+            "text": "fixture",
+            "delay_seconds": 1,
+            "timestamp": "fixture",
+            "attachment": {
+              "label": "fixture",
+              "url": "fixture"
+            }
+          }
+        ]
+      }
+    },
+    "internet": {
+      "pages": [
+        {
+          "id": "fixture",
+          "url": "fixture",
+          "title": "fixture",
+          "layout": "fixture",
+          "content": "fixture",
+          "submit_target_page_id": "fixture",
+          "logo_url": "fixture",
+          "warning_banner": "fixture",
+          "show_media_placeholder": true,
+          "buttons": [
+            {
+              "label": "fixture",
+              "href": "fixture",
+              "target_page_id": "fixture"
+            }
+          ]
+        }
+      ],
+      "forms": [
+        {
+          "id": "fixture",
+          "page_id": "fixture",
+          "fields": [
+            {
+              "name": "fixture",
+              "type": "text",
+              "label": "fixture"
+            }
+          ]
+        }
+      ]
+    },
+    "home": {
+      "home": {
+        "widgets": [
+          {
+            "id": "fixture",
+            "type": "fixture",
+            "label": "fixture"
+          }
+        ]
+      },
+      "store": {
+        "featured_apps": [
+          {
+            "id": "fixture",
+            "name": "fixture"
+          }
+        ]
+      },
+      "settings": {
+        "sections": [
+          {
+            "id": "fixture",
+            "title": "fixture"
+          }
+        ]
+      }
+    }
+  },
+  "cases": [
+    {
+      "name": "wrong-type",
+      "path": [],
+      "operation": "set",
+      "value": [],
+      "accepted": false,
+      "phone_format": "legacy"
+    },
+    {
+      "name": "missing-required",
+      "path": [
+        "entry_point"
+      ],
+      "operation": "delete",
+      "value": null,
+      "accepted": false,
+      "phone_format": "legacy"
+    },
+    {
+      "name": "future-extension",
+      "path": [
+        "future_extension"
+      ],
+      "operation": "set",
+      "value": {
+        "enabled": true
+      },
+      "accepted": true,
+      "phone_format": "legacy"
+    },
+    {
+      "name": "wrong-type",
+      "path": [
+        "schema_version"
+      ],
+      "operation": "set",
+      "value": "invalid",
+      "accepted": false,
+      "phone_format": "legacy"
+    },
+    {
+      "name": "changed-constant",
+      "path": [
+        "schema_version"
+      ],
+      "operation": "set",
+      "value": 2,
+      "accepted": false,
+      "phone_format": "legacy"
+    },
+    {
+      "name": "boolean-constant",
+      "path": [
+        "schema_version"
+      ],
+      "operation": "set",
+      "value": true,
+      "accepted": false,
+      "phone_format": "legacy"
+    },
+    {
+      "name": "wrong-type",
+      "path": [
+        "entry_point"
+      ],
+      "operation": "set",
+      "value": [],
+      "accepted": false,
+      "phone_format": "legacy"
+    },
+    {
+      "name": "missing-required",
+      "path": [
+        "entry_point",
+        "app"
+      ],
+      "operation": "delete",
+      "value": null,
+      "accepted": false,
+      "phone_format": "legacy"
+    },
+    {
+      "name": "missing-required",
+      "path": [
+        "entry_point",
+        "screen"
+      ],
+      "operation": "delete",
+      "value": null,
+      "accepted": false,
+      "phone_format": "legacy"
+    },
+    {
+      "name": "future-extension",
+      "path": [
+        "entry_point",
+        "future_extension"
+      ],
+      "operation": "set",
+      "value": {
+        "enabled": true
+      },
+      "accepted": true,
+      "phone_format": "legacy"
+    },
+    {
+      "name": "wrong-type",
+      "path": [
+        "entry_point",
+        "app"
+      ],
+      "operation": "set",
+      "value": 7,
+      "accepted": false,
+      "phone_format": "legacy"
+    },
+    {
+      "name": "unknown-enum",
+      "path": [
+        "entry_point",
+        "app"
+      ],
+      "operation": "set",
+      "value": "unknown_simulator_value",
+      "accepted": false,
+      "phone_format": "legacy"
+    },
+    {
+      "name": "wrong-type",
+      "path": [
+        "entry_point",
+        "screen"
+      ],
+      "operation": "set",
+      "value": 7,
+      "accepted": false,
+      "phone_format": "legacy"
+    },
+    {
+      "name": "nullable",
+      "path": [
+        "entry_point",
+        "target"
+      ],
+      "operation": "set",
+      "value": null,
+      "accepted": false,
+      "phone_format": "legacy"
+    },
+    {
+      "name": "wrong-type",
+      "path": [
+        "entry_point",
+        "target"
+      ],
+      "operation": "set",
+      "value": [],
+      "accepted": false,
+      "phone_format": "legacy"
+    },
+    {
+      "name": "missing-required",
+      "path": [
+        "entry_point",
+        "target",
+        "kind"
+      ],
+      "operation": "delete",
+      "value": null,
+      "accepted": false,
+      "phone_format": "legacy"
+    },
+    {
+      "name": "missing-required",
+      "path": [
+        "entry_point",
+        "target",
+        "id"
+      ],
+      "operation": "delete",
+      "value": null,
+      "accepted": false,
+      "phone_format": "legacy"
+    },
+    {
+      "name": "future-extension",
+      "path": [
+        "entry_point",
+        "target",
+        "future_extension"
+      ],
+      "operation": "set",
+      "value": {
+        "enabled": true
+      },
+      "accepted": true,
+      "phone_format": "legacy"
+    },
+    {
+      "name": "wrong-type",
+      "path": [
+        "entry_point",
+        "target",
+        "kind"
+      ],
+      "operation": "set",
+      "value": 7,
+      "accepted": false,
+      "phone_format": "legacy"
+    },
+    {
+      "name": "unknown-enum",
+      "path": [
+        "entry_point",
+        "target",
+        "kind"
+      ],
+      "operation": "set",
+      "value": "unknown_simulator_value",
+      "accepted": false,
+      "phone_format": "legacy"
+    },
+    {
+      "name": "wrong-type",
+      "path": [
+        "entry_point",
+        "target",
+        "id"
+      ],
+      "operation": "set",
+      "value": 7,
+      "accepted": false,
+      "phone_format": "legacy"
+    },
+    {
+      "name": "wrong-type",
+      "path": [
+        "device"
+      ],
+      "operation": "set",
+      "value": [],
+      "accepted": false,
+      "phone_format": "legacy"
+    },
+    {
+      "name": "future-extension",
+      "path": [
+        "device",
+        "future_extension"
+      ],
+      "operation": "set",
+      "value": {
+        "enabled": true
+      },
+      "accepted": true,
+      "phone_format": "legacy"
+    },
+    {
+      "name": "wrong-type",
+      "path": [
+        "device",
+        "main_menu_items"
+      ],
+      "operation": "set",
+      "value": {},
+      "accepted": false,
+      "phone_format": "legacy"
+    },
+    {
+      "name": "wrong-type",
+      "path": [
+        "device",
+        "main_menu_items",
+        0
+      ],
+      "operation": "set",
+      "value": [],
+      "accepted": false,
+      "phone_format": "legacy"
+    },
+    {
+      "name": "missing-required",
+      "path": [
+        "device",
+        "main_menu_items",
+        0,
+        "id"
+      ],
+      "operation": "delete",
+      "value": null,
+      "accepted": false,
+      "phone_format": "legacy"
+    },
+    {
+      "name": "missing-required",
+      "path": [
+        "device",
+        "main_menu_items",
+        0,
+        "label"
+      ],
+      "operation": "delete",
+      "value": null,
+      "accepted": false,
+      "phone_format": "legacy"
+    },
+    {
+      "name": "future-extension",
+      "path": [
+        "device",
+        "main_menu_items",
+        0,
+        "future_extension"
+      ],
+      "operation": "set",
+      "value": {
+        "enabled": true
+      },
+      "accepted": true,
+      "phone_format": "legacy"
+    },
+    {
+      "name": "wrong-type",
+      "path": [
+        "device",
+        "main_menu_items",
+        0,
+        "id"
+      ],
+      "operation": "set",
+      "value": 7,
+      "accepted": false,
+      "phone_format": "legacy"
+    },
+    {
+      "name": "wrong-type",
+      "path": [
+        "device",
+        "main_menu_items",
+        0,
+        "label"
+      ],
+      "operation": "set",
+      "value": 7,
+      "accepted": false,
+      "phone_format": "legacy"
+    },
+    {
+      "name": "wrong-type",
+      "path": [
+        "device",
+        "main_menu_items",
+        0,
+        "app"
+      ],
+      "operation": "set",
+      "value": 7,
+      "accepted": false,
+      "phone_format": "legacy"
+    },
+    {
+      "name": "unknown-enum",
+      "path": [
+        "device",
+        "main_menu_items",
+        0,
+        "app"
+      ],
+      "operation": "set",
+      "value": "unknown_simulator_value",
+      "accepted": false,
+      "phone_format": "legacy"
+    },
+    {
+      "name": "duplicate-identities",
+      "path": [
+        "device",
+        "main_menu_items"
+      ],
+      "operation": "set",
+      "value": [
+        {
+          "id": "fixture",
+          "label": "fixture",
+          "app": "email"
+        },
+        {
+          "id": "fixture",
+          "label": "fixture",
+          "app": "email"
+        }
+      ],
+      "accepted": false,
+      "phone_format": "legacy"
+    },
+    {
+      "name": "empty-identity",
+      "path": [
+        "device",
+        "main_menu_items",
+        0,
+        "id"
+      ],
+      "operation": "set",
+      "value": "",
+      "accepted": false,
+      "phone_format": "legacy"
+    },
+    {
+      "name": "wrong-type",
+      "path": [
+        "device",
+        "secondary_defaults"
+      ],
+      "operation": "set",
+      "value": [],
+      "accepted": false,
+      "phone_format": "legacy"
+    },
+    {
+      "name": "future-extension",
+      "path": [
+        "device",
+        "secondary_defaults",
+        "future_extension"
+      ],
+      "operation": "set",
+      "value": {
+        "enabled": true
+      },
+      "accepted": true,
+      "phone_format": "legacy"
+    },
+    {
+      "name": "wrong-type",
+      "path": [
+        "device",
+        "secondary_defaults",
+        "email"
+      ],
+      "operation": "set",
+      "value": 7,
+      "accepted": false,
+      "phone_format": "legacy"
+    },
+    {
+      "name": "wrong-type",
+      "path": [
+        "device",
+        "secondary_defaults",
+        "messages"
+      ],
+      "operation": "set",
+      "value": 7,
+      "accepted": false,
+      "phone_format": "legacy"
+    },
+    {
+      "name": "wrong-type",
+      "path": [
+        "device",
+        "secondary_defaults",
+        "internet"
+      ],
+      "operation": "set",
+      "value": 7,
+      "accepted": false,
+      "phone_format": "legacy"
+    },
+    {
+      "name": "wrong-type",
+      "path": [
+        "device",
+        "secondary_defaults",
+        "phone"
+      ],
+      "operation": "set",
+      "value": 7,
+      "accepted": false,
+      "phone_format": "legacy"
+    },
+    {
+      "name": "wrong-type",
+      "path": [
+        "device",
+        "secondary_defaults",
+        "home"
+      ],
+      "operation": "set",
+      "value": 7,
+      "accepted": false,
+      "phone_format": "legacy"
+    },
+    {
+      "name": "wrong-type",
+      "path": [
+        "contacts"
+      ],
+      "operation": "set",
+      "value": {},
+      "accepted": false,
+      "phone_format": "legacy"
+    },
+    {
+      "name": "wrong-type",
+      "path": [
+        "contacts",
+        0
+      ],
+      "operation": "set",
+      "value": [],
+      "accepted": false,
+      "phone_format": "legacy"
+    },
+    {
+      "name": "missing-required",
+      "path": [
+        "contacts",
+        0,
+        "id"
+      ],
+      "operation": "delete",
+      "value": null,
+      "accepted": false,
+      "phone_format": "legacy"
+    },
+    {
+      "name": "missing-required",
+      "path": [
+        "contacts",
+        0,
+        "display_name"
+      ],
+      "operation": "delete",
+      "value": null,
+      "accepted": false,
+      "phone_format": "legacy"
+    },
+    {
+      "name": "future-extension",
+      "path": [
+        "contacts",
+        0,
+        "future_extension"
+      ],
+      "operation": "set",
+      "value": {
+        "enabled": true
+      },
+      "accepted": true,
+      "phone_format": "legacy"
+    },
+    {
+      "name": "wrong-type",
+      "path": [
+        "contacts",
+        0,
+        "id"
+      ],
+      "operation": "set",
+      "value": 7,
+      "accepted": false,
+      "phone_format": "legacy"
+    },
+    {
+      "name": "wrong-type",
+      "path": [
+        "contacts",
+        0,
+        "display_name"
+      ],
+      "operation": "set",
+      "value": 7,
+      "accepted": false,
+      "phone_format": "legacy"
+    },
+    {
+      "name": "wrong-type",
+      "path": [
+        "contacts",
+        0,
+        "number"
+      ],
+      "operation": "set",
+      "value": 7,
+      "accepted": false,
+      "phone_format": "legacy"
+    },
+    {
+      "name": "wrong-type",
+      "path": [
+        "contacts",
+        0,
+        "email"
+      ],
+      "operation": "set",
+      "value": 7,
+      "accepted": false,
+      "phone_format": "legacy"
+    },
+    {
+      "name": "wrong-type",
+      "path": [
+        "contacts",
+        0,
+        "phone_numbers"
+      ],
+      "operation": "set",
+      "value": {},
+      "accepted": false,
+      "phone_format": "legacy"
+    },
+    {
+      "name": "wrong-type",
+      "path": [
+        "contacts",
+        0,
+        "phone_numbers",
+        0
+      ],
+      "operation": "set",
+      "value": [],
+      "accepted": false,
+      "phone_format": "legacy"
+    },
+    {
+      "name": "missing-required",
+      "path": [
+        "contacts",
+        0,
+        "phone_numbers",
+        0,
+        "label"
+      ],
+      "operation": "delete",
+      "value": null,
+      "accepted": false,
+      "phone_format": "legacy"
+    },
+    {
+      "name": "missing-required",
+      "path": [
+        "contacts",
+        0,
+        "phone_numbers",
+        0,
+        "value"
+      ],
+      "operation": "delete",
+      "value": null,
+      "accepted": false,
+      "phone_format": "legacy"
+    },
+    {
+      "name": "future-extension",
+      "path": [
+        "contacts",
+        0,
+        "phone_numbers",
+        0,
+        "future_extension"
+      ],
+      "operation": "set",
+      "value": {
+        "enabled": true
+      },
+      "accepted": true,
+      "phone_format": "legacy"
+    },
+    {
+      "name": "wrong-type",
+      "path": [
+        "contacts",
+        0,
+        "phone_numbers",
+        0,
+        "label"
+      ],
+      "operation": "set",
+      "value": 7,
+      "accepted": false,
+      "phone_format": "legacy"
+    },
+    {
+      "name": "wrong-type",
+      "path": [
+        "contacts",
+        0,
+        "phone_numbers",
+        0,
+        "value"
+      ],
+      "operation": "set",
+      "value": 7,
+      "accepted": false,
+      "phone_format": "legacy"
+    },
+    {
+      "name": "wrong-type",
+      "path": [
+        "contacts",
+        0,
+        "phone_numbers",
+        0,
+        "number"
+      ],
+      "operation": "set",
+      "value": 7,
+      "accepted": false,
+      "phone_format": "legacy"
+    },
+    {
+      "name": "wrong-type",
+      "path": [
+        "contacts",
+        0,
+        "email_addresses"
+      ],
+      "operation": "set",
+      "value": {},
+      "accepted": false,
+      "phone_format": "legacy"
+    },
+    {
+      "name": "wrong-type",
+      "path": [
+        "contacts",
+        0,
+        "email_addresses",
+        0
+      ],
+      "operation": "set",
+      "value": [],
+      "accepted": false,
+      "phone_format": "legacy"
+    },
+    {
+      "name": "missing-required",
+      "path": [
+        "contacts",
+        0,
+        "email_addresses",
+        0,
+        "label"
+      ],
+      "operation": "delete",
+      "value": null,
+      "accepted": false,
+      "phone_format": "legacy"
+    },
+    {
+      "name": "missing-required",
+      "path": [
+        "contacts",
+        0,
+        "email_addresses",
+        0,
+        "value"
+      ],
+      "operation": "delete",
+      "value": null,
+      "accepted": false,
+      "phone_format": "legacy"
+    },
+    {
+      "name": "future-extension",
+      "path": [
+        "contacts",
+        0,
+        "email_addresses",
+        0,
+        "future_extension"
+      ],
+      "operation": "set",
+      "value": {
+        "enabled": true
+      },
+      "accepted": true,
+      "phone_format": "legacy"
+    },
+    {
+      "name": "wrong-type",
+      "path": [
+        "contacts",
+        0,
+        "email_addresses",
+        0,
+        "label"
+      ],
+      "operation": "set",
+      "value": 7,
+      "accepted": false,
+      "phone_format": "legacy"
+    },
+    {
+      "name": "wrong-type",
+      "path": [
+        "contacts",
+        0,
+        "email_addresses",
+        0,
+        "value"
+      ],
+      "operation": "set",
+      "value": 7,
+      "accepted": false,
+      "phone_format": "legacy"
+    },
+    {
+      "name": "wrong-type",
+      "path": [
+        "contacts",
+        0,
+        "email_addresses",
+        0,
+        "number"
+      ],
+      "operation": "set",
+      "value": 7,
+      "accepted": false,
+      "phone_format": "legacy"
+    },
+    {
+      "name": "duplicate-identities",
+      "path": [
+        "contacts"
+      ],
+      "operation": "set",
+      "value": [
+        {
+          "id": "fixture",
+          "display_name": "fixture",
+          "number": "fixture",
+          "email": "fixture",
+          "phone_numbers": [
+            {
+              "label": "fixture",
+              "value": "fixture",
+              "number": "fixture"
+            }
+          ],
+          "email_addresses": [
+            {
+              "label": "fixture",
+              "value": "fixture",
+              "number": "fixture"
+            }
+          ]
+        },
+        {
+          "id": "fixture",
+          "display_name": "fixture",
+          "number": "fixture",
+          "email": "fixture",
+          "phone_numbers": [
+            {
+              "label": "fixture",
+              "value": "fixture",
+              "number": "fixture"
+            }
+          ],
+          "email_addresses": [
+            {
+              "label": "fixture",
+              "value": "fixture",
+              "number": "fixture"
+            }
+          ]
+        }
+      ],
+      "accepted": false,
+      "phone_format": "legacy"
+    },
+    {
+      "name": "empty-identity",
+      "path": [
+        "contacts",
+        0,
+        "id"
+      ],
+      "operation": "set",
+      "value": "",
+      "accepted": false,
+      "phone_format": "legacy"
+    },
+    {
+      "name": "wrong-type",
+      "path": [
+        "directory"
+      ],
+      "operation": "set",
+      "value": {},
+      "accepted": false,
+      "phone_format": "legacy"
+    },
+    {
+      "name": "wrong-type",
+      "path": [
+        "directory",
+        0
+      ],
+      "operation": "set",
+      "value": [],
+      "accepted": false,
+      "phone_format": "legacy"
+    },
+    {
+      "name": "missing-required",
+      "path": [
+        "directory",
+        0,
+        "id"
+      ],
+      "operation": "delete",
+      "value": null,
+      "accepted": false,
+      "phone_format": "legacy"
+    },
+    {
+      "name": "missing-required",
+      "path": [
+        "directory",
+        0,
+        "label"
+      ],
+      "operation": "delete",
+      "value": null,
+      "accepted": false,
+      "phone_format": "legacy"
+    },
+    {
+      "name": "future-extension",
+      "path": [
+        "directory",
+        0,
+        "future_extension"
+      ],
+      "operation": "set",
+      "value": {
+        "enabled": true
+      },
+      "accepted": true,
+      "phone_format": "legacy"
+    },
+    {
+      "name": "wrong-type",
+      "path": [
+        "directory",
+        0,
+        "id"
+      ],
+      "operation": "set",
+      "value": 7,
+      "accepted": false,
+      "phone_format": "legacy"
+    },
+    {
+      "name": "wrong-type",
+      "path": [
+        "directory",
+        0,
+        "label"
+      ],
+      "operation": "set",
+      "value": 7,
+      "accepted": false,
+      "phone_format": "legacy"
+    },
+    {
+      "name": "nullable",
+      "path": [
+        "directory",
+        0,
+        "contact_id"
+      ],
+      "operation": "set",
+      "value": null,
+      "accepted": true,
+      "phone_format": "legacy"
+    },
+    {
+      "name": "wrong-type",
+      "path": [
+        "directory",
+        0,
+        "contact_id"
+      ],
+      "operation": "set",
+      "value": 7,
+      "accepted": false,
+      "phone_format": "legacy"
+    },
+    {
+      "name": "nullable",
+      "path": [
+        "directory",
+        0,
+        "number"
+      ],
+      "operation": "set",
+      "value": null,
+      "accepted": true,
+      "phone_format": "legacy"
+    },
+    {
+      "name": "wrong-type",
+      "path": [
+        "directory",
+        0,
+        "number"
+      ],
+      "operation": "set",
+      "value": 7,
+      "accepted": false,
+      "phone_format": "legacy"
+    },
+    {
+      "name": "nullable",
+      "path": [
+        "directory",
+        0,
+        "url"
+      ],
+      "operation": "set",
+      "value": null,
+      "accepted": true,
+      "phone_format": "legacy"
+    },
+    {
+      "name": "wrong-type",
+      "path": [
+        "directory",
+        0,
+        "url"
+      ],
+      "operation": "set",
+      "value": 7,
+      "accepted": false,
+      "phone_format": "legacy"
+    },
+    {
+      "name": "nullable",
+      "path": [
+        "directory",
+        0,
+        "description"
+      ],
+      "operation": "set",
+      "value": null,
+      "accepted": true,
+      "phone_format": "legacy"
+    },
+    {
+      "name": "wrong-type",
+      "path": [
+        "directory",
+        0,
+        "description"
+      ],
+      "operation": "set",
+      "value": 7,
+      "accepted": false,
+      "phone_format": "legacy"
+    },
+    {
+      "name": "duplicate-identities",
+      "path": [
+        "directory"
+      ],
+      "operation": "set",
+      "value": [
+        {
+          "id": "fixture",
+          "label": "fixture",
+          "contact_id": "fixture",
+          "number": "fixture",
+          "url": "fixture",
+          "description": "fixture"
+        },
+        {
+          "id": "fixture",
+          "label": "fixture",
+          "contact_id": "fixture",
+          "number": "fixture",
+          "url": "fixture",
+          "description": "fixture"
+        }
+      ],
+      "accepted": false,
+      "phone_format": "legacy"
+    },
+    {
+      "name": "empty-identity",
+      "path": [
+        "directory",
+        0,
+        "id"
+      ],
+      "operation": "set",
+      "value": "",
+      "accepted": false,
+      "phone_format": "legacy"
+    },
+    {
+      "name": "wrong-type",
+      "path": [
+        "phone"
+      ],
+      "operation": "set",
+      "value": [],
+      "accepted": false,
+      "phone_format": "legacy"
+    },
+    {
+      "name": "future-extension",
+      "path": [
+        "phone",
+        "future_extension"
+      ],
+      "operation": "set",
+      "value": {
+        "enabled": true
+      },
+      "accepted": true,
+      "phone_format": "legacy"
+    },
+    {
+      "name": "wrong-type",
+      "path": [
+        "phone",
+        "calls"
+      ],
+      "operation": "set",
+      "value": {},
+      "accepted": false,
+      "phone_format": "calls"
+    },
+    {
+      "name": "wrong-type",
+      "path": [
+        "phone",
+        "calls",
+        0
+      ],
+      "operation": "set",
+      "value": [],
+      "accepted": false,
+      "phone_format": "calls"
+    },
+    {
+      "name": "missing-required",
+      "path": [
+        "phone",
+        "calls",
+        0,
+        "id"
+      ],
+      "operation": "delete",
+      "value": null,
+      "accepted": false,
+      "phone_format": "calls"
+    },
+    {
+      "name": "missing-required",
+      "path": [
+        "phone",
+        "calls",
+        0,
+        "type"
+      ],
+      "operation": "delete",
+      "value": null,
+      "accepted": false,
+      "phone_format": "calls"
+    },
+    {
+      "name": "future-extension",
+      "path": [
+        "phone",
+        "calls",
+        0,
+        "future_extension"
+      ],
+      "operation": "set",
+      "value": {
+        "enabled": true
+      },
+      "accepted": true,
+      "phone_format": "calls"
+    },
+    {
+      "name": "wrong-type",
+      "path": [
+        "phone",
+        "calls",
+        0,
+        "id"
+      ],
+      "operation": "set",
+      "value": 7,
+      "accepted": false,
+      "phone_format": "calls"
+    },
+    {
+      "name": "wrong-type",
+      "path": [
+        "phone",
+        "calls",
+        0,
+        "type"
+      ],
+      "operation": "set",
+      "value": 7,
+      "accepted": false,
+      "phone_format": "calls"
+    },
+    {
+      "name": "unknown-enum",
+      "path": [
+        "phone",
+        "calls",
+        0,
+        "type"
+      ],
+      "operation": "set",
+      "value": "unknown_simulator_value",
+      "accepted": false,
+      "phone_format": "calls"
+    },
+    {
+      "name": "wrong-type",
+      "path": [
+        "phone",
+        "calls",
+        0,
+        "name"
+      ],
+      "operation": "set",
+      "value": 7,
+      "accepted": false,
+      "phone_format": "calls"
+    },
+    {
+      "name": "wrong-type",
+      "path": [
+        "phone",
+        "calls",
+        0,
+        "number"
+      ],
+      "operation": "set",
+      "value": 7,
+      "accepted": false,
+      "phone_format": "calls"
+    },
+    {
+      "name": "wrong-type",
+      "path": [
+        "phone",
+        "calls",
+        0,
+        "timestamp"
+      ],
+      "operation": "set",
+      "value": 7,
+      "accepted": false,
+      "phone_format": "calls"
+    },
+    {
+      "name": "wrong-type",
+      "path": [
+        "phone",
+        "calls",
+        0,
+        "duration_seconds"
+      ],
+      "operation": "set",
+      "value": "invalid",
+      "accepted": false,
+      "phone_format": "calls"
+    },
+    {
+      "name": "fractional-integer",
+      "path": [
+        "phone",
+        "calls",
+        0,
+        "duration_seconds"
+      ],
+      "operation": "set",
+      "value": 1.5,
+      "accepted": false,
+      "phone_format": "calls"
+    },
+    {
+      "name": "negative-duration",
+      "path": [
+        "phone",
+        "calls",
+        0,
+        "duration_seconds"
+      ],
+      "operation": "set",
+      "value": -1,
+      "accepted": false,
+      "phone_format": "calls"
+    },
+    {
+      "name": "unsafe-integer",
+      "path": [
+        "phone",
+        "calls",
+        0,
+        "duration_seconds"
+      ],
+      "operation": "set",
+      "value": 9007199254740992,
+      "accepted": false,
+      "phone_format": "calls"
+    },
+    {
+      "name": "wrong-type",
+      "path": [
+        "phone",
+        "calls",
+        0,
+        "transcript"
+      ],
+      "operation": "set",
+      "value": 7,
+      "accepted": false,
+      "phone_format": "calls"
+    },
+    {
+      "name": "wrong-type",
+      "path": [
+        "phone",
+        "calls",
+        0,
+        "avatar_url"
+      ],
+      "operation": "set",
+      "value": 7,
+      "accepted": false,
+      "phone_format": "calls"
+    },
+    {
+      "name": "wrong-type",
+      "path": [
+        "phone",
+        "calls",
+        0,
+        "caller_title"
+      ],
+      "operation": "set",
+      "value": 7,
+      "accepted": false,
+      "phone_format": "calls"
+    },
+    {
+      "name": "duplicate-identities",
+      "path": [
+        "phone",
+        "calls"
+      ],
+      "operation": "set",
+      "value": [
+        {
+          "id": "fixture",
+          "type": "incoming",
+          "name": "fixture",
+          "number": "fixture",
+          "timestamp": "fixture",
+          "duration_seconds": 1,
+          "transcript": "fixture",
+          "avatar_url": "fixture",
+          "caller_title": "fixture"
+        },
+        {
+          "id": "fixture",
+          "type": "incoming",
+          "name": "fixture",
+          "number": "fixture",
+          "timestamp": "fixture",
+          "duration_seconds": 1,
+          "transcript": "fixture",
+          "avatar_url": "fixture",
+          "caller_title": "fixture"
+        }
+      ],
+      "accepted": false,
+      "phone_format": "calls"
+    },
+    {
+      "name": "empty-identity",
+      "path": [
+        "phone",
+        "calls",
+        0,
+        "id"
+      ],
+      "operation": "set",
+      "value": "",
+      "accepted": false,
+      "phone_format": "calls"
+    },
+    {
+      "name": "wrong-type",
+      "path": [
+        "phone",
+        "history"
+      ],
+      "operation": "set",
+      "value": {},
+      "accepted": false,
+      "phone_format": "legacy"
+    },
+    {
+      "name": "wrong-type",
+      "path": [
+        "phone",
+        "history",
+        0
+      ],
+      "operation": "set",
+      "value": [],
+      "accepted": false,
+      "phone_format": "legacy"
+    },
+    {
+      "name": "missing-required",
+      "path": [
+        "phone",
+        "history",
+        0,
+        "id"
+      ],
+      "operation": "delete",
+      "value": null,
+      "accepted": false,
+      "phone_format": "legacy"
+    },
+    {
+      "name": "future-extension",
+      "path": [
+        "phone",
+        "history",
+        0,
+        "future_extension"
+      ],
+      "operation": "set",
+      "value": {
+        "enabled": true
+      },
+      "accepted": true,
+      "phone_format": "legacy"
+    },
+    {
+      "name": "wrong-type",
+      "path": [
+        "phone",
+        "history",
+        0,
+        "id"
+      ],
+      "operation": "set",
+      "value": 7,
+      "accepted": false,
+      "phone_format": "legacy"
+    },
+    {
+      "name": "wrong-type",
+      "path": [
+        "phone",
+        "history",
+        0,
+        "number"
+      ],
+      "operation": "set",
+      "value": 7,
+      "accepted": false,
+      "phone_format": "legacy"
+    },
+    {
+      "name": "wrong-type",
+      "path": [
+        "phone",
+        "history",
+        0,
+        "name"
+      ],
+      "operation": "set",
+      "value": 7,
+      "accepted": false,
+      "phone_format": "legacy"
+    },
+    {
+      "name": "wrong-type",
+      "path": [
+        "phone",
+        "history",
+        0,
+        "direction"
+      ],
+      "operation": "set",
+      "value": 7,
+      "accepted": false,
+      "phone_format": "legacy"
+    },
+    {
+      "name": "unknown-enum",
+      "path": [
+        "phone",
+        "history",
+        0,
+        "direction"
+      ],
+      "operation": "set",
+      "value": "unknown_simulator_value",
+      "accepted": false,
+      "phone_format": "legacy"
+    },
+    {
+      "name": "wrong-type",
+      "path": [
+        "phone",
+        "history",
+        0,
+        "timestamp"
+      ],
+      "operation": "set",
+      "value": 7,
+      "accepted": false,
+      "phone_format": "legacy"
+    },
+    {
+      "name": "wrong-type",
+      "path": [
+        "phone",
+        "history",
+        0,
+        "duration_seconds"
+      ],
+      "operation": "set",
+      "value": "invalid",
+      "accepted": false,
+      "phone_format": "legacy"
+    },
+    {
+      "name": "fractional-integer",
+      "path": [
+        "phone",
+        "history",
+        0,
+        "duration_seconds"
+      ],
+      "operation": "set",
+      "value": 1.5,
+      "accepted": false,
+      "phone_format": "legacy"
+    },
+    {
+      "name": "negative-duration",
+      "path": [
+        "phone",
+        "history",
+        0,
+        "duration_seconds"
+      ],
+      "operation": "set",
+      "value": -1,
+      "accepted": false,
+      "phone_format": "legacy"
+    },
+    {
+      "name": "unsafe-integer",
+      "path": [
+        "phone",
+        "history",
+        0,
+        "duration_seconds"
+      ],
+      "operation": "set",
+      "value": 9007199254740992,
+      "accepted": false,
+      "phone_format": "legacy"
+    },
+    {
+      "name": "duplicate-identities",
+      "path": [
+        "phone",
+        "history"
+      ],
+      "operation": "set",
+      "value": [
+        {
+          "id": "fixture",
+          "number": "fixture",
+          "name": "fixture",
+          "direction": "in",
+          "timestamp": "fixture",
+          "duration_seconds": 1
+        },
+        {
+          "id": "fixture",
+          "number": "fixture",
+          "name": "fixture",
+          "direction": "in",
+          "timestamp": "fixture",
+          "duration_seconds": 1
+        }
+      ],
+      "accepted": false,
+      "phone_format": "legacy"
+    },
+    {
+      "name": "empty-identity",
+      "path": [
+        "phone",
+        "history",
+        0,
+        "id"
+      ],
+      "operation": "set",
+      "value": "",
+      "accepted": false,
+      "phone_format": "legacy"
+    },
+    {
+      "name": "wrong-type",
+      "path": [
+        "phone",
+        "contacts"
+      ],
+      "operation": "set",
+      "value": {},
+      "accepted": false,
+      "phone_format": "legacy"
+    },
+    {
+      "name": "wrong-type",
+      "path": [
+        "phone",
+        "contacts",
+        0
+      ],
+      "operation": "set",
+      "value": 7,
+      "accepted": false,
+      "phone_format": "legacy"
+    },
+    {
+      "name": "wrong-type",
+      "path": [
+        "phone",
+        "dial"
+      ],
+      "operation": "set",
+      "value": [],
+      "accepted": false,
+      "phone_format": "legacy"
+    },
+    {
+      "name": "future-extension",
+      "path": [
+        "phone",
+        "dial",
+        "future_extension"
+      ],
+      "operation": "set",
+      "value": {
+        "enabled": true
+      },
+      "accepted": true,
+      "phone_format": "legacy"
+    },
+    {
+      "name": "wrong-type",
+      "path": [
+        "phone",
+        "dial",
+        "digits"
+      ],
+      "operation": "set",
+      "value": 7,
+      "accepted": false,
+      "phone_format": "legacy"
+    },
+    {
+      "name": "nullable",
+      "path": [
+        "phone",
+        "incoming_call"
+      ],
+      "operation": "set",
+      "value": null,
+      "accepted": true,
+      "phone_format": "legacy"
+    },
+    {
+      "name": "wrong-type",
+      "path": [
+        "phone",
+        "incoming_call"
+      ],
+      "operation": "set",
+      "value": [],
+      "accepted": false,
+      "phone_format": "legacy"
+    },
+    {
+      "name": "future-extension",
+      "path": [
+        "phone",
+        "incoming_call",
+        "future_extension"
+      ],
+      "operation": "set",
+      "value": {
+        "enabled": true
+      },
+      "accepted": true,
+      "phone_format": "legacy"
+    },
+    {
+      "name": "wrong-type",
+      "path": [
+        "phone",
+        "incoming_call",
+        "phone_number"
+      ],
+      "operation": "set",
+      "value": 7,
+      "accepted": false,
+      "phone_format": "legacy"
+    },
+    {
+      "name": "wrong-type",
+      "path": [
+        "phone",
+        "incoming_call",
+        "caller_name"
+      ],
+      "operation": "set",
+      "value": 7,
+      "accepted": false,
+      "phone_format": "legacy"
+    },
+    {
+      "name": "wrong-type",
+      "path": [
+        "phone",
+        "incoming_call",
+        "caller_title"
+      ],
+      "operation": "set",
+      "value": 7,
+      "accepted": false,
+      "phone_format": "legacy"
+    },
+    {
+      "name": "wrong-type",
+      "path": [
+        "phone",
+        "incoming_call",
+        "transcript"
+      ],
+      "operation": "set",
+      "value": 7,
+      "accepted": false,
+      "phone_format": "legacy"
+    },
+    {
+      "name": "wrong-type",
+      "path": [
+        "phone",
+        "incoming_call",
+        "avatar_url"
+      ],
+      "operation": "set",
+      "value": 7,
+      "accepted": false,
+      "phone_format": "legacy"
+    },
+    {
+      "name": "wrong-type",
+      "path": [
+        "phone",
+        "voicemail"
+      ],
+      "operation": "set",
+      "value": [],
+      "accepted": false,
+      "phone_format": "legacy"
+    },
+    {
+      "name": "future-extension",
+      "path": [
+        "phone",
+        "voicemail",
+        "future_extension"
+      ],
+      "operation": "set",
+      "value": {
+        "enabled": true
+      },
+      "accepted": true,
+      "phone_format": "legacy"
+    },
+    {
+      "name": "wrong-type",
+      "path": [
+        "phone",
+        "voicemail",
+        "phone_number"
+      ],
+      "operation": "set",
+      "value": 7,
+      "accepted": false,
+      "phone_format": "legacy"
+    },
+    {
+      "name": "wrong-type",
+      "path": [
+        "phone",
+        "voicemail",
+        "transcript"
+      ],
+      "operation": "set",
+      "value": 7,
+      "accepted": false,
+      "phone_format": "legacy"
+    },
+    {
+      "name": "wrong-type",
+      "path": [
+        "phone",
+        "voicemail",
+        "caller_name"
+      ],
+      "operation": "set",
+      "value": 7,
+      "accepted": false,
+      "phone_format": "legacy"
+    },
+    {
+      "name": "wrong-type",
+      "path": [
+        "phone",
+        "voicemail",
+        "timestamp"
+      ],
+      "operation": "set",
+      "value": 7,
+      "accepted": false,
+      "phone_format": "legacy"
+    },
+    {
+      "name": "wrong-type",
+      "path": [
+        "email"
+      ],
+      "operation": "set",
+      "value": [],
+      "accepted": false,
+      "phone_format": "legacy"
+    },
+    {
+      "name": "future-extension",
+      "path": [
+        "email",
+        "future_extension"
+      ],
+      "operation": "set",
+      "value": {
+        "enabled": true
+      },
+      "accepted": true,
+      "phone_format": "legacy"
+    },
+    {
+      "name": "wrong-type",
+      "path": [
+        "email",
+        "messages"
+      ],
+      "operation": "set",
+      "value": {},
+      "accepted": false,
+      "phone_format": "legacy"
+    },
+    {
+      "name": "wrong-type",
+      "path": [
+        "email",
+        "messages",
+        0
+      ],
+      "operation": "set",
+      "value": [],
+      "accepted": false,
+      "phone_format": "legacy"
+    },
+    {
+      "name": "missing-required",
+      "path": [
+        "email",
+        "messages",
+        0,
+        "id"
+      ],
+      "operation": "delete",
+      "value": null,
+      "accepted": false,
+      "phone_format": "legacy"
+    },
+    {
+      "name": "missing-required",
+      "path": [
+        "email",
+        "messages",
+        0,
+        "folder_id"
+      ],
+      "operation": "delete",
+      "value": null,
+      "accepted": false,
+      "phone_format": "legacy"
+    },
+    {
+      "name": "missing-required",
+      "path": [
+        "email",
+        "messages",
+        0,
+        "subject"
+      ],
+      "operation": "delete",
+      "value": null,
+      "accepted": false,
+      "phone_format": "legacy"
+    },
+    {
+      "name": "missing-required",
+      "path": [
+        "email",
+        "messages",
+        0,
+        "from"
+      ],
+      "operation": "delete",
+      "value": null,
+      "accepted": false,
+      "phone_format": "legacy"
+    },
+    {
+      "name": "future-extension",
+      "path": [
+        "email",
+        "messages",
+        0,
+        "future_extension"
+      ],
+      "operation": "set",
+      "value": {
+        "enabled": true
+      },
+      "accepted": true,
+      "phone_format": "legacy"
+    },
+    {
+      "name": "wrong-type",
+      "path": [
+        "email",
+        "messages",
+        0,
+        "id"
+      ],
+      "operation": "set",
+      "value": 7,
+      "accepted": false,
+      "phone_format": "legacy"
+    },
+    {
+      "name": "wrong-type",
+      "path": [
+        "email",
+        "messages",
+        0,
+        "subject"
+      ],
+      "operation": "set",
+      "value": 7,
+      "accepted": false,
+      "phone_format": "legacy"
+    },
+    {
+      "name": "wrong-type",
+      "path": [
+        "email",
+        "messages",
+        0,
+        "from"
+      ],
+      "operation": "set",
+      "value": 7,
+      "accepted": false,
+      "phone_format": "legacy"
+    },
+    {
+      "name": "wrong-type",
+      "path": [
+        "email",
+        "messages",
+        0,
+        "from_addr"
+      ],
+      "operation": "set",
+      "value": 7,
+      "accepted": false,
+      "phone_format": "legacy"
+    },
+    {
+      "name": "wrong-type",
+      "path": [
+        "email",
+        "messages",
+        0,
+        "from_display_name"
+      ],
+      "operation": "set",
+      "value": 7,
+      "accepted": false,
+      "phone_format": "legacy"
+    },
+    {
+      "name": "wrong-type",
+      "path": [
+        "email",
+        "messages",
+        0,
+        "to"
+      ],
+      "operation": "set",
+      "value": 7,
+      "accepted": false,
+      "phone_format": "legacy"
+    },
+    {
+      "name": "wrong-type",
+      "path": [
+        "email",
+        "messages",
+        0,
+        "cc"
+      ],
+      "operation": "set",
+      "value": 7,
+      "accepted": false,
+      "phone_format": "legacy"
+    },
+    {
+      "name": "wrong-type",
+      "path": [
+        "email",
+        "messages",
+        0,
+        "date_at"
+      ],
+      "operation": "set",
+      "value": 7,
+      "accepted": false,
+      "phone_format": "legacy"
+    },
+    {
+      "name": "wrong-type",
+      "path": [
+        "email",
+        "messages",
+        0,
+        "unread"
+      ],
+      "operation": "set",
+      "value": "invalid",
+      "accepted": false,
+      "phone_format": "legacy"
+    },
+    {
+      "name": "wrong-type",
+      "path": [
+        "email",
+        "messages",
+        0,
+        "body"
+      ],
+      "operation": "set",
+      "value": 7,
+      "accepted": false,
+      "phone_format": "legacy"
+    },
+    {
+      "name": "wrong-type",
+      "path": [
+        "email",
+        "messages",
+        0,
+        "snippet"
+      ],
+      "operation": "set",
+      "value": 7,
+      "accepted": false,
+      "phone_format": "legacy"
+    },
+    {
+      "name": "wrong-type",
+      "path": [
+        "email",
+        "messages",
+        0,
+        "bcc"
+      ],
+      "operation": "set",
+      "value": 7,
+      "accepted": false,
+      "phone_format": "legacy"
+    },
+    {
+      "name": "wrong-type",
+      "path": [
+        "email",
+        "messages",
+        0,
+        "reply_to"
+      ],
+      "operation": "set",
+      "value": 7,
+      "accepted": false,
+      "phone_format": "legacy"
+    },
+    {
+      "name": "wrong-type",
+      "path": [
+        "email",
+        "messages",
+        0,
+        "return_path"
+      ],
+      "operation": "set",
+      "value": 7,
+      "accepted": false,
+      "phone_format": "legacy"
+    },
+    {
+      "name": "wrong-type",
+      "path": [
+        "email",
+        "messages",
+        0,
+        "links"
+      ],
+      "operation": "set",
+      "value": {},
+      "accepted": false,
+      "phone_format": "legacy"
+    },
+    {
+      "name": "wrong-type",
+      "path": [
+        "email",
+        "messages",
+        0,
+        "links",
+        0
+      ],
+      "operation": "set",
+      "value": [],
+      "accepted": false,
+      "phone_format": "legacy"
+    },
+    {
+      "name": "missing-required",
+      "path": [
+        "email",
+        "messages",
+        0,
+        "links",
+        0,
+        "href"
+      ],
+      "operation": "delete",
+      "value": null,
+      "accepted": false,
+      "phone_format": "legacy"
+    },
+    {
+      "name": "missing-required",
+      "path": [
+        "email",
+        "messages",
+        0,
+        "links",
+        0,
+        "text"
+      ],
+      "operation": "delete",
+      "value": null,
+      "accepted": false,
+      "phone_format": "legacy"
+    },
+    {
+      "name": "future-extension",
+      "path": [
+        "email",
+        "messages",
+        0,
+        "links",
+        0,
+        "future_extension"
+      ],
+      "operation": "set",
+      "value": {
+        "enabled": true
+      },
+      "accepted": true,
+      "phone_format": "legacy"
+    },
+    {
+      "name": "wrong-type",
+      "path": [
+        "email",
+        "messages",
+        0,
+        "links",
+        0,
+        "href"
+      ],
+      "operation": "set",
+      "value": 7,
+      "accepted": false,
+      "phone_format": "legacy"
+    },
+    {
+      "name": "wrong-type",
+      "path": [
+        "email",
+        "messages",
+        0,
+        "links",
+        0,
+        "text"
+      ],
+      "operation": "set",
+      "value": 7,
+      "accepted": false,
+      "phone_format": "legacy"
+    },
+    {
+      "name": "wrong-type",
+      "path": [
+        "email",
+        "messages",
+        0,
+        "links",
+        0,
+        "title"
+      ],
+      "operation": "set",
+      "value": 7,
+      "accepted": false,
+      "phone_format": "legacy"
+    },
+    {
+      "name": "wrong-type",
+      "path": [
+        "email",
+        "messages",
+        0,
+        "attachment_name"
+      ],
+      "operation": "set",
+      "value": 7,
+      "accepted": false,
+      "phone_format": "legacy"
+    },
+    {
+      "name": "wrong-type",
+      "path": [
+        "email",
+        "messages",
+        0,
+        "attachment_type"
+      ],
+      "operation": "set",
+      "value": 7,
+      "accepted": false,
+      "phone_format": "legacy"
+    },
+    {
+      "name": "wrong-type",
+      "path": [
+        "email",
+        "messages",
+        0,
+        "attachment_behavior"
+      ],
+      "operation": "set",
+      "value": 7,
+      "accepted": false,
+      "phone_format": "legacy"
+    },
+    {
+      "name": "wrong-type",
+      "path": [
+        "email",
+        "messages",
+        0,
+        "folder_id"
+      ],
+      "operation": "set",
+      "value": 7,
+      "accepted": false,
+      "phone_format": "legacy"
+    },
+    {
+      "name": "duplicate-identities",
+      "path": [
+        "email",
+        "messages"
+      ],
+      "operation": "set",
+      "value": [
+        {
+          "id": "fixture",
+          "subject": "fixture",
+          "from": "fixture",
+          "from_addr": "fixture",
+          "from_display_name": "fixture",
+          "to": "fixture",
+          "cc": "fixture",
+          "date_at": "fixture",
+          "unread": true,
+          "body": "fixture",
+          "snippet": "fixture",
+          "bcc": "fixture",
+          "reply_to": "fixture",
+          "return_path": "fixture",
+          "links": [
+            {
+              "href": "fixture",
+              "text": "fixture",
+              "title": "fixture"
+            }
+          ],
+          "attachment_name": "fixture",
+          "attachment_type": "fixture",
+          "attachment_behavior": "fixture",
+          "folder_id": "fixture"
+        },
+        {
+          "id": "fixture",
+          "subject": "fixture",
+          "from": "fixture",
+          "from_addr": "fixture",
+          "from_display_name": "fixture",
+          "to": "fixture",
+          "cc": "fixture",
+          "date_at": "fixture",
+          "unread": true,
+          "body": "fixture",
+          "snippet": "fixture",
+          "bcc": "fixture",
+          "reply_to": "fixture",
+          "return_path": "fixture",
+          "links": [
+            {
+              "href": "fixture",
+              "text": "fixture",
+              "title": "fixture"
+            }
+          ],
+          "attachment_name": "fixture",
+          "attachment_type": "fixture",
+          "attachment_behavior": "fixture",
+          "folder_id": "fixture"
+        }
+      ],
+      "accepted": false,
+      "phone_format": "legacy"
+    },
+    {
+      "name": "empty-identity",
+      "path": [
+        "email",
+        "messages",
+        0,
+        "id"
+      ],
+      "operation": "set",
+      "value": "",
+      "accepted": false,
+      "phone_format": "legacy"
+    },
+    {
+      "name": "nullable",
+      "path": [
+        "email",
+        "detail"
+      ],
+      "operation": "set",
+      "value": null,
+      "accepted": true,
+      "phone_format": "legacy"
+    },
+    {
+      "name": "wrong-type",
+      "path": [
+        "email",
+        "detail"
+      ],
+      "operation": "set",
+      "value": [],
+      "accepted": false,
+      "phone_format": "legacy"
+    },
+    {
+      "name": "missing-required",
+      "path": [
+        "email",
+        "detail",
+        "id"
+      ],
+      "operation": "delete",
+      "value": null,
+      "accepted": false,
+      "phone_format": "legacy"
+    },
+    {
+      "name": "missing-required",
+      "path": [
+        "email",
+        "detail",
+        "subject"
+      ],
+      "operation": "delete",
+      "value": null,
+      "accepted": false,
+      "phone_format": "legacy"
+    },
+    {
+      "name": "missing-required",
+      "path": [
+        "email",
+        "detail",
+        "from"
+      ],
+      "operation": "delete",
+      "value": null,
+      "accepted": false,
+      "phone_format": "legacy"
+    },
+    {
+      "name": "missing-required",
+      "path": [
+        "email",
+        "detail",
+        "body"
+      ],
+      "operation": "delete",
+      "value": null,
+      "accepted": false,
+      "phone_format": "legacy"
+    },
+    {
+      "name": "future-extension",
+      "path": [
+        "email",
+        "detail",
+        "future_extension"
+      ],
+      "operation": "set",
+      "value": {
+        "enabled": true
+      },
+      "accepted": true,
+      "phone_format": "legacy"
+    },
+    {
+      "name": "wrong-type",
+      "path": [
+        "email",
+        "detail",
+        "id"
+      ],
+      "operation": "set",
+      "value": 7,
+      "accepted": false,
+      "phone_format": "legacy"
+    },
+    {
+      "name": "wrong-type",
+      "path": [
+        "email",
+        "detail",
+        "subject"
+      ],
+      "operation": "set",
+      "value": 7,
+      "accepted": false,
+      "phone_format": "legacy"
+    },
+    {
+      "name": "wrong-type",
+      "path": [
+        "email",
+        "detail",
+        "from"
+      ],
+      "operation": "set",
+      "value": 7,
+      "accepted": false,
+      "phone_format": "legacy"
+    },
+    {
+      "name": "wrong-type",
+      "path": [
+        "email",
+        "detail",
+        "from_addr"
+      ],
+      "operation": "set",
+      "value": 7,
+      "accepted": false,
+      "phone_format": "legacy"
+    },
+    {
+      "name": "wrong-type",
+      "path": [
+        "email",
+        "detail",
+        "from_display_name"
+      ],
+      "operation": "set",
+      "value": 7,
+      "accepted": false,
+      "phone_format": "legacy"
+    },
+    {
+      "name": "wrong-type",
+      "path": [
+        "email",
+        "detail",
+        "to"
+      ],
+      "operation": "set",
+      "value": 7,
+      "accepted": false,
+      "phone_format": "legacy"
+    },
+    {
+      "name": "wrong-type",
+      "path": [
+        "email",
+        "detail",
+        "cc"
+      ],
+      "operation": "set",
+      "value": 7,
+      "accepted": false,
+      "phone_format": "legacy"
+    },
+    {
+      "name": "wrong-type",
+      "path": [
+        "email",
+        "detail",
+        "date_at"
+      ],
+      "operation": "set",
+      "value": 7,
+      "accepted": false,
+      "phone_format": "legacy"
+    },
+    {
+      "name": "wrong-type",
+      "path": [
+        "email",
+        "detail",
+        "unread"
+      ],
+      "operation": "set",
+      "value": "invalid",
+      "accepted": false,
+      "phone_format": "legacy"
+    },
+    {
+      "name": "wrong-type",
+      "path": [
+        "email",
+        "detail",
+        "body"
+      ],
+      "operation": "set",
+      "value": 7,
+      "accepted": false,
+      "phone_format": "legacy"
+    },
+    {
+      "name": "wrong-type",
+      "path": [
+        "email",
+        "detail",
+        "snippet"
+      ],
+      "operation": "set",
+      "value": 7,
+      "accepted": false,
+      "phone_format": "legacy"
+    },
+    {
+      "name": "wrong-type",
+      "path": [
+        "email",
+        "detail",
+        "bcc"
+      ],
+      "operation": "set",
+      "value": 7,
+      "accepted": false,
+      "phone_format": "legacy"
+    },
+    {
+      "name": "wrong-type",
+      "path": [
+        "email",
+        "detail",
+        "reply_to"
+      ],
+      "operation": "set",
+      "value": 7,
+      "accepted": false,
+      "phone_format": "legacy"
+    },
+    {
+      "name": "wrong-type",
+      "path": [
+        "email",
+        "detail",
+        "return_path"
+      ],
+      "operation": "set",
+      "value": 7,
+      "accepted": false,
+      "phone_format": "legacy"
+    },
+    {
+      "name": "wrong-type",
+      "path": [
+        "email",
+        "detail",
+        "links"
+      ],
+      "operation": "set",
+      "value": {},
+      "accepted": false,
+      "phone_format": "legacy"
+    },
+    {
+      "name": "wrong-type",
+      "path": [
+        "email",
+        "detail",
+        "links",
+        0
+      ],
+      "operation": "set",
+      "value": [],
+      "accepted": false,
+      "phone_format": "legacy"
+    },
+    {
+      "name": "missing-required",
+      "path": [
+        "email",
+        "detail",
+        "links",
+        0,
+        "href"
+      ],
+      "operation": "delete",
+      "value": null,
+      "accepted": false,
+      "phone_format": "legacy"
+    },
+    {
+      "name": "missing-required",
+      "path": [
+        "email",
+        "detail",
+        "links",
+        0,
+        "text"
+      ],
+      "operation": "delete",
+      "value": null,
+      "accepted": false,
+      "phone_format": "legacy"
+    },
+    {
+      "name": "future-extension",
+      "path": [
+        "email",
+        "detail",
+        "links",
+        0,
+        "future_extension"
+      ],
+      "operation": "set",
+      "value": {
+        "enabled": true
+      },
+      "accepted": true,
+      "phone_format": "legacy"
+    },
+    {
+      "name": "wrong-type",
+      "path": [
+        "email",
+        "detail",
+        "links",
+        0,
+        "href"
+      ],
+      "operation": "set",
+      "value": 7,
+      "accepted": false,
+      "phone_format": "legacy"
+    },
+    {
+      "name": "wrong-type",
+      "path": [
+        "email",
+        "detail",
+        "links",
+        0,
+        "text"
+      ],
+      "operation": "set",
+      "value": 7,
+      "accepted": false,
+      "phone_format": "legacy"
+    },
+    {
+      "name": "wrong-type",
+      "path": [
+        "email",
+        "detail",
+        "links",
+        0,
+        "title"
+      ],
+      "operation": "set",
+      "value": 7,
+      "accepted": false,
+      "phone_format": "legacy"
+    },
+    {
+      "name": "wrong-type",
+      "path": [
+        "email",
+        "detail",
+        "attachment_name"
+      ],
+      "operation": "set",
+      "value": 7,
+      "accepted": false,
+      "phone_format": "legacy"
+    },
+    {
+      "name": "wrong-type",
+      "path": [
+        "email",
+        "detail",
+        "attachment_type"
+      ],
+      "operation": "set",
+      "value": 7,
+      "accepted": false,
+      "phone_format": "legacy"
+    },
+    {
+      "name": "wrong-type",
+      "path": [
+        "email",
+        "detail",
+        "attachment_behavior"
+      ],
+      "operation": "set",
+      "value": 7,
+      "accepted": false,
+      "phone_format": "legacy"
+    },
+    {
+      "name": "wrong-type",
+      "path": [
+        "messages"
+      ],
+      "operation": "set",
+      "value": [],
+      "accepted": false,
+      "phone_format": "legacy"
+    },
+    {
+      "name": "future-extension",
+      "path": [
+        "messages",
+        "future_extension"
+      ],
+      "operation": "set",
+      "value": {
+        "enabled": true
+      },
+      "accepted": true,
+      "phone_format": "legacy"
+    },
+    {
+      "name": "wrong-type",
+      "path": [
+        "messages",
+        "threads"
+      ],
+      "operation": "set",
+      "value": {},
+      "accepted": false,
+      "phone_format": "legacy"
+    },
+    {
+      "name": "wrong-type",
+      "path": [
+        "messages",
+        "threads",
+        0
+      ],
+      "operation": "set",
+      "value": [],
+      "accepted": false,
+      "phone_format": "legacy"
+    },
+    {
+      "name": "missing-required",
+      "path": [
+        "messages",
+        "threads",
+        0,
+        "id"
+      ],
+      "operation": "delete",
+      "value": null,
+      "accepted": false,
+      "phone_format": "legacy"
+    },
+    {
+      "name": "future-extension",
+      "path": [
+        "messages",
+        "threads",
+        0,
+        "future_extension"
+      ],
+      "operation": "set",
+      "value": {
+        "enabled": true
+      },
+      "accepted": true,
+      "phone_format": "legacy"
+    },
+    {
+      "name": "wrong-type",
+      "path": [
+        "messages",
+        "threads",
+        0,
+        "id"
+      ],
+      "operation": "set",
+      "value": 7,
+      "accepted": false,
+      "phone_format": "legacy"
+    },
+    {
+      "name": "wrong-type",
+      "path": [
+        "messages",
+        "threads",
+        0,
+        "contact_name"
+      ],
+      "operation": "set",
+      "value": 7,
+      "accepted": false,
+      "phone_format": "legacy"
+    },
+    {
+      "name": "wrong-type",
+      "path": [
+        "messages",
+        "threads",
+        0,
+        "contact_number"
+      ],
+      "operation": "set",
+      "value": 7,
+      "accepted": false,
+      "phone_format": "legacy"
+    },
+    {
+      "name": "wrong-type",
+      "path": [
+        "messages",
+        "threads",
+        0,
+        "snippet"
+      ],
+      "operation": "set",
+      "value": 7,
+      "accepted": false,
+      "phone_format": "legacy"
+    },
+    {
+      "name": "wrong-type",
+      "path": [
+        "messages",
+        "threads",
+        0,
+        "last_at"
+      ],
+      "operation": "set",
+      "value": 7,
+      "accepted": false,
+      "phone_format": "legacy"
+    },
+    {
+      "name": "wrong-type",
+      "path": [
+        "messages",
+        "threads",
+        0,
+        "unread"
+      ],
+      "operation": "set",
+      "value": "invalid",
+      "accepted": false,
+      "phone_format": "legacy"
+    },
+    {
+      "name": "duplicate-identities",
+      "path": [
+        "messages",
+        "threads"
+      ],
+      "operation": "set",
+      "value": [
+        {
+          "id": "fixture",
+          "contact_name": "fixture",
+          "contact_number": "fixture",
+          "snippet": "fixture",
+          "last_at": "fixture",
+          "unread": true
+        },
+        {
+          "id": "fixture",
+          "contact_name": "fixture",
+          "contact_number": "fixture",
+          "snippet": "fixture",
+          "last_at": "fixture",
+          "unread": true
+        }
+      ],
+      "accepted": false,
+      "phone_format": "legacy"
+    },
+    {
+      "name": "empty-identity",
+      "path": [
+        "messages",
+        "threads",
+        0,
+        "id"
+      ],
+      "operation": "set",
+      "value": "",
+      "accepted": false,
+      "phone_format": "legacy"
+    },
+    {
+      "name": "nullable",
+      "path": [
+        "messages",
+        "thread_detail"
+      ],
+      "operation": "set",
+      "value": null,
+      "accepted": true,
+      "phone_format": "legacy"
+    },
+    {
+      "name": "wrong-type",
+      "path": [
+        "messages",
+        "thread_detail"
+      ],
+      "operation": "set",
+      "value": [],
+      "accepted": false,
+      "phone_format": "legacy"
+    },
+    {
+      "name": "missing-required",
+      "path": [
+        "messages",
+        "thread_detail",
+        "messages"
+      ],
+      "operation": "delete",
+      "value": null,
+      "accepted": false,
+      "phone_format": "legacy"
+    },
+    {
+      "name": "future-extension",
+      "path": [
+        "messages",
+        "thread_detail",
+        "future_extension"
+      ],
+      "operation": "set",
+      "value": {
+        "enabled": true
+      },
+      "accepted": true,
+      "phone_format": "legacy"
+    },
+    {
+      "name": "wrong-type",
+      "path": [
+        "messages",
+        "thread_detail",
+        "id"
+      ],
+      "operation": "set",
+      "value": 7,
+      "accepted": false,
+      "phone_format": "legacy"
+    },
+    {
+      "name": "wrong-type",
+      "path": [
+        "messages",
+        "thread_detail",
+        "sender_display_name"
+      ],
+      "operation": "set",
+      "value": 7,
+      "accepted": false,
+      "phone_format": "legacy"
+    },
+    {
+      "name": "wrong-type",
+      "path": [
+        "messages",
+        "thread_detail",
+        "sender_number"
+      ],
+      "operation": "set",
+      "value": 7,
+      "accepted": false,
+      "phone_format": "legacy"
+    },
+    {
+      "name": "wrong-type",
+      "path": [
+        "messages",
+        "thread_detail",
+        "last_at"
+      ],
+      "operation": "set",
+      "value": 7,
+      "accepted": false,
+      "phone_format": "legacy"
+    },
+    {
+      "name": "wrong-type",
+      "path": [
+        "messages",
+        "thread_detail",
+        "unread"
+      ],
+      "operation": "set",
+      "value": "invalid",
+      "accepted": false,
+      "phone_format": "legacy"
+    },
+    {
+      "name": "wrong-type",
+      "path": [
+        "messages",
+        "thread_detail",
+        "messages"
+      ],
+      "operation": "set",
+      "value": {},
+      "accepted": false,
+      "phone_format": "legacy"
+    },
+    {
+      "name": "wrong-type",
+      "path": [
+        "messages",
+        "thread_detail",
+        "messages",
+        0
+      ],
+      "operation": "set",
+      "value": [],
+      "accepted": false,
+      "phone_format": "legacy"
+    },
+    {
+      "name": "missing-required",
+      "path": [
+        "messages",
+        "thread_detail",
+        "messages",
+        0,
+        "from"
+      ],
+      "operation": "delete",
+      "value": null,
+      "accepted": false,
+      "phone_format": "legacy"
+    },
+    {
+      "name": "missing-required",
+      "path": [
+        "messages",
+        "thread_detail",
+        "messages",
+        0,
+        "text"
+      ],
+      "operation": "delete",
+      "value": null,
+      "accepted": false,
+      "phone_format": "legacy"
+    },
+    {
+      "name": "future-extension",
+      "path": [
+        "messages",
+        "thread_detail",
+        "messages",
+        0,
+        "future_extension"
+      ],
+      "operation": "set",
+      "value": {
+        "enabled": true
+      },
+      "accepted": true,
+      "phone_format": "legacy"
+    },
+    {
+      "name": "wrong-type",
+      "path": [
+        "messages",
+        "thread_detail",
+        "messages",
+        0,
+        "id"
+      ],
+      "operation": "set",
+      "value": 7,
+      "accepted": false,
+      "phone_format": "legacy"
+    },
+    {
+      "name": "wrong-type",
+      "path": [
+        "messages",
+        "thread_detail",
+        "messages",
+        0,
+        "from"
+      ],
+      "operation": "set",
+      "value": 7,
+      "accepted": false,
+      "phone_format": "legacy"
+    },
+    {
+      "name": "unknown-enum",
+      "path": [
+        "messages",
+        "thread_detail",
+        "messages",
+        0,
+        "from"
+      ],
+      "operation": "set",
+      "value": "unknown_simulator_value",
+      "accepted": false,
+      "phone_format": "legacy"
+    },
+    {
+      "name": "wrong-type",
+      "path": [
+        "messages",
+        "thread_detail",
+        "messages",
+        0,
+        "sender_number"
+      ],
+      "operation": "set",
+      "value": 7,
+      "accepted": false,
+      "phone_format": "legacy"
+    },
+    {
+      "name": "wrong-type",
+      "path": [
+        "messages",
+        "thread_detail",
+        "messages",
+        0,
+        "text"
+      ],
+      "operation": "set",
+      "value": 7,
+      "accepted": false,
+      "phone_format": "legacy"
+    },
+    {
+      "name": "wrong-type",
+      "path": [
+        "messages",
+        "thread_detail",
+        "messages",
+        0,
+        "delay_seconds"
+      ],
+      "operation": "set",
+      "value": "invalid",
+      "accepted": false,
+      "phone_format": "legacy"
+    },
+    {
+      "name": "wrong-type",
+      "path": [
+        "messages",
+        "thread_detail",
+        "messages",
+        0,
+        "timestamp"
+      ],
+      "operation": "set",
+      "value": 7,
+      "accepted": false,
+      "phone_format": "legacy"
+    },
+    {
+      "name": "wrong-type",
+      "path": [
+        "messages",
+        "thread_detail",
+        "messages",
+        0,
+        "attachment"
+      ],
+      "operation": "set",
+      "value": [],
+      "accepted": false,
+      "phone_format": "legacy"
+    },
+    {
+      "name": "missing-required",
+      "path": [
+        "messages",
+        "thread_detail",
+        "messages",
+        0,
+        "attachment",
+        "label"
+      ],
+      "operation": "delete",
+      "value": null,
+      "accepted": false,
+      "phone_format": "legacy"
+    },
+    {
+      "name": "future-extension",
+      "path": [
+        "messages",
+        "thread_detail",
+        "messages",
+        0,
+        "attachment",
+        "future_extension"
+      ],
+      "operation": "set",
+      "value": {
+        "enabled": true
+      },
+      "accepted": true,
+      "phone_format": "legacy"
+    },
+    {
+      "name": "wrong-type",
+      "path": [
+        "messages",
+        "thread_detail",
+        "messages",
+        0,
+        "attachment",
+        "label"
+      ],
+      "operation": "set",
+      "value": 7,
+      "accepted": false,
+      "phone_format": "legacy"
+    },
+    {
+      "name": "wrong-type",
+      "path": [
+        "messages",
+        "thread_detail",
+        "messages",
+        0,
+        "attachment",
+        "url"
+      ],
+      "operation": "set",
+      "value": 7,
+      "accepted": false,
+      "phone_format": "legacy"
+    },
+    {
+      "name": "wrong-type",
+      "path": [
+        "internet"
+      ],
+      "operation": "set",
+      "value": [],
+      "accepted": false,
+      "phone_format": "legacy"
+    },
+    {
+      "name": "future-extension",
+      "path": [
+        "internet",
+        "future_extension"
+      ],
+      "operation": "set",
+      "value": {
+        "enabled": true
+      },
+      "accepted": true,
+      "phone_format": "legacy"
+    },
+    {
+      "name": "wrong-type",
+      "path": [
+        "internet",
+        "pages"
+      ],
+      "operation": "set",
+      "value": {},
+      "accepted": false,
+      "phone_format": "legacy"
+    },
+    {
+      "name": "wrong-type",
+      "path": [
+        "internet",
+        "pages",
+        0
+      ],
+      "operation": "set",
+      "value": [],
+      "accepted": false,
+      "phone_format": "legacy"
+    },
+    {
+      "name": "missing-required",
+      "path": [
+        "internet",
+        "pages",
+        0,
+        "id"
+      ],
+      "operation": "delete",
+      "value": null,
+      "accepted": false,
+      "phone_format": "legacy"
+    },
+    {
+      "name": "missing-required",
+      "path": [
+        "internet",
+        "pages",
+        0,
+        "url"
+      ],
+      "operation": "delete",
+      "value": null,
+      "accepted": false,
+      "phone_format": "legacy"
+    },
+    {
+      "name": "missing-required",
+      "path": [
+        "internet",
+        "pages",
+        0,
+        "title"
+      ],
+      "operation": "delete",
+      "value": null,
+      "accepted": false,
+      "phone_format": "legacy"
+    },
+    {
+      "name": "future-extension",
+      "path": [
+        "internet",
+        "pages",
+        0,
+        "future_extension"
+      ],
+      "operation": "set",
+      "value": {
+        "enabled": true
+      },
+      "accepted": true,
+      "phone_format": "legacy"
+    },
+    {
+      "name": "wrong-type",
+      "path": [
+        "internet",
+        "pages",
+        0,
+        "id"
+      ],
+      "operation": "set",
+      "value": 7,
+      "accepted": false,
+      "phone_format": "legacy"
+    },
+    {
+      "name": "wrong-type",
+      "path": [
+        "internet",
+        "pages",
+        0,
+        "url"
+      ],
+      "operation": "set",
+      "value": 7,
+      "accepted": false,
+      "phone_format": "legacy"
+    },
+    {
+      "name": "wrong-type",
+      "path": [
+        "internet",
+        "pages",
+        0,
+        "title"
+      ],
+      "operation": "set",
+      "value": 7,
+      "accepted": false,
+      "phone_format": "legacy"
+    },
+    {
+      "name": "wrong-type",
+      "path": [
+        "internet",
+        "pages",
+        0,
+        "layout"
+      ],
+      "operation": "set",
+      "value": 7,
+      "accepted": false,
+      "phone_format": "legacy"
+    },
+    {
+      "name": "wrong-type",
+      "path": [
+        "internet",
+        "pages",
+        0,
+        "content"
+      ],
+      "operation": "set",
+      "value": 7,
+      "accepted": false,
+      "phone_format": "legacy"
+    },
+    {
+      "name": "nullable",
+      "path": [
+        "internet",
+        "pages",
+        0,
+        "submit_target_page_id"
+      ],
+      "operation": "set",
+      "value": null,
+      "accepted": true,
+      "phone_format": "legacy"
+    },
+    {
+      "name": "wrong-type",
+      "path": [
+        "internet",
+        "pages",
+        0,
+        "submit_target_page_id"
+      ],
+      "operation": "set",
+      "value": 7,
+      "accepted": false,
+      "phone_format": "legacy"
+    },
+    {
+      "name": "nullable",
+      "path": [
+        "internet",
+        "pages",
+        0,
+        "logo_url"
+      ],
+      "operation": "set",
+      "value": null,
+      "accepted": true,
+      "phone_format": "legacy"
+    },
+    {
+      "name": "wrong-type",
+      "path": [
+        "internet",
+        "pages",
+        0,
+        "logo_url"
+      ],
+      "operation": "set",
+      "value": 7,
+      "accepted": false,
+      "phone_format": "legacy"
+    },
+    {
+      "name": "nullable",
+      "path": [
+        "internet",
+        "pages",
+        0,
+        "warning_banner"
+      ],
+      "operation": "set",
+      "value": null,
+      "accepted": true,
+      "phone_format": "legacy"
+    },
+    {
+      "name": "wrong-type",
+      "path": [
+        "internet",
+        "pages",
+        0,
+        "warning_banner"
+      ],
+      "operation": "set",
+      "value": 7,
+      "accepted": false,
+      "phone_format": "legacy"
+    },
+    {
+      "name": "wrong-type",
+      "path": [
+        "internet",
+        "pages",
+        0,
+        "show_media_placeholder"
+      ],
+      "operation": "set",
+      "value": "invalid",
+      "accepted": false,
+      "phone_format": "legacy"
+    },
+    {
+      "name": "wrong-type",
+      "path": [
+        "internet",
+        "pages",
+        0,
+        "buttons"
+      ],
+      "operation": "set",
+      "value": {},
+      "accepted": false,
+      "phone_format": "legacy"
+    },
+    {
+      "name": "wrong-type",
+      "path": [
+        "internet",
+        "pages",
+        0,
+        "buttons",
+        0
+      ],
+      "operation": "set",
+      "value": [],
+      "accepted": false,
+      "phone_format": "legacy"
+    },
+    {
+      "name": "future-extension",
+      "path": [
+        "internet",
+        "pages",
+        0,
+        "buttons",
+        0,
+        "future_extension"
+      ],
+      "operation": "set",
+      "value": {
+        "enabled": true
+      },
+      "accepted": true,
+      "phone_format": "legacy"
+    },
+    {
+      "name": "wrong-type",
+      "path": [
+        "internet",
+        "pages",
+        0,
+        "buttons",
+        0,
+        "label"
+      ],
+      "operation": "set",
+      "value": 7,
+      "accepted": false,
+      "phone_format": "legacy"
+    },
+    {
+      "name": "wrong-type",
+      "path": [
+        "internet",
+        "pages",
+        0,
+        "buttons",
+        0,
+        "href"
+      ],
+      "operation": "set",
+      "value": 7,
+      "accepted": false,
+      "phone_format": "legacy"
+    },
+    {
+      "name": "wrong-type",
+      "path": [
+        "internet",
+        "pages",
+        0,
+        "buttons",
+        0,
+        "target_page_id"
+      ],
+      "operation": "set",
+      "value": 7,
+      "accepted": false,
+      "phone_format": "legacy"
+    },
+    {
+      "name": "duplicate-identities",
+      "path": [
+        "internet",
+        "pages"
+      ],
+      "operation": "set",
+      "value": [
+        {
+          "id": "fixture",
+          "url": "fixture",
+          "title": "fixture",
+          "layout": "fixture",
+          "content": "fixture",
+          "submit_target_page_id": "fixture",
+          "logo_url": "fixture",
+          "warning_banner": "fixture",
+          "show_media_placeholder": true,
+          "buttons": [
+            {
+              "label": "fixture",
+              "href": "fixture",
+              "target_page_id": "fixture"
+            }
+          ]
+        },
+        {
+          "id": "fixture",
+          "url": "fixture",
+          "title": "fixture",
+          "layout": "fixture",
+          "content": "fixture",
+          "submit_target_page_id": "fixture",
+          "logo_url": "fixture",
+          "warning_banner": "fixture",
+          "show_media_placeholder": true,
+          "buttons": [
+            {
+              "label": "fixture",
+              "href": "fixture",
+              "target_page_id": "fixture"
+            }
+          ]
+        }
+      ],
+      "accepted": false,
+      "phone_format": "legacy"
+    },
+    {
+      "name": "empty-identity",
+      "path": [
+        "internet",
+        "pages",
+        0,
+        "id"
+      ],
+      "operation": "set",
+      "value": "",
+      "accepted": false,
+      "phone_format": "legacy"
+    },
+    {
+      "name": "wrong-type",
+      "path": [
+        "internet",
+        "forms"
+      ],
+      "operation": "set",
+      "value": {},
+      "accepted": false,
+      "phone_format": "legacy"
+    },
+    {
+      "name": "wrong-type",
+      "path": [
+        "internet",
+        "forms",
+        0
+      ],
+      "operation": "set",
+      "value": [],
+      "accepted": false,
+      "phone_format": "legacy"
+    },
+    {
+      "name": "missing-required",
+      "path": [
+        "internet",
+        "forms",
+        0,
+        "id"
+      ],
+      "operation": "delete",
+      "value": null,
+      "accepted": false,
+      "phone_format": "legacy"
+    },
+    {
+      "name": "missing-required",
+      "path": [
+        "internet",
+        "forms",
+        0,
+        "fields"
+      ],
+      "operation": "delete",
+      "value": null,
+      "accepted": false,
+      "phone_format": "legacy"
+    },
+    {
+      "name": "future-extension",
+      "path": [
+        "internet",
+        "forms",
+        0,
+        "future_extension"
+      ],
+      "operation": "set",
+      "value": {
+        "enabled": true
+      },
+      "accepted": true,
+      "phone_format": "legacy"
+    },
+    {
+      "name": "wrong-type",
+      "path": [
+        "internet",
+        "forms",
+        0,
+        "id"
+      ],
+      "operation": "set",
+      "value": 7,
+      "accepted": false,
+      "phone_format": "legacy"
+    },
+    {
+      "name": "wrong-type",
+      "path": [
+        "internet",
+        "forms",
+        0,
+        "page_id"
+      ],
+      "operation": "set",
+      "value": 7,
+      "accepted": false,
+      "phone_format": "legacy"
+    },
+    {
+      "name": "wrong-type",
+      "path": [
+        "internet",
+        "forms",
+        0,
+        "fields"
+      ],
+      "operation": "set",
+      "value": {},
+      "accepted": false,
+      "phone_format": "legacy"
+    },
+    {
+      "name": "wrong-type",
+      "path": [
+        "internet",
+        "forms",
+        0,
+        "fields",
+        0
+      ],
+      "operation": "set",
+      "value": [],
+      "accepted": false,
+      "phone_format": "legacy"
+    },
+    {
+      "name": "missing-required",
+      "path": [
+        "internet",
+        "forms",
+        0,
+        "fields",
+        0,
+        "name"
+      ],
+      "operation": "delete",
+      "value": null,
+      "accepted": false,
+      "phone_format": "legacy"
+    },
+    {
+      "name": "missing-required",
+      "path": [
+        "internet",
+        "forms",
+        0,
+        "fields",
+        0,
+        "type"
+      ],
+      "operation": "delete",
+      "value": null,
+      "accepted": false,
+      "phone_format": "legacy"
+    },
+    {
+      "name": "missing-required",
+      "path": [
+        "internet",
+        "forms",
+        0,
+        "fields",
+        0,
+        "label"
+      ],
+      "operation": "delete",
+      "value": null,
+      "accepted": false,
+      "phone_format": "legacy"
+    },
+    {
+      "name": "future-extension",
+      "path": [
+        "internet",
+        "forms",
+        0,
+        "fields",
+        0,
+        "future_extension"
+      ],
+      "operation": "set",
+      "value": {
+        "enabled": true
+      },
+      "accepted": true,
+      "phone_format": "legacy"
+    },
+    {
+      "name": "wrong-type",
+      "path": [
+        "internet",
+        "forms",
+        0,
+        "fields",
+        0,
+        "name"
+      ],
+      "operation": "set",
+      "value": 7,
+      "accepted": false,
+      "phone_format": "legacy"
+    },
+    {
+      "name": "wrong-type",
+      "path": [
+        "internet",
+        "forms",
+        0,
+        "fields",
+        0,
+        "type"
+      ],
+      "operation": "set",
+      "value": 7,
+      "accepted": false,
+      "phone_format": "legacy"
+    },
+    {
+      "name": "unknown-enum",
+      "path": [
+        "internet",
+        "forms",
+        0,
+        "fields",
+        0,
+        "type"
+      ],
+      "operation": "set",
+      "value": "unknown_simulator_value",
+      "accepted": false,
+      "phone_format": "legacy"
+    },
+    {
+      "name": "wrong-type",
+      "path": [
+        "internet",
+        "forms",
+        0,
+        "fields",
+        0,
+        "label"
+      ],
+      "operation": "set",
+      "value": 7,
+      "accepted": false,
+      "phone_format": "legacy"
+    },
+    {
+      "name": "duplicate-identities",
+      "path": [
+        "internet",
+        "forms"
+      ],
+      "operation": "set",
+      "value": [
+        {
+          "id": "fixture",
+          "page_id": "fixture",
+          "fields": [
+            {
+              "name": "fixture",
+              "type": "text",
+              "label": "fixture"
+            }
+          ]
+        },
+        {
+          "id": "fixture",
+          "page_id": "fixture",
+          "fields": [
+            {
+              "name": "fixture",
+              "type": "text",
+              "label": "fixture"
+            }
+          ]
+        }
+      ],
+      "accepted": false,
+      "phone_format": "legacy"
+    },
+    {
+      "name": "empty-identity",
+      "path": [
+        "internet",
+        "forms",
+        0,
+        "id"
+      ],
+      "operation": "set",
+      "value": "",
+      "accepted": false,
+      "phone_format": "legacy"
+    },
+    {
+      "name": "wrong-type",
+      "path": [
+        "home"
+      ],
+      "operation": "set",
+      "value": [],
+      "accepted": false,
+      "phone_format": "legacy"
+    },
+    {
+      "name": "future-extension",
+      "path": [
+        "home",
+        "future_extension"
+      ],
+      "operation": "set",
+      "value": {
+        "enabled": true
+      },
+      "accepted": true,
+      "phone_format": "legacy"
+    },
+    {
+      "name": "wrong-type",
+      "path": [
+        "home",
+        "home"
+      ],
+      "operation": "set",
+      "value": [],
+      "accepted": false,
+      "phone_format": "legacy"
+    },
+    {
+      "name": "future-extension",
+      "path": [
+        "home",
+        "home",
+        "future_extension"
+      ],
+      "operation": "set",
+      "value": {
+        "enabled": true
+      },
+      "accepted": true,
+      "phone_format": "legacy"
+    },
+    {
+      "name": "wrong-type",
+      "path": [
+        "home",
+        "home",
+        "widgets"
+      ],
+      "operation": "set",
+      "value": {},
+      "accepted": false,
+      "phone_format": "legacy"
+    },
+    {
+      "name": "wrong-type",
+      "path": [
+        "home",
+        "home",
+        "widgets",
+        0
+      ],
+      "operation": "set",
+      "value": [],
+      "accepted": false,
+      "phone_format": "legacy"
+    },
+    {
+      "name": "missing-required",
+      "path": [
+        "home",
+        "home",
+        "widgets",
+        0,
+        "id"
+      ],
+      "operation": "delete",
+      "value": null,
+      "accepted": false,
+      "phone_format": "legacy"
+    },
+    {
+      "name": "future-extension",
+      "path": [
+        "home",
+        "home",
+        "widgets",
+        0,
+        "future_extension"
+      ],
+      "operation": "set",
+      "value": {
+        "enabled": true
+      },
+      "accepted": true,
+      "phone_format": "legacy"
+    },
+    {
+      "name": "wrong-type",
+      "path": [
+        "home",
+        "home",
+        "widgets",
+        0,
+        "id"
+      ],
+      "operation": "set",
+      "value": 7,
+      "accepted": false,
+      "phone_format": "legacy"
+    },
+    {
+      "name": "wrong-type",
+      "path": [
+        "home",
+        "home",
+        "widgets",
+        0,
+        "type"
+      ],
+      "operation": "set",
+      "value": 7,
+      "accepted": false,
+      "phone_format": "legacy"
+    },
+    {
+      "name": "wrong-type",
+      "path": [
+        "home",
+        "home",
+        "widgets",
+        0,
+        "label"
+      ],
+      "operation": "set",
+      "value": 7,
+      "accepted": false,
+      "phone_format": "legacy"
+    },
+    {
+      "name": "duplicate-identities",
+      "path": [
+        "home",
+        "home",
+        "widgets"
+      ],
+      "operation": "set",
+      "value": [
+        {
+          "id": "fixture",
+          "type": "fixture",
+          "label": "fixture"
+        },
+        {
+          "id": "fixture",
+          "type": "fixture",
+          "label": "fixture"
+        }
+      ],
+      "accepted": false,
+      "phone_format": "legacy"
+    },
+    {
+      "name": "empty-identity",
+      "path": [
+        "home",
+        "home",
+        "widgets",
+        0,
+        "id"
+      ],
+      "operation": "set",
+      "value": "",
+      "accepted": false,
+      "phone_format": "legacy"
+    },
+    {
+      "name": "wrong-type",
+      "path": [
+        "home",
+        "store"
+      ],
+      "operation": "set",
+      "value": [],
+      "accepted": false,
+      "phone_format": "legacy"
+    },
+    {
+      "name": "future-extension",
+      "path": [
+        "home",
+        "store",
+        "future_extension"
+      ],
+      "operation": "set",
+      "value": {
+        "enabled": true
+      },
+      "accepted": true,
+      "phone_format": "legacy"
+    },
+    {
+      "name": "wrong-type",
+      "path": [
+        "home",
+        "store",
+        "featured_apps"
+      ],
+      "operation": "set",
+      "value": {},
+      "accepted": false,
+      "phone_format": "legacy"
+    },
+    {
+      "name": "wrong-type",
+      "path": [
+        "home",
+        "store",
+        "featured_apps",
+        0
+      ],
+      "operation": "set",
+      "value": [],
+      "accepted": false,
+      "phone_format": "legacy"
+    },
+    {
+      "name": "missing-required",
+      "path": [
+        "home",
+        "store",
+        "featured_apps",
+        0,
+        "id"
+      ],
+      "operation": "delete",
+      "value": null,
+      "accepted": false,
+      "phone_format": "legacy"
+    },
+    {
+      "name": "missing-required",
+      "path": [
+        "home",
+        "store",
+        "featured_apps",
+        0,
+        "name"
+      ],
+      "operation": "delete",
+      "value": null,
+      "accepted": false,
+      "phone_format": "legacy"
+    },
+    {
+      "name": "future-extension",
+      "path": [
+        "home",
+        "store",
+        "featured_apps",
+        0,
+        "future_extension"
+      ],
+      "operation": "set",
+      "value": {
+        "enabled": true
+      },
+      "accepted": true,
+      "phone_format": "legacy"
+    },
+    {
+      "name": "wrong-type",
+      "path": [
+        "home",
+        "store",
+        "featured_apps",
+        0,
+        "id"
+      ],
+      "operation": "set",
+      "value": 7,
+      "accepted": false,
+      "phone_format": "legacy"
+    },
+    {
+      "name": "wrong-type",
+      "path": [
+        "home",
+        "store",
+        "featured_apps",
+        0,
+        "name"
+      ],
+      "operation": "set",
+      "value": 7,
+      "accepted": false,
+      "phone_format": "legacy"
+    },
+    {
+      "name": "duplicate-identities",
+      "path": [
+        "home",
+        "store",
+        "featured_apps"
+      ],
+      "operation": "set",
+      "value": [
+        {
+          "id": "fixture",
+          "name": "fixture"
+        },
+        {
+          "id": "fixture",
+          "name": "fixture"
+        }
+      ],
+      "accepted": false,
+      "phone_format": "legacy"
+    },
+    {
+      "name": "empty-identity",
+      "path": [
+        "home",
+        "store",
+        "featured_apps",
+        0,
+        "id"
+      ],
+      "operation": "set",
+      "value": "",
+      "accepted": false,
+      "phone_format": "legacy"
+    },
+    {
+      "name": "wrong-type",
+      "path": [
+        "home",
+        "settings"
+      ],
+      "operation": "set",
+      "value": [],
+      "accepted": false,
+      "phone_format": "legacy"
+    },
+    {
+      "name": "future-extension",
+      "path": [
+        "home",
+        "settings",
+        "future_extension"
+      ],
+      "operation": "set",
+      "value": {
+        "enabled": true
+      },
+      "accepted": true,
+      "phone_format": "legacy"
+    },
+    {
+      "name": "wrong-type",
+      "path": [
+        "home",
+        "settings",
+        "sections"
+      ],
+      "operation": "set",
+      "value": {},
+      "accepted": false,
+      "phone_format": "legacy"
+    },
+    {
+      "name": "wrong-type",
+      "path": [
+        "home",
+        "settings",
+        "sections",
+        0
+      ],
+      "operation": "set",
+      "value": [],
+      "accepted": false,
+      "phone_format": "legacy"
+    },
+    {
+      "name": "missing-required",
+      "path": [
+        "home",
+        "settings",
+        "sections",
+        0,
+        "id"
+      ],
+      "operation": "delete",
+      "value": null,
+      "accepted": false,
+      "phone_format": "legacy"
+    },
+    {
+      "name": "missing-required",
+      "path": [
+        "home",
+        "settings",
+        "sections",
+        0,
+        "title"
+      ],
+      "operation": "delete",
+      "value": null,
+      "accepted": false,
+      "phone_format": "legacy"
+    },
+    {
+      "name": "future-extension",
+      "path": [
+        "home",
+        "settings",
+        "sections",
+        0,
+        "future_extension"
+      ],
+      "operation": "set",
+      "value": {
+        "enabled": true
+      },
+      "accepted": true,
+      "phone_format": "legacy"
+    },
+    {
+      "name": "wrong-type",
+      "path": [
+        "home",
+        "settings",
+        "sections",
+        0,
+        "id"
+      ],
+      "operation": "set",
+      "value": 7,
+      "accepted": false,
+      "phone_format": "legacy"
+    },
+    {
+      "name": "wrong-type",
+      "path": [
+        "home",
+        "settings",
+        "sections",
+        0,
+        "title"
+      ],
+      "operation": "set",
+      "value": 7,
+      "accepted": false,
+      "phone_format": "legacy"
+    },
+    {
+      "name": "duplicate-identities",
+      "path": [
+        "home",
+        "settings",
+        "sections"
+      ],
+      "operation": "set",
+      "value": [
+        {
+          "id": "fixture",
+          "title": "fixture"
+        },
+        {
+          "id": "fixture",
+          "title": "fixture"
+        }
+      ],
+      "accepted": false,
+      "phone_format": "legacy"
+    },
+    {
+      "name": "empty-identity",
+      "path": [
+        "home",
+        "settings",
+        "sections",
+        0,
+        "id"
+      ],
+      "operation": "set",
+      "value": "",
+      "accepted": false,
+      "phone_format": "legacy"
+    },
+    {
+      "name": "removed-voicemail-field",
+      "path": [
+        "phone",
+        "voicemail_transcript"
+      ],
+      "operation": "set",
+      "value": "old reader",
+      "accepted": false,
+      "phone_format": "legacy"
+    },
+    {
+      "name": "mixed-phone-collections",
+      "path": [],
+      "operation": "set",
+      "value": {
+        "schema_version": 1,
+        "entry_point": {
+          "app": "email",
+          "screen": "fixture",
+          "target": {
+            "kind": "conversation",
+            "id": "fixture"
+          }
+        },
+        "device": {
+          "main_menu_items": [
+            {
+              "id": "fixture",
+              "label": "fixture",
+              "app": "email"
+            }
+          ],
+          "secondary_defaults": {
+            "email": "fixture",
+            "messages": "fixture",
+            "internet": "fixture",
+            "phone": "fixture",
+            "home": "fixture"
+          }
+        },
+        "contacts": [
+          {
+            "id": "fixture",
+            "display_name": "fixture",
+            "number": "fixture",
+            "email": "fixture",
+            "phone_numbers": [
+              {
+                "label": "fixture",
+                "value": "fixture",
+                "number": "fixture"
+              }
+            ],
+            "email_addresses": [
+              {
+                "label": "fixture",
+                "value": "fixture",
+                "number": "fixture"
+              }
+            ]
+          }
+        ],
+        "directory": [
+          {
+            "id": "fixture",
+            "label": "fixture",
+            "contact_id": "fixture",
+            "number": "fixture",
+            "url": "fixture",
+            "description": "fixture"
+          }
+        ],
+        "phone": {
+          "calls": [
+            {
+              "id": "fixture",
+              "type": "incoming",
+              "name": "fixture",
+              "number": "fixture",
+              "timestamp": "fixture",
+              "duration_seconds": 1,
+              "transcript": "fixture",
+              "avatar_url": "fixture",
+              "caller_title": "fixture"
+            }
+          ],
+          "contacts": [
+            "fixture"
+          ],
+          "dial": {
+            "digits": "fixture"
+          },
+          "history": []
+        },
+        "email": {
+          "messages": [
+            {
+              "id": "fixture",
+              "subject": "fixture",
+              "from": "fixture",
+              "from_addr": "fixture",
+              "from_display_name": "fixture",
+              "to": "fixture",
+              "cc": "fixture",
+              "date_at": "fixture",
+              "unread": true,
+              "body": "fixture",
+              "snippet": "fixture",
+              "bcc": "fixture",
+              "reply_to": "fixture",
+              "return_path": "fixture",
+              "links": [
+                {
+                  "href": "fixture",
+                  "text": "fixture",
+                  "title": "fixture"
+                }
+              ],
+              "attachment_name": "fixture",
+              "attachment_type": "fixture",
+              "attachment_behavior": "fixture",
+              "folder_id": "fixture"
+            }
+          ],
+          "detail": {
+            "id": "fixture",
+            "subject": "fixture",
+            "from": "fixture",
+            "from_addr": "fixture",
+            "from_display_name": "fixture",
+            "to": "fixture",
+            "cc": "fixture",
+            "date_at": "fixture",
+            "unread": true,
+            "body": "fixture",
+            "snippet": "fixture",
+            "bcc": "fixture",
+            "reply_to": "fixture",
+            "return_path": "fixture",
+            "links": [
+              {
+                "href": "fixture",
+                "text": "fixture",
+                "title": "fixture"
+              }
+            ],
+            "attachment_name": "fixture",
+            "attachment_type": "fixture",
+            "attachment_behavior": "fixture"
+          }
+        },
+        "messages": {
+          "threads": [
+            {
+              "id": "fixture",
+              "contact_name": "fixture",
+              "contact_number": "fixture",
+              "snippet": "fixture",
+              "last_at": "fixture",
+              "unread": true
+            }
+          ],
+          "thread_detail": {
+            "id": "fixture",
+            "sender_display_name": "fixture",
+            "sender_number": "fixture",
+            "last_at": "fixture",
+            "unread": true,
+            "messages": [
+              {
+                "id": "fixture",
+                "from": "them",
+                "sender_number": "fixture",
+                "text": "fixture",
+                "delay_seconds": 1,
+                "timestamp": "fixture",
+                "attachment": {
+                  "label": "fixture",
+                  "url": "fixture"
+                }
+              }
+            ]
+          }
+        },
+        "internet": {
+          "pages": [
+            {
+              "id": "fixture",
+              "url": "fixture",
+              "title": "fixture",
+              "layout": "fixture",
+              "content": "fixture",
+              "submit_target_page_id": "fixture",
+              "logo_url": "fixture",
+              "warning_banner": "fixture",
+              "show_media_placeholder": true,
+              "buttons": [
+                {
+                  "label": "fixture",
+                  "href": "fixture",
+                  "target_page_id": "fixture"
+                }
+              ]
+            }
+          ],
+          "forms": [
+            {
+              "id": "fixture",
+              "page_id": "fixture",
+              "fields": [
+                {
+                  "name": "fixture",
+                  "type": "text",
+                  "label": "fixture"
+                }
+              ]
+            }
+          ]
+        },
+        "home": {
+          "home": {
+            "widgets": [
+              {
+                "id": "fixture",
+                "type": "fixture",
+                "label": "fixture"
+              }
+            ]
+          },
+          "store": {
+            "featured_apps": [
+              {
+                "id": "fixture",
+                "name": "fixture"
+              }
+            ]
+          },
+          "settings": {
+            "sections": [
+              {
+                "id": "fixture",
+                "title": "fixture"
+              }
+            ]
+          }
+        }
+      },
+      "accepted": false,
+      "phone_format": "legacy"
+    }
+  ]
+}

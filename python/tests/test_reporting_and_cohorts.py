@@ -1,6 +1,6 @@
 """Cohort/report repositories preserve real counts, ordering and course scope."""
 
-from datetime import UTC, date, datetime, timedelta
+from datetime import UTC, datetime, timedelta
 
 import pytest
 from sqlalchemy.orm import Session
@@ -11,22 +11,16 @@ from learning_core.models.defaults import (
     CourseAttempt,
     CourseBatch,
     CourseEnrollment,
-    CourseMetrics,
     CourseRunStepProgress,
     CourseStep,
-    CourseStepRun,
-    DailyCourseMetrics,
 )
 from learning_core.repositories.courseattempt import CourseAttemptRepository
 from learning_core.repositories.coursebatch import CourseBatchRepository
 from learning_core.repositories.courseenrollment import CourseEnrollmentRepository
-from learning_core.repositories.coursemetrics import CourseMetricsRepository
 from learning_core.repositories.courserunstepprogress import (
     CourseRunStepProgressRepository,
 )
 from learning_core.repositories.courses import CourseRepository
-from learning_core.repositories.coursesteprun import CourseStepRunRepository
-from learning_core.repositories.dailycoursemetrics import DailyCourseMetricsRepository
 from learning_core.repositories.steps import CoursestepRepository
 
 NOW = datetime(2026, 11, 23, tzinfo=UTC)
@@ -54,53 +48,6 @@ def test_batches_and_metrics_keep_course_scope_and_order(session: Session) -> No
         "First",
     ]
     assert batches.list_rows_for_course(course_id=other) == []
-    metrics = CourseMetricsRepository[CourseMetrics](CourseMetrics, session)
-    assert metrics.now().tzinfo is UTC
-    metrics.create(
-        course_id=own,
-        baseline_fail_rate=0.5,
-        post_fail_rate=0.2,
-        improvement_delta=0.3,
-        last_calculated_at=NOW,
-    )
-    assert metrics.list_metrics() == [
-        {
-            "course_id": own,
-            "baseline_fail_rate": 0.5,
-            "post_fail_rate": 0.2,
-            "improvement_delta": 0.3,
-        }
-    ]
-    daily = DailyCourseMetricsRepository[DailyCourseMetrics](DailyCourseMetrics, session)
-    assert daily.now().tzinfo is UTC
-    assert daily.get_max_date() is None
-    for course_id, day, count in [
-        (own, date(2026, 11, 22), 1),
-        (own, date(2026, 11, 23), 2),
-        (other, date(2026, 11, 23), 0),
-    ]:
-        daily.create(
-            course_id=course_id,
-            date_=day,
-            enrolled_count=3,
-            completed_count=count,
-            avg_completion_time=None,
-        )
-    assert daily.get_max_date() == date(2026, 11, 23)
-    assert daily.list_metrics_rows_for_date(metrics_date=date(2026, 11, 23)) == [
-        {
-            "course_id": own,
-            "course_name": "Own",
-            "enrolled_count": 3,
-            "completed_count": 2,
-        },
-        {
-            "course_id": other,
-            "course_name": "Other",
-            "enrolled_count": 3,
-            "completed_count": 0,
-        },
-    ]
 
 
 def test_attempt_and_step_linking_is_idempotent_and_profile_scoped(
@@ -132,17 +79,6 @@ def test_attempt_and_step_linking_is_idempotent_and_profile_scoped(
         )
         == run
     )
-    steps = CourseStepRunRepository[CourseStepRun](CourseStepRun, session)
-    assert steps.get_simulation_run_id(step_id=step.id, profile_id=501) is None
-    for run_id in [81, 82]:
-        steps.link_step_to_run(
-            step_id=step.id,
-            profile_id=501,
-            run_id=run_id,
-            in_progress_status="in_progress",
-        )
-    assert steps.get_simulation_run_id(step_id=step.id, profile_id=501) == 81
-    assert steps.get_simulation_run_id(step_id=step.id, profile_id=502) is None
     progress = CourseRunStepProgressRepository[CourseRunStepProgress](
         CourseRunStepProgress, session
     )

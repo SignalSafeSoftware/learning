@@ -1,6 +1,6 @@
 """Empty, missing and stateful repository operations use the actual schema."""
 
-from datetime import UTC, datetime, timedelta
+from datetime import UTC, datetime
 from uuid import uuid4
 
 from sqlalchemy.orm import Session
@@ -20,8 +20,6 @@ def test_course_lookup_counts_and_empty_mutations(session: Session) -> None:
     assert courses.get_id_and_state_by_name(name="Missing") is None
     assert courses.count_courses() == 0
     assert courses.count_courses("missing") == 0
-    for action in (courses.mark_completed, courses.mark_archived, courses.reset_to_draft):
-        action(999999)
     course_id = courses.create_draft("Security Essentials")
     assert courses.count_courses("SECURITY") == 1
     assert courses.count_courses("other") == 0
@@ -29,24 +27,6 @@ def test_course_lookup_counts_and_empty_mutations(session: Session) -> None:
         "id": course_id,
         "state": "draft",
     }
-    courses.set_state(course_id, {"ignored": "denied"})
-    result = courses.get_row(course_id=course_id)
-    assert result is not None
-    assert result["state"] == "draft"
-    courses.start_draft_course(course_id, started_at=NOW)
-    second = courses.create_draft("Second")
-    courses.start_draft_course(second, started_at=NOW + timedelta(seconds=1))
-    assert [
-        row["id"] for row in courses.list_running_course_rows(course_state="running")
-    ] == [second, course_id]
-    copied = courses.duplicate_as_draft({})
-    result = courses.get_row(course_id=copied)
-    assert result is not None
-    assert result["name"] == " (Copy)"
-    courses.reset_to_draft(course_id)
-    result = courses.get_row(course_id=course_id)
-    assert result is not None
-    assert result["started_at"] is None
 
 
 def test_step_queries_and_progress_reset(session: Session) -> None:
@@ -95,16 +75,26 @@ def test_step_queries_and_progress_reset(session: Session) -> None:
     assert row.percent_complete == 0
 
 
-def test_master_lesson_selection_uses_active_state_and_key_order(
-    session: Session,
-) -> None:
-    repository = LessonRepository(Lesson, session)
-    service = LessonService(repository)
-    assert repository.now().tzinfo is UTC
-    assert repository.get_first_active_master_id() is None
-    service.create_lesson({"key": "hidden", "is_active": False}, is_master=True)
-    service.create_lesson({"key": "local"})
-    service.create_lesson({"key": "z-master"}, is_master=True)
-    first = service.create_lesson({"key": "a-master"}, is_master=True)
-    assert repository.get_first_active_master_id() == str(first.id)
-    assert service.update_lesson(uuid4(), {"title": "Missing"}, allow_master=True) is None
+def test_missing_lesson_update_does_not_create(session: Session) -> None:
+    service = LessonService(LessonRepository(Lesson, session))
+    assert service.update_lesson(uuid4(), {"title": "Missing"}) is None
+
+
+def test_running_course_projection_orders_and_filters(session: Session) -> None:
+    courses = CourseRepository(Course, session)
+    first = courses.create_draft("Earlier")
+    second = courses.create_draft("Later")
+    courses.create_draft("Unstarted draft")
+    courses.update_partial(
+        first, {"state": "running", "started_at": NOW}, frozenset({"state", "started_at"})
+    )
+    from datetime import timedelta
+
+    courses.update_partial(
+        second,
+        {"state": "running", "started_at": NOW + timedelta(days=1)},
+        frozenset({"state", "started_at"}),
+    )
+    rows = courses.list_running_course_rows(course_state="running")
+    assert [row["id"] for row in rows] == [second, first]
+    assert [row["name"] for row in rows] == ["Later", "Earlier"]

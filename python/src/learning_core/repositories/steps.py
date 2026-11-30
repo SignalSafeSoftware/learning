@@ -4,12 +4,11 @@ from datetime import UTC, datetime
 
 from sqlalchemy import func, literal
 from sqlalchemy.sql import SQLColumnExpression
-from sqlphilosophy.sql import row_bool, row_int, row_mapping
+from sqlphilosophy.sql import row_mapping
 from sqlphilosophy.sync.protocols import RepositoryFactory
 from sqlphilosophy.sync.repository import BaseRepository
 from sqlphilosophy.types import RowMapping
 
-from learning_core.enums import DEFAULT_COURSE_COMPLETION_MODE
 from learning_core.models.contracts import CourseStepModel
 
 
@@ -70,25 +69,6 @@ class CoursestepRepository[T: CourseStepModel](BaseRepository[T, RepositoryFacto
             .where(self.model.course_id == course_id, self.model.required.is_(True))
             .count()
         )
-
-    def copy_steps_from_course(self, from_course_id: int, to_course_id: int) -> None:
-        for step in self.list_rows_for_course(from_course_id):
-            now = self.now()
-            self.create(
-                course_id=to_course_id,
-                order=row_int(step, "order"),
-                step_type=step["step_type"],
-                required=row_bool(step, "required"),
-                completion_mode=step["completion_mode"] or DEFAULT_COURSE_COMPLETION_MODE,
-                name=step["name"] or "",
-                description=step["description"] or "",
-                simulation_run_id=step["simulation_run_id"],
-                lesson_id=step["lesson_id"],
-                scenario_version_id=step["scenario_version_id"],
-                template_key=step["template_key"],
-                created_on=now,
-                updated_on=now,
-            )
 
     @property
     def step_columns(self) -> tuple[SQLColumnExpression[object], ...]:

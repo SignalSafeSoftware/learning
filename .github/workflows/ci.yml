@@ -59,6 +59,44 @@ jobs:
       - name: Install locked dependencies for imported TypeScript analysis
         run: npm ci --ignore-scripts
       - name: SonarCloud scan
+        id: sonar
         uses: SonarSource/sonarqube-scan-action@59202af334b4ba7b5db01b701b8e79f8b3bef0f4 # v8.5.0
         with:
           args: -Dsonar.qualitygate.wait=true
+      - name: Report failed Sonar gate conditions
+        if: failure() && steps.sonar.outcome == 'failure'
+        env:
+          SONAR_PR: ${{ github.event.pull_request.number }}
+        run: |
+          node --input-type=module <<'NODE'
+          const project = 'SignalSafeSoftware_learning-core';
+          async function read(endpoint, values) {
+            const url = new URL(endpoint, 'https://sonarcloud.io');
+            for (const [key, value] of Object.entries(values)) url.searchParams.set(key, value);
+            if (process.env.SONAR_PR) url.searchParams.set('pullRequest', process.env.SONAR_PR);
+            const response = await fetch(url, {
+              headers: { Authorization: `Bearer ${process.env.SONAR_TOKEN}` },
+            });
+            if (!response.ok) throw new Error(`Sonar diagnostics returned HTTP ${response.status}`);
+            return response.json();
+          }
+          const gate = await read('/api/qualitygates/project_status', { projectKey: project });
+          console.log(JSON.stringify({ qualityGate: gate.projectStatus }, null, 2));
+          const files = [];
+          for (let page = 1; ; page += 1) {
+            const result = await read('/api/measures/component_tree', {
+              component: project, qualifiers: 'FIL', ps: '100', p: String(page),
+              metricKeys: 'new_duplicated_lines,new_duplicated_lines_density,new_lines',
+              s: 'metric', metricSort: 'new_duplicated_lines', asc: 'false',
+            });
+            files.push(...result.components);
+            if (files.length >= result.paging.total) break;
+          }
+          console.log(JSON.stringify({ duplicationFiles: files }, null, 2));
+          const duplicated = files.filter(file => file.measures.some(measure =>
+            measure.metric === 'new_duplicated_lines' && Number(measure.period?.value) > 0));
+          for (const file of duplicated.slice(0, 12)) {
+            const blocks = await read('/api/duplications/show', { key: file.key });
+            console.log(JSON.stringify({ duplicationBlocks: { path: file.path, ...blocks } }, null, 2));
+          }
+          NODE

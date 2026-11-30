@@ -1,41 +1,43 @@
-# Learning models and services
+# Learning content, models and services
 
-Python 0.5.1 is the maintenance candidate for the published Company-free API. Twelve learning defaults,
-field contracts, repositories and services have no Company columns, FKs or scoping arguments.
-TypeScript remains independently versioned at 0.1.1. Learning still has no platform-core dependency. Hosts add genuine
-local identity/simulation/scenario-version FKs when composing contracts on their own registry.
+Python `0.6.0` provides the breaking release. See the [breaking migration and history guarantees](0.6-content-extraction.md). TypeScript is independently versioned at `0.2.0`.
+
+## Portable content authority
+
+Import direct defining modules under `learning_core.content`: `courses`, `course_snapshots`, `lessons`, `scenarios`, `topics`, `categories`, `hashing`, `rubric`, `closure`, `templates`, `template_snapshots`, `template_closure`, `template_json` and `authoring`. `content.models` supplies strict publication/draft/receipt field models; `content.contracts` supplies JSON, slide, timeline, scenario and simulator projections. Simulator schema ownership remains with its generated source and immutable provenance receipts.
+
+Hosts retain HTTP pages and relation metadata, signed image policy, authentication, authorization, tenant/database selection, native identity/actor fields, exact command frames and transaction boundaries. Portable content values do not grant access or create learning activity.
+
+## Models and persistence
+
+Twelve learning defaults and field contracts remain Company-free. Compose them on a host-owned registry with genuine local person, scenario and simulator foreign keys. `learning_core.models.publications.ContentPublicationFields` supplies reusable publication columns; hosts add their own native integration fields.
+
+The current repository modules are `courses`, `steps`, `courseattempt`, `coursebatch`, `courseenrollment`, `courseprogress`, `courserunstepprogress`, `coursecertificate` and `lessons`. Use SQL Philosophy repositories/builders with their original scopes. Stored metrics, run linkage and all history remain supported by the model contracts; hosts own current scoped reports.
 
 ```python
-from learning_core.models.defaults import Lesson
+from learning_core.models.defaults import Course, Lesson
+from learning_core.repositories.courses import CourseRepository
 from learning_core.repositories.lessons import LessonRepository
+from learning_core.services.lifecycle import CourseLifecycleService
 from learning_core.services.lessons import LessonService
 
-service = LessonService(LessonRepository(Lesson, session))
-lesson = service.create_lesson({"key": "intro", "title": "Introduction"})
+courses = CourseLifecycleService(CourseRepository(Course, session))
+course = courses.create_course(name="Introduction")
+lesson = LessonService(LessonRepository(Lesson, session)).create_lesson(
+    {"key": "intro", "title": "Introduction"}
+)
 ```
 
-The host supplies a tenant-bound database session, authorization, effective grants and concrete
-versioned content. This package never chooses databases, parses hostnames or verifies JWTs.
-Existing shared-database hosts must remain on 0.4.0 until session/authentication isolation is
-implemented. These defaults do not authorize changes to existing databases.
+The caller supplies and authorizes `session`, owns its transaction and validates host input. Course lifecycle supports draft creation, lookup and name updates. Hosts coordinate publication, activation, recipients, archive/restart/copy operations and their immutable receipts. Services return actual domain models and never commit or serialize HTTP responses.
 
-Course lifecycle methods use local course IDs. Publication still requires an explicit,
-host-authorized recipient_profile_ids list; omitting it fails before writes. Profile predicates
-remain on learner run, enrollment, certificate and progress reads. State guards, ordered steps,
-snapshot hashes, run-specific activity completion and caller-owned transactions remain intact.
-Multiple attempts remain historical records; enrollment/progress/certificate uniqueness is
-local to (profile_id, course_id). Batch keys, metrics and run-step progress retain local keys.
+Lesson creation always produces independent local content. Hosts authorize the exact native lesson before update; provenance fields cannot be overridden through user values. Writable-field filtering and content timestamps remain.
 
-Lesson creation defaults to editable local content. Administration/import orchestration may
-explicitly set is_master=True; user fields cannot override provenance. Master/imported lessons
-remain visible when active, but default update and delete paths reject them. Authorized central
-catalog editing may explicitly use update_lesson(..., allow_master=True); never expose this flag
-as a customer permission bypass. Content timestamps and writable-field filtering remain.
+## Progress and history
 
-`CourseProgressService` activity callbacks receive (profile_id, step, run_id). Preserve the
-run ID when reading assessment/simulation completion so another course run cannot satisfy it.
-Hosts own published scenario-version validation, assessment launch, provider integration and
-HTTP contracts. Services return domain models/results and never commit or serialize HTTP views.
+`CourseProgressService` callbacks receive `(profile_id, step, run_id)`. Preserve the run ID so another attempt cannot satisfy this run. Explicit reconciliation of an optional-only course completes its attempt, then normal enrollment and certificate synchronization applies exactly once. Course/profile/run predicates, caller atomicity and historical completions remain intact.
 
-Run Ruff, strict mypy and all tests against disposable PostgreSQL, build clean wheel/sdist
-artifacts and run scripts/check_python_artifact.py. Verify installed bytes before adoption.
+Existing immutable snapshots, digests, topic identities, baseline/post simulations, retained assessment layouts and archived device schemas remain readable. New current course publication commands require a nonempty lesson/practice sequence and allow optional separate baseline/final assessments.
+
+## Verification and adoption
+
+Run Ruff, formatting, strict mypy and all tests with the unchanged100% coverage gate using an explicitly disposable `DOMAIN_DATABASE_URL`. Build wheel/sdist from clean sources and verify every runtime source/resource against the owning checkout. Install the sealed candidate normally into an isolated compatible consumer; then verify native host history, HTTP contracts and current-backend drift. No installed package is patched and no release authority is changed by local review.

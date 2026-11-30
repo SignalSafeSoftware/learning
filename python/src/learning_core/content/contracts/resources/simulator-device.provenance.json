@@ -1,0 +1,19 @@
+{
+  "format": "simulator-device-schema-v1",
+  "owner": "@signalsafe/simulator-core",
+  "source_version": "0.7.4",
+  "source_commit": "b570fd4de398088ce3a4a14489793e2660981686",
+  "source_files": {
+    "package.json": "26dbd13e8e6d4ade5a3f8899172612aa7ee43dc8944fee0acea302f52f776d4e",
+    "src/validateDeviceJson.ts": "ae4d417c52d0e456ba2075f95dcc090e756c4a1287bbfa514f89186d940de18a",
+    "src/phoneCalls.ts": "9bd3d77e236d6267468018b87e75a30f0b5a1addd9376b8c6702f001f5cb724c",
+    "src/internal/deviceJsonRule.ts": "5d9c88cb3f230dda521017545fd5a7d138f92be0ccb64e9c99a98bf077f6fb0d",
+    "src/internal/deviceJsonRules.ts": "a28ba0101b140921f0b3dd863dc549da7e038cd2354a1c3ea6a0fe961810fd3a",
+    "src/internal/simulatorEntryTargetRule.ts": "1ee76ab74ffa4dce4d92a1be54d7caf58223440c8391723d032dde98a1b08436",
+    "scripts/export-device-schema.mjs": "2dd9d06667f07d4ba23464b2526e8bdb01c443d9844dfa1c88edf28e5d500724",
+    "scripts/export-device-fixtures.mjs": "93bf683c7b4690b5380c02e4fcf620ce4b7500e7df97a2636c738b040fe9441b"
+  },
+  "schema_sha256": "92f8edd6abf246f1e54d3200870b831efbbeffeb0476da888870a946c2c13424",
+  "fixtures_sha256": "a28cdaee7a31ec8114aacd83905bfeab189ffc3daccbc8905311f360002df236",
+  "published": true
+}

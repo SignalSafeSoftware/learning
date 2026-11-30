@@ -56,19 +56,7 @@ class StepProgressStatus(StringEnum):
     COMPLETED = "completed"
 
 
-class CourseAssignmentType(StringEnum):
-    COURSE = "course"  # compatibility value for course-linked assignments
-
-
-class CourseAssignmentStatus(StringEnum):
-    ASSIGNED = "assigned"
-    COMPLETED = "completed"
-
-
 class CourseStepAvailability(StringEnum):
     LOCKED = "locked"
     READY = "ready"
     COMPLETED = "completed"
-
-
-DEFAULT_COURSE_COMPLETION_MODE = "manual"

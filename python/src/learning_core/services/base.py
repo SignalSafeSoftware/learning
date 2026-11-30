@@ -2,7 +2,6 @@
 
 import hashlib
 import json
-import uuid
 from collections.abc import Sequence
 from dataclasses import dataclass
 
@@ -40,11 +39,3 @@ class LearningService[FactoryT](ServiceRepository[FactoryT]):
         return hashlib.sha256(
             json.dumps(payload, sort_keys=True).encode("utf-8")
         ).hexdigest()
-
-    @staticmethod
-    def _certificate_id(course_id: int, profile_id: int) -> str:
-        return str(
-            uuid.uuid5(
-                uuid.NAMESPACE_OID, f"program-certificate:{course_id}:{profile_id}"
-            )
-        )

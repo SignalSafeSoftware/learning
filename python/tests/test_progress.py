@@ -101,34 +101,43 @@ def test_completion_dates_missing_and_activity_fallback(
     assert row["status"] == "completed"
 
 
-def test_empty_course_and_override(session: Session, profile: int) -> None:
-    class ProjectProgress(
-        CourseProgressService[CourseStep, CourseRunStepProgress, CourseAttempt]
-    ):
-        @staticmethod
-        def _step_progress_status(completed: bool, prerequisites_met: bool) -> str:
-            del completed, prerequisites_met
-            return "project"
-
-    service = ProjectProgress(
-        CoursestepRepository(CourseStep, session),
-        CourseRunStepProgressRepository(CourseRunStepProgress, session),
-        CourseAttemptRepository(CourseAttempt, session),
-        clock=lambda: NOW,
-    )
+def test_no_required_steps_reconcile_completion(session: Session, profile: int) -> None:
+    service = progress(session)
     course_id = CourseRepository(Course, session).create_draft("Empty")
     run_id = service.attempts.create_new(
         course_id=course_id, profile_id=profile, status="in_progress"
     )
     assert service.completion_state(course_id=course_id, run_id=run_id) == (True, NOW)
-    assert not service.reconcile_progress(
+    optional = step(service, course_id, 1)
+    optional.required = False
+    session.flush()
+    assert service.required_steps(course_id) == []
+    assert service.reconcile_progress(
         course_id=course_id, run_id=run_id, profile_id=profile
     )
     assert service.progress.count() == 0
     row = service.attempts.get_run_row_by_id(run_id)
     assert row is not None
-    assert row["status"] == "in_progress"
-    assert service._step_progress_status(False, True) == "project"
+    assert row["status"] == "completed"
+    enrollments = CourseEnrollmentRepository(CourseEnrollment, session)
+    certificates = CourseCertificateRepository(CourseCertificate, session)
+    enrollments.insert_if_missing(
+        course_id=course_id, profile_id=profile, attempt_id=run_id, status="enrolled"
+    )
+    completion = EnrollmentCompletionService(
+        enrollments,
+        certificates,
+        completion=lambda course, run, member: service.completion_state(
+            course_id=course, run_id=run, profile_id=member
+        ),
+        clock=lambda: NOW,
+    )
+    completion.synchronize(course_id=course_id, profile_id=profile, run_id=run_id)
+    completion.synchronize(course_id=course_id, profile_id=profile, run_id=run_id)
+    assert certificates.count() == 1
+    enrollment = enrollments.get_status_row(course_id=course_id, profile_id=profile)
+    assert enrollment is not None
+    assert enrollment["status"] == "completed"
 
 
 def test_enrollment_missing_incomplete_and_certificate_order(
@@ -221,9 +230,6 @@ def test_default_activity_and_prerequisite_states(session: Session) -> None:
     assert current_time().tzinfo is UTC
     assert service.clock().tzinfo is UTC
     assert no_activity(501, {}, 1) == (False, None)
-    assert service._step_progress_status(False, False) == "locked"
-    assert service._step_progress_status(False, True) == "ready"
-    assert service._step_progress_status(True, False) == "completed"
     course = CourseRepository(Course, session).create_draft("Mixed")
     assert service.required_steps(course) == []
     required = step(service, course, 1)

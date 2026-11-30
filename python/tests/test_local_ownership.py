@@ -22,7 +22,11 @@ def test_other_profile_cannot_read_local_learning_records(session: Session) -> N
     own, other = 11, 22
     course_id = CourseRepository(Course, session).create_draft("Owned learning")
     courses = CourseRepository(Course, session)
-    courses.start_draft_course(course_id, started_at=datetime.now(UTC))
+    courses.update_partial(
+        course_id,
+        {"state": "running", "started_at": datetime.now(UTC)},
+        frozenset({"state", "started_at"}),
+    )
     attempts = CourseAttemptRepository(CourseAttempt, session)
     run = attempts.create_new(course_id=course_id, profile_id=own, status="in_progress")
     assert attempts.get_run_with_course(run_id=run, profile_id=own) is not None

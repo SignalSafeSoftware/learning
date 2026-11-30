@@ -1,6 +1,5 @@
 """Owned CourseAttempt persistence; transactions remain caller-owned."""
 
-from collections.abc import Sequence
 from datetime import UTC, datetime
 
 from sqlalchemy import desc
@@ -10,7 +9,6 @@ from sqlphilosophy.sync.protocols import RepositoryFactory
 from sqlphilosophy.sync.repository import BaseRepository
 from sqlphilosophy.types import RowMapping
 
-from learning_core.enums import CourseRunStatus
 from learning_core.models.contracts import CourseAttemptModel, CourseModel
 from learning_core.models.defaults import Course
 
@@ -131,31 +129,3 @@ class CourseAttemptRepository[T: CourseAttemptModel](
             {"status": status, "completed_at": now, "updated_on": now},
             frozenset({"status", "completed_at", "updated_on"}),
         )
-
-    def count_active_for_course(self, course_id: int) -> int:
-        return (
-            self.statement()
-            .select_entity()
-            .where(
-                self.model.course_id == course_id,
-                self.model.status.in_(
-                    [CourseRunStatus.NOT_STARTED, CourseRunStatus.IN_PROGRESS]
-                ),
-            )
-            .count()
-        )
-
-    def create_for_profiles(
-        self, *, course_id: int, profile_ids: Sequence[int], now: datetime
-    ) -> list[RowMapping]:
-        """Create attempts for an explicit, host-authorized audience."""
-        results: list[RowMapping] = []
-        for profile_id in dict.fromkeys(profile_ids):
-            attempt = self.create_new(
-                course_id=course_id,
-                profile_id=profile_id,
-                status=CourseRunStatus.IN_PROGRESS.value,
-                now=now,
-            )
-            results.append({"id": attempt, "profile_id": profile_id})
-        return results
