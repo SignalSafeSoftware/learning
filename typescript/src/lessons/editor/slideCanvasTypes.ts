@@ -26,7 +26,8 @@ export type SlideCanvasSlotComponents = {
     [Type in keyof SlideCanvasComponents]: SlideCanvasComponents[Type] &
         (Type extends 'Row' | 'Column' ? { childBlocks: Slot } : { childBlocks?: Slot });
 };
-export type SlideCanvasSlotRootProps = SlideCanvasRootProps & {
+export type SlideCanvasSlotRootProps = Omit<SlideCanvasRootProps, 'simulator'> & {
+    simulator?: Omit<NonNullable<SlideCanvasRootProps['simulator']>, 'snapshot'> | undefined;
     slideBlocks: Slot;
 };
 export type PuckSlideSlotData = Data<SlideCanvasSlotComponents, SlideCanvasSlotRootProps>;

@@ -1,4 +1,5 @@
 import { requiredFixture } from './requiredFixture.js';
+import { finishModalExit } from '../modalTransitions.js';
 import { createBootstrapFamily } from '@signalsafe/content-editor-react/bootstrapFamilies';
 import { pickerButton } from './pickerTesting.js';
 import { useState } from 'react';
@@ -77,7 +78,9 @@ function emptyDocument() {
 it('inserts a Bootstrap table with its default cells and valid saved relationships', async () => {
     const current = mountEditableDocument(emptyDocument());
     fireEvent.click(screen.getByRole('button', { name: 'Add element' }));
+    const dialog = screen.getByRole('dialog', { name: 'Add element' });
     fireEvent.click(pickerButton('Table'));
+    await finishModalExit(dialog);
     await waitFor(() =>
         expect(
             screen.queryByRole('dialog', { name: 'Add element', hidden: true }),

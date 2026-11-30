@@ -69,31 +69,37 @@ describe('Puck canvas projection', () => {
             children = children[0].props.childBlocks;
         }
         expect(owners).toEqual(['container', 'row', 'column', 'card', 'body']);
-        expect(fromCanvasData(projected)).toEqual(original);
+        expect(fromCanvasData(projected, original)).toEqual(original);
     });
     it('rejects duplicate identities rather than revisiting a zone recursively', () => {
         const projected = toCanvasData(nested());
         const owner = projected.root.props?.slideBlocks?.[0];
         if (!owner) throw new Error('Missing test root');
         owner.props.childBlocks = [owner];
-        expect(fromCanvasData(projected)).toBeNull();
+        expect(fromCanvasData(projected, nested())).toBeNull();
     });
     it('rejects unknown zones even when they are empty', () => {
         const projected = toCanvasData(nested());
         expect(
-            fromCanvasData({
-                ...projected,
-                zones: { ...projected.zones, 'missing:children': [] },
-            }),
+            fromCanvasData(
+                {
+                    ...projected,
+                    zones: { ...projected.zones, 'missing:children': [] },
+                },
+                nested(),
+            ),
         ).toBeNull();
     });
     it('rejects zones owned by leaf blocks', () => {
         const projected = toCanvasData(nested());
         expect(
-            fromCanvasData({
-                ...projected,
-                zones: { ...projected.zones, 'text:children': [] },
-            }),
+            fromCanvasData(
+                {
+                    ...projected,
+                    zones: { ...projected.zones, 'text:children': [] },
+                },
+                nested(),
+            ),
         ).toBeNull();
     });
     it('rejects moving a column outside its row', () => {
@@ -104,20 +110,19 @@ describe('Puck canvas projection', () => {
         const owner = projected.root.props?.slideBlocks?.[0];
         if (!owner) throw new Error('Missing container');
         owner.props.childBlocks = [{ ...column, props: { ...column.props, childBlocks: [] } }];
-        expect(fromCanvasData(projected)).toBeNull();
+        expect(fromCanvasData(projected, nested())).toBeNull();
     });
     it('rejects semantically invalid table section order', () => {
-        const projected = toCanvasData(
-            data([
-                { type: 'Table', props: { id: 'table' } },
-                { type: 'TableHead', props: { id: 'head', parentId: 'table' } },
-                { type: 'TableBody', props: { id: 'body', parentId: 'table' } },
-            ]),
-        );
+        const original = data([
+            { type: 'Table', props: { id: 'table' } },
+            { type: 'TableHead', props: { id: 'head', parentId: 'table' } },
+            { type: 'TableBody', props: { id: 'body', parentId: 'table' } },
+        ]);
+        const projected = toCanvasData(original);
         const table = projected.root.props?.slideBlocks?.[0];
         if (!table?.props.childBlocks) throw new Error('Missing table sections');
         table.props.childBlocks.reverse();
-        expect(fromCanvasData(projected)).toBeNull();
+        expect(fromCanvasData(projected, original)).toBeNull();
     });
     it('supports exactly twelve levels without descending into empty leaf zones', () => {
         const original = data(
@@ -131,7 +136,7 @@ describe('Puck canvas projection', () => {
                 },
             })),
         );
-        expect(fromCanvasData(toCanvasData(original))).toEqual(original);
+        expect(fromCanvasData(toCanvasData(original), original)).toEqual(original);
     });
     it('refuses cyclic flat documents before projection', () => {
         expect(() =>

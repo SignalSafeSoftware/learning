@@ -43,4 +43,8 @@ Updated Vitest and its coverage package to 4.1.11 to remove inherited developmen
 
 Extract current authoring/recovery and learner delivery behind typed host providers. Retire superseded form exports and move generic metadata Markdown to content-editor-react.
 
+- Keep opaque simulator snapshots and saved root metadata outside the editable Puck projection; restore them from the current authoritative document after stable identity/type reconciliation.
+- Require `fromCanvasData(projected, authoritative)` for direct canvas codec consumers. Preserve saved values through movement, rejection, undo/redo and source recovery; read-only rendering is unchanged.
+- Require content-editor-react 0.1.7's pre-engine field boundary before publishing this release.
+
 See typescript/docs/current-release-candidate.md for breaking migration details and required gates. Matching CI and registry archive receipts establish the authorized release.
