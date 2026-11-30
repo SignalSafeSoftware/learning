@@ -110,7 +110,10 @@ for table in LearnerBase.metadata.tables.values():
 assert "scenario_version_id" in CourseStep.__table__.columns
 assert "campaign_id" not in CourseStep.__table__.columns
 from importlib.util import find_spec
-assert all(find_spec(name) is None for name in ['platform_core', 'backend', 'phobos', 'vega'])
+assert all(
+    find_spec(name) is None
+    for name in ['platform_core', 'backend', 'phobos', 'vega']
+)
 assert all(not name.startswith('management_') for name in LearnerBase.metadata.tables)
 from importlib import import_module, metadata
 from pathlib import Path
