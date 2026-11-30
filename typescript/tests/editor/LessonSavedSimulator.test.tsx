@@ -232,11 +232,14 @@ async function choose(id: string) {
     fireEvent.click(screen.getByRole('button', { name: /^\d+\. Simulator$/ }));
     const selector = await screen.findByRole('combobox', { name: 'Saved simulator' });
     await screen.findByRole('option', { name: firstOption.label });
-    fireEvent.change(selector, { target: { value: id } });
+    await act(async () => {
+        fireEvent.change(selector, { target: { value: id } });
+    });
     return selector;
 }
 
 it('copies a saved simulator into the actual phone with atomic undo, redo and JSON reopen', async () => {
+    const errors = vi.spyOn(console, 'error');
     const sources = library();
     const initial = initialDocument();
     const state = editor(sources, initial);
@@ -302,6 +305,7 @@ it('copies a saved simulator into the actual phone with atomic undo, redo and JS
     );
     expect(reopened.document()).toEqual(selected);
     expect(sources.load).toHaveBeenCalledTimes(1);
+    expect(errors).not.toHaveBeenCalled();
 });
 
 it('retains authored Home app content and existing timeline commands after selection', async () => {
@@ -1018,7 +1022,9 @@ it('duplicates a slide snapshot and lets its copy change source without altering
     const state = editor(sources, initial);
     await choose(firstOption.id);
     await waitFor(() => expect(state.snapshot(first.id)).toEqual(firstSaved));
-    fireEvent.click(screen.getByRole('button', { name: 'Duplicate slide' }));
+    await act(async () => {
+        fireEvent.click(screen.getByRole('button', { name: 'Duplicate slide' }));
+    });
     const copy = state.document().lesson.slides[1];
     if (!copy || copy.id === second.id) throw new Error('Missing duplicated slide');
     expect(copy.id).not.toBe(first.id);
@@ -1027,10 +1033,14 @@ it('duplicates a slide snapshot and lets its copy change source without altering
     await waitFor(() => expect(state.snapshot(copy.id)).toEqual(copySaved));
     expect(state.snapshot(first.id)).toEqual(firstSaved);
     expect(state.snapshot(second.id)).toBeUndefined();
-    fireEvent.click(screen.getByRole('button', { name: 'Remove slide' }));
+    await act(async () => {
+        fireEvent.click(screen.getByRole('button', { name: 'Remove slide' }));
+    });
     expect(state.document().content[copy.id]).toBeUndefined();
     expect(state.snapshot(first.id)).toEqual(firstSaved);
-    fireEvent.click(screen.getByRole('button', { name: 'Undo selection' }));
+    await act(async () => {
+        fireEvent.click(screen.getByRole('button', { name: 'Undo selection' }));
+    });
     expect(state.snapshot(copy.id)).toEqual(copySaved);
     expect(state.document().simulator).toEqual(initial.simulator);
 });
@@ -1066,7 +1076,10 @@ it('inserts a template without inheriting the selected component snapshot', asyn
     );
     const state = editor(library(), initial);
     fireEvent.click(screen.getByRole('button', { name: 'Templates' }));
-    fireEvent.click(await screen.findByRole('menuitem', { name: 'Title slide' }));
+    const template = await screen.findByRole('menuitem', { name: 'Title slide' });
+    await act(async () => {
+        fireEvent.click(template);
+    });
     const inserted = state.document().lesson.slides.at(-1);
     if (!inserted || initial.content[inserted.id])
         throw new Error('Missing inserted template slide');

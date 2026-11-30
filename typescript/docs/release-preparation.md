@@ -2,6 +2,12 @@
 
 Release version: `0.3.0`. Publication was authorized on 2026-11-29; matching release workflows and verified registry archives establish availability. No deployment is included.
 
+## Current warning follow-up — 2026-11-30
+
+Version 0.3.0 remains unpublished. The manifest and normal lock now use public content-editor-react 0.1.8 with slide-editor-react 0.1.5. Final qualification requires the visible full owner suite, packed consumers and complete Node 24/26 CI on this exact graph. The earlier source, archives and passing CI receipts remain preserved as historical evidence.
+
+Lesson completion identity and simulation request lifetimes bind before committed actions can run, preserving account verification and cancellation on departure. The simulator preview now preserves an absent send callback instead of manufacturing a successful no-op. Unavailable Send stays disabled and retains the draft; real callbacks retain normalization and their result. Tests await real asynchronous library, canvas, navigation and preview transitions. Portable section-routing, graph read-only, saved-library and image-picker regressions are owned here, with the obsolete image-form emulator retired. Visible focused runs verify 301 integrated warning cases and 75 portable regression cases with no React act messages; these selections overlap and do not replace the pending full package coverage run against corrected public dependencies. Console output must remain visible. Packed React consumers also forward successful test diagnostics, use the supported bundle config loader, and retain every strict type, UI, provider and Select2 assertion.
+
 ## Candidate boundary
 
 This is an intentional 0.x minor break: old `./form`, `./lessons` and `./styles.css` entry points and the superseded LessonForm are removed. Metadata Markdown uses content-editor-react. Current authoring/recovery, semantic lessons, scenarios/simulators and learner delivery use defining modules and typed host ports. React 18/19 support remains required.
@@ -44,15 +50,15 @@ Upstream publication is a prerequisite and is part of the separately staged auth
 
 ## Normal release verification after prerequisites exist
 
-Run from this repository root, using the supported Node 24 job and supplemental Node 22 compatibility job in `.github/workflows/typescript.yml`. The UI workflow explicitly installs npm 11.21.2; use that normal toolchain when regenerating and checking its lock.
+Run from this repository root, using the full Node 24 and 26 jobs in `.github/workflows/typescript.yml`. Both jobs must actually pass; the declared runtime minimum is Node 24. The UI workflow explicitly installs npm 11.21.2; use that normal toolchain when regenerating and checking its lock.
 
 ```sh
-npm install --package-lock-only --ignore-scripts --strict-peer-deps --no-audit --no-fund
-npm ci --ignore-scripts
+npm install --package-lock-only --ignore-scripts --strict-peer-deps --engine-strict --no-audit --no-fund
+npm ci --ignore-scripts --engine-strict
 npm run typecheck --workspace @signalsafe/learning-react
 npm run lint --workspace @signalsafe/learning-react
 npm run format:check --workspace @signalsafe/learning-react
-npm run test:coverage --workspace @signalsafe/learning-react
+npm run test:coverage --workspace @signalsafe/learning-react -- --silent=false
 npm run build
 npm run pack:dry-run --workspace @signalsafe/learning-react
 node scripts/check_npm_artifact.mjs
@@ -74,7 +80,7 @@ The final archive containing release documentation, normal lock metadata and the
 
 ## Supported Node floor
 
-Normal installation and release tooling require Node 24 or newer, matching the declared dependency graph. Existing Node 22 CI jobs are supplemental compatibility checks; they do not advertise supported strict installation on Node 22. React 18/19 browser support and every existing CI gate remain unchanged.
+Normal installation and release tooling require Node 24 or newer, matching the declared dependency graph. Full jobs target Node 24 and 26 and enforce package engines during frozen installation. Earlier Node 22 compatibility receipts are historical and do not establish a supported strict installation. React 18/19 browser support and every substantive CI gate remain unchanged. The required-check context transition from the old Node 22 job is separately reviewed only after both new jobs and the other required PR checks are green; protection is never removed to merge.
 
 ## Instrumented test budget
 
@@ -84,8 +90,8 @@ The canonical `test:coverage` command gives each instrumented test case 30 secon
 
 The existing artifact and React peer checks share `PUCK_PEER_DEPENDENCIES` in the defining artifact checker. These seven exact registry roots are within Puck 0.24.2's declared ranges and retain one React 18 or 19 runtime. The unanchored npm resolver selected nested React DOM 19 for a React 18 consumer and failed strict resolution; the explicit supported cohort resolves normally. Strict peers, registry resolution, public JSX/ref checks and production Select2/provider/cleanup assertions remain enforced, without overrides or forced resolution.
 
-## Current registry release verification
+## Earlier registry qualification (0.1.7/0.1.4)
 
-The initial 0.3.0 registry graph resolved all 17 defining SignalSafe dependencies with npm 11.21.2 and strict peer/engine installation on Node 24.16.0. The corrected canvas release requires content-editor-react 0.1.7 and slide-editor-react 0.1.4; its final registry lock and frozen installation follow both upstream publications. The private workspace root explicitly declares the same Vitest 5.1.0 runner and coverage provider as the library workspace, so hoisted JestDOM matcher types and the runner can resolve their genuine optional peers; these are test tooling dependencies.
+The earlier 0.3.0 registry graph resolved all 17 defining SignalSafe dependencies with npm 11.21.2 and strict peer/engine installation on Node 24.16.0, including content-editor-react 0.1.7 and slide-editor-react 0.1.4. Its passing PR/main CI and archive remain preserved; the later warning follow-up above requires new public dependency and full-suite qualification before release. The private workspace root explicitly declares the same Vitest 5.1.0 runner and coverage provider as the library workspace, so hoisted JestDOM matcher types and the runner can resolve their genuine optional peers; these are test tooling dependencies.
 
 The reviewed course and lesson release fixes retain equal-value requests while genuine verification/status/API/error-handler changes invalidate the captured read frame and cancel stale reads. The saved-photo regression checks current DOM readiness without retaining a detached node across asynchronous hydration. The canvas adapter additionally keeps opaque simulator snapshots and saved root metadata outside editable Puck fields, restores them from the current authoritative document, preserves native root read-only controls and retains strict rejection of malformed editable data. Direct codec consumers must supply `fromCanvasData(projected, authoritative)`; this changes the codec and projection declarations in the unpublished breaking release. Read-only rendering and shared styling are unchanged. The canonical coverage suite, strict source/test typing, real packed consumers and required CI establish final readiness; publication and host adoption require their own verified receipts.

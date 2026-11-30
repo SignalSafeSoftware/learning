@@ -1,4 +1,4 @@
-import { cleanup, fireEvent, render, screen, waitFor } from '@testing-library/react';
+import { act, cleanup, fireEvent, render, screen, waitFor } from '@testing-library/react';
 import { afterEach, expect, it, vi } from 'vitest';
 import { SimulatorAppsProvider } from '@signalsafe/simulator-react/apps/shared/SimulatorAppsHost';
 import { defaultAppearance } from '@signalsafe/simulator-theme-bootstrap/appearance';
@@ -8,6 +8,7 @@ import { createSimulatorPreviewStore } from '../../src/simulators/preview/simula
 import { simulatorPreviewData } from '../../src/simulators/preview/simulatorPreviewData.js';
 
 afterEach(cleanup);
+afterEach(() => vi.restoreAllMocks());
 
 it('unlocks, opens shared settings, resets preview appearance and locks again without changing authored data', async () => {
     const document = {
@@ -71,6 +72,7 @@ it.each([
 ])(
     'accepts omitted contact data with callback $supplied and country $country',
     async ({ supplied, country }) => {
+        const errors = vi.spyOn(console, 'error');
         const document = {
             simulator_json: { entry_point: { app: 'messages', screen: 'new_thread' } },
             content_json: {
@@ -118,7 +120,10 @@ it.each([
         fireEvent.change(screen.getByRole('textbox', { name: 'Message body' }), {
             target: { value: 'Unsent optional callback' },
         });
-        fireEvent.click(screen.getByRole('button', { name: 'Send' }));
+        const sendButton = screen.getByRole('button', { name: 'Send' });
+        if (supplied) expect(sendButton).toBeEnabled();
+        else expect(sendButton).toBeDisabled();
+        await act(async () => fireEvent.click(sendButton));
         if (supplied)
             expect(send).toHaveBeenCalledWith({
                 phoneNumber: '2025550123 ext. 45',
@@ -128,6 +133,7 @@ it.each([
             expect(screen.getByRole('textbox', { name: 'Message body' })).toHaveValue(
                 'Unsent optional callback',
             );
+        expect(errors).not.toHaveBeenCalled();
     },
 );
 it('follows an explicit contact target while restoring the entry point', async () => {

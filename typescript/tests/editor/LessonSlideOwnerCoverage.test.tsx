@@ -1,7 +1,7 @@
 import { CanvasThemeProvider } from '@signalsafe/content-editor-react/CanvasTheme';
 import { useState } from 'react';
 import { flushSync } from 'react-dom';
-import { cleanup, fireEvent, render, screen, within, waitFor } from '@testing-library/react';
+import { act, cleanup, fireEvent, render, screen, within, waitFor } from '@testing-library/react';
 import { afterEach, expect, it, vi } from 'vitest';
 import { LessonSlides } from '../../src/lessons/editor/LessonSlides.js';
 import { createBootstrapBlock } from '@signalsafe/content-editor-react/bootstrapRegistry';
@@ -370,29 +370,43 @@ it('keeps keyboard navigation, nesting, inspector focus and row commands attache
         if (!button) throw new Error('Missing slide row');
         return button;
     }
-    fireEvent.click(screen.getByRole('button', { name: 'Expand slide 2' }));
+    await act(async () => {
+        fireEvent.click(screen.getByRole('button', { name: 'Expand slide 2' }));
+    });
     expect(row(1)).toHaveAttribute('aria-current', 'step');
-    fireEvent.keyDown(row(1), { key: 'Home' });
+    await act(async () => {
+        fireEvent.keyDown(row(1), { key: 'Home' });
+    });
     await waitFor(() => expect(row(0)).toHaveFocus());
     fireEvent.keyDown(row(0), { key: 'ArrowLeft' });
     expect(screen.getByRole('button', { name: 'Expand slide 1' })).toHaveAttribute(
         'aria-expanded',
         'false',
     );
-    fireEvent.keyDown(row(0), { key: 'ArrowRight' });
+    await act(async () => {
+        fireEvent.keyDown(row(0), { key: 'ArrowRight' });
+    });
     fireEvent.keyDown(row(0), { key: 'ArrowRight' });
     await waitFor(() => expect(document.activeElement).toHaveAttribute('data-outline-block'));
     fireEvent.keyDown(row(0), { key: 'F2' });
     await waitFor(() =>
         expect(document.activeElement?.closest('.content-editor-inspector')).not.toBeNull(),
     );
-    fireEvent.keyDown(row(0), { key: 'd', ctrlKey: true });
+    await act(async () => {
+        fireEvent.keyDown(row(0), { key: 'd', ctrlKey: true });
+    });
     expect(host.current().lesson.slides).toHaveLength(3);
-    fireEvent.keyDown(row(2), { key: 'ArrowUp', altKey: true });
+    await act(async () => {
+        fireEvent.keyDown(row(2), { key: 'ArrowUp', altKey: true });
+    });
     expect(host.changes).toHaveBeenLastCalledWith(expect.anything(), 'Slide moved');
-    fireEvent.keyDown(row(1), { key: 'Delete' });
+    await act(async () => {
+        fireEvent.keyDown(row(1), { key: 'Delete' });
+    });
     expect(host.current().lesson.slides).toHaveLength(2);
-    fireEvent.keyDown(row(0), { key: 'ArrowDown' });
+    await act(async () => {
+        fireEvent.keyDown(row(0), { key: 'ArrowDown' });
+    });
     expect(row(1)).toHaveAttribute('aria-current', 'step');
 });
 

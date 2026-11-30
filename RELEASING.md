@@ -10,7 +10,7 @@ The historical preparation recorded unavailable dependencies and a stale lock; t
 
 ## Release gates
 
-Use the repository's current `.github/workflows/typescript.yml`: normal frozen npm installation on supported Node 24, supplemental Node 22 compatibility jobs, strict types, lint, formatting, unchanged per-file 100% coverage, build, package-content dry run, installed-artifact checks and real packed React 18/19 consumers. The learning-react peer fixture also checks Bootstrap provider context and production Select2 initialization, validated fixture responses and cleanup. Prior isolated cohort evidence does not substitute for the pending registry-backed lock and CI jobs.
+Use the repository's current `.github/workflows/typescript.yml`: full Node 24 and 26 jobs with normal engine-strict frozen npm installation, strict types, lint, formatting, unchanged per-file 100% coverage, build, package-content dry run, installed-artifact checks and real packed React 18/19 consumers. Both Node jobs must actually pass before release. The learning-react peer fixture also checks Bootstrap provider context and production Select2 initialization, validated fixture responses and cleanup. Prior isolated cohort evidence does not substitute for the pending registry-backed lock and CI jobs.
 
 The authorized npm release is built from `typescript/` and uses the exact matching `ts-v0.3.0` tag after required CI passes. The historical read-only preparation did not run tag or publish actions. These UI packages contain no Python implementation; Python distributions release independently in their owning repositories. Host adoption follows actual dependency availability and separately authorized integration verification.
 

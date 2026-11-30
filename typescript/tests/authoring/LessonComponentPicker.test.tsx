@@ -1,6 +1,6 @@
 import { imageSource } from '@signalsafe/content-editor-react/ContentImage';
 import { useState } from 'react';
-import { fireEvent, render, screen, waitFor, within } from '@testing-library/react';
+import { act, fireEvent, render, screen, waitFor, within } from '@testing-library/react';
 import { describe, expect, it, vi } from 'vitest';
 import { LessonSlides } from '../../src/lessons/editor/LessonSlides.js';
 import { createSlideDocument } from '../../src/lessons/editor/slideDocument.js';
@@ -60,7 +60,10 @@ function pickerChoice(name: string): HTMLElement {
 async function choose(name: string) {
     fireEvent.click(screen.getByRole('button', { name: 'Add element' }));
     const dialog = screen.getByRole('dialog');
-    fireEvent.click(pickerChoice(name));
+    const choice = pickerChoice(name);
+    await act(async () => {
+        fireEvent.click(choice);
+    });
     await finishModalExit(dialog);
     await waitFor(() => expect(screen.queryByRole('dialog')).not.toBeInTheDocument());
 }
@@ -171,9 +174,11 @@ it('places narration warnings in the left Issues panel rather than the playback 
     expect(within(issues).getByText('No issues')).toBeInTheDocument();
 });
 
-it('adds an empty slide without default components or a simulator', () => {
+it('adds an empty slide without default components or a simulator', async () => {
     const state = editor();
-    fireEvent.click(screen.getByRole('button', { name: 'Add slide' }));
+    await act(async () => {
+        fireEvent.click(screen.getByRole('button', { name: 'Add slide' }));
+    });
     const next = state.document().lesson.slides[1];
     expect(next).toBeDefined();
     const content = next && state.document().content[next.id];
@@ -230,14 +235,19 @@ it('creates a Bootstrap row and column with nested content and editable widths',
             },
         ),
     );
-    fireEvent.click(screen.getByRole('button', { name: 'Delete block' }));
+    await act(async () => {
+        fireEvent.click(screen.getByRole('button', { name: 'Delete block' }));
+    });
     expect(Object.values(state.document().content)[0]?.content).toHaveLength(3);
 });
 
 it('offers the two-column layout through the Templates menu', async () => {
     editor();
     fireEvent.click(screen.getByRole('button', { name: 'Templates' }));
-    fireEvent.click(await screen.findByRole('menuitem', { name: 'Two column' }));
+    const template = await screen.findByRole('menuitem', { name: 'Two column' });
+    await act(async () => {
+        fireEvent.click(template);
+    });
     expect(screen.getByRole('button', { name: /02 Two-column slide/ })).toBeInTheDocument();
 });
 
@@ -331,7 +341,10 @@ it.each([
 ])('adds the %s template without replacing existing work', async (name) => {
     const state = editor();
     fireEvent.click(screen.getByRole('button', { name: 'Templates' }));
-    fireEvent.click(await screen.findByRole('menuitem', { name }));
+    const template = await screen.findByRole('menuitem', { name });
+    await act(async () => {
+        fireEvent.click(template);
+    });
     const next = state.document();
     expect(next.lesson.slides).toHaveLength(2);
     const originalId = state.initial.lesson.slides[0]?.id;
@@ -455,7 +468,9 @@ it('edits image fields in serialized JSON and uses identical learner rendering',
         };
     };
     const before = presentation();
-    fireEvent.click(screen.getByRole('button', { name: 'Preview' }));
+    await act(async () => {
+        fireEvent.click(screen.getByRole('button', { name: 'Preview' }));
+    });
     expect(presentation()).toEqual(before);
     expect(screen.getByRole('img', { name: 'A message with a suspicious sender' })).toHaveAttribute(
         'src',
@@ -464,30 +479,36 @@ it('edits image fields in serialized JSON and uses identical learner rendering',
     expect(screen.getByText('Check the sender first.')).toBeInTheDocument();
 });
 
-it('preserves unfinished image URLs without loading unsupported sources and handles broken images', async () => {
-    const state = editor();
-    await choose('Image');
-    const input = screen.getByRole('textbox', { name: 'Image URL' });
-    fireEvent.change(input, { target: { value: 'javascript:alert(1)' } });
-    fireEvent.blur(input);
-    expect(screen.getByText('Enter an HTTP(S) URL or site-relative path')).toBeInTheDocument();
-    expect(Object.values(state.document().content)[0]?.content.at(-1)?.props).toMatchObject({
-        src: 'javascript:alert(1)',
-    });
-    expect(document.querySelector('.lesson-image img')).not.toBeInTheDocument();
-    fireEvent.change(input, { target: { value: 'https://example.com/image.png' } });
-    fireEvent.blur(input);
-    const img = document.querySelector('.lesson-image img');
-    if (!img) throw new Error('Missing lesson image');
-    fireEvent.error(img);
-    expect(screen.getByText('Image could not be loaded')).toBeInTheDocument();
-    fireEvent.change(input, { target: { value: '/images/replacement.png' } });
-    fireEvent.blur(input);
-    expect(document.querySelector('.lesson-image img')).toHaveAttribute(
-        'src',
-        '/images/replacement.png',
-    );
-});
+it.each(['incomplete', 'javascript:alert(1)'])(
+    'preserves unfinished image URL %s without loading unsupported sources and handles broken images',
+    async (unfinished) => {
+        const state = editor();
+        await choose('Image');
+        const input = screen.getByRole('textbox', { name: 'Image URL' });
+        fireEvent.change(input, { target: { value: unfinished } });
+        fireEvent.blur(input);
+        expect(screen.getByText('Enter an HTTP(S) URL or site-relative path')).toBeInTheDocument();
+        expect(Object.values(state.document().content)[0]?.content.at(-1)?.props).toMatchObject({
+            src: unfinished,
+        });
+        expect(document.querySelector('.lesson-image img')).not.toBeInTheDocument();
+        fireEvent.change(input, { target: { value: 'https://example.com/image.png' } });
+        fireEvent.blur(input);
+        expect(
+            screen.queryByText('Enter an HTTP(S) URL or site-relative path'),
+        ).not.toBeInTheDocument();
+        const img = document.querySelector('.lesson-image img');
+        if (!img) throw new Error('Missing lesson image');
+        fireEvent.error(img);
+        expect(screen.getByText('Image could not be loaded')).toBeInTheDocument();
+        fireEvent.change(input, { target: { value: '/images/replacement.png' } });
+        fireEvent.blur(input);
+        expect(document.querySelector('.lesson-image img')).toHaveAttribute(
+            'src',
+            '/images/replacement.png',
+        );
+    },
+);
 
 it('adds images inside columns and duplicates their content and layout identities', async () => {
     const state = editor();
@@ -498,7 +519,9 @@ it('adds images inside columns and duplicates their content and layout identitie
         target: { value: 'A screenshot' },
     });
     fireEvent.blur(screen.getByRole('textbox', { name: /Alt text/ }));
-    fireEvent.click(screen.getByRole('button', { name: 'Duplicate component' }));
+    await act(async () => {
+        fireEvent.click(screen.getByRole('button', { name: 'Duplicate component' }));
+    });
     const blocks = Object.values(state.document().content)[0]?.content ?? [];
     const images = blocks.filter((block) => block.type === 'Image');
     expect(images).toHaveLength(2);
@@ -568,7 +591,7 @@ it('keeps timeline controls on the simulator and authors exact navigation or cur
     expect(state.document().lesson.slides[0]?.events).toEqual([]);
 });
 
-it('keeps the virtual simulator in the breadcrumb and resets selection through its slide or another slide', () => {
+it('keeps the virtual simulator in the breadcrumb and resets selection through its slide or another slide', async () => {
     const title =
         'First slide with a long title that should keep the selected Simulator in the same breadcrumb trail';
     const initial = createSlideDocument('', title, [
@@ -611,7 +634,9 @@ it('keeps the virtual simulator in the breadcrumb and resets selection through i
     expect(screen.queryByRole('combobox', { name: 'Simulator size' })).not.toBeInTheDocument();
     expect(screen.getByRole('spinbutton', { name: 'Duration (seconds)' })).toBeInTheDocument();
     fireEvent.click(screen.getByRole('button', { name: '4. Simulator' }));
-    fireEvent.click(screen.getByRole('button', { name: '02 Second slide' }));
+    await act(async () => {
+        fireEvent.click(screen.getByRole('button', { name: '02 Second slide' }));
+    });
     expectCurrent('Second slide');
     expect(within(path()).queryByRole('button', { name: 'Simulator' })).not.toBeInTheDocument();
     expect(screen.getByRole('button', { name: '4. Simulator' })).toHaveAttribute(
@@ -622,7 +647,7 @@ it('keeps the virtual simulator in the breadcrumb and resets selection through i
     expect(state.document()).toEqual(before);
 });
 
-it('uses actual nested ancestry for breadcrumb navigation and resets it when changing slides', () => {
+it('uses actual nested ancestry for breadcrumb navigation and resets it when changing slides', async () => {
     const initial = createSlideDocument('', 'Nested slide', [
         { name: 'Nested slide', description: '' },
         { name: 'Other slide', description: '' },
@@ -690,7 +715,9 @@ it('uses actual nested ancestry for breadcrumb navigation and resets it when cha
     expect(within(path()).queryByRole('button', { name: 'Row' })).not.toBeInTheDocument();
     expect(screen.getByRole('spinbutton', { name: 'Duration (seconds)' })).toBeInTheDocument();
     fireEvent.click(screen.getByRole('button', { name: '8. Paragraph' }));
-    fireEvent.click(screen.getByRole('button', { name: '02 Other slide' }));
+    await act(async () => {
+        fireEvent.click(screen.getByRole('button', { name: '02 Other slide' }));
+    });
     expectCurrent('Other slide');
     expect(within(path()).queryByRole('button', { name: 'Paragraph' })).not.toBeInTheDocument();
     expect(

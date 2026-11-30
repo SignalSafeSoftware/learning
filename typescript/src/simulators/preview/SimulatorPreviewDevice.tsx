@@ -43,7 +43,10 @@ import type {
     SimulatorSessionContact,
     SimulatorSessionState,
 } from '@signalsafe/simulator-react/types/session';
-import type { MessageComposeOptions } from '@signalsafe/simulator-react/contract/messageComposeContract';
+import type {
+    MessageComposeDraft,
+    MessageComposeOptions,
+} from '@signalsafe/simulator-react/contract/messageComposeContract';
 import type { ContactFormDetails } from '@signalsafe/simulator-react/views/contacts/contactFormModel';
 import {
     appearanceStyle,
@@ -143,6 +146,7 @@ export function SimulatorPreviewDevice({
     contactDetails: Readonly<Record<string, ContactFormDetails>>;
     messageCompose: MessageComposeOptions;
 }>) {
+    const sendMessage = messageCompose.onSend;
     const [contactId, setContactId] = useState<string>();
     const [emailId, setEmailId] = useState<string>();
     const [photoId, setPhotoId] = useState<string>();
@@ -434,24 +438,28 @@ export function SimulatorPreviewDevice({
                                 dispatch={dispatch}
                                 messageCompose={{
                                     ...messageCompose,
-                                    onSend: (draft) => {
-                                        const number = parsePhoneNumberFromString(
-                                            draft.phoneNumber,
-                                            {
-                                                ...(isSupportedCountry(regional.country)
-                                                    ? { defaultCountry: regional.country }
-                                                    : {}),
-                                                extract: false,
-                                            },
-                                        );
-                                        return messageCompose.onSend?.({
-                                            ...draft,
-                                            phoneNumber:
-                                                number?.isPossible() && !number.ext
-                                                    ? number.number
-                                                    : draft.phoneNumber.trim(),
-                                        });
-                                    },
+                                    ...(sendMessage
+                                        ? {
+                                              onSend: (draft: MessageComposeDraft) => {
+                                                  const number = parsePhoneNumberFromString(
+                                                      draft.phoneNumber,
+                                                      {
+                                                          ...(isSupportedCountry(regional.country)
+                                                              ? { defaultCountry: regional.country }
+                                                              : {}),
+                                                          extract: false,
+                                                      },
+                                                  );
+                                                  return sendMessage({
+                                                      ...draft,
+                                                      phoneNumber:
+                                                          number?.isPossible() && !number.ext
+                                                              ? number.number
+                                                              : draft.phoneNumber.trim(),
+                                                  });
+                                              },
+                                          }
+                                        : {}),
                                 }}
                                 screenOverrides={screenOverrides}
                                 contactDetail={{

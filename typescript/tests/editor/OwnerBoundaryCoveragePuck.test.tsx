@@ -100,7 +100,7 @@ function SelectionControls() {
                             },
                         },
                     };
-                    api.dispatch({ type: 'setData', data: next });
+                    api.dispatch({ type: 'setData', data: () => next });
                 }}
             >
                 Refresh engine parent hints
@@ -132,7 +132,7 @@ function SelectionControls() {
                             },
                         },
                     };
-                    api.dispatch({ type: 'setData', data: next });
+                    api.dispatch({ type: 'setData', data: () => next });
                 }}
             >
                 Replace engine identity
@@ -148,7 +148,7 @@ function SelectionControls() {
             <button
                 onClick={(event) => {
                     event.stopPropagation();
-                    api.dispatch({ type: 'setData', data: initialProjection.current });
+                    api.dispatch({ type: 'setData', data: () => initialProjection.current });
                 }}
             >
                 Restore old engine snapshot

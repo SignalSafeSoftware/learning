@@ -23,11 +23,12 @@ vi.mock('@signalsafe/content-editor-react/MarkdownEditor', () => ({
 import { advanceEditorWizard } from './editorWizardTest.js';
 import { withAuthoring } from './staffAuthoringServer.js';
 import { screen, fireEvent, waitFor } from '@testing-library/react';
-import { describe, it, expect, vi } from 'vitest';
+import { afterEach, describe, it, expect, vi } from 'vitest';
 import { StaffCourseAuthor } from '../../src/courses/StaffCourseAuthor.js';
 import { ContentFixtureClient as StaffClient } from './ContentFixtureClient.js';
 import { zStaffCoursePublish } from '@signalsafe/learning-core/contracts/authoring/zod';
 import { preview as historicalPreview, receipt, json } from './staffCourseFixture.js';
+afterEach(() => vi.restoreAllMocks());
 
 const preview = {
     ...historicalPreview,
@@ -181,6 +182,7 @@ describe('reviewed course authoring', () => {
         expect(document.querySelector('script')).toBeNull();
     });
     it('saves categories and a Markdown description privately and restores them', async () => {
+        const errors = vi.spyOn(console, 'error');
         const api = courseApi(vi.fn<typeof fetch>());
         const save = vi.spyOn(api, 'saveAuthoringDraft');
         const props = { api, onCancel: vi.fn(), onPublished: vi.fn(), onFailure: vi.fn() };
@@ -208,12 +210,16 @@ describe('reviewed course authoring', () => {
         const recovery = await pendingSave.value;
         editor.unmount();
         render(<StaffCourseAuthor {...props} recovery={recovery} />);
+        await waitFor(() =>
+            expect(screen.getByLabelText('Categories', { selector: 'select' })).toBeEnabled(),
+        );
         expect(screen.getByLabelText('Description')).toHaveValue(
             '# Course overview\n\n**Verify** requests.',
         );
         expect(screen.getByLabelText('Categories', { selector: 'select' })).toHaveValue([
             'security',
         ]);
+        expect(errors).not.toHaveBeenCalled();
     });
     it('freezes identities, timestamp, order and content after an uncertain failure', async () => {
         const fetcher = vi
@@ -266,7 +272,8 @@ describe('reviewed course authoring', () => {
         expect(screen.queryByRole('button', { name: 'Edit course' })).not.toBeInTheDocument();
         expect(screen.getByRole('button', { name: 'Retry publication' })).toBeEnabled();
     });
-    it('does not publish an empty draft or invalid version', () => {
+    it('does not publish an empty draft or invalid version', async () => {
+        const errors = vi.spyOn(console, 'error');
         const fetcher = vi.fn<typeof fetch>();
         render(
             <StaffCourseAuthor
@@ -276,11 +283,15 @@ describe('reviewed course authoring', () => {
                 onFailure={vi.fn()}
             />,
         );
+        await waitFor(() =>
+            expect(screen.getByLabelText('Categories', { selector: 'select' })).toBeEnabled(),
+        );
         advanceEditorWizard();
         fireEvent.click(screen.getByRole('button', { name: 'Review course' }));
         expect(screen.getByRole('alert')).toHaveTextContent('Check the course');
         expect(screen.getByRole('alert')).toHaveFocus();
         expect(fetcher).not.toHaveBeenCalled();
+        expect(errors).not.toHaveBeenCalled();
     });
 });
 

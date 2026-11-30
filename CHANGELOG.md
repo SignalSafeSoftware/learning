@@ -45,6 +45,12 @@ Extract current authoring/recovery and learner delivery behind typed host provid
 
 - Keep opaque simulator snapshots and saved root metadata outside the editable Puck projection; restore them from the current authoritative document after stable identity/type reconciliation.
 - Require `fromCanvasData(projected, authoritative)` for direct canvas codec consumers. Preserve saved values through movement, rejection, undo/redo and source recovery; read-only rendering is unchanged.
-- Require content-editor-react 0.1.7's pre-engine field boundary before publishing this release.
+- Keep the content-editor pre-engine field boundary required before a canvas mounts or accepts external data.
+- Keep Send unavailable when a simulator-preview host supplies no send callback, retaining the message draft. Real callbacks retain number normalization and their exact result.
+- Initialize lesson completion identity and simulation request lifetimes before committed actions can run; preserve account checks and cancel pending loads on departure.
+- Await actual library, canvas renderer, navigation and preview lifecycles in tests without hiding console messages or weakening assertions and coverage.
+- Move portable JSON-section routing, graph read-only, saved-library and real image-picker regressions into their owner; retire the test-only image-form emulator.
+- Run every release check on Node 24 and 26 with engine-strict installation, matching the declared Node 24 minimum. Actual passing CI establishes qualification.
+- Hold publication for the warning-corrected content-editor-react 0.1.8 and slide-editor-react 0.1.5 prerequisites and a full visible warning-free package run.
 
 See typescript/docs/current-release-candidate.md for breaking migration details and required gates. Matching CI and registry archive receipts establish the authorized release.

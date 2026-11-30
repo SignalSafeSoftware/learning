@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { useCallback, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import type { RunPlaybackBody } from '@signalsafe/learning-core/contracts/delivery/types';
 import {
     simulationEventBodySchema,
@@ -58,7 +58,7 @@ export function SimulationPlayer<T extends SimulationPlayback>({
     const loadedAt = useRef(0);
     const loadedElapsed = useRef(0);
     const lastElapsed = useRef(0);
-    useEffect(() => {
+    useLayoutEffect(() => {
         const controller = new AbortController();
         requests.current = controller;
         const protectUnconfirmedActions = (event: BeforeUnloadEvent) => {

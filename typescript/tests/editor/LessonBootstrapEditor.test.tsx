@@ -3,7 +3,7 @@ import { finishModalExit } from '../modalTransitions.js';
 import { createBootstrapFamily } from '@signalsafe/content-editor-react/bootstrapFamilies';
 import { pickerButton } from './pickerTesting.js';
 import { useState } from 'react';
-import { cleanup, fireEvent, render, screen, waitFor, within } from '@testing-library/react';
+import { act, cleanup, fireEvent, render, screen, waitFor, within } from '@testing-library/react';
 import { afterEach, expect, it, vi } from 'vitest';
 import { LessonSlidePreview } from '../../src/lessons/editor/PuckSlideEditor.js';
 import {
@@ -51,7 +51,10 @@ vi.mock('@signalsafe/content-editor-react/MarkdownEditor', () => ({
         />
     ),
 }));
-afterEach(cleanup);
+afterEach(() => {
+    cleanup();
+    vi.restoreAllMocks();
+});
 function mountEditableDocument(initial: ReturnType<typeof createSlideDocument>) {
     let current = JSON.stringify(slideDocumentSchema.parse(initial));
     function Editor() {
@@ -165,6 +168,7 @@ it('inserts a Bootstrap card with its default nested content', async () => {
 
 it('previews every Bootstrap and legacy family with native table/list structure and semantic headings', async () => {
     const errors = vi.spyOn(console, 'error');
+    const pause = vi.spyOn(HTMLMediaElement.prototype, 'pause').mockImplementation(() => {});
     const data: PuckSlideContentInput = {
         root: {
             props: {
@@ -357,10 +361,18 @@ it('previews every Bootstrap and legacy family with native table/list structure 
     expect(screen.getByLabelText('Practice confidence')).toBeInTheDocument();
     expect(view.container.querySelector('video')).not.toBeNull();
     expect(view.container.querySelector('audio')).not.toBeNull();
+    expect(pause.mock.contexts).toEqual([
+        view.container.querySelector('video'),
+        view.container.querySelector('audio'),
+    ]);
     expect(screen.getByTitle('Embedded example')).toBeInTheDocument();
-    fireEvent.click(screen.getByRole('button', { name: 'Options' }));
+    await act(async () => {
+        fireEvent.click(screen.getByRole('button', { name: 'Options' }));
+    });
     expect(view.container.querySelector('.dropdown-menu.show')).not.toBeNull();
-    fireEvent.click(screen.getByRole('button', { name: 'Options' }));
+    await act(async () => {
+        fireEvent.click(screen.getByRole('button', { name: 'Options' }));
+    });
     fireEvent.click(screen.getByRole('button', { name: 'Open example modal' }));
     const modalDialog = screen.getByRole('dialog', { name: 'Example modal' });
     await waitFor(() => expect(modalDialog).toHaveClass('show'));
@@ -414,7 +426,9 @@ it('previews every Bootstrap and legacy family with native table/list structure 
     );
     const nativeValidation = validateSlideContent(data);
     if (!nativeValidation.success) throw new Error(JSON.stringify(nativeValidation.error.issues));
-    const nativeView = render(<LessonSlidePreview data={data} timeMs={1000} simulator={null} />);
+    const nativeView = await act(async () =>
+        render(<LessonSlidePreview data={data} timeMs={1000} simulator={null} />),
+    );
     expect(nativeView.container.querySelector('.navbar')).not.toBeNull();
     expect(nativeView.container.querySelector('.pagination')).not.toBeNull();
     expect(nativeView.container.querySelector('.input-group > input')).not.toBeNull();

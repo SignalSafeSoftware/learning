@@ -10,7 +10,7 @@ import {
     instantiateCustomTemplate,
 } from '../../src/lessons/editor/CustomTemplateMenu.js';
 import { renderedNarrationText } from '@signalsafe/slide-editor-react/narrationDom';
-import { cleanup, fireEvent, render, screen, within, waitFor } from '@testing-library/react';
+import { act, cleanup, fireEvent, render, screen, within, waitFor } from '@testing-library/react';
 import { afterEach, expect, it, vi } from 'vitest';
 import { LessonDocumentEditor } from '../../src/lessons/editor/LessonDocumentEditor.js';
 import {
@@ -184,12 +184,15 @@ it('offers keyboard entry to inline editing and closes it for Preview', async ()
     fireEvent.click(screen.getByRole('button', { name: '2. Paragraph' }));
     fireEvent.keyDown(screen.getByRole('button', { name: '2. Paragraph' }), { key: 'Enter' });
     expect(await screen.findByLabelText('Edit paragraph on canvas')).toBeInTheDocument();
-    fireEvent.click(screen.getByRole('button', { name: 'Preview' }));
+    await act(async () => {
+        fireEvent.click(screen.getByRole('button', { name: 'Preview' }));
+    });
     expect(screen.queryByLabelText('Edit paragraph on canvas')).not.toBeInTheDocument();
     expect(state.document().content).toBeDefined();
 });
 
-it('reorders components by drag and keyboard, retaining identities and undo/redo', () => {
+it('reorders components by drag and keyboard, retaining identities and undo/redo', async () => {
+    const errors = vi.spyOn(console, 'error');
     const state = editor();
     const firstSlide = state.document().lesson.slides[0];
     if (!firstSlide) throw new Error('Missing slide');
@@ -201,26 +204,19 @@ it('reorders components by drag and keyboard, retaining identities and undo/redo
     const target = screen.getByRole('button', { name: '1. Heading' }).closest('.editor-list-row');
     if (!target) throw new Error('Missing row');
     const dataTransfer = transfer(BLOCK_DRAG_TYPE);
-    fireEvent.dragStart(source, { dataTransfer });
-    fireEvent.dragOver(target, { dataTransfer });
-    fireEvent.drop(target, { dataTransfer });
+    await act(async () => {
+        fireEvent.dragStart(source, { dataTransfer });
+        fireEvent.dragOver(target, { dataTransfer });
+        fireEvent.drop(target, { dataTransfer });
+    });
     expect(
         requiredFixture(
             state.document().content[firstSlide.id],
             'state.document().content[firstSlide.id]',
         ).content.map((block) => block.props.id),
     ).toEqual([before[1], before[0], before[2]]);
-    fireEvent.click(screen.getByRole('button', { name: 'Undo change' }));
-    expect(
-        requiredFixture(
-            state.document().content[firstSlide.id],
-            'state.document().content[firstSlide.id]',
-        ).content.map((block) => block.props.id),
-    ).toEqual(before);
-    fireEvent.click(screen.getByRole('button', { name: 'Redo change' }));
-    fireEvent.keyDown(screen.getByRole('button', { name: '1. Paragraph' }), {
-        key: 'ArrowDown',
-        altKey: true,
+    await act(async () => {
+        fireEvent.click(screen.getByRole('button', { name: 'Undo change' }));
     });
     expect(
         requiredFixture(
@@ -228,6 +224,22 @@ it('reorders components by drag and keyboard, retaining identities and undo/redo
             'state.document().content[firstSlide.id]',
         ).content.map((block) => block.props.id),
     ).toEqual(before);
+    await act(async () => {
+        fireEvent.click(screen.getByRole('button', { name: 'Redo change' }));
+    });
+    await act(async () => {
+        fireEvent.keyDown(screen.getByRole('button', { name: '1. Paragraph' }), {
+            key: 'ArrowDown',
+            altKey: true,
+        });
+    });
+    expect(
+        requiredFixture(
+            state.document().content[firstSlide.id],
+            'state.document().content[firstSlide.id]',
+        ).content.map((block) => block.props.id),
+    ).toEqual(before);
+    expect(errors).not.toHaveBeenCalled();
 });
 
 it('moves rows together with their nested columns and prevents cross-container outline drops', () => {
@@ -325,13 +337,16 @@ it.each(['Title slide', 'Summary'])(
     async (label) => {
         const state = editor();
         fireEvent.click(screen.getByRole('button', { name: 'Templates' }));
-        fireEvent.click(await screen.findByRole('menuitem', { name: label }));
+        const template = await screen.findByRole('menuitem', { name: label });
+        await act(async () => {
+            fireEvent.click(template);
+        });
         expect(state.document().lesson.slides).toHaveLength(2);
         expect(state.document().lesson.slides[1]?.title).toBe(label);
     },
 );
 
-it('shows the exact insertion edge and clears it after a drop', () => {
+it('shows the exact insertion edge and clears it after a drop', async () => {
     editor();
     const target = screen
         .getByRole('button', { name: '1. Heading' })
@@ -348,7 +363,9 @@ it('shows the exact insertion edge and clears it after a drop', () => {
     Object.defineProperty(after, 'dataTransfer', { value: dataTransfer });
     fireEvent(target, after);
     expect(target).toHaveAttribute('data-drop-position', 'after');
-    fireEvent.drop(target, { dataTransfer });
+    await act(async () => {
+        fireEvent.drop(target, { dataTransfer });
+    });
     expect(target).not.toHaveAttribute('data-drop-position');
 });
 
@@ -430,7 +447,9 @@ it('resizes adjacent columns in grid units, preserving content, mobile sizes, un
         'aria-valuenow',
         '7',
     );
-    fireEvent.click(screen.getByRole('button', { name: 'Preview' }));
+    await act(async () => {
+        fireEvent.click(screen.getByRole('button', { name: 'Preview' }));
+    });
     expect(screen.queryByLabelText('Resize columns 1 and 2')).not.toBeInTheDocument();
     expect(screen.getByRole('heading', { name: 'Main idea' })).toBeInTheDocument();
 });
@@ -544,7 +563,9 @@ it('supports keyboard selection, inline exit, duplicate and delete with focus re
         requiredFixture(state.document().content[slideId], 'state.document().content[slideId]')
             .content,
     ).toHaveLength(3);
-    fireEvent.click(screen.getByRole('button', { name: 'Undo change' }));
+    await act(async () => {
+        fireEvent.click(screen.getByRole('button', { name: 'Undo change' }));
+    });
     expect(
         requiredFixture(state.document().content[slideId], 'state.document().content[slideId]')
             .content,
@@ -667,7 +688,9 @@ it('opens a lazy, inert slide overview and supports keyboard navigation without 
         'aria-current',
         'step',
     );
-    fireEvent.click(screen.getByRole('button', { name: 'Slide overview' }));
+    await act(async () => {
+        fireEvent.click(screen.getByRole('button', { name: 'Slide overview' }));
+    });
     expect(screen.getByRole('button', { name: '02 Second' })).toHaveAttribute(
         'aria-current',
         'step',
@@ -825,7 +848,9 @@ it('copies nested content to another slide with independent identities and undo'
             'destination slide content',
         ).content.some((block) => originalIds.has(block.props.id)),
     ).toBe(false);
-    fireEvent.click(screen.getByRole('button', { name: 'Undo change' }));
+    await act(async () => {
+        fireEvent.click(screen.getByRole('button', { name: 'Undo change' }));
+    });
     expect(state.document().content.destination).toEqual(initial.content.destination);
 });
 
@@ -896,7 +921,10 @@ it('saves a custom template in this browser and reuses layout with fresh identit
     state.unmount();
     const reopened = editor();
     fireEvent.click(screen.getByRole('button', { name: 'Templates' }));
-    fireEvent.click(await screen.findByRole('button', { name: 'Reusable workflow layout' }));
+    const template = await screen.findByRole('button', { name: 'Reusable workflow layout' });
+    await act(async () => {
+        fireEvent.click(template);
+    });
     expect(reopened.document().lesson.slides).toHaveLength(2);
     const inserted = reopened.document().lesson.slides[1];
     if (!inserted) throw new Error('Missing inserted template');

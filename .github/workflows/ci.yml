@@ -48,7 +48,7 @@ jobs:
       - name: Use the owning npm version
         run: npm install --global --ignore-scripts npm@11.21.2
       - name: Install locked dependencies for imported TypeScript analysis
-        run: npm ci --ignore-scripts
+        run: npm ci --ignore-scripts --engine-strict
       - name: SonarCloud scan
         uses: SonarSource/sonarqube-scan-action@59202af334b4ba7b5db01b701b8e79f8b3bef0f4 # v8.5.0
         with:

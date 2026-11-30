@@ -94,17 +94,29 @@ function savedDocument(): StaffLessonDraftInput {
 }
 
 describe('lesson editing confidence', () => {
-    it('restores deleted slides and redo, while a new edit clears redo', () => {
+    it('restores deleted slides and redo, while a new edit clears redo', async () => {
         const state = editor();
-        fireEvent.click(screen.getByRole('button', { name: 'Add slide' }));
-        fireEvent.click(screen.getByRole('button', { name: 'Remove slide' }));
+        await act(async () => {
+            fireEvent.click(screen.getByRole('button', { name: 'Add slide' }));
+        });
+        await act(async () => {
+            fireEvent.click(screen.getByRole('button', { name: 'Remove slide' }));
+        });
         expect(state.document().lesson.slides).toHaveLength(1);
-        fireEvent.click(screen.getByRole('button', { name: 'Undo' }));
+        await act(async () => {
+            fireEvent.click(screen.getByRole('button', { name: 'Undo' }));
+        });
         expect(state.document().lesson.slides).toHaveLength(2);
-        fireEvent.click(screen.getByRole('button', { name: 'Redo' }));
+        await act(async () => {
+            fireEvent.click(screen.getByRole('button', { name: 'Redo' }));
+        });
         expect(state.document().lesson.slides).toHaveLength(1);
-        fireEvent.click(screen.getByRole('button', { name: 'Undo' }));
-        fireEvent.click(screen.getByRole('button', { name: 'Add slide' }));
+        await act(async () => {
+            fireEvent.click(screen.getByRole('button', { name: 'Undo' }));
+        });
+        await act(async () => {
+            fireEvent.click(screen.getByRole('button', { name: 'Add slide' }));
+        });
         expect(screen.getByRole('button', { name: 'Redo' })).toBeDisabled();
     });
     it('duplicates whole layout families with new identities', () => {

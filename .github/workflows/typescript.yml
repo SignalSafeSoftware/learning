@@ -13,18 +13,18 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        node: ["22", "24"]
+        node: ["24", "26"]
     steps:
       - uses: actions/checkout@v7
       - uses: actions/setup-node@v7
         with:
           node-version: ${{ matrix.node }}
       - run: npm install --global --ignore-scripts npm@11.21.2
-      - run: npm ci --ignore-scripts
+      - run: npm ci --ignore-scripts --engine-strict
       - run: npm run typecheck --workspace @signalsafe/learning-react
       - run: npm run lint --workspace @signalsafe/learning-react
       - run: npm run format:check --workspace @signalsafe/learning-react
-      - run: npm run test:coverage --workspace @signalsafe/learning-react
+      - run: npm run test:coverage --workspace @signalsafe/learning-react -- --silent=false
       - run: npm run build
       - run: npm run pack:dry-run --workspace @signalsafe/learning-react
       - run: node scripts/check_npm_artifact.mjs
@@ -91,6 +91,6 @@ jobs:
           const {version}=JSON.parse(readFileSync('typescript/package.json','utf8'));
           if(process.env.GITHUB_REF_NAME !== `ts-v${version}`) throw new Error('Release tag/version mismatch');
           JS
-      - run: npm ci --ignore-scripts && npm run build
+      - run: npm ci --ignore-scripts --engine-strict && npm run build
       - run: npm publish --access public --ignore-scripts
         working-directory: typescript

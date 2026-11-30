@@ -1,10 +1,12 @@
 import { useState } from 'react';
-import { fireEvent, render, screen, within } from '@testing-library/react';
-import { expect, it, vi } from 'vitest';
+import { act, fireEvent, render, screen, within } from '@testing-library/react';
+import { afterEach, expect, it, vi } from 'vitest';
 import { SimulatorContentEditor } from '../../src/simulators/SimulatorContentEditor.js';
+afterEach(() => vi.restoreAllMocks());
 
 vi.mock('../../src/simulators/SimulatorDeviceShell.js', () => ({ default: () => <div /> }));
-it('preserves fixed menus and other content while editing section JSON', () => {
+it('preserves fixed menus and other content while editing section JSON', async () => {
+    const errors = vi.spyOn(console, 'error');
     const menu = { main_menu_items: [{ id: 'home', app: 'home', label: 'Home' }] };
     const changed = vi.fn();
     const validity = vi.fn();
@@ -37,7 +39,7 @@ it('preserves fixed menus and other content while editing section JSON', () => {
     expect(screen.queryByRole('button', { name: 'Directory' })).not.toBeInTheDocument();
     expect(screen.queryByRole('button', { name: 'Device' })).not.toBeInTheDocument();
     expect(screen.queryByText('Main menu items')).not.toBeInTheDocument();
-    fireEvent.click(screen.getByRole('button', { name: 'Email' }));
+    await act(async () => fireEvent.click(screen.getByRole('button', { name: 'Email' })));
     fireEvent.click(screen.getByRole('tab', { name: 'JSON' }));
     const editor = screen.getByLabelText('Simulator content JSON');
     fireEvent.change(editor, {
@@ -59,8 +61,9 @@ it('preserves fixed menus and other content while editing section JSON', () => {
     expect(screen.getByRole('alert')).toHaveTextContent('Enter valid JSON');
     expect(validity).toHaveBeenLastCalledWith(false);
     expect(changed).toHaveBeenCalledTimes(2);
-    fireEvent.change(editor, { target: { value: '{"messages":[]}' } });
+    await act(async () => fireEvent.change(editor, { target: { value: '{"messages":[]}' } }));
     expect(validity).toHaveBeenLastCalledWith(true);
+    expect(errors).not.toHaveBeenCalled();
 });
 
 it('hides the redundant SMS snippet while retaining it in unchanged draft data', () => {

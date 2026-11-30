@@ -1,6 +1,6 @@
 import { createBootstrapBlock } from '@signalsafe/content-editor-react/bootstrapRegistry';
 import { pickerButton } from './pickerTesting.js';
-import { fireEvent, render, screen, waitFor } from '@testing-library/react';
+import { act, fireEvent, render, screen, waitFor } from '@testing-library/react';
 import { useState } from 'react';
 import { expect, it, vi } from 'vitest';
 import { LessonDocumentEditor } from '../../src/lessons/editor/LessonDocumentEditor.js';
@@ -99,7 +99,7 @@ it('inserts table captions before existing sections and prevents duplicate capti
     fireEvent.click(screen.getByRole('button', { name: 'Add element' }));
     expect(pickerButton('Table caption')).toBeDisabled();
 });
-it('preserves nested relationships while omitting the parent component inspector', () => {
+it('preserves nested relationships while omitting the parent component inspector', async () => {
     const original = createSlideDocument(),
         id = original.lesson.slides[0]!.id;
     const read = mountDocument(
@@ -128,7 +128,9 @@ it('preserves nested relationships while omitting the parent component inspector
             },
         }),
     );
-    fireEvent.click(screen.getByRole('button', { name: '3. Row' }));
+    await act(async () => {
+        fireEvent.click(screen.getByRole('button', { name: '3. Row' }));
+    });
     expect(screen.queryByRole('combobox', { name: 'Container' })).not.toBeInTheDocument();
     expect(screen.queryByLabelText('Parent component')).not.toBeInTheDocument();
     const document = read();

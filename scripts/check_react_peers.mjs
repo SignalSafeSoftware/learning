@@ -132,10 +132,11 @@ export function checkReactPeers(
           join(consumer, "node_modules/vitest/vitest.mjs"),
           "run",
           "--configLoader",
-          "runner",
+          "bundle",
           "--no-cache",
+          "--silent=false",
         ],
-        { cwd: consumer, stdio: "pipe" },
+        { cwd: consumer, stdio: "inherit" },
       );
       writeFileSync(
         join(consumer, "bootstrap-provider-consumer.jsx"),

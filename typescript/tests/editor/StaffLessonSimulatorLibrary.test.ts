@@ -292,3 +292,86 @@ it.each(['list', 'draft', 'release'] as const)(
         }
     },
 );
+
+it.each(['list', 'draft', 'release'] as const)(
+    'propagates a failed %s source read without substituting another simulator',
+    async (operation) => {
+        const release = templatePreview();
+        const f =
+            operation === 'release'
+                ? fixture([
+                      entry({
+                          record_type: 'release',
+                          record_id: release.release_id,
+                          version: release.version,
+                          status: 'Published',
+                      }),
+                  ])
+                : fixture();
+        const signal = new AbortController().signal;
+        const failure = new Error(`${operation} unavailable`);
+        if (operation === 'list') {
+            f.page.mockRejectedValueOnce(failure);
+            await expect(f.library.list(0, signal)).rejects.toBe(failure);
+            expect((await f.library.list(0, signal)).options).toEqual([
+                { id: `staff-draft:${DRAFT}`, label: 'Saved simulator · Draft' },
+            ]);
+        } else {
+            const option = await selected(f, signal);
+            if (operation === 'draft') f.readDraft.mockRejectedValueOnce(failure);
+            else f.preview.mockRejectedValueOnce(failure);
+            await expect(f.library.load(option, signal)).rejects.toBe(failure);
+        }
+    },
+);
+
+it('rejects a saved draft whose JSON contains an invalid device', async () => {
+    const f = fixture();
+    const record = draft();
+    if (record.document.kind !== 'template') throw new Error('Expected simulator draft');
+    record.document.content_json_text = JSON.stringify({ simulator_json: {}, content_json: {} });
+    f.readDraft.mockResolvedValue(record);
+    await expect(f.library.load(await selected(f), new AbortController().signal)).rejects.toThrow();
+});
+
+it.each(['draft', 'release'] as const)(
+    'keeps nested %s metadata independent from the source and other lesson copies',
+    async (kind) => {
+        const metadata = { annotation: 'Retained metadata', nested: { values: ['one'] } };
+        const release = { ...templatePreview(), content_json: metadata };
+        const f =
+            kind === 'release'
+                ? fixture([
+                      entry({
+                          record_type: 'release',
+                          record_id: release.release_id,
+                          version: release.version,
+                          status: 'Published',
+                      }),
+                  ])
+                : fixture();
+        if (kind === 'release') f.preview.mockResolvedValue(release);
+        else {
+            const record = draft();
+            if (record.document.kind !== 'template') throw new Error('Expected simulator draft');
+            record.document.content_json_text = JSON.stringify({
+                simulator_json: templateBody().simulator_json,
+                content_json: metadata,
+            });
+            f.readDraft.mockResolvedValue(record);
+        }
+        const option = await selected(f);
+        const signal = new AbortController().signal;
+        const first = await f.library.load(option, signal);
+        const nested = first.simulator_content.nested;
+        if (typeof nested !== 'object' || nested === null || Array.isArray(nested))
+            throw new Error('Expected copied nested metadata');
+        const values = nested.values;
+        if (!Array.isArray(values)) throw new Error('Expected copied metadata values');
+        values.push('Lesson-only change');
+        expect(metadata).toEqual({ annotation: 'Retained metadata', nested: { values: ['one'] } });
+        const second = await f.library.load(option, signal);
+        expect(second.simulator_content).toEqual(metadata);
+        expect(second.simulator_content).not.toBe(first.simulator_content);
+    },
+);

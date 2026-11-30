@@ -40,14 +40,15 @@ vi.mock('@signalsafe/content-editor-react/MarkdownEditor', () => ({
 }));
 import { advanceEditorWizard } from './editorWizardTest.js';
 import { withAuthoring } from './staffAuthoringServer.js';
-import { fireEvent, screen } from '@testing-library/react';
-import { describe, expect, it, vi } from 'vitest';
+import { act, fireEvent, screen } from '@testing-library/react';
+import { afterEach, describe, expect, it, vi } from 'vitest';
 import { zStaffLessonPublishWithTopicsInput } from '@signalsafe/learning-core/contracts/authoring/zod';
 import { ContentFixtureClient as StaffClient } from './ContentFixtureClient.js';
 import { LessonPublicationForm } from '../../src/lessons/LessonPublicationForm.js';
 import { LessonAuthor } from '../../src/lessons/LessonAuthor.js';
 import { topic, manifest } from './staffLessonTopicFixture.js';
 import { preview, json } from './staffLessonFixture.js';
+afterEach(() => vi.restoreAllMocks());
 function fill() {
     fireEvent.click(screen.getByRole('tab', { name: 'Settings' }));
     for (const [label, value] of [
@@ -113,6 +114,7 @@ describe('staff topic-aware lesson authoring', () => {
         expect(onPublished).toHaveBeenCalledOnce();
     });
     it('retains topic identity, text and order through uncertain publication retry', async () => {
+        const errors = vi.spyOn(console, 'error');
         const fetcher = vi
             .fn<typeof fetch>()
             .mockRejectedValueOnce(new TypeError('offline'))
@@ -134,9 +136,11 @@ describe('staff topic-aware lesson authoring', () => {
         fireEvent.click(screen.getByRole('button', { name: 'Publish lesson' }));
         await screen.findByText(/retry the exact submitted command/);
         expect(screen.getByRole('button', { name: 'Edit lesson draft' })).toBeDisabled();
-        fireEvent.click(screen.getByRole('button', { name: 'Retry same publication' }));
-        await new Promise((value) => setTimeout(value, 0));
+        await act(async () =>
+            fireEvent.click(screen.getByRole('button', { name: 'Retry same publication' })),
+        );
         expect(fetcher.mock.calls[0]?.[1]?.body).toBe(fetcher.mock.calls[1]?.[1]?.body);
+        expect(errors).not.toHaveBeenCalled();
     });
     it('copies the selected immutable manifest into a new version without losing topics', async () => {
         const fetcher = vi

@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { cleanup, fireEvent, render, screen, within } from '@testing-library/react';
+import { act, cleanup, fireEvent, render, screen, within } from '@testing-library/react';
 import { afterEach, expect, it, vi } from 'vitest';
 import { LessonSlides } from '../../src/lessons/editor/LessonSlides.js';
 import { createSlideTemplate } from '../../src/lessons/editor/slideTemplates.js';
@@ -40,7 +40,7 @@ it('provides a question with a practice answer and an independently toggled expl
     expect(explanation).toBeVisible();
 });
 
-it('keeps slide timing separate and editable when a component is selected, and inserts activity templates without replacing work', () => {
+it('keeps slide timing separate and editable when a component is selected, and inserts activity templates without replacing work', async () => {
     let saved = createSlideDocument();
     function Host() {
         const [document, setDocument] = useState(saved);
@@ -71,8 +71,12 @@ it('keeps slide timing separate and editable when a component is selected, and i
     fireEvent.change(duration, { target: { value: '20' } });
     fireEvent.blur(duration);
     expect(saved.lesson.slides[0]?.durationMs).toBe(20000);
-    fireEvent.click(screen.getByRole('button', { name: 'Templates' }));
-    fireEvent.click(screen.getByRole('menuitem', { name: 'Simulator activity' }));
+    await act(async () => {
+        fireEvent.click(screen.getByRole('button', { name: 'Templates' }));
+    });
+    await act(async () => {
+        fireEvent.click(screen.getByRole('menuitem', { name: 'Simulator activity' }));
+    });
     expect(saved.lesson.slides).toHaveLength(2);
     expect(saved.lesson.slides[0]?.id).toBe(original.id);
     const activity = saved.lesson.slides[1];

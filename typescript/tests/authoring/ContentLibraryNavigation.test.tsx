@@ -1,6 +1,6 @@
 import { useContext, useState, type ComponentProps } from 'react';
 import { act, fireEvent, render, screen, waitFor } from '@testing-library/react';
-import { describe, expect, it, vi } from 'vitest';
+import { afterEach, describe, expect, it, vi } from 'vitest';
 import { StaffContentLibrary } from '../../src/authoring/StaffContentLibrary.js';
 import {
     StaffContentNavigationContext,
@@ -12,6 +12,7 @@ import type { ContentClient } from '../../src/authoring/client.js';
 import { AuthoringMemoryHost } from './authoringMemoryFixture.js';
 import { contentClientFixture } from './contentClientFixture.js';
 import { preview, receipt } from './staffCourseFixture.js';
+afterEach(() => vi.restoreAllMocks());
 const DRAFT = '00000000-0000-0000-0000-000000000099';
 const RELEASE = preview.release_id;
 /** A public navigation-port consumer keeps these parent workflow tests independent of leaf editors. */
@@ -196,6 +197,7 @@ describe('content workspace navigation port', () => {
         },
     );
     it('adopts a saved draft address without remounting its editable session and resets on departure', async () => {
+        const errors = vi.spyOn(console, 'error');
         const p = ports();
         const { breadcrumb } = mount('/scenarios/new/edit/properties', 'scenario', p.api);
         fireEvent.change(screen.getByLabelText('Uncommitted title'), {
@@ -215,11 +217,14 @@ describe('content workspace navigation port', () => {
         fireEvent.click(screen.getByRole('button', { name: 'Properties tab' }));
         fireEvent.click(screen.getByRole('button', { name: 'Permit departure' }));
         expect(screen.getByLabelText('Uncommitted title')).toHaveValue('true');
-        fireEvent.click(screen.getByRole('button', { name: 'Return to collection' }));
+        await act(async () =>
+            fireEvent.click(screen.getByRole('button', { name: 'Return to collection' })),
+        );
         const create = await screen.findByRole('button', { name: 'Create scenario' });
         await waitFor(() => expect(create).toBeEnabled());
-        fireEvent.click(create);
+        await act(async () => fireEvent.click(create));
         expect(screen.getByLabelText('Uncommitted title')).toHaveValue('');
+        expect(errors).not.toHaveBeenCalled();
     });
     it.each([
         ['scenario', '/scenarios/releases/source/preview', 'Released scenario'],
@@ -286,6 +291,7 @@ describe('content workspace navigation port', () => {
         );
     });
     it('opens the existing edit/view/draft actions from table rows with authoring labels', async () => {
+        const errors = vi.spyOn(console, 'error');
         const rows = [
             row('lesson'),
             row('lesson', {
@@ -298,15 +304,20 @@ describe('content workspace navigation port', () => {
         ];
         const p = ports(rows);
         mount('/lessons', 'lesson', p.api);
-        fireEvent.click(
-            await screen.findByRole('link', { name: 'View receipt for untitled draft' }),
-        );
+        const receiptLink = await screen.findByRole('link', {
+            name: 'View receipt for untitled draft',
+        });
+        await act(async () => fireEvent.click(receiptLink));
         expect(screen.getByRole('heading', { name: 'Retained draft' })).toBeVisible();
-        fireEvent.click(screen.getByRole('button', { name: 'Return to collection' }));
-        fireEvent.click(
-            await screen.findByRole('link', { name: 'Edit Available record, version 1' }),
+        await act(async () =>
+            fireEvent.click(screen.getByRole('button', { name: 'Return to collection' })),
         );
+        const editLink = await screen.findByRole('link', {
+            name: 'Edit Available record, version 1',
+        });
+        await act(async () => fireEvent.click(editLink));
         expect(screen.getByRole('heading', { name: 'Released lesson' })).toBeVisible();
+        expect(errors).not.toHaveBeenCalled();
     });
 });
 

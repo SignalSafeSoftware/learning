@@ -41,10 +41,12 @@ function setup(initial = fixture(), validationIssues: readonly ZodIssue[] = []) 
     const view = render(<Host />);
     return { view, changes, current: () => saved };
 }
-it('adds empty slides and moves selected slides in both directions through the outline actions', () => {
+it('adds empty slides and moves selected slides in both directions through the outline actions', async () => {
     const host = setup(),
         initial = host.current().lesson.slides.map((slide) => slide.id);
-    fireEvent.click(screen.getByRole('button', { name: 'Add slide' }));
+    await act(async () => {
+        fireEvent.click(screen.getByRole('button', { name: 'Add slide' }));
+    });
     expect(host.current().lesson.slides).toHaveLength(3);
     const added = host.current().lesson.slides.at(-1);
     if (!added) throw new Error('Missing added slide');
@@ -60,23 +62,33 @@ it('adds empty slides and moves selected slides in both directions through the o
     expect(host.current().lesson.slides.at(-1)?.id).toBe(added.id);
     fireEvent.click(screen.getByRole('button', { name: 'Collapse slide 3' }));
     expect(screen.queryByLabelText('Slide content')).not.toBeInTheDocument();
-    fireEvent.click(screen.getByRole('button', { name: 'Expand slide 1' }));
+    await act(async () => {
+        fireEvent.click(screen.getByRole('button', { name: 'Expand slide 1' }));
+    });
     expect(screen.getByRole('button', { name: '01 First' })).toHaveAttribute(
         'aria-current',
         'step',
     );
 });
-it('navigates the outline with arrows, Home and End without turning unrelated keys into selections', () => {
+it('navigates the outline with arrows, Home and End without turning unrelated keys into selections', async () => {
     setup();
     const first = screen.getByRole('button', { name: '01 First' }),
         second = screen.getByRole('button', { name: '02 Second' });
-    fireEvent.keyDown(first, { key: 'ArrowDown' });
+    await act(async () => {
+        fireEvent.keyDown(first, { key: 'ArrowDown' });
+    });
     expect(second).toHaveFocus();
-    fireEvent.keyDown(second, { key: 'ArrowUp' });
+    await act(async () => {
+        fireEvent.keyDown(second, { key: 'ArrowUp' });
+    });
     expect(first).toHaveFocus();
-    fireEvent.keyDown(first, { key: 'End' });
+    await act(async () => {
+        fireEvent.keyDown(first, { key: 'End' });
+    });
     expect(second).toHaveFocus();
-    fireEvent.keyDown(second, { key: 'Home' });
+    await act(async () => {
+        fireEvent.keyDown(second, { key: 'Home' });
+    });
     expect(first).toHaveFocus();
     fireEvent.keyDown(first, { key: 'Escape' });
     expect(first).toHaveAttribute('aria-current', 'step');
@@ -116,7 +128,7 @@ it('adds, retimes, converts and removes timeline events while clamping them to t
     fireEvent.click(screen.getByRole('button', { name: 'Remove event 1' }));
     expect(host.current().lesson.slides[0]?.events).toEqual([]);
 });
-it('routes publication issues to content, timing, slide and lesson fields while preserving untouched data', () => {
+it('routes publication issues to content, timing, slide and lesson fields while preserving untouched data', async () => {
     const initial = fixture(),
         first = initial.lesson.slides[0],
         second = initial.lesson.slides[1];
@@ -144,8 +156,11 @@ it('routes publication issues to content, timing, slide and lesson fields while 
         'Bad event',
         'Bad title',
         'Bad lesson',
-    ])
-        fireEvent.click(within(region).getByRole('button', { name: new RegExp(message) }));
+    ]) {
+        await act(async () => {
+            fireEvent.click(within(region).getByRole('button', { name: new RegExp(message) }));
+        });
+    }
     expect(host.changes).not.toHaveBeenCalled();
     expect(host.current()).toBe(initial);
     expect(screen.getByRole('button', { name: '02 Second' })).toHaveAttribute(
@@ -223,7 +238,7 @@ it('plays each slide once in order and stops continuous playback at the lesson b
     vi.restoreAllMocks();
 });
 
-it('retains explicit failures for empty/missing public slide data and falls back after an external selection removal', () => {
+it('retains explicit failures for empty/missing public slide data and falls back after an external selection removal', async () => {
     const initial = fixture();
     expect(() =>
         render(
@@ -237,17 +252,26 @@ it('retains explicit failures for empty/missing public slide data and falls back
     cleanup();
     const changes = vi.fn();
     const view = render(<LessonSlides document={initial} onChange={changes} />);
-    fireEvent.click(screen.getByRole('button', { name: '02 Second' }));
+    await act(async () => {
+        fireEvent.click(screen.getByRole('button', { name: '02 Second' }));
+    });
     const first = initial.lesson.slides[0];
     if (!first) throw new Error('Missing first slide');
-    view.rerender(
-        <LessonSlides
-            document={{ ...initial, lesson: { ...initial.lesson, slides: [first] } }}
-            onChange={changes}
-        />,
-    );
+    await act(async () => {
+        view.rerender(
+            <LessonSlides
+                document={{ ...initial, lesson: { ...initial.lesson, slides: [first] } }}
+                onChange={changes}
+            />,
+        );
+    });
     expect(screen.getByRole('button', { name: '01 First' })).toBeInTheDocument();
-    expect(screen.getByRole('button', { name: 'First' })).toBeInTheDocument();
+    expect(
+        within(screen.getByRole('navigation', { name: 'Component selection' })).getByRole(
+            'button',
+            { name: 'First' },
+        ),
+    ).toBeInTheDocument();
     expect(screen.getByRole('button', { name: '01 First' })).toHaveAttribute(
         'aria-current',
         'step',

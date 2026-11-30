@@ -1,6 +1,6 @@
 import { StrictMode } from 'react';
 import { act, fireEvent, render, renderHook, screen, waitFor } from '@testing-library/react';
-import { expect, it, vi } from 'vitest';
+import { afterEach, expect, it, vi } from 'vitest';
 import type {
     CategoryPage,
     CategoryRecord,
@@ -8,6 +8,7 @@ import type {
 import { CategoriesPage, type CategoriesClient } from '../../src/authoring/CategoriesPage.js';
 import { CategoriesSelect } from '../../src/authoring/CategoriesSelect.js';
 import { useCategoryOptions } from '../../src/authoring/useCategoryOptions.js';
+afterEach(() => vi.restoreAllMocks());
 vi.mock('@signalsafe/content-editor-react/MarkdownEditor', () => ({
     MarkdownEditor: ({
         label,
@@ -76,13 +77,16 @@ it('preserves edit values after a rejected save, reports failure and restores fo
     );
 });
 it('validates programmatic form submission before calling a category mutation', async () => {
+    const errors = vi.spyOn(console, 'error');
     const p = fixture();
     render(<CategoriesPage api={p.api} onFailure={vi.fn()} />);
-    fireEvent.click(await screen.findByRole('button', { name: 'Create category' }));
+    const create = await screen.findByRole('button', { name: 'Create category' });
+    await act(async () => fireEvent.click(create));
     fireEvent.submit(form());
     expect(screen.getByRole('alert')).toHaveTextContent('Enter a category key and name');
     expect(p.create).not.toHaveBeenCalled();
     expect(p.update).not.toHaveBeenCalled();
+    expect(errors).not.toHaveBeenCalled();
 });
 it('blocks repeated submits while saving and checks capability again before mutation', async () => {
     const p = fixture(),
@@ -184,18 +188,20 @@ it('maintains one real category widget through StrictMode, rerender and unmount'
 });
 
 it('serializes same-tick category submissions before disabled controls paint', async () => {
+    const errors = vi.spyOn(console, 'error');
     const p = fixture();
     p.update.mockImplementation(() => new Promise(() => {}));
     render(<CategoriesPage api={p.api} onFailure={vi.fn()} />);
     const button = await screen.findByRole('button', { name: 'Edit Reporting' });
     await waitFor(() => expect(button).toBeEnabled());
-    fireEvent.click(button);
+    await act(async () => fireEvent.click(button));
     const target = form();
     act(() => {
         fireEvent.submit(target);
         fireEvent.submit(target);
     });
     expect(p.update).toHaveBeenCalledOnce();
+    expect(errors).not.toHaveBeenCalled();
 });
 
 it('ignores a late category save failure after its editor unmounts', async () => {

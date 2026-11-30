@@ -3,7 +3,7 @@ import {
     DetailActionButton,
 } from '@signalsafe/platform-react/DetailActionGroup';
 import { PropertyTable, PropertyRow } from '@signalsafe/platform-react/PropertyTable';
-import { useEffect, useRef, useState } from 'react';
+import { useLayoutEffect, useRef, useState } from 'react';
 import type {
     LessonCompletionBody,
     LessonStudyProgressBody,
@@ -56,7 +56,7 @@ export function LessonCompletion({
         }
         setLoaded({ api, signature });
     }
-    useEffect(() => {
+    useLayoutEffect(() => {
         const controller = new AbortController();
         request.current = controller;
         running.current = false;

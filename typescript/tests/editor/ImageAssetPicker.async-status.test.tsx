@@ -1,5 +1,10 @@
 import { act, cleanup, fireEvent, render, screen, waitFor } from '@testing-library/react';
+import type { ContextType } from 'react';
 import { afterEach, expect, it, vi } from 'vitest';
+import { IMAGE_DEFAULT_PROPS } from '@signalsafe/content-editor-react/ContentImage';
+import { CanvasImage, CanvasToolsContext } from '../../src/lessons/editor/CanvasLayoutTools.js';
+import type { PuckSlideData } from '../../src/lessons/editor/slideCanvasTypes.js';
+import { finishModalExit } from '../modalTransitions.js';
 import {
     ImageAssetPicker,
     LessonImageLibraryContext,
@@ -86,9 +91,58 @@ it('keeps native loading feedback in its paragraph through deferred pagination a
     );
     expect(screen.queryByRole('status')).not.toBeInTheDocument();
     expect(screen.getAllByRole('button', { name: 'Use first.png' })).toHaveLength(1);
+    fireEvent.change(screen.getByRole('searchbox', { name: 'Find an image' }), {
+        target: { value: 'SECOND' },
+    });
+    expect(screen.queryByRole('button', { name: 'Use first.png' })).not.toBeInTheDocument();
     fireEvent.click(screen.getByRole('button', { name: 'Use second.png' }));
     expect(select).toHaveBeenCalledExactlyOnceWith('/images/second.png');
     await waitFor(() => expect(screen.queryByRole('dialog')).not.toBeInTheDocument());
+});
+
+it('uploads through the real canvas picker while preserving image identity, appearance and accessibility', async () => {
+    const image = {
+        type: 'Image',
+        props: {
+            ...IMAGE_DEFAULT_PROPS,
+            id: 'active-image',
+            src: '/original.png',
+            alt: 'Existing description',
+            caption: 'Existing caption',
+            size: 'medium',
+            alignment: 'end',
+        },
+    } satisfies PuckSlideData['content'][number];
+    const data: PuckSlideData = { root: { props: { title: 'Image ownership' } }, content: [image] };
+    const change = vi.fn<NonNullable<ContextType<typeof CanvasToolsContext>>['change']>();
+    const uploaded = asset('uploaded');
+    const list = vi
+        .fn<LessonImageLibrary['list']>()
+        .mockResolvedValue({ items: [], next_cursor: null });
+    const upload = vi.fn<LessonImageLibrary['upload']>().mockResolvedValue(uploaded);
+    render(
+        <LessonImageLibraryContext.Provider value={{ list, upload }}>
+            <CanvasToolsContext.Provider
+                value={{ data, selectedId: image.props.id, change, inspectImage: vi.fn() }}
+            >
+                <CanvasImage {...image.props} />
+            </CanvasToolsContext.Provider>
+        </LessonImageLibraryContext.Provider>,
+    );
+    await act(async () => fireEvent.click(screen.getByRole('button', { name: 'Replace image' })));
+    const dialog = screen.getByRole('dialog', { name: 'Image library' });
+    const file = new File(['png-data'], 'upload.png', { type: 'image/png' });
+    await act(async () => {
+        fireEvent.change(screen.getByLabelText(/^Upload image/), { target: { files: [file] } });
+    });
+    expect(upload).toHaveBeenCalledExactlyOnceWith(file, expect.any(AbortSignal));
+    expect(change).toHaveBeenCalledExactlyOnceWith(
+        { ...data, content: [{ ...image, props: { ...image.props, src: uploaded.url } }] },
+        'Image replaced',
+    );
+    expect(image.props.src).toBe('/original.png');
+    await finishModalExit(dialog);
+    expect(screen.queryByRole('dialog')).not.toBeInTheDocument();
 });
 
 it('retains upload status, disabled controls and retryable errors until a deferred upload succeeds', async () => {

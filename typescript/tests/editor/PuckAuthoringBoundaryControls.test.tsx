@@ -4,7 +4,7 @@ import { pickerButton } from './pickerTesting.js';
 import { BLOCK_DRAG_TYPE } from '@signalsafe/content-editor-react/ReorderHandle';
 import { createBootstrapBlock } from '@signalsafe/content-editor-react/bootstrapRegistry';
 import { StrictMode, useState } from 'react';
-import { cleanup, fireEvent, render, screen, within, waitFor } from '@testing-library/react';
+import { act, cleanup, fireEvent, render, screen, within, waitFor } from '@testing-library/react';
 import { afterEach, expect, it, vi } from 'vitest';
 import {
     LessonImageLibraryContext,
@@ -128,7 +128,10 @@ it.each(['Row', 'Heading', 'Paragraph', 'Callout', 'Image', 'Simulator'] as cons
     async (type) => {
         const host = setup();
         fireEvent.click(screen.getByRole('button', { name: 'Open component picker' }));
-        fireEvent.click(pickerButton(type));
+        const choice = pickerButton(type);
+        await act(async () => {
+            fireEvent.click(choice);
+        });
         if (type === 'Simulator') {
             expect(host.current().root.props?.simulator?.visible).toBe(true);
             fireEvent.change(screen.getByRole('combobox', { name: 'Simulator size' }), {
@@ -196,15 +199,21 @@ it.each(['Row', 'Heading', 'Paragraph', 'Callout', 'Image', 'Simulator'] as cons
         }
     },
 );
-it('enables new columns only after a row exists and assigns the actual owning row', () => {
+it('enables new columns only after a row exists and assigns the actual owning row', async () => {
     const host = setup();
     fireEvent.click(screen.getByRole('button', { name: 'Open component picker' }));
     expect(pickerButton('Column')).toBeDisabled();
-    fireEvent.click(pickerButton('Row'));
+    const rowChoice = pickerButton('Row');
+    await act(async () => {
+        fireEvent.click(rowChoice);
+    });
     const row = host.current().content.at(-1);
     if (row?.type !== 'Row') throw new Error('Missing new row');
     fireEvent.click(screen.getByRole('button', { name: 'Open component picker' }));
-    fireEvent.click(pickerButton('Column'));
+    const columnChoice = pickerButton('Column');
+    await act(async () => {
+        fireEvent.click(columnChoice);
+    });
     expect(host.current().content.at(-1)).toMatchObject({
         type: 'Column',
         props: { parentId: row.props.id, width: 6, mobileWidth: 12 },
@@ -233,16 +242,22 @@ it('preserves keyboard selection, duplication and deletion commands through the 
     await waitFor(() => expect(outline(first.props.id)).toHaveFocus());
     const count = host.current().content.length;
     fireEvent.click(outline(first.props.id));
-    fireEvent.click(screen.getByRole('button', { name: 'Duplicate component' }));
+    await act(async () => {
+        fireEvent.click(screen.getByRole('button', { name: 'Duplicate component' }));
+    });
     expect(host.current().content).toHaveLength(count + 1);
     const duplicated = host.current().content[1];
     if (!duplicated) throw new Error('Missing duplicate');
-    fireEvent.keyDown(outline(duplicated.props.id), { key: 'd', ctrlKey: true });
+    await act(async () => {
+        fireEvent.keyDown(outline(duplicated.props.id), { key: 'd', ctrlKey: true });
+    });
     expect(host.current().content).toHaveLength(count + 2);
     fireEvent.keyDown(outline(first.props.id), { key: 'Enter' });
     expect(screen.getByRole('group', { name: 'Inline text editor' })).toBeInTheDocument();
     fireEvent.keyDown(screen.getByRole('group', { name: 'Inline text editor' }), { key: 'Escape' });
-    fireEvent.keyDown(outline(first.props.id), { key: 'Backspace' });
+    await act(async () => {
+        fireEvent.keyDown(outline(first.props.id), { key: 'Backspace' });
+    });
     expect(host.current().content.some((block) => block.props.id === first.props.id)).toBe(false);
 });
 it('keeps ancestor branch navigation and nested core insertion attached to the selected column', async () => {
@@ -467,7 +482,7 @@ it('keeps relationships valid, restores inspector focus and ignores unsupported 
     fireEvent.keyDown(outline('progress-control'), { key: 'Escape', altKey: true });
     expect(host.changes).not.toHaveBeenCalled();
 });
-it('creates a cite with inline text and preserves inline semantics for subsequently inserted text', () => {
+it('creates a cite with inline text and preserves inline semantics for subsequently inserted text', async () => {
     const document = createSlideDocument();
     const slide = requiredFixture(document.lesson.slides[0], 'first slide');
     if (!slide) throw new Error('Missing slide');
@@ -477,7 +492,10 @@ it('creates a cite with inline text and preserves inline semantics for subsequen
     const host = setup(data);
     fireEvent.click(outline('quote-owner'));
     fireEvent.click(screen.getByRole('button', { name: 'Open component picker' }));
-    fireEvent.click(pickerButton('Citation'));
+    const citeChoice = pickerButton('Citation');
+    await act(async () => {
+        fireEvent.click(citeChoice);
+    });
     const cite = host.current().content.find((block) => block.type === 'Cite');
     if (!cite) throw new Error('Missing cite');
     expect(host.current().content.at(-1)?.props).toMatchObject({
@@ -486,7 +504,10 @@ it('creates a cite with inline text and preserves inline semantics for subsequen
     });
     fireEvent.click(outline(cite.props.id));
     fireEvent.click(screen.getByRole('button', { name: 'Open component picker' }));
-    fireEvent.click(pickerButton('Text'));
+    const textChoice = pickerButton('Text');
+    await act(async () => {
+        fireEvent.click(textChoice);
+    });
     expect(host.current().content.at(-1)?.props).toMatchObject({
         parentId: cite.props.id,
         element: 'span',
