@@ -7,6 +7,17 @@
 - Reconcile optional-only course completion consistently and preserve idempotent enrollment/certificate synchronization without inventing learner activity.
 - Finalize distribution metadata from the verified `0.6.0.dev20261129` V6 candidate to `0.6.0`. Runtime source and bundled schemas remain unchanged; the development candidate and its receipts remain historical evidence. Publication and host adoption are controlled by their authorized workflows and verified archive identities.
 
+## Python 0.5.3 — prepared 2026-11-24
+
+- Allow SQLPhilosophy 0.4 alongside the supported 0.3 series without changing domain models, services or serialized contracts.
+- Verify SQLPhilosophy 0.3.6/SQLAlchemy 2.0.58 and SQLPhilosophy 0.4.0/SQLAlchemy 2.1.9 across all supported Python versions with strict typing and the existing 100% coverage requirement.
+- Publication and host adoption remain separate verified steps.
+
+## 0.1.2 — 2026-11-23
+
+- Publish npm releases through GitHub Actions OIDC trusted publishing.
+- Document the designated publisher, validation and token retirement process.
+
 ## TypeScript 0.1.1 / Python 0.5.1 — 2026-11-15 published maintenance release
 
 - Combine compatible dependency updates with strict checks; retain unsupported major updates as open PRs.

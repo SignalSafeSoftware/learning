@@ -27,3 +27,14 @@ The Python candidate deliberately retires superseded public mutation/report adap
 Use a clean local wheel/tarball build, verify its complete source/resource manifest, and install normally into an isolated consumer with a compatible dependency cohort. Run strict types, lint, format, tests and unchanged coverage gates, then verify generated contracts, current-backend drift, history and real host behavior against explicitly disposable databases. Never point these checks at demo data. Local review does not publish, push, deploy or update release authority.
 
 [Earlier release receipts and migration proposals](archive/current-state-before-content-extraction-2026-11-29.md) are retained as dated history.
+
+## Historical trusted-publishing release: @signalsafe/learning-core 0.1.2
+
+The trusted-publishing migration prepares patch `0.1.2` under immutable
+GitHub tag `ts-v0.1.2`. Current release and authentication instructions are in
+[RELEASING.md](../RELEASING.md); the migration uses GitHub Actions OIDC rather than
+a permanent npm publishing token. Runtime exports and dependency ranges are
+unchanged by this patch. Host adoption and Python releases remain independent.
+
+The release workflow is the source of publication evidence. This documentation
+follow-up does not reseal or republish an immutable package archive or move a tag.
