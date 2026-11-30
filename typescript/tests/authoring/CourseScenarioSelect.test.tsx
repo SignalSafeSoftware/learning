@@ -55,6 +55,17 @@ describe('Select2 course scenario selection', () => {
         });
         expect(await screen.findByRole('searchbox')).toBeVisible();
         fireEvent.input(screen.getByRole('searchbox'), { target: { value: 'bank' } });
+        await waitFor(() =>
+            expect(api.contentPage).toHaveBeenCalledWith(
+                'scenario',
+                expect.objectContaining({
+                    filters: expect.arrayContaining([
+                        { column: 'title', operator: 'contains', value: 'bank' },
+                    ]),
+                }),
+                expect.any(AbortSignal),
+            ),
+        );
         expect(
             await screen.findByText('Verify a bank alert · version 2', {
                 selector: '.select2-results__option',

@@ -131,7 +131,7 @@ describe('immutable simulator release management', () => {
         );
         fireEvent.click(await screen.findByRole('button', { name: 'Create new template version' }));
         expect(host.editRelease).toHaveBeenCalledWith(props.releaseId);
-        expect(host.setTitle).toHaveBeenCalledWith('Verify requests');
+        await waitFor(() => expect(host.setTitle).toHaveBeenCalledWith('Verify requests'));
         expect(breadcrumb).not.toHaveBeenCalled();
         expect(
             screen.queryByRole('region', { name: 'Next template editor' }),

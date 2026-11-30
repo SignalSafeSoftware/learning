@@ -37,12 +37,14 @@ export function CourseScenarioSelect({
         const node = element;
         if (!node) return;
         const control = $(node);
+        let active = true;
         let search: AbortController | undefined;
         let selection: AbortController | undefined;
         const ajax: AjaxOptions<DataFormat, ProcessedResult<DataFormat>> = {
             delay: 250,
             data: (params) => ({ term: params.term ?? '', page: params.page ?? 1 }),
             transport: (settings, success, failure) => {
+                if (!active) return;
                 search?.abort();
                 const current = new AbortController();
                 search = current;
@@ -163,6 +165,7 @@ export function CourseScenarioSelect({
                 });
         });
         return () => {
+            active = false;
             search?.abort();
             selection?.abort();
             control.off('.courseScenario');

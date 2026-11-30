@@ -151,7 +151,7 @@ describe('exact scenario release lifecycle', () => {
             await screen.findByRole('button', { name: 'Create next scenario version' }),
         );
         expect(host.editRelease).toHaveBeenCalledWith(preview.release_id);
-        expect(host.setTitle).toHaveBeenCalledWith(preview.title);
+        await waitFor(() => expect(host.setTitle).toHaveBeenCalledWith(preview.title));
         expect(
             screen.queryByRole('region', { name: 'Next scenario editor' }),
         ).not.toBeInTheDocument();
