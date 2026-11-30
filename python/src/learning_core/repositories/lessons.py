@@ -15,37 +15,11 @@ class LessonRepository[T: LessonModel](BaseRepository[T, RepositoryFactory]):
     def now(self) -> datetime:
         return datetime.now(UTC)
 
-    def delete_local(self, *, lesson_id: UUID | str) -> bool:
-        return (
-            self.delete_where(
-                criteria=[
-                    self.model.id == str(lesson_id),
-                    self.model.is_master.is_(False),
-                ],
-            )
-            > 0
-        )
-
     def get_id_by_key(self, key: str) -> str | None:
         row = (
             self.statement()
             .select_columns(self.model.id)
             .where(self.model.key == key)
-            .limit(1)
-            .mappings()
-            .first()
-        )
-        return str(row["id"]) if row else None
-
-    def get_first_active_master_id(self) -> str | None:
-        row = (
-            self.statement()
-            .select_columns(self.model.id)
-            .where(
-                self.model.is_master.is_(True),
-                self.model.is_active.is_(True),
-            )
-            .order_by(self.model.key)
             .limit(1)
             .mappings()
             .first()
@@ -71,14 +45,6 @@ class LessonRepository[T: LessonModel](BaseRepository[T, RepositoryFactory]):
 
     def _visible(self) -> SqlFilter:
         return self.model.is_active.is_(True)
-
-    def get_owned_entity(self, *, lesson_id: UUID | str) -> T | None:
-        return self.find_entity(
-            criteria=(
-                self.model.id == str(lesson_id),
-                self.model.is_master.is_(False),
-            )
-        )
 
     def get_visible_entity(self, *, lesson_id: UUID | str) -> T | None:
         return self.find_entity(

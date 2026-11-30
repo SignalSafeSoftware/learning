@@ -1,0 +1,1149 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "type": "object",
+  "properties": {
+    "schema_version": {
+      "const": 1
+    },
+    "entry_point": {
+      "type": "object",
+      "properties": {
+        "app": {
+          "type": "string",
+          "enum": [
+            "email",
+            "messages",
+            "internet",
+            "phone",
+            "home"
+          ]
+        },
+        "screen": {
+          "type": "string"
+        },
+        "target": {
+          "anyOf": [
+            {
+              "type": "object",
+              "properties": {
+                "kind": {
+                  "type": "string",
+                  "enum": [
+                    "conversation"
+                  ]
+                },
+                "id": {
+                  "type": "string",
+                  "minLength": 1,
+                  "pattern": "\\S"
+                }
+              },
+              "required": [
+                "kind",
+                "id"
+              ],
+              "additionalProperties": true
+            },
+            {
+              "type": "object",
+              "properties": {
+                "kind": {
+                  "type": "string",
+                  "enum": [
+                    "email"
+                  ]
+                },
+                "id": {
+                  "type": "string",
+                  "minLength": 1,
+                  "pattern": "\\S"
+                }
+              },
+              "required": [
+                "kind",
+                "id"
+              ],
+              "additionalProperties": true
+            },
+            {
+              "type": "object",
+              "properties": {
+                "kind": {
+                  "type": "string",
+                  "enum": [
+                    "contact"
+                  ]
+                },
+                "id": {
+                  "type": "string",
+                  "minLength": 1,
+                  "pattern": "\\S"
+                }
+              },
+              "required": [
+                "kind",
+                "id"
+              ],
+              "additionalProperties": true
+            },
+            {
+              "type": "object",
+              "properties": {
+                "kind": {
+                  "type": "string",
+                  "enum": [
+                    "call"
+                  ]
+                },
+                "id": {
+                  "type": "string",
+                  "minLength": 1,
+                  "pattern": "\\S"
+                }
+              },
+              "required": [
+                "kind",
+                "id"
+              ],
+              "additionalProperties": true
+            },
+            {
+              "type": "object",
+              "properties": {
+                "kind": {
+                  "type": "string",
+                  "enum": [
+                    "photo"
+                  ]
+                },
+                "id": {
+                  "type": "string",
+                  "minLength": 1,
+                  "pattern": "\\S"
+                }
+              },
+              "required": [
+                "kind",
+                "id"
+              ],
+              "additionalProperties": true
+            },
+            {
+              "type": "object",
+              "properties": {
+                "kind": {
+                  "type": "string",
+                  "enum": [
+                    "vault-entry"
+                  ]
+                },
+                "id": {
+                  "type": "string",
+                  "minLength": 1,
+                  "pattern": "\\S"
+                }
+              },
+              "required": [
+                "kind",
+                "id"
+              ],
+              "additionalProperties": true
+            },
+            {
+              "type": "object",
+              "properties": {
+                "kind": {
+                  "type": "string",
+                  "enum": [
+                    "vault-folder"
+                  ]
+                },
+                "folder": {
+                  "anyOf": [
+                    {
+                      "type": "null"
+                    },
+                    {
+                      "type": "string"
+                    }
+                  ]
+                }
+              },
+              "required": [
+                "kind",
+                "folder"
+              ],
+              "additionalProperties": true
+            }
+          ]
+        }
+      },
+      "required": [
+        "app",
+        "screen"
+      ],
+      "additionalProperties": true
+    },
+    "device": {
+      "type": "object",
+      "properties": {
+        "main_menu_items": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "id": {
+                "type": "string"
+              },
+              "label": {
+                "type": "string"
+              },
+              "app": {
+                "type": "string",
+                "enum": [
+                  "email",
+                  "messages",
+                  "internet",
+                  "phone",
+                  "home"
+                ]
+              }
+            },
+            "required": [
+              "id",
+              "label"
+            ],
+            "additionalProperties": true
+          },
+          "x-simulator-unique-id": true
+        },
+        "secondary_defaults": {
+          "type": "object",
+          "properties": {
+            "email": {
+              "type": "string"
+            },
+            "messages": {
+              "type": "string"
+            },
+            "internet": {
+              "type": "string"
+            },
+            "phone": {
+              "type": "string"
+            },
+            "home": {
+              "type": "string"
+            }
+          },
+          "required": [],
+          "additionalProperties": true
+        }
+      },
+      "required": [],
+      "additionalProperties": true
+    },
+    "contacts": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "display_name": {
+            "type": "string"
+          },
+          "number": {
+            "type": "string"
+          },
+          "email": {
+            "type": "string"
+          },
+          "phone_numbers": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "label": {
+                  "type": "string"
+                },
+                "value": {
+                  "type": "string"
+                },
+                "number": {
+                  "type": "string"
+                }
+              },
+              "required": [
+                "label",
+                "value"
+              ],
+              "additionalProperties": true
+            },
+            "x-simulator-unique-id": false
+          },
+          "email_addresses": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "label": {
+                  "type": "string"
+                },
+                "value": {
+                  "type": "string"
+                },
+                "number": {
+                  "type": "string"
+                }
+              },
+              "required": [
+                "label",
+                "value"
+              ],
+              "additionalProperties": true
+            },
+            "x-simulator-unique-id": false
+          }
+        },
+        "required": [
+          "id",
+          "display_name"
+        ],
+        "additionalProperties": true
+      },
+      "x-simulator-unique-id": true
+    },
+    "directory": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "label": {
+            "type": "string"
+          },
+          "contact_id": {
+            "anyOf": [
+              {
+                "type": "null"
+              },
+              {
+                "type": "string"
+              }
+            ]
+          },
+          "number": {
+            "anyOf": [
+              {
+                "type": "null"
+              },
+              {
+                "type": "string"
+              }
+            ]
+          },
+          "url": {
+            "anyOf": [
+              {
+                "type": "null"
+              },
+              {
+                "type": "string"
+              }
+            ]
+          },
+          "description": {
+            "anyOf": [
+              {
+                "type": "null"
+              },
+              {
+                "type": "string"
+              }
+            ]
+          }
+        },
+        "required": [
+          "id",
+          "label"
+        ],
+        "additionalProperties": true
+      },
+      "x-simulator-unique-id": true
+    },
+    "phone": {
+      "type": "object",
+      "properties": {
+        "calls": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "id": {
+                "type": "string"
+              },
+              "type": {
+                "type": "string",
+                "enum": [
+                  "incoming",
+                  "calling",
+                  "received",
+                  "accepted",
+                  "missed",
+                  "voicemail",
+                  "unanswered",
+                  "cancelled",
+                  "declined",
+                  "outgoing"
+                ]
+              },
+              "name": {
+                "type": "string"
+              },
+              "number": {
+                "type": "string"
+              },
+              "timestamp": {
+                "type": "string"
+              },
+              "duration_seconds": {
+                "type": "integer",
+                "minimum": 0,
+                "maximum": 9007199254740991
+              },
+              "transcript": {
+                "type": "string"
+              },
+              "avatar_url": {
+                "type": "string"
+              },
+              "caller_title": {
+                "type": "string"
+              }
+            },
+            "required": [
+              "id",
+              "type"
+            ],
+            "additionalProperties": true
+          },
+          "x-simulator-unique-id": true
+        },
+        "history": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "id": {
+                "type": "string"
+              },
+              "number": {
+                "type": "string"
+              },
+              "name": {
+                "type": "string"
+              },
+              "direction": {
+                "type": "string",
+                "enum": [
+                  "in",
+                  "out",
+                  "missed",
+                  "voicemail"
+                ]
+              },
+              "timestamp": {
+                "type": "string"
+              },
+              "duration_seconds": {
+                "type": "integer",
+                "minimum": 0,
+                "maximum": 9007199254740991
+              }
+            },
+            "required": [
+              "id"
+            ],
+            "additionalProperties": true
+          },
+          "x-simulator-unique-id": true
+        },
+        "contacts": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          },
+          "x-simulator-unique-id": false
+        },
+        "dial": {
+          "type": "object",
+          "properties": {
+            "digits": {
+              "type": "string"
+            }
+          },
+          "required": [],
+          "additionalProperties": true
+        },
+        "incoming_call": {
+          "anyOf": [
+            {
+              "type": "null"
+            },
+            {
+              "type": "object",
+              "properties": {
+                "phone_number": {
+                  "type": "string"
+                },
+                "caller_name": {
+                  "type": "string"
+                },
+                "caller_title": {
+                  "type": "string"
+                },
+                "transcript": {
+                  "type": "string"
+                },
+                "avatar_url": {
+                  "type": "string"
+                }
+              },
+              "required": [],
+              "additionalProperties": true
+            }
+          ]
+        },
+        "voicemail": {
+          "type": "object",
+          "properties": {
+            "phone_number": {
+              "type": "string"
+            },
+            "transcript": {
+              "type": "string"
+            },
+            "caller_name": {
+              "type": "string"
+            },
+            "timestamp": {
+              "type": "string"
+            }
+          },
+          "required": [],
+          "additionalProperties": true
+        }
+      },
+      "required": [],
+      "additionalProperties": true
+    },
+    "email": {
+      "type": "object",
+      "properties": {
+        "messages": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "id": {
+                "type": "string"
+              },
+              "subject": {
+                "type": "string"
+              },
+              "from": {
+                "type": "string"
+              },
+              "from_addr": {
+                "type": "string"
+              },
+              "from_display_name": {
+                "type": "string"
+              },
+              "to": {
+                "type": "string"
+              },
+              "cc": {
+                "type": "string"
+              },
+              "date_at": {
+                "type": "string"
+              },
+              "unread": {
+                "type": "boolean"
+              },
+              "body": {
+                "type": "string"
+              },
+              "snippet": {
+                "type": "string"
+              },
+              "bcc": {
+                "type": "string"
+              },
+              "reply_to": {
+                "type": "string"
+              },
+              "return_path": {
+                "type": "string"
+              },
+              "links": {
+                "type": "array",
+                "items": {
+                  "type": "object",
+                  "properties": {
+                    "href": {
+                      "type": "string"
+                    },
+                    "text": {
+                      "type": "string"
+                    },
+                    "title": {
+                      "type": "string"
+                    }
+                  },
+                  "required": [
+                    "href",
+                    "text"
+                  ],
+                  "additionalProperties": true
+                },
+                "x-simulator-unique-id": false
+              },
+              "attachment_name": {
+                "type": "string"
+              },
+              "attachment_type": {
+                "type": "string"
+              },
+              "attachment_behavior": {
+                "type": "string"
+              },
+              "folder_id": {
+                "type": "string"
+              }
+            },
+            "required": [
+              "id",
+              "folder_id",
+              "subject",
+              "from"
+            ],
+            "additionalProperties": true
+          },
+          "x-simulator-unique-id": true
+        },
+        "detail": {
+          "anyOf": [
+            {
+              "type": "null"
+            },
+            {
+              "type": "object",
+              "properties": {
+                "id": {
+                  "type": "string"
+                },
+                "subject": {
+                  "type": "string"
+                },
+                "from": {
+                  "type": "string"
+                },
+                "from_addr": {
+                  "type": "string"
+                },
+                "from_display_name": {
+                  "type": "string"
+                },
+                "to": {
+                  "type": "string"
+                },
+                "cc": {
+                  "type": "string"
+                },
+                "date_at": {
+                  "type": "string"
+                },
+                "unread": {
+                  "type": "boolean"
+                },
+                "body": {
+                  "type": "string"
+                },
+                "snippet": {
+                  "type": "string"
+                },
+                "bcc": {
+                  "type": "string"
+                },
+                "reply_to": {
+                  "type": "string"
+                },
+                "return_path": {
+                  "type": "string"
+                },
+                "links": {
+                  "type": "array",
+                  "items": {
+                    "type": "object",
+                    "properties": {
+                      "href": {
+                        "type": "string"
+                      },
+                      "text": {
+                        "type": "string"
+                      },
+                      "title": {
+                        "type": "string"
+                      }
+                    },
+                    "required": [
+                      "href",
+                      "text"
+                    ],
+                    "additionalProperties": true
+                  },
+                  "x-simulator-unique-id": false
+                },
+                "attachment_name": {
+                  "type": "string"
+                },
+                "attachment_type": {
+                  "type": "string"
+                },
+                "attachment_behavior": {
+                  "type": "string"
+                }
+              },
+              "required": [
+                "id",
+                "subject",
+                "from",
+                "body"
+              ],
+              "additionalProperties": true
+            }
+          ]
+        }
+      },
+      "required": [],
+      "additionalProperties": true
+    },
+    "messages": {
+      "type": "object",
+      "properties": {
+        "threads": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "id": {
+                "type": "string"
+              },
+              "contact_name": {
+                "type": "string"
+              },
+              "contact_number": {
+                "type": "string"
+              },
+              "snippet": {
+                "type": "string"
+              },
+              "last_at": {
+                "type": "string"
+              },
+              "unread": {
+                "type": "boolean"
+              }
+            },
+            "required": [
+              "id"
+            ],
+            "additionalProperties": true
+          },
+          "x-simulator-unique-id": true
+        },
+        "thread_detail": {
+          "anyOf": [
+            {
+              "type": "null"
+            },
+            {
+              "type": "object",
+              "properties": {
+                "id": {
+                  "type": "string"
+                },
+                "sender_display_name": {
+                  "type": "string"
+                },
+                "sender_number": {
+                  "type": "string"
+                },
+                "last_at": {
+                  "type": "string"
+                },
+                "unread": {
+                  "type": "boolean"
+                },
+                "messages": {
+                  "type": "array",
+                  "items": {
+                    "type": "object",
+                    "properties": {
+                      "id": {
+                        "type": "string"
+                      },
+                      "from": {
+                        "type": "string",
+                        "enum": [
+                          "them",
+                          "me"
+                        ]
+                      },
+                      "sender_number": {
+                        "type": "string"
+                      },
+                      "text": {
+                        "type": "string"
+                      },
+                      "delay_seconds": {
+                        "type": "number"
+                      },
+                      "timestamp": {
+                        "type": "string"
+                      },
+                      "attachment": {
+                        "type": "object",
+                        "properties": {
+                          "label": {
+                            "type": "string"
+                          },
+                          "url": {
+                            "type": "string"
+                          }
+                        },
+                        "required": [
+                          "label"
+                        ],
+                        "additionalProperties": true
+                      }
+                    },
+                    "required": [
+                      "from",
+                      "text"
+                    ],
+                    "additionalProperties": true
+                  },
+                  "x-simulator-unique-id": false
+                }
+              },
+              "required": [
+                "messages"
+              ],
+              "additionalProperties": true
+            }
+          ]
+        }
+      },
+      "required": [],
+      "additionalProperties": true
+    },
+    "internet": {
+      "type": "object",
+      "properties": {
+        "pages": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "id": {
+                "type": "string"
+              },
+              "url": {
+                "type": "string"
+              },
+              "title": {
+                "type": "string"
+              },
+              "layout": {
+                "type": "string"
+              },
+              "content": {
+                "type": "string"
+              },
+              "submit_target_page_id": {
+                "anyOf": [
+                  {
+                    "type": "null"
+                  },
+                  {
+                    "type": "string"
+                  }
+                ]
+              },
+              "logo_url": {
+                "anyOf": [
+                  {
+                    "type": "null"
+                  },
+                  {
+                    "type": "string"
+                  }
+                ]
+              },
+              "warning_banner": {
+                "anyOf": [
+                  {
+                    "type": "null"
+                  },
+                  {
+                    "type": "string"
+                  }
+                ]
+              },
+              "show_media_placeholder": {
+                "type": "boolean"
+              },
+              "buttons": {
+                "type": "array",
+                "items": {
+                  "type": "object",
+                  "properties": {
+                    "label": {
+                      "type": "string"
+                    },
+                    "href": {
+                      "type": "string"
+                    },
+                    "target_page_id": {
+                      "type": "string"
+                    }
+                  },
+                  "required": [],
+                  "additionalProperties": true
+                },
+                "x-simulator-unique-id": false
+              }
+            },
+            "required": [
+              "id",
+              "url",
+              "title"
+            ],
+            "additionalProperties": true
+          },
+          "x-simulator-unique-id": true
+        },
+        "forms": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "id": {
+                "type": "string"
+              },
+              "page_id": {
+                "type": "string"
+              },
+              "fields": {
+                "type": "array",
+                "items": {
+                  "type": "object",
+                  "properties": {
+                    "name": {
+                      "type": "string"
+                    },
+                    "type": {
+                      "type": "string",
+                      "enum": [
+                        "text",
+                        "password",
+                        "email"
+                      ]
+                    },
+                    "label": {
+                      "type": "string"
+                    }
+                  },
+                  "required": [
+                    "name",
+                    "type",
+                    "label"
+                  ],
+                  "additionalProperties": true
+                },
+                "x-simulator-unique-id": false
+              }
+            },
+            "required": [
+              "id",
+              "fields"
+            ],
+            "additionalProperties": true
+          },
+          "x-simulator-unique-id": true
+        }
+      },
+      "required": [],
+      "additionalProperties": true
+    },
+    "home": {
+      "type": "object",
+      "properties": {
+        "home": {
+          "type": "object",
+          "properties": {
+            "widgets": {
+              "type": "array",
+              "items": {
+                "type": "object",
+                "properties": {
+                  "id": {
+                    "type": "string"
+                  },
+                  "type": {
+                    "type": "string"
+                  },
+                  "label": {
+                    "type": "string"
+                  }
+                },
+                "required": [
+                  "id"
+                ],
+                "additionalProperties": true
+              },
+              "x-simulator-unique-id": true
+            }
+          },
+          "required": [],
+          "additionalProperties": true
+        },
+        "store": {
+          "type": "object",
+          "properties": {
+            "featured_apps": {
+              "type": "array",
+              "items": {
+                "type": "object",
+                "properties": {
+                  "id": {
+                    "type": "string"
+                  },
+                  "name": {
+                    "type": "string"
+                  }
+                },
+                "required": [
+                  "id",
+                  "name"
+                ],
+                "additionalProperties": true
+              },
+              "x-simulator-unique-id": true
+            }
+          },
+          "required": [],
+          "additionalProperties": true
+        },
+        "settings": {
+          "type": "object",
+          "properties": {
+            "sections": {
+              "type": "array",
+              "items": {
+                "type": "object",
+                "properties": {
+                  "id": {
+                    "type": "string"
+                  },
+                  "title": {
+                    "type": "string"
+                  }
+                },
+                "required": [
+                  "id",
+                  "title"
+                ],
+                "additionalProperties": true
+              },
+              "x-simulator-unique-id": true
+            }
+          },
+          "required": [],
+          "additionalProperties": true
+        }
+      },
+      "required": [],
+      "additionalProperties": true
+    }
+  },
+  "required": [
+    "entry_point"
+  ],
+  "additionalProperties": true,
+  "not": {
+    "type": "object",
+    "required": [
+      "phone"
+    ],
+    "properties": {
+      "phone": {
+        "anyOf": [
+          {
+            "type": "object",
+            "properties": {
+              "voicemail_transcript": true
+            },
+            "required": [
+              "voicemail_transcript"
+            ],
+            "additionalProperties": true
+          },
+          {
+            "type": "object",
+            "properties": {
+              "calls": true,
+              "history": true
+            },
+            "required": [
+              "calls",
+              "history"
+            ],
+            "additionalProperties": true
+          },
+          {
+            "type": "object",
+            "properties": {
+              "calls": true,
+              "incoming_call": true
+            },
+            "required": [
+              "calls",
+              "incoming_call"
+            ],
+            "additionalProperties": true
+          },
+          {
+            "type": "object",
+            "properties": {
+              "calls": true,
+              "voicemail": true
+            },
+            "required": [
+              "calls",
+              "voicemail"
+            ],
+            "additionalProperties": true
+          }
+        ]
+      }
+    }
+  }
+}

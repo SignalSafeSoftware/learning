@@ -1,9 +1,21 @@
 # learning-core TypeScript
 
-This guide documents the current TypeScript candidate. See [current release gates](release-candidate-2026-10-21.md) for publication and adoption status.
+Version 0.2.0 owns framework-free course/scenario/topic draft and snapshot rules, category/portable JSON checks, learner scope/timing and run-playback refinements, self-study source matching and the historical lesson Markdown reader.
 
-Version 0.1.1 is the maintenance release candidate prepared on 2026-11-15. Framework-independent Markdown parsing and lesson content validation. No dependency on platform-core or React.
+## Contract authority
 
-Hosts own permissions, HTTP contracts, validation policy, navigation and persistence. React components accept controlled values, feedback and events; they do not fetch data. Form values (including empty numeric input strings) are UI state, not generated HTTP schemas.
+Generated `contracts/authoring/{types,zod,semantics}`, `contracts/delivery/{types,zod,semantics}` and `content/lessonContracts/{types,zod,semantics}` derive from canonical Python Pydantic authority. Existing Staff-prefixed names retain schema identity and wire compatibility; ownership does not require renaming those public types. Never hand-edit generated modules or copy host HTTP schemas into components.
 
-Run root npm typecheck, tests and build, plus the workspace lint, format:check and pack:dry-run commands. Run scripts/check_npm_artifact.mjs after building. Publishing requires an explicit release request.
+The generated device checksum in `content/deviceContract` comes from the Python package's owned simulator provenance. `npm run generate:device-contract` writes it and `npm run check:device-contract` verifies drift. Tests check exact schema-byte hashing against the same provenance. Device validation remains with simulator-core and canonical Python compatibility validation.
+
+## Domain and host boundaries
+
+Use defining `content/*` and `delivery/*` modules. They do not import React, DeliveryPlus routes, authentication, storage providers or database models. Existing platform primitives provide identity generation, native text checks and timestamp normalization. TreeSpec and simulator-core retain their own validation responsibilities.
+
+The `content/legacyMarkdown` parser remains available only to read retained historical lesson snapshots. It is not the current authoring grammar. Current content and slide controls belong to their existing editor packages, with lesson-specific authoring orchestration in learning-react.
+
+## Verification
+
+Run `npm run typecheck`, `npm run lint`, `npm run format:check`, `npm test`, `npm run build` and `npm run pack:dry-run` in `typescript`. Handwritten source retains 100% per-file coverage. Generated files are verified through generator parity, current-backend drift and strict compile/consumer checks. The package contains no HTTP transport or hidden host source path.
+
+See [current npm release preparation](release-preparation.md) for registry blockers, stale locks and the exact pending release gates.

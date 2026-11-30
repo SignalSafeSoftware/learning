@@ -1,0 +1,1 @@
+sandstone.json is the unmodified MIT-licensed content-editor showcase fixture, retained to verify the extracted Pydantic contract accepts its owning editor catalogue. Source: DeliveryPlus/packages/content-editor-react/showcase/reference/sandstone.json.

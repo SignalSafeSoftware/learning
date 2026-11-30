@@ -1,5 +1,12 @@
 # Changelog
 
+## Python 0.6.0 — authorized breaking release (2026-11-29)
+
+- Own portable course, lesson, scenario and simulator publication values, dependency closure, immutable snapshot readers, authoring state and strict domain contracts in `learning_core.content`.
+- Retire superseded reporting adapters, old mutable course lifecycle APIs and obsolete lesson master/import policies without compatibility aliases. Preserve all twelve mapped model contracts and stored history; see `python/docs/0.6-content-extraction.md` for direct migration guidance.
+- Reconcile optional-only course completion consistently and preserve idempotent enrollment/certificate synchronization without inventing learner activity.
+- Finalize distribution metadata from the verified `0.6.0.dev20261129` V6 candidate to `0.6.0`. Runtime source and bundled schemas remain unchanged; the development candidate and its receipts remain historical evidence. Publication and host adoption are controlled by their authorized workflows and verified archive identities.
+
 ## TypeScript 0.1.1 / Python 0.5.1 — 2026-11-15 published maintenance release
 
 - Combine compatible dependency updates with strict checks; retain unsupported major updates as open PRs.
@@ -75,3 +82,9 @@ Retire LearningRepository/AsyncLearningRepository and their per-column projectio
 - Replace the course-step campaign scalar with an opaque scenario-version reference across models, projection, copying and snapshot hashing. Hosts own scenario foreign keys and tenant/publication validation.
 - Pass the course run ID to progress activity callbacks so an assessment completed in one run cannot satisfy another. Hosts must update the callback signature.
 - Verify run isolation with standalone PostgreSQL persistence tests; TypeScript remains 0.1.0.
+
+## TypeScript 0.2.0 — authorized breaking release (2026-11-29)
+
+Own generated content/delivery contracts and pure models. Isolate historical Markdown reading and retire obsolete authoring validators.
+
+See typescript/docs/current-release-candidate.md for breaking migration details and required gates. Publication is established by the matching language workflow and registry archive verification.

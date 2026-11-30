@@ -9,7 +9,6 @@ from sqlphilosophy.types import RowMapping
 
 from learning_core.enums import (
     CourseRunStatus,
-    CourseStepAvailability,
     EnrollmentStatus,
     StepProgressStatus,
 )
@@ -68,14 +67,6 @@ class CourseProgressService[
         self.activity = activity
         self.clock = clock
 
-    @staticmethod
-    def _step_progress_status(completed: bool, prerequisites_met: bool) -> str:
-        if completed:
-            return CourseStepAvailability.COMPLETED.value
-        if prerequisites_met:
-            return CourseStepAvailability.READY.value
-        return CourseStepAvailability.LOCKED.value
-
     def required_steps(self, course_id: int) -> list[RowMapping]:
         return [
             row
@@ -130,7 +121,7 @@ class CourseProgressService[
         complete, _ = self.completion_state(
             course_id=course_id, run_id=run_id, profile_id=profile_id
         )
-        if not complete or not self.required_steps(course_id):
+        if not complete:
             return False
         attempt = self.attempts.get_run_row_by_id(run_id)
         if attempt is not None and attempt["status"] != CourseRunStatus.COMPLETED.value:

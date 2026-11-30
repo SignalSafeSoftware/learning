@@ -8,13 +8,9 @@ from sqlphilosophy.types import PrimaryKey
 
 from learning_core.models.defaults import (
     Course,
-    CourseAttempt,
-    CourseEnrollment,
     CourseStep,
     Lesson,
 )
-from learning_core.repositories.courseattempt import CourseAttemptRepository
-from learning_core.repositories.courseenrollment import CourseEnrollmentRepository
 from learning_core.repositories.courses import CourseRepository
 from learning_core.repositories.lessons import LessonRepository
 from learning_core.repositories.steps import CoursestepRepository
@@ -120,12 +116,7 @@ def test_host_scope_and_ordering_survive_domain_projections(session: Session) ->
 
 def test_scoped_hosts_reject_invisible_write_readback(session: Session) -> None:
     courses = ScopedCourses(session, 999999)
-    lifecycle = CourseLifecycleService(
-        courses,
-        CoursestepRepository(CourseStep, session),
-        CourseAttemptRepository(CourseAttempt, session),
-        CourseEnrollmentRepository(CourseEnrollment, session),
-    )
+    lifecycle = CourseLifecycleService(courses)
     with pytest.raises(RuntimeError, match="course row missing"):
         lifecycle.create_course(name="Outside scope")
 

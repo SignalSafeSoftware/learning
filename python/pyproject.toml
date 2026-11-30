@@ -3,12 +3,12 @@ requires = ["setuptools>=84.2.1,<85", "wheel>=0.46,<1"]
 build-backend = "setuptools.build_meta"
 [project]
 name = "signalsafe-learning-core"
-version = "0.5.2"
+version = "0.6.0"
 description = "Shared learning-core services and persistence"
 readme = "README.md"
 requires-python = ">=3.12,<4"
 license = "MIT"
-dependencies = ["servicephilosophy>=0.1.2,<0.2", "sqlphilosophy>=0.3.4,<0.4", "sqlalchemy>=2,<3"]
+dependencies = ["servicephilosophy>=0.1.2,<0.2", "sqlphilosophy>=0.4,<0.5", "sqlalchemy>=2,<3", "pydantic>=2.14.4,<3", "jsonschema>=4.26,<5", "signalsafe-tree-spec>=0.4.5,<0.5", "signalsafe-tree-spec-assessment>=0.5.4,<0.6"]
 [dependency-groups]
 dev = [
   "build>=1.6.1,<2",
@@ -17,11 +17,12 @@ dev = [
   "pytest-cov>=6,<8",
   "psycopg2-binary>=2.9,<3",
   "ruff>=0.12,<1",
+  "types-jsonschema>=4.26,<5",
 ]
 [tool.setuptools.packages.find]
 where = ["src"]
 [tool.setuptools.package-data]
-learning_core = ["py.typed"]
+learning_core = ["py.typed", "content/contracts/resources/*.json"]
 [tool.mypy]
 strict = true
 python_version = "3.12"
