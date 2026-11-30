@@ -78,7 +78,9 @@ it('accepts a root slot without legacy editing zones', () => {
         },
         content: [],
     };
-    expect(fromCanvasData(data)?.content).toEqual(data.root.props?.slideBlocks);
+    expect(
+        fromCanvasData(data, { root, content: data.root.props?.slideBlocks ?? [] })?.content,
+    ).toEqual(data.root.props?.slideBlocks);
 });
 
 it('accepts the exact flat canvas budget and rejects a 101st authored component', () => {
@@ -87,19 +89,25 @@ it('accepts the exact flat canvas budget and rejects a 101st authored component'
         props: { id: `paragraph-${index}`, text: 'Authored content' },
     }));
     expect(
-        fromCanvasData({
-            root: {
-                ...root,
-                props: { ...root.props, slideBlocks: content.slice(0, 100) },
+        fromCanvasData(
+            {
+                root: {
+                    ...root,
+                    props: { ...root.props, slideBlocks: content.slice(0, 100) },
+                },
+                content: [],
             },
-            content: [],
-        })?.content,
+            { root, content: content.slice(0, 100) },
+        )?.content,
     ).toHaveLength(100);
     expect(
-        fromCanvasData({
-            root: { ...root, props: { ...root.props, slideBlocks: content } },
-            content: [],
-        }),
+        fromCanvasData(
+            {
+                root: { ...root, props: { ...root.props, slideBlocks: content } },
+                content: [],
+            },
+            { root, content: content.slice(0, 100) },
+        ),
     ).toBeNull();
 });
 
@@ -120,8 +128,20 @@ it('accepts twelve nested nonempty canvas levels and rejects a thirteenth', () =
             content: [],
         };
     };
-    expect(fromCanvasData(chain(12))?.content).toHaveLength(12);
-    expect(fromCanvasData(chain(13))).toBeNull();
+    const authoritative = (count: number) => ({
+        root,
+        content: Array.from({ length: count }, (_, index) => ({
+            type: 'Container' as const,
+            props: {
+                id: `container-${index}`,
+                fluid: false,
+                padding: 0,
+                ...(index ? { parentId: `container-${index - 1}` } : {}),
+            },
+        })),
+    });
+    expect(fromCanvasData(chain(12), authoritative(12))?.content).toHaveLength(12);
+    expect(fromCanvasData(chain(13), authoritative(13))).toBeNull();
 });
 
 it('rejects a nested Puck move that exhausts the document budget before a following sibling', () => {
@@ -156,7 +176,17 @@ it('rejects a nested Puck move that exhausts the document budget before a follow
         content: [],
     };
     const before = structuredClone(data);
-    expect(fromCanvasData(data)).toBeNull();
+    const authoritative = {
+        root,
+        content: [
+            { type: 'Container' as const, props: { id: 'owner', fluid: false, padding: 0 } },
+            ...Array.from({ length: 99 }, (_, index) => ({
+                type: 'Paragraph' as const,
+                props: { id: `child-${index}`, text: 'Child', parentId: 'owner' },
+            })),
+        ],
+    };
+    expect(fromCanvasData(data, authoritative)).toBeNull();
     expect(data).toEqual(before);
 });
 

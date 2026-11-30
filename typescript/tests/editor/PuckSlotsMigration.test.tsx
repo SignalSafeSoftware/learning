@@ -99,7 +99,7 @@ describe('supported Puck Slots projection', () => {
         );
         const projected = toCanvasData(data);
         expect(projected.root.props?.slideBlocks).toEqual(migrated.content);
-        expect(fromCanvasData(projected)).toEqual(data);
+        expect(fromCanvasData(projected, data)).toEqual(data);
         expect(data).toEqual(before);
         expect(onlyRoot(projected)).not.toBe(data.content[0]);
         expect(onlyRoot(projected).props).not.toBe(data.content[0]?.props);
@@ -110,7 +110,7 @@ describe('supported Puck Slots projection', () => {
         const column = onlyRoot(projected).props.childBlocks?.[0]?.props.childBlocks?.[0];
         if (!column?.props.childBlocks) throw new Error('Missing column');
         column.props.childBlocks.reverse();
-        const moved = fromCanvasData(projected);
+        const moved = fromCanvasData(projected, example());
         expect(moved?.content.map((block) => block.props.id)).toEqual([
             'outer',
             'row',
@@ -135,7 +135,7 @@ describe('supported Puck Slots projection', () => {
                 },
             },
         };
-        expect(fromCanvasData(toCanvasData(data))?.root).toEqual(data.root);
+        expect(fromCanvasData(toCanvasData(data), data)?.root).toEqual(data.root);
         expect(() =>
             toCanvasData({
                 ...data,
@@ -147,15 +147,19 @@ describe('supported Puck Slots projection', () => {
 
     it('rejects legacy zones, implicit content and unknown block props without losing authored nodes', () => {
         const projected = toCanvasData(example());
-        expect(fromCanvasData({ ...projected, zones: { 'unknown:children': [] } })).toBeNull();
-        expect(fromCanvasData({ ...projected, content: [onlyRoot(projected)] })).toBeNull();
+        expect(
+            fromCanvasData({ ...projected, zones: { 'unknown:children': [] } }, example()),
+        ).toBeNull();
+        expect(
+            fromCanvasData({ ...projected, content: [onlyRoot(projected)] }, example()),
+        ).toBeNull();
         const malformed = structuredClone(projected);
         Object.assign(onlyRoot(malformed).props, { unrecognizedChildren: [] });
-        expect(fromCanvasData(malformed)).toBeNull();
+        expect(fromCanvasData(malformed, example())).toBeNull();
     });
 
     it('rejects missing, null and non-array declared root slots', () => {
-        expect(fromCanvasData({ root: {}, content: [] })).toBeNull();
+        expect(fromCanvasData({ root: {}, content: [] }, example())).toBeNull();
         for (const props of [
             root.props,
             { ...root.props, slideBlocks: null },
@@ -163,39 +167,38 @@ describe('supported Puck Slots projection', () => {
         ]) {
             // Deliberately exercise the JavaScript boundary with malformed slot data.
             // @ts-expect-error The public projection type requires array slot data.
-            expect(fromCanvasData({ root: { props }, content: [] })).toBeNull();
+            expect(fromCanvasData({ root: { props }, content: [] }, example())).toBeNull();
         }
     });
 
     it('rejects malformed structural slots and any slot prop on a leaf, including explicit undefined', () => {
         for (const value of [null, {}, undefined, []]) {
-            const projected = toCanvasData({
+            const original = {
                 root,
-                content: [{ type: 'Heading', props: { id: 'leaf', text: 'Leaf' } }],
-            });
+                content: [{ type: 'Heading' as const, props: { id: 'leaf', text: 'Leaf' } }],
+            };
+            const projected = toCanvasData(original);
             Object.assign(onlyRoot(projected).props, { childBlocks: value });
-            expect(fromCanvasData(projected)).toBeNull();
+            expect(fromCanvasData(projected, original)).toBeNull();
         }
         for (const value of [null, {}]) {
             const projected = toCanvasData(example());
             Object.assign(onlyRoot(projected).props, { childBlocks: value });
-            expect(fromCanvasData(projected)).toBeNull();
+            expect(fromCanvasData(projected, example())).toBeNull();
         }
     });
 
     it('projects empty structural slots and omits slot props on leaves', () => {
-        const projected = toCanvasData({
+        const original: PuckSlideData = {
             root,
             content: [
-                {
-                    type: 'Container',
-                    props: { id: 'empty', fluid: true, padding: 0 },
-                },
+                { type: 'Container', props: { id: 'empty', fluid: true, padding: 0 } },
                 { type: 'Heading', props: { id: 'leaf', text: 'Leaf' } },
             ],
-        });
+        };
+        const projected = toCanvasData(original);
         expect(projected.root.props?.slideBlocks?.[0]?.props.childBlocks).toEqual([]);
         expect(projected.root.props?.slideBlocks?.[1]?.props).not.toHaveProperty('childBlocks');
-        expect(fromCanvasData(projected)?.content).toHaveLength(2);
+        expect(fromCanvasData(projected, original)?.content).toHaveLength(2);
     });
 });

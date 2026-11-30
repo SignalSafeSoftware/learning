@@ -7,3 +7,5 @@ This version intentionally removes the old `./form`, `./lessons` and `./styles.c
 Adopt the authoring and delivery providers described in [the integration guide](README.md). Keep browser routing, HTTP transport, identity/authorization, saved themes and product report/security extensions in the host. Do not add old-name forwarding exports.
 
 The candidate consumes learning-core 0.2.0 and platform-react 0.4.0 plus the qualified lower editor/simulator artifacts. Source/coverage/packed-consumer and actual host checks must complete before publication through the authorized release workflow. React 18/19 support and strict compiler/coverage gates remain required.
+
+Content-editor-react 0.1.7 is the required canvas owner. Opaque simulator snapshots and additive saved root metadata stay outside the editable engine projection. The direct `PuckCanvasAdapter` codec now requires `fromCanvasData(projected, authoritative)` so roundtrips retain the current saved values instead of trusting engine metadata. Update direct codec callers with their current semantic document; no old-signature alias is provided in this unpublished breaking release.

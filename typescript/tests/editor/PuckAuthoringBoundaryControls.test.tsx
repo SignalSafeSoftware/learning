@@ -1,4 +1,5 @@
 import { requiredFixture } from './requiredFixture.js';
+import { finishModalExit } from '../modalTransitions.js';
 import { pickerButton } from './pickerTesting.js';
 import { BLOCK_DRAG_TYPE } from '@signalsafe/content-editor-react/ReorderHandle';
 import { createBootstrapBlock } from '@signalsafe/content-editor-react/bootstrapRegistry';
@@ -299,7 +300,9 @@ it('keeps oversized family insertion and keyboard duplication inside the 100-com
     fireEvent.click(pickerButton('Card'));
     expect(screen.getByRole('alert')).toHaveTextContent('A slide supports up to 100 components.');
     expect(host.current().content).toHaveLength(99);
+    const dialog = screen.getByRole('dialog');
     fireEvent.click(pickerButton('Text'));
+    await finishModalExit(dialog);
     await waitFor(() => expect(screen.queryByRole('dialog')).not.toBeInTheDocument());
     expect(host.current().content).toHaveLength(100);
     const added = host.current().content.at(-1);

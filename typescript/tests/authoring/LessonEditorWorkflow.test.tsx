@@ -138,12 +138,12 @@ describe('lesson editing confidence', () => {
         const canvas = toCanvasData(original);
         expect(canvas.content).toEqual([]);
         expect(canvas.root.props?.slideBlocks.map((block) => block.props.id)).toEqual(['row']);
-        expect(fromCanvasData(canvas)).toEqual(original);
+        expect(fromCanvasData(canvas, original)).toEqual(original);
         const reorderedCanvas = structuredClone(canvas);
         const column = reorderedCanvas.root.props?.slideBlocks[0]?.props.childBlocks?.[0];
         if (!column?.props.childBlocks) throw new Error('Missing projected column slot');
         column.props.childBlocks.reverse();
-        const reordered = fromCanvasData(reorderedCanvas);
+        const reordered = fromCanvasData(reorderedCanvas, original);
         expect(
             reordered?.content
                 .filter((block) => block.type === 'Paragraph')

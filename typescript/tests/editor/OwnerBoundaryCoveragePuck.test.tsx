@@ -14,6 +14,7 @@ import type {
     SlideCanvasSlotComponents,
     SlideCanvasSlotRootProps,
 } from '../../src/lessons/editor/slideCanvasTypes.js';
+import { opaqueCanvasFixture } from './opaqueCanvasFixture.js';
 
 type CanvasConfig = Config<SlideCanvasSlotComponents, SlideCanvasSlotRootProps>;
 const useCanvas = createUsePuck<CanvasConfig>();
@@ -158,6 +159,13 @@ function SelectionControls() {
                     .join(',')}
             </output>
             <output aria-label="Engine selection">{api.selectedItem?.props.id ?? 'none'}</output>
+            <output aria-label="Engine projection">{JSON.stringify(api.appState.data)}</output>
+            <button disabled={!api.history.hasPast} onClick={() => api.history.back()}>
+                Undo engine change
+            </button>
+            <button disabled={!api.history.hasFuture} onClick={() => api.history.forward()}>
+                Redo engine change
+            </button>
         </>
     );
 }
@@ -194,6 +202,120 @@ const config: CanvasConfig = {
 };
 
 afterEach(cleanup);
+
+it('preserves opaque saved values through real engine moves, undo, redo and source refresh', async () => {
+    const saved = opaqueCanvasFixture();
+    const original = { ...saved, root: { ...saved.root, readOnly: { title: true } } };
+    const updated = opaqueCanvasFixture('Updated library');
+    const changed = vi.fn();
+    function Host() {
+        const [data, setData] = useState<PuckSlideData>(original);
+        return (
+            <>
+                <button
+                    onClick={() =>
+                        setData((current) => ({
+                            ...current,
+                            root: {
+                                ...current.root,
+                                props: {
+                                    ...current.root.props,
+                                    hostMetadata: updated.root.props.hostMetadata,
+                                    simulator: {
+                                        ...updated.root.props.simulator,
+                                        ...current.root.props?.simulator,
+                                        snapshot: updated.root.props.simulator.snapshot,
+                                    },
+                                },
+                            },
+                        }))
+                    }
+                >
+                    Refresh authoritative library
+                </button>
+                <button onClick={() => setData((current) => structuredClone(current))}>
+                    Reload saved source
+                </button>
+                <InteractiveSlideCanvas
+                    data={data}
+                    config={config}
+                    selectedId=""
+                    onSelect={() => undefined}
+                    onChange={(next) => {
+                        changed(next);
+                        setData(next);
+                    }}
+                />
+                <output aria-label="Saved snapshot">
+                    {JSON.stringify(data.root.props?.simulator?.snapshot)}
+                </output>
+                <output aria-label="Saved root">{JSON.stringify(data.root)}</output>
+                <output aria-label="Saved order">
+                    {data.content.map((block) => block.props.id).join(',')}
+                </output>
+            </>
+        );
+    }
+    render(<Host />);
+    const expectOpaque = (snapshot: typeof original.root.props.simulator.snapshot) => {
+        expect(screen.getByRole('status', { name: 'Saved snapshot' }).textContent).toBe(
+            JSON.stringify(snapshot),
+        );
+        expect(screen.getByRole('status', { name: 'Engine projection' }).textContent).not.toContain(
+            'savedMetadata',
+        );
+        expect(screen.getByRole('status', { name: 'Engine projection' }).textContent).not.toContain(
+            'hostMetadata',
+        );
+        expect(screen.getByRole('status', { name: 'Engine projection' }).textContent).toContain(
+            '"readOnly":{"title":true}',
+        );
+    };
+    expectOpaque(original.root.props.simulator.snapshot);
+    expect(changed).not.toHaveBeenCalled();
+    fireEvent.click(screen.getByRole('button', { name: 'Move second engine block first' }));
+    await waitFor(() =>
+        expect(screen.getByRole('status', { name: 'Saved order' })).toHaveTextContent(
+            'second,first',
+        ),
+    );
+    expectOpaque(original.root.props.simulator.snapshot);
+    expect(changed).toHaveBeenCalledTimes(1);
+    await waitFor(() =>
+        expect(screen.getByRole('button', { name: 'Undo engine change' })).toBeEnabled(),
+    );
+    fireEvent.click(screen.getByRole('button', { name: 'Undo engine change' }));
+    await waitFor(() =>
+        expect(screen.getByRole('status', { name: 'Saved order' })).toHaveTextContent(
+            'first,second',
+        ),
+    );
+    expectOpaque(original.root.props.simulator.snapshot);
+    await waitFor(() =>
+        expect(screen.getByRole('button', { name: 'Redo engine change' })).toBeEnabled(),
+    );
+    fireEvent.click(screen.getByRole('button', { name: 'Redo engine change' }));
+    await waitFor(() =>
+        expect(screen.getByRole('status', { name: 'Saved order' })).toHaveTextContent(
+            'second,first',
+        ),
+    );
+    expectOpaque(original.root.props.simulator.snapshot);
+    fireEvent.click(screen.getByRole('button', { name: 'Refresh authoritative library' }));
+    expectOpaque(updated.root.props.simulator.snapshot);
+    fireEvent.click(screen.getByRole('button', { name: 'Restore old engine snapshot' }));
+    await waitFor(() =>
+        expect(screen.getByRole('status', { name: 'Saved order' })).toHaveTextContent(
+            'first,second',
+        ),
+    );
+    expectOpaque(updated.root.props.simulator.snapshot);
+    fireEvent.click(screen.getByRole('button', { name: 'Reload saved source' }));
+    expectOpaque(updated.root.props.simulator.snapshot);
+    expect(screen.getByRole('status', { name: 'Saved root' }).textContent).toContain(
+        JSON.stringify(updated.root.props.hostMetadata),
+    );
+});
 
 it('keeps the host simulator selection when real Puck item selection is cleared', async () => {
     const selected = vi.fn();
@@ -241,7 +363,7 @@ it('accepts actual Puck slot reorders once while ignoring an equal engine update
             { type: 'Paragraph', props: { id: 'second', text: 'Second' } },
         ],
     };
-    const restored = fromCanvasData(toCanvasData(supplied));
+    const restored = fromCanvasData(toCanvasData(supplied), supplied);
     if (!restored) throw new Error('Missing canonical engine fixture');
     const initial: PuckSlideData = restored;
     function Host() {

@@ -5,6 +5,7 @@ import { describe, expect, it, vi } from 'vitest';
 import { LessonSlides } from '../../src/lessons/editor/LessonSlides.js';
 import { createSlideDocument } from '../../src/lessons/editor/slideDocument.js';
 import { createSlideTemplate } from '../../src/lessons/editor/slideTemplates.js';
+import { finishModalExit } from '../modalTransitions.js';
 
 vi.mock('@signalsafe/content-editor-react/MarkdownEditor', () => ({
     MarkdownEditor: ({
@@ -58,7 +59,9 @@ function pickerChoice(name: string): HTMLElement {
 }
 async function choose(name: string) {
     fireEvent.click(screen.getByRole('button', { name: 'Add element' }));
+    const dialog = screen.getByRole('dialog');
     fireEvent.click(pickerChoice(name));
+    await finishModalExit(dialog);
     await waitFor(() => expect(screen.queryByRole('dialog')).not.toBeInTheDocument());
 }
 

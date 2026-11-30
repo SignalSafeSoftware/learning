@@ -182,11 +182,14 @@ it('preserves valid editor root metadata but refuses a projected root missing th
         content: [],
     };
     const projected = toCanvasData(data);
-    expect(fromCanvasData(projected)).toEqual(data);
+    expect(fromCanvasData(projected, data)).toEqual(data);
     expect(
-        fromCanvasData({
-            ...projected,
-            root: { props: { simulator: data.root.props?.simulator, slideBlocks: [] } },
-        }),
+        fromCanvasData(
+            {
+                ...projected,
+                root: { props: { simulator: data.root.props?.simulator, slideBlocks: [] } },
+            },
+            data,
+        ),
     ).toBeNull();
 });
