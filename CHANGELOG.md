@@ -38,3 +38,9 @@ The 0.1.1 candidate exports LessonMetadataEditor from `/lessons`, shared CSS fro
 Updated Vitest and its coverage package to 4.1.11 to remove inherited development-tool advisories; npm audit reports zero vulnerabilities in this candidate dependency graph. Strict checks, package tests and builds passed.
 
 - Repair npm peer-range syntax (space-separated comparisons instead of rejected comma syntax), preserving the same supported peer versions.
+
+## TypeScript 0.3.0 — authorized breaking release (2026-11-29)
+
+Extract current authoring/recovery and learner delivery behind typed host providers. Retire superseded form exports and move generic metadata Markdown to content-editor-react.
+
+See typescript/docs/current-release-candidate.md for breaking migration details and required gates. Matching CI and registry archive receipts establish the authorized release.

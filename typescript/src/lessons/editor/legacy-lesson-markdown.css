@@ -1,0 +1,103 @@
+/* Safe Markdown preview: headings, lists, code, links. No raw HTML. */
+.markdown-preview {
+    line-height: 1.5;
+    word-break: break-word;
+}
+.markdown-preview-h1 {
+    font-size: 1.5rem;
+    font-weight: 700;
+    margin-bottom: 0.5rem;
+}
+.markdown-preview-h2 {
+    font-size: 1.25rem;
+    font-weight: 600;
+    margin-bottom: 0.5rem;
+}
+.markdown-preview-h3 {
+    font-size: 1.1rem;
+    font-weight: 600;
+    margin-bottom: 0.35rem;
+}
+.markdown-preview-p {
+    margin-bottom: 0.75rem;
+}
+.markdown-preview-ul,
+.markdown-preview-ol {
+    margin-bottom: 0.75rem;
+    padding-left: 1.5rem;
+}
+.markdown-preview-ul li,
+.markdown-preview-ol li {
+    margin-bottom: 0.25rem;
+}
+.markdown-preview-pre {
+    margin-bottom: 0.75rem;
+    padding: 0.75rem;
+    overflow-x: auto;
+    background: var(--bs-secondary-bg, #e9ecef);
+    border-radius: 0.25rem;
+    font-size: 0.9em;
+}
+.markdown-preview-code,
+.markdown-preview-inline-code {
+    font-family: var(--bs-font-monospace, monospace);
+    font-size: 0.9em;
+}
+.markdown-preview-inline-code {
+    padding: 0.15em 0.35em;
+    background: var(--bs-secondary-bg, #e9ecef);
+    border-radius: 0.2em;
+}
+.markdown-preview-link {
+    text-decoration: underline;
+}
+.markdown-preview-ref-wrap {
+    margin-bottom: 0.75rem;
+}
+.markdown-preview-ref-fallback {
+    color: var(--bs-secondary);
+}
+
+.markdown-preview-checkpoint {
+    margin-bottom: 1rem;
+    padding: 0.75rem;
+    border: 1px solid var(--bs-border-color, #dee2e6);
+    border-radius: 0.25rem;
+    background: var(--bs-tertiary-bg, #f8f9fa);
+}
+.markdown-preview-checkpoint-question {
+    font-weight: 600;
+    margin-bottom: 0.5rem;
+}
+.markdown-preview-checkpoint-form {
+    margin-top: 0.5rem;
+}
+.markdown-preview-checkpoint-options {
+    display: flex;
+    flex-direction: column;
+    gap: 0.35rem;
+    margin-bottom: 0.5rem;
+}
+.markdown-preview-checkpoint-option {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    cursor: pointer;
+}
+.markdown-preview-checkpoint-option input {
+    flex-shrink: 0;
+}
+.markdown-preview-checkpoint-submit {
+    margin-top: 0.25rem;
+}
+.markdown-preview-checkpoint-feedback {
+    margin-top: 0.5rem;
+    margin-bottom: 0;
+    font-weight: 500;
+}
+.markdown-preview-checkpoint-feedback-correct {
+    color: var(--bs-success, #198754);
+}
+.markdown-preview-checkpoint-feedback-incorrect {
+    color: var(--bs-danger, #dc3545);
+}

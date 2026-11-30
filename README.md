@@ -5,12 +5,8 @@
 [![npm downloads per month](https://img.shields.io/npm/dm/@signalsafe/learning-react?label=downloads%2Fmonth)](https://www.npmjs.com/package/@signalsafe/learning-react)
 [![License: MIT](https://img.shields.io/badge/license-MIT-blue)](https://github.com/SignalSafeSoftware/learning-react/blob/main/LICENSE)
 
-[Current state and planned customer-database migration](docs/current-state-summary.md) separates the implemented package/adopted pins from future breaking changes.
+TypeScript 0.3.0 provides the extraction release for course, lesson, scenario and simulator authoring, durable draft recovery and learner delivery. See [current ownership](docs/current-state-summary.md), [host integration](typescript/docs/README.md) and [breaking migration](typescript/docs/current-release-candidate.md).
 
-Published 0.2.0, verified 2026-11-15. Supports React 18.3.1 and 19.3.1 through verified packed-consumer checks. See [documentation](docs/README.md) and [TypeScript usage](typescript/docs/README.md). Maintained code and build outputs live under typescript/.
+Learning-core owns generated domain contracts and framework-free rules. Learning-react owns controlled presentation and domain-specific authoring/delivery orchestration. Existing content, slide, TreeSpec and simulator packages retain their implementations; platform packages own shared identity and generic UI primitives. DeliveryPlus retains routing, permissions, authentication, transport, saved host preferences and product report/security extensions.
 
-Controlled lesson form and Markdown metadata editor. It has no core or platform dependency. Form state and rendering callbacks stay here; hosts call learning-core for domain content validation.
-
-See [published release evidence](docs/release-reconciliation-2026-11-15.md) for the verified registry archive and owning checks. [Coordinated release preparation](docs/release-candidate-2026-10-21.md) preserves the dated first-publication history.
-
-Current reconciliation and verification: [2026-11-15 release notes](docs/release-reconciliation-2026-11-15.md).
+React 18/19 support and strict source, coverage, packed-consumer and host gates remain required. Publication was authorized on 2026-11-29; matching release workflows and verified registry archives establish availability. No deployment is included. [The 0.2.0 publication evidence](docs/release-reconciliation-2026-11-15.md) is historical evidence for the previous archive, not validation of the 0.3.0 release.

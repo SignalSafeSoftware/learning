@@ -1,0 +1,220 @@
+import { z } from 'zod';
+import { isRecord } from '@signalsafe/tree-spec';
+import type { TableQuery } from '@signalsafe/data-table/configuration';
+import { validCourseContent } from '@signalsafe/learning-core/content/courseSnapshot';
+import { validScenarioSpec } from '@signalsafe/learning-core/content/scenarioSnapshot';
+import { validTemplateContent } from '@signalsafe/learning-core/content/templateSnapshot';
+import { validTopicSnapshots } from '@signalsafe/learning-core/content/topicSnapshots';
+import { portableTemplateJson } from '@signalsafe/learning-core/content/portableJson';
+import { ContentHttpError, type ContentClient } from '../../src/authoring/client.js';
+import {
+    zCategoryPage,
+    zCategoryRecord,
+    zCategoryValues,
+    zStaffContentPage,
+    zStaffCourseDependency,
+    zStaffCoursePreview,
+    zStaffDraftRecord,
+    zStaffDraftSave,
+    zStaffDraftFreeze,
+    zStaffLessonPreview,
+    zStaffLessonTopics,
+    zStaffScenarioPreview,
+    zStaffSimulatorPreview,
+    zStaffSimulatorConfiguration,
+} from '@signalsafe/learning-core/contracts/authoring/zod';
+
+function queryParameters(query: TableQuery): string {
+    const values = new URLSearchParams({
+        page: String(query.page),
+        pageSize: String(query.pageSize),
+    });
+    for (const sort of query.sort) values.append(`order[${sort.column}]`, sort.direction);
+    for (const filter of query.filters) {
+        const name = `${filter.column}[${filter.operator}]`;
+        if ('value' in filter) {
+            const options = Array.isArray(filter.value) ? filter.value : [filter.value];
+            for (const value of options) values.append(name, String(value));
+        } else values.append(name, 'true');
+    }
+    return values.toString();
+}
+/** Adapt existing recorded fake-server scripts to ContentClient ports. These URLs are test fixture protocol only. */
+export class ContentFixtureClient implements ContentClient {
+    constructor(private readonly fetcher: typeof fetch = globalThis.fetch) {}
+    private invalid(): never {
+        throw new ContentHttpError(200, 'invalid_response', 'Invalid fixture response.');
+    }
+    private async decoded<T>(
+        schema: z.ZodType<T>,
+        path: string,
+        method = 'GET',
+        body?: unknown,
+        signal?: AbortSignal,
+    ): Promise<T> {
+        const response = await this.fetcher('/api' + path, {
+            method,
+            ...(body === undefined ? {} : { body: JSON.stringify(body) }),
+            ...(signal === undefined ? {} : { signal }),
+        });
+        const raw: unknown = await response.clone().json();
+        if (!response.ok)
+            throw new ContentHttpError(
+                response.status,
+                isRecord(raw) && typeof raw.code === 'string' ? raw.code : 'fixture_failure',
+                isRecord(raw) && typeof raw.message === 'string'
+                    ? raw.message
+                    : 'Fixture request rejected',
+            );
+        const parsed = schema.safeParse(raw);
+        if (!parsed.success) return this.invalid();
+        return parsed.data;
+    }
+    readonly lessonImages: ContentClient['lessonImages'] = {
+        list: async () => {
+            throw new Error('Use a direct image port fixture for image transport cases');
+        },
+        upload: async () => {
+            throw new Error('Use a direct image port fixture for image transport cases');
+        },
+    };
+    readonly categories: ContentClient['categories'] = (query, signal) =>
+        this.decoded(
+            zCategoryPage,
+            '/categories/?' + queryParameters(query),
+            'GET',
+            undefined,
+            signal,
+        );
+    readonly createCategory: ContentClient['createCategory'] = (body) =>
+        this.decoded(zCategoryRecord, '/categories/', 'POST', zCategoryValues.parse(body));
+    readonly updateCategory: ContentClient['updateCategory'] = (id, body) =>
+        this.decoded(zCategoryRecord, `/categories/${id}/`, 'PUT', zCategoryValues.parse(body));
+    readonly contentPage: ContentClient['contentPage'] = (kind, query, signal) =>
+        this.decoded(
+            zStaffContentPage,
+            `/content/${kind}/?${queryParameters(query)}`,
+            'GET',
+            undefined,
+            signal,
+        );
+    readonly authoringDraft: ContentClient['authoringDraft'] = (id, signal) =>
+        this.decoded(
+            zStaffDraftRecord,
+            `/authoring-drafts/${encodeURIComponent(id)}/`,
+            'GET',
+            undefined,
+            signal,
+        );
+    readonly saveAuthoringDraft: ContentClient['saveAuthoringDraft'] = (id, body, signal) => {
+        zStaffDraftSave.parse(body);
+        return this.decoded(
+            zStaffDraftRecord,
+            `/authoring-drafts/${encodeURIComponent(id)}/`,
+            'PUT',
+            body,
+            signal,
+        );
+    };
+    readonly freezeAuthoringDraft: ContentClient['freezeAuthoringDraft'] = (id, body, signal) => {
+        zStaffDraftFreeze.parse(body);
+        return this.decoded(
+            zStaffDraftRecord,
+            `/authoring-drafts/${encodeURIComponent(id)}/freeze/`,
+            'POST',
+            body,
+            signal,
+        );
+    };
+    readonly executeAuthoringDraft: ContentClient['executeAuthoringDraft'] = (id, body, signal) =>
+        this.decoded(
+            zStaffDraftRecord,
+            `/authoring-drafts/${encodeURIComponent(id)}/execute/`,
+            'POST',
+            body,
+            signal,
+        );
+    readonly courseDependency: ContentClient['courseDependency'] = async (kind, id, signal) => {
+        const value = await this.decoded(
+            zStaffCourseDependency,
+            `/course-dependencies/${kind}/${id}/`,
+            'GET',
+            undefined,
+            signal,
+        );
+        if (value.step_type !== kind || value.content.release_id !== id) return this.invalid();
+        return value;
+    };
+    readonly coursePreview: ContentClient['coursePreview'] = async (id, signal) => {
+        const value = await this.decoded(
+            zStaffCoursePreview,
+            `/courses/${id}/`,
+            'GET',
+            undefined,
+            signal,
+        );
+        if (value.release_id !== id || !validCourseContent(value)) return this.invalid();
+        return value;
+    };
+    readonly lessonPreview: ContentClient['lessonPreview'] = async (id, signal) => {
+        const value = await this.decoded(
+            zStaffLessonPreview,
+            `/lessons/${id}/`,
+            'GET',
+            undefined,
+            signal,
+        );
+        if (value.release_id !== id) return this.invalid();
+        return value;
+    };
+    readonly lessonTopics: ContentClient['lessonTopics'] = async (id, signal) => {
+        const value = await this.decoded(
+            zStaffLessonTopics,
+            `/lessons/${id}/topics/`,
+            'GET',
+            undefined,
+            signal,
+        );
+        if (value.release_id !== id || !validTopicSnapshots(value.topics)) return this.invalid();
+        return value;
+    };
+    readonly scenarios: ContentClient['scenarios'] = {
+        preview: async (id, signal) => {
+            const value = await this.decoded(
+                zStaffScenarioPreview,
+                `/scenarios/${id}/`,
+                'GET',
+                undefined,
+                signal,
+            );
+            if (
+                value.release_id !== id ||
+                !portableTemplateJson(value) ||
+                !validScenarioSpec(value.tree_spec)
+            )
+                return this.invalid();
+            return value;
+        },
+    };
+    readonly simulators: ContentClient['simulators'] = {
+        configuration: (signal) =>
+            this.decoded(
+                zStaffSimulatorConfiguration,
+                '/simulators/configuration/',
+                'GET',
+                undefined,
+                signal,
+            ),
+        preview: async (id, signal) => {
+            const value = await this.decoded(
+                zStaffSimulatorPreview,
+                `/simulators/${id}/`,
+                'GET',
+                undefined,
+                signal,
+            );
+            if (value.release_id !== id || !validTemplateContent(value)) return this.invalid();
+            return value;
+        },
+    };
+}

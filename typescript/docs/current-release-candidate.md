@@ -1,0 +1,9 @@
+# TypeScript 0.3.0 migration candidate
+
+Publication was authorized on 2026-11-29; matching release workflows and verified registry archives establish availability. No deployment is included.
+
+This version intentionally removes the old `./form`, `./lessons` and `./styles.css` entry points and their superseded LessonForm. Move generic reason/metadata Markdown editing to `@signalsafe/content-editor-react/MetadataMarkdownEditor`; its controlled value, accessible label, placeholder, normalization and blur behavior are preserved. Current lesson authoring is available through the defining `lessons/*` and `lessons/editor/*` modules.
+
+Adopt the authoring and delivery providers described in [the integration guide](README.md). Keep browser routing, HTTP transport, identity/authorization, saved themes and product report/security extensions in the host. Do not add old-name forwarding exports.
+
+The candidate consumes learning-core 0.2.0 and platform-react 0.4.0 plus the qualified lower editor/simulator artifacts. Source/coverage/packed-consumer and actual host checks must complete before publication through the authorized release workflow. React 18/19 support and strict compiler/coverage gates remain required.

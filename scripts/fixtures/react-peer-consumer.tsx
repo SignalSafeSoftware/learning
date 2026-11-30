@@ -1,76 +1,182 @@
+import { useRef, type ComponentProps } from "react";
 import { afterEach, expect, it, vi } from "vitest";
-import { cleanup, fireEvent, render, screen, waitFor } from "@testing-library/react";
-import type { SyntheticEvent } from "react";
-import { LessonForm, type LessonFormBinding } from "@signalsafe/learning-react/form";
-import LessonMetadataEditor from "@signalsafe/learning-react/lessons";
+import { cleanup, fireEvent, render, screen } from "@testing-library/react";
+import { ScenarioGraphTabs } from "@signalsafe/learning-react/scenarios/ScenarioGraphTabs";
+import {
+  AuthoringHostContext,
+  useAuthoringHost,
+  type AuthoringHost,
+} from "@signalsafe/learning-react/authoring/AuthoringHost";
+import {
+  LearningAppearanceContext,
+  useLearningAppearance,
+} from "@signalsafe/learning-react/authoring/LearningAppearance";
 
 afterEach(cleanup);
-it("loads and replaces Markdown through the actual packed editor without spurious changes", async () => {
-  const change = vi.fn();
-  const view = render(
-    <LessonMetadataEditor label="Description" markdown="**Verify first**" onChange={change} />,
+
+function HostProbe() {
+  const host = useAuthoringHost();
+  const appearance = useLearningAppearance();
+  return (
+    <button onClick={() => host.navigate("/courses/next")}>
+      {host.location.pathname}:{appearance.colorScheme}
+    </button>
   );
-  await waitFor(() =>
-    expect(screen.getByRole("textbox", { name: "Description" }).textContent).toContain(
-      "Verify first",
-    ),
-  );
-  expect(change).not.toHaveBeenCalled();
-  view.rerender(
-    <LessonMetadataEditor
-      label="Description"
-      markdown="Loaded content"
-      disabled
-      onChange={change}
-    />,
-  );
-  await waitFor(() =>
-    expect(
-      screen
-        .getByText("Loaded content")
-        .closest("[contenteditable]")
-        ?.getAttribute("contenteditable"),
-    ).toBe("false"),
-  );
-});
-it("preserves packed form submission, cancellation, host content and edit-key locking", () => {
-  const submit = vi.fn((event: SyntheticEvent<HTMLFormElement>) => event.preventDefault());
-  const cancel = vi.fn();
-  const formik: LessonFormBinding = {
-    values: {
-      key: "lesson",
-      title: "Title",
-      short_takeaway: "",
-      description: "",
-      category: "",
-      summary: "",
-      content_markdown: "",
-      estimated_minutes: "",
-      is_active: true,
-    },
-    errors: {},
-    touched: {},
-    isSubmitting: false,
-    handleChange: () => {},
-    handleBlur: () => {},
-    handleSubmit: submit,
+}
+
+it("retains shared authoring and appearance providers through a packed React consumer", () => {
+  const navigate = vi.fn();
+  const host: AuthoringHost = {
+    location: { pathname: "/courses", search: "", hash: "" },
+    navigate,
+    renderLink: (path, children) => <a href={path}>{children}</a>,
+    renderUnsavedChanges: () => null,
   };
-  const view = render(
-    <LessonForm
-      formik={formik}
-      isEdit
-      statusMessage="Host feedback"
-      contentEditor={<div>Host content tool</div>}
-      onCancel={cancel}
-      onMetadataChange={() => {}}
-      onMetadataBlur={() => {}}
-    />,
+  render(
+    <AuthoringHostContext.Provider value={host}>
+      <LearningAppearanceContext.Provider value={{ colorScheme: "dark" }}>
+        <HostProbe />
+      </LearningAppearanceContext.Provider>
+    </AuthoringHostContext.Provider>,
   );
-  const key = view.container.querySelector('input[name="key"]');
-  expect(key instanceof HTMLInputElement && key.disabled).toBe(true);
-  expect(screen.getByText("Host content tool")).toBeDefined();
-  fireEvent.click(screen.getByRole("button", { name: "Save" }));
-  fireEvent.click(screen.getByRole("button", { name: "Cancel" }));
-  expect(submit).toHaveBeenCalledOnce();
-  expect(cancel).toHaveBeenCalledOnce();
+  fireEvent.click(screen.getByRole("button", { name: "/courses:dark" }));
+  expect(navigate).toHaveBeenCalledExactlyOnceWith("/courses/next");
 });
+
+it("preserves controlled scenario views, authored panels and JSON actions", () => {
+  const changed = vi.fn();
+  const props = {
+    properties: <p>Authored properties</p>,
+    canvas: <p>Canvas content</p>,
+    json: <textarea aria-label="Definition" defaultValue="saved definition" />,
+    jsonActions: <button>Validate definition</button>,
+    onViewChange: changed,
+  };
+  const view = render(<ScenarioGraphTabs {...props} view="properties" />);
+  expect(screen.getByRole("tab", { name: "Properties" }).getAttribute("aria-selected")).toBe(
+    "true",
+  );
+  fireEvent.click(screen.getByRole("tab", { name: "Canvas" }));
+  expect(changed).toHaveBeenCalledWith("canvas");
+  view.rerender(<ScenarioGraphTabs {...props} view="markup" />);
+  expect(screen.getByRole("tab", { name: "JSON" }).getAttribute("aria-selected")).toBe("true");
+  expect(screen.getByRole("textbox", { name: "Definition" })).toBeDefined();
+  expect(screen.getByRole("button", { name: "Validate definition" })).toBeDefined();
+  view.rerender(<ScenarioGraphTabs {...props} view="canvas" />);
+  expect(screen.queryByRole("button", { name: "Validate definition" })).toBeNull();
+});
+
+// These uncalled consumer functions verify public JSX declarations without mounting
+// editors or starting network operations. The same file is strictly compiled on both peers.
+export function PublicLibraryJsx(
+  Component: typeof import("@signalsafe/learning-react/authoring/StaffContentLibrary").StaffContentLibrary,
+  props: ComponentProps<typeof Component>,
+) {
+  return <Component {...props} />;
+}
+
+export function PublicCourseAuthorJsx(
+  Component: typeof import("@signalsafe/learning-react/courses/StaffCourseAuthor").StaffCourseAuthor,
+  props: ComponentProps<typeof Component>,
+) {
+  return <Component {...props} />;
+}
+
+export function PublicCourseReleaseJsx(
+  Component: typeof import("@signalsafe/learning-react/courses/StaffCourseRelease").StaffCourseRelease,
+  props: ComponentProps<typeof Component>,
+) {
+  return <Component {...props} />;
+}
+
+export function PublicScenarioEditorJsx(
+  Component: typeof import("@signalsafe/learning-react/scenarios/ScenarioEditor").ScenarioEditor,
+  props: ComponentProps<typeof Component>,
+) {
+  return <Component {...props} />;
+}
+
+export function PublicScenarioReleaseJsx(
+  Component: typeof import("@signalsafe/learning-react/scenarios/ScenarioRelease").ScenarioRelease,
+  props: ComponentProps<typeof Component>,
+) {
+  return <Component {...props} />;
+}
+
+export function PublicSimulatorAuthorJsx(
+  Component: typeof import("@signalsafe/learning-react/simulators/SimulatorAuthor").SimulatorAuthor,
+  props: ComponentProps<typeof Component>,
+) {
+  return <Component {...props} />;
+}
+
+export function PublicSimulatorReleaseJsx(
+  Component: typeof import("@signalsafe/learning-react/simulators/SimulatorRelease").SimulatorRelease,
+  props: ComponentProps<typeof Component>,
+) {
+  return <Component {...props} />;
+}
+
+export function PublicLessonAuthorJsx(
+  Component: typeof import("@signalsafe/learning-react/lessons/LessonAuthor").LessonAuthor,
+  props: ComponentProps<typeof Component>,
+) {
+  return <Component {...props} />;
+}
+
+export function PublicLessonReleaseJsx(
+  Component: typeof import("@signalsafe/learning-react/lessons/LessonRelease").LessonRelease,
+  props: ComponentProps<typeof Component>,
+) {
+  return <Component {...props} />;
+}
+
+export function PublicLessonPublicationJsx(
+  Component: typeof import("@signalsafe/learning-react/lessons/LessonPublicationForm").LessonPublicationForm,
+  props: ComponentProps<typeof Component>,
+) {
+  return <Component {...props} />;
+}
+
+export function PublicLessonEditorJsx(
+  Component: typeof import("@signalsafe/learning-react/lessons/editor/PuckSlideEditor").PuckSlideEditor,
+  props: ComponentProps<typeof Component>,
+) {
+  return <Component {...props} />;
+}
+
+export function PublicLessonStudyJsx(
+  Component: typeof import("@signalsafe/learning-react/delivery/LessonStudy").LessonStudy,
+  props: ComponentProps<typeof Component>,
+) {
+  return <Component {...props} />;
+}
+
+export function PublicCourseLearningJsx(
+  Component: typeof import("@signalsafe/learning-react/delivery/CourseLearning").CourseLearning,
+  props: ComponentProps<typeof Component>,
+) {
+  return <Component {...props} />;
+}
+
+export function PublicLearnerJsx(
+  Component: typeof import("@signalsafe/learning-react/delivery/Learner").Learner,
+  props: ComponentProps<typeof Component>,
+) {
+  return <Component {...props} />;
+}
+
+export function PublicSimulationPlayerJsx(
+  Component: typeof import("@signalsafe/learning-react/delivery/SimulationPlayer").SimulationPlayer,
+  props: ComponentProps<typeof Component>,
+) {
+  return <Component {...props} />;
+}
+
+export function PublicTimelineRefJsx(
+  Component: typeof import("@signalsafe/learning-react/lessons/editor/LessonSlideTimelineFields").LessonSlideTimelineFields,
+  props: Omit<ComponentProps<typeof Component>, "eventsPanel">,
+) {
+  const eventsPanel = useRef<HTMLDetailsElement>(null);
+  return <Component {...props} eventsPanel={eventsPanel} />;
+}

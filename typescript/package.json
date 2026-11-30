@@ -1,6 +1,6 @@
 {
     "name": "@signalsafe/learning-react",
-    "version": "0.2.1",
+    "version": "0.3.0",
     "license": "MIT",
     "repository": {
         "type": "git",
@@ -14,7 +14,8 @@
     ],
     "type": "module",
     "sideEffects": [
-        "**/*.css"
+        "**/*.css",
+        "./dist/authoring/select2Runtime.js"
     ],
     "imports": {
         "#bootstrap/*": {
@@ -23,37 +24,513 @@
         }
     },
     "exports": {
-        "./lessons": {
-            "types": "./dist/LessonMetadataEditor.d.ts",
-            "import": "./dist/LessonMetadataEditor.js"
+        "./simulators/SimulatorAuthor": {
+            "types": "./dist/simulators/SimulatorAuthor.d.ts",
+            "import": "./dist/simulators/SimulatorAuthor.js"
         },
-        "./styles.css": "./dist/LessonMetadataEditor.css",
-        "./form": {
-            "types": "./dist/LessonForm.d.ts",
-            "import": "./dist/LessonForm.js"
+        "./simulators/SimulatorDeviceShell": {
+            "types": "./dist/simulators/SimulatorDeviceShell.d.ts",
+            "import": "./dist/simulators/SimulatorDeviceShell.js"
+        },
+        "./simulators/SimulatorDevicePreview": {
+            "types": "./dist/simulators/SimulatorDevicePreview.d.ts",
+            "import": "./dist/simulators/SimulatorDevicePreview.js"
+        },
+        "./simulators/SimulatorContentPreview": {
+            "types": "./dist/simulators/SimulatorContentPreview.d.ts",
+            "import": "./dist/simulators/SimulatorContentPreview.js"
+        },
+        "./simulators/useSimulatorCallSelection": {
+            "types": "./dist/simulators/useSimulatorCallSelection.d.ts",
+            "import": "./dist/simulators/useSimulatorCallSelection.js"
+        },
+        "./simulators/SimulatorContentEditor": {
+            "types": "./dist/simulators/SimulatorContentEditor.d.ts",
+            "import": "./dist/simulators/SimulatorContentEditor.js"
+        },
+        "./simulators/securityTemplates": {
+            "types": "./dist/simulators/securityTemplates.d.ts",
+            "import": "./dist/simulators/securityTemplates.js"
+        },
+        "./simulators/templateDraft": {
+            "types": "./dist/simulators/templateDraft.d.ts",
+            "import": "./dist/simulators/templateDraft.js"
+        },
+        "./simulators/SimulatorAuthoringEditor": {
+            "types": "./dist/simulators/SimulatorAuthoringEditor.d.ts",
+            "import": "./dist/simulators/SimulatorAuthoringEditor.js"
+        },
+        "./simulators/SimulatorRelease": {
+            "types": "./dist/simulators/SimulatorRelease.d.ts",
+            "import": "./dist/simulators/SimulatorRelease.js"
+        },
+        "./courses/CourseScenarioSelect": {
+            "types": "./dist/courses/CourseScenarioSelect.d.ts",
+            "import": "./dist/courses/CourseScenarioSelect.js"
+        },
+        "./courses/StaffCourseStepEditor": {
+            "types": "./dist/courses/StaffCourseStepEditor.d.ts",
+            "import": "./dist/courses/StaffCourseStepEditor.js"
+        },
+        "./courses/StaffCourseSteps": {
+            "types": "./dist/courses/StaffCourseSteps.d.ts",
+            "import": "./dist/courses/StaffCourseSteps.js"
+        },
+        "./courses/StaffCourseAuthor": {
+            "types": "./dist/courses/StaffCourseAuthor.d.ts",
+            "import": "./dist/courses/StaffCourseAuthor.js"
+        },
+        "./courses/CourseStepType": {
+            "types": "./dist/courses/CourseStepType.d.ts",
+            "import": "./dist/courses/CourseStepType.js"
+        },
+        "./courses/StaffCourseRelease": {
+            "types": "./dist/courses/StaffCourseRelease.d.ts",
+            "import": "./dist/courses/StaffCourseRelease.js"
+        },
+        "./courses/StaffCourseAssessments": {
+            "types": "./dist/courses/StaffCourseAssessments.d.ts",
+            "import": "./dist/courses/StaffCourseAssessments.js"
+        },
+        "./authoring/StaffDetailBreadcrumb": {
+            "types": "./dist/authoring/StaffDetailBreadcrumb.d.ts",
+            "import": "./dist/authoring/StaffDetailBreadcrumb.js"
+        },
+        "./authoring/StaffContentNavigation": {
+            "types": "./dist/authoring/StaffContentNavigation.d.ts",
+            "import": "./dist/authoring/StaffContentNavigation.js"
+        },
+        "./authoring/CategoriesPage": {
+            "types": "./dist/authoring/CategoriesPage.d.ts",
+            "import": "./dist/authoring/CategoriesPage.js"
+        },
+        "./authoring/StaffAuthoringDrafts": {
+            "types": "./dist/authoring/StaffAuthoringDrafts.d.ts",
+            "import": "./dist/authoring/StaffAuthoringDrafts.js"
+        },
+        "./authoring/StaffContentLibrary": {
+            "types": "./dist/authoring/StaffContentLibrary.d.ts",
+            "import": "./dist/authoring/StaffContentLibrary.js"
+        },
+        "./authoring/authoringRecovery": {
+            "types": "./dist/authoring/authoringRecovery.d.ts",
+            "import": "./dist/authoring/authoringRecovery.js"
+        },
+        "./authoring/ContentAuthoringCapability": {
+            "types": "./dist/authoring/ContentAuthoringCapability.d.ts",
+            "import": "./dist/authoring/ContentAuthoringCapability.js"
+        },
+        "./authoring/client": {
+            "types": "./dist/authoring/client.d.ts",
+            "import": "./dist/authoring/client.js"
+        },
+        "./authoring/CategoriesSelect": {
+            "types": "./dist/authoring/CategoriesSelect.d.ts",
+            "import": "./dist/authoring/CategoriesSelect.js"
+        },
+        "./authoring/LearningAppearance": {
+            "types": "./dist/authoring/LearningAppearance.d.ts",
+            "import": "./dist/authoring/LearningAppearance.js"
+        },
+        "./authoring/staffContentRoutes": {
+            "types": "./dist/authoring/staffContentRoutes.d.ts",
+            "import": "./dist/authoring/staffContentRoutes.js"
+        },
+        "./authoring/useCategoryOptions": {
+            "types": "./dist/authoring/useCategoryOptions.d.ts",
+            "import": "./dist/authoring/useCategoryOptions.js"
+        },
+        "./authoring/select2Runtime": {
+            "types": "./dist/authoring/select2Runtime.d.ts",
+            "import": "./dist/authoring/select2Runtime.js"
+        },
+        "./authoring/StaffUnsavedChanges": {
+            "types": "./dist/authoring/StaffUnsavedChanges.d.ts",
+            "import": "./dist/authoring/StaffUnsavedChanges.js"
+        },
+        "./authoring/requestErrors": {
+            "types": "./dist/authoring/requestErrors.d.ts",
+            "import": "./dist/authoring/requestErrors.js"
+        },
+        "./scenarios/NodePromptFields": {
+            "types": "./dist/scenarios/NodePromptFields.d.ts",
+            "import": "./dist/scenarios/NodePromptFields.js"
+        },
+        "./scenarios/ScenarioGraphTabs": {
+            "types": "./dist/scenarios/ScenarioGraphTabs.d.ts",
+            "import": "./dist/scenarios/ScenarioGraphTabs.js"
+        },
+        "./scenarios/ScenarioGraphDraftEditor": {
+            "types": "./dist/scenarios/ScenarioGraphDraftEditor.d.ts",
+            "import": "./dist/scenarios/ScenarioGraphDraftEditor.js"
+        },
+        "./scenarios/ScenarioGraphEditorSurface": {
+            "types": "./dist/scenarios/ScenarioGraphEditorSurface.d.ts",
+            "import": "./dist/scenarios/ScenarioGraphEditorSurface.js"
+        },
+        "./scenarios/ScenarioRelease": {
+            "types": "./dist/scenarios/ScenarioRelease.d.ts",
+            "import": "./dist/scenarios/ScenarioRelease.js"
+        },
+        "./scenarios/ScenarioEditor": {
+            "types": "./dist/scenarios/ScenarioEditor.d.ts",
+            "import": "./dist/scenarios/ScenarioEditor.js"
+        },
+        "./scenarios/ScenarioStimulus": {
+            "types": "./dist/scenarios/ScenarioStimulus.d.ts",
+            "import": "./dist/scenarios/ScenarioStimulus.js"
+        },
+        "./scenarios/NodeAppearanceFields": {
+            "types": "./dist/scenarios/NodeAppearanceFields.d.ts",
+            "import": "./dist/scenarios/NodeAppearanceFields.js"
+        },
+        "./scenarios/PortableScenarioGraph": {
+            "types": "./dist/scenarios/PortableScenarioGraph.d.ts",
+            "import": "./dist/scenarios/PortableScenarioGraph.js"
+        },
+        "./scenarios/ScenarioSimulatorStimulus": {
+            "types": "./dist/scenarios/ScenarioSimulatorStimulus.d.ts",
+            "import": "./dist/scenarios/ScenarioSimulatorStimulus.js"
+        },
+        "./lessons/lessonDraft": {
+            "types": "./dist/lessons/lessonDraft.d.ts",
+            "import": "./dist/lessons/lessonDraft.js"
+        },
+        "./lessons/LessonAuthor": {
+            "types": "./dist/lessons/LessonAuthor.d.ts",
+            "import": "./dist/lessons/LessonAuthor.js"
+        },
+        "./lessons/LessonRelease": {
+            "types": "./dist/lessons/LessonRelease.d.ts",
+            "import": "./dist/lessons/LessonRelease.js"
+        },
+        "./lessons/LessonPublicationForm": {
+            "types": "./dist/lessons/LessonPublicationForm.d.ts",
+            "import": "./dist/lessons/LessonPublicationForm.js"
+        },
+        "./lessons/LessonContent": {
+            "types": "./dist/lessons/LessonContent.d.ts",
+            "import": "./dist/lessons/LessonContent.js"
+        },
+        "./lessons/lessonSimulatorLibrary": {
+            "types": "./dist/lessons/lessonSimulatorLibrary.d.ts",
+            "import": "./dist/lessons/lessonSimulatorLibrary.js"
+        },
+        "./simulators/preview/simulatorPreviewData": {
+            "types": "./dist/simulators/preview/simulatorPreviewData.d.ts",
+            "import": "./dist/simulators/preview/simulatorPreviewData.js"
+        },
+        "./simulators/preview/simulatorEmailBody": {
+            "types": "./dist/simulators/preview/simulatorEmailBody.d.ts",
+            "import": "./dist/simulators/preview/simulatorEmailBody.js"
+        },
+        "./simulators/preview/simulatorHomeContent": {
+            "types": "./dist/simulators/preview/simulatorHomeContent.d.ts",
+            "import": "./dist/simulators/preview/simulatorHomeContent.js"
+        },
+        "./simulators/preview/useSimulatorPreviewSession": {
+            "types": "./dist/simulators/preview/useSimulatorPreviewSession.d.ts",
+            "import": "./dist/simulators/preview/useSimulatorPreviewSession.js"
+        },
+        "./simulators/preview/simulatorPreviewStore": {
+            "types": "./dist/simulators/preview/simulatorPreviewStore.d.ts",
+            "import": "./dist/simulators/preview/simulatorPreviewStore.js"
+        },
+        "./simulators/preview/simulatorStartingPosition": {
+            "types": "./dist/simulators/preview/simulatorStartingPosition.d.ts",
+            "import": "./dist/simulators/preview/simulatorStartingPosition.js"
+        },
+        "./simulators/preview/SimulatorContactFormAdapter": {
+            "types": "./dist/simulators/preview/SimulatorContactFormAdapter.d.ts",
+            "import": "./dist/simulators/preview/SimulatorContactFormAdapter.js"
+        },
+        "./simulators/preview/SimulatorPreviewDevice": {
+            "types": "./dist/simulators/preview/SimulatorPreviewDevice.d.ts",
+            "import": "./dist/simulators/preview/SimulatorPreviewDevice.js"
+        },
+        "./simulators/preview/simulatorPreviewNavigation": {
+            "types": "./dist/simulators/preview/simulatorPreviewNavigation.d.ts",
+            "import": "./dist/simulators/preview/simulatorPreviewNavigation.js"
+        },
+        "./simulators/preview/simulatorConversationsAdapter": {
+            "types": "./dist/simulators/preview/simulatorConversationsAdapter.d.ts",
+            "import": "./dist/simulators/preview/simulatorConversationsAdapter.js"
+        },
+        "./simulators/preview/authoredContacts": {
+            "types": "./dist/simulators/preview/authoredContacts.d.ts",
+            "import": "./dist/simulators/preview/authoredContacts.js"
+        },
+        "./lessons/editor/narration": {
+            "types": "./dist/lessons/editor/narration.d.ts",
+            "import": "./dist/lessons/editor/narration.js"
+        },
+        "./lessons/editor/TimelineCursorFields": {
+            "types": "./dist/lessons/editor/TimelineCursorFields.d.ts",
+            "import": "./dist/lessons/editor/TimelineCursorFields.js"
+        },
+        "./lessons/editor/slideContentPolicy": {
+            "types": "./dist/lessons/editor/slideContentPolicy.d.ts",
+            "import": "./dist/lessons/editor/slideContentPolicy.js"
+        },
+        "./lessons/editor/slideDocument": {
+            "types": "./dist/lessons/editor/slideDocument.d.ts",
+            "import": "./dist/lessons/editor/slideDocument.js"
+        },
+        "./lessons/editor/LessonReviewHeading": {
+            "types": "./dist/lessons/editor/LessonReviewHeading.d.ts",
+            "import": "./dist/lessons/editor/LessonReviewHeading.js"
+        },
+        "./lessons/editor/CustomTemplateMenu": {
+            "types": "./dist/lessons/editor/CustomTemplateMenu.d.ts",
+            "import": "./dist/lessons/editor/CustomTemplateMenu.js"
+        },
+        "./lessons/editor/slideCanvasTypes": {
+            "types": "./dist/lessons/editor/slideCanvasTypes.d.ts",
+            "import": "./dist/lessons/editor/slideCanvasTypes.js"
+        },
+        "./lessons/editor/lessonDeparture": {
+            "types": "./dist/lessons/editor/lessonDeparture.d.ts",
+            "import": "./dist/lessons/editor/lessonDeparture.js"
+        },
+        "./lessons/editor/timelineCursor": {
+            "types": "./dist/lessons/editor/timelineCursor.d.ts",
+            "import": "./dist/lessons/editor/timelineCursor.js"
+        },
+        "./lessons/editor/timelineAuthoring": {
+            "types": "./dist/lessons/editor/timelineAuthoring.d.ts",
+            "import": "./dist/lessons/editor/timelineAuthoring.js"
+        },
+        "./lessons/editor/ImageAssetPicker": {
+            "types": "./dist/lessons/editor/ImageAssetPicker.d.ts",
+            "import": "./dist/lessons/editor/ImageAssetPicker.js"
+        },
+        "./lessons/editor/LessonSimulatorAnchors": {
+            "types": "./dist/lessons/editor/LessonSimulatorAnchors.d.ts",
+            "import": "./dist/lessons/editor/LessonSimulatorAnchors.js"
+        },
+        "./lessons/editor/LessonSimulatorNavigation": {
+            "types": "./dist/lessons/editor/LessonSimulatorNavigation.d.ts",
+            "import": "./dist/lessons/editor/LessonSimulatorNavigation.js"
+        },
+        "./lessons/editor/SlideTimelineOverlay": {
+            "types": "./dist/lessons/editor/SlideTimelineOverlay.d.ts",
+            "import": "./dist/lessons/editor/SlideTimelineOverlay.js"
+        },
+        "./lessons/editor/TextSimulatorSlide": {
+            "types": "./dist/lessons/editor/TextSimulatorSlide.d.ts",
+            "import": "./dist/lessons/editor/TextSimulatorSlide.js"
+        },
+        "./lessons/editor/requiredItem": {
+            "types": "./dist/lessons/editor/requiredItem.d.ts",
+            "import": "./dist/lessons/editor/requiredItem.js"
+        },
+        "./lessons/editor/LessonReviewActions": {
+            "types": "./dist/lessons/editor/LessonReviewActions.d.ts",
+            "import": "./dist/lessons/editor/LessonReviewActions.js"
+        },
+        "./lessons/editor/LessonMetadataFields": {
+            "types": "./dist/lessons/editor/LessonMetadataFields.d.ts",
+            "import": "./dist/lessons/editor/LessonMetadataFields.js"
+        },
+        "./lessons/editor/slideTemplates": {
+            "types": "./dist/lessons/editor/slideTemplates.d.ts",
+            "import": "./dist/lessons/editor/slideTemplates.js"
+        },
+        "./lessons/editor/LegacyLessonMarkdown": {
+            "types": "./dist/lessons/editor/LegacyLessonMarkdown.d.ts",
+            "import": "./dist/lessons/editor/LegacyLessonMarkdown.js"
+        },
+        "./lessons/editor/PuckSlideEditor": {
+            "types": "./dist/lessons/editor/PuckSlideEditor.d.ts",
+            "import": "./dist/lessons/editor/PuckSlideEditor.js"
+        },
+        "./lessons/editor/puckFields": {
+            "types": "./dist/lessons/editor/puckFields.d.ts",
+            "import": "./dist/lessons/editor/puckFields.js"
+        },
+        "./lessons/editor/LessonDraftStatus": {
+            "types": "./dist/lessons/editor/LessonDraftStatus.d.ts",
+            "import": "./dist/lessons/editor/LessonDraftStatus.js"
+        },
+        "./lessons/editor/model": {
+            "types": "./dist/lessons/editor/model.d.ts",
+            "import": "./dist/lessons/editor/model.js"
+        },
+        "./lessons/editor/reusableContent": {
+            "types": "./dist/lessons/editor/reusableContent.d.ts",
+            "import": "./dist/lessons/editor/reusableContent.js"
+        },
+        "./lessons/editor/LessonEditor": {
+            "types": "./dist/lessons/editor/LessonEditor.d.ts",
+            "import": "./dist/lessons/editor/LessonEditor.js"
+        },
+        "./lessons/editor/LessonDocumentEditor": {
+            "types": "./dist/lessons/editor/LessonDocumentEditor.d.ts",
+            "import": "./dist/lessons/editor/LessonDocumentEditor.js"
+        },
+        "./lessons/editor/LessonSlideTimelineFields": {
+            "types": "./dist/lessons/editor/LessonSlideTimelineFields.d.ts",
+            "import": "./dist/lessons/editor/LessonSlideTimelineFields.js"
+        },
+        "./lessons/editor/CanvasLayoutTools": {
+            "types": "./dist/lessons/editor/CanvasLayoutTools.d.ts",
+            "import": "./dist/lessons/editor/CanvasLayoutTools.js"
+        },
+        "./lessons/editor/lessonDeck": {
+            "types": "./dist/lessons/editor/lessonDeck.d.ts",
+            "import": "./dist/lessons/editor/lessonDeck.js"
+        },
+        "./lessons/editor/LessonSimulatorPicker": {
+            "types": "./dist/lessons/editor/LessonSimulatorPicker.d.ts",
+            "import": "./dist/lessons/editor/LessonSimulatorPicker.js"
+        },
+        "./lessons/editor/lessonImageUploads": {
+            "types": "./dist/lessons/editor/lessonImageUploads.d.ts",
+            "import": "./dist/lessons/editor/lessonImageUploads.js"
+        },
+        "./lessons/editor/TimelineNavigationFields": {
+            "types": "./dist/lessons/editor/TimelineNavigationFields.d.ts",
+            "import": "./dist/lessons/editor/TimelineNavigationFields.js"
+        },
+        "./lessons/editor/timelineIssues": {
+            "types": "./dist/lessons/editor/timelineIssues.d.ts",
+            "import": "./dist/lessons/editor/timelineIssues.js"
+        },
+        "./lessons/editor/PuckCanvasAdapter": {
+            "types": "./dist/lessons/editor/PuckCanvasAdapter.d.ts",
+            "import": "./dist/lessons/editor/PuckCanvasAdapter.js"
+        },
+        "./lessons/editor/legacy-lesson-markdown.css": "./dist/lessons/editor/legacy-lesson-markdown.css",
+        "./lessons/editor/SlideSimulator": {
+            "types": "./dist/lessons/editor/SlideSimulator.d.ts",
+            "import": "./dist/lessons/editor/SlideSimulator.js"
+        },
+        "./lessons/editor/authoringNumbers": {
+            "types": "./dist/lessons/editor/authoringNumbers.d.ts",
+            "import": "./dist/lessons/editor/authoringNumbers.js"
+        },
+        "./lessons/editor/CalloutTimeline": {
+            "types": "./dist/lessons/editor/CalloutTimeline.d.ts",
+            "import": "./dist/lessons/editor/CalloutTimeline.js"
+        },
+        "./lessons/editor/useLessonDraftSave": {
+            "types": "./dist/lessons/editor/useLessonDraftSave.d.ts",
+            "import": "./dist/lessons/editor/useLessonDraftSave.js"
+        },
+        "./lessons/editor/qualityIssues": {
+            "types": "./dist/lessons/editor/qualityIssues.d.ts",
+            "import": "./dist/lessons/editor/qualityIssues.js"
+        },
+        "./lessons/editor/LessonSimulatorLibrary": {
+            "types": "./dist/lessons/editor/LessonSimulatorLibrary.d.ts",
+            "import": "./dist/lessons/editor/LessonSimulatorLibrary.js"
+        },
+        "./lessons/editor/LessonSlides": {
+            "types": "./dist/lessons/editor/LessonSlides.d.ts",
+            "import": "./dist/lessons/editor/LessonSlides.js"
+        },
+        "./lessons/editor/lesson-slides.css": "./dist/lessons/editor/lesson-slides.css",
+        "./lessons/editor/accessibilityIssues": {
+            "types": "./dist/lessons/editor/accessibilityIssues.d.ts",
+            "import": "./dist/lessons/editor/accessibilityIssues.js"
+        },
+        "./authoring/AuthoringHost": {
+            "types": "./dist/authoring/AuthoringHost.d.ts",
+            "import": "./dist/authoring/AuthoringHost.js"
+        },
+        "./delivery/LessonStudy": {
+            "types": "./dist/delivery/LessonStudy.d.ts",
+            "import": "./dist/delivery/LessonStudy.js"
+        },
+        "./delivery/CourseLearning": {
+            "types": "./dist/delivery/CourseLearning.d.ts",
+            "import": "./dist/delivery/CourseLearning.js"
+        },
+        "./delivery/SimulationPlayer": {
+            "types": "./dist/delivery/SimulationPlayer.d.ts",
+            "import": "./dist/delivery/SimulationPlayer.js"
+        },
+        "./delivery/simulatorInteractionKinds": {
+            "types": "./dist/delivery/simulatorInteractionKinds.d.ts",
+            "import": "./dist/delivery/simulatorInteractionKinds.js"
+        },
+        "./delivery/LessonReader": {
+            "types": "./dist/delivery/LessonReader.d.ts",
+            "import": "./dist/delivery/LessonReader.js"
+        },
+        "./delivery/ports": {
+            "types": "./dist/delivery/ports.d.ts",
+            "import": "./dist/delivery/ports.js"
+        },
+        "./delivery/CourseSimulation": {
+            "types": "./dist/delivery/CourseSimulation.d.ts",
+            "import": "./dist/delivery/CourseSimulation.js"
+        },
+        "./delivery/LessonCompletion": {
+            "types": "./dist/delivery/LessonCompletion.d.ts",
+            "import": "./dist/delivery/LessonCompletion.js"
+        },
+        "./delivery/LearningHost": {
+            "types": "./dist/delivery/LearningHost.d.ts",
+            "import": "./dist/delivery/LearningHost.js"
+        },
+        "./delivery/LearnerScore": {
+            "types": "./dist/delivery/LearnerScore.d.ts",
+            "import": "./dist/delivery/LearnerScore.js"
+        },
+        "./delivery/Learner": {
+            "types": "./dist/delivery/Learner.d.ts",
+            "import": "./dist/delivery/Learner.js"
         }
     },
     "publishConfig": {
         "access": "public"
     },
     "scripts": {
-        "build": "tsc -p tsconfig.json && node -e \"const fs=require('fs');fs.copyFileSync('src/LessonMetadataEditor.css','dist/LessonMetadataEditor.css');fs.copyFileSync('src/styles.d.ts','dist/styles.d.ts')\"",
-        "typecheck": "tsc --noEmit",
+        "build": "node scripts/build.mjs",
+        "typecheck": "tsc --noEmit -p tsconfig.check.json",
         "lint": "oxlint --deny-warnings src",
         "format:check": "oxfmt --check .",
         "test": "vitest run --configLoader runner --no-cache",
         "prepublishOnly": "npm run build",
         "pack:dry-run": "npm pack --dry-run --ignore-scripts",
         "check:peers": "node ../scripts/check_react_peers.mjs",
-        "test:coverage": "npm run test -- --coverage"
+        "test:coverage": "npm run test -- --coverage --testTimeout=30000"
+    },
+    "dependencies": {
+        "@puckeditor/core": "0.24.2",
+        "@signalsafe/api-philosophy": "0.3.6",
+        "@signalsafe/content-editor-react": "0.1.6",
+        "@signalsafe/data-table": "^0.1.9",
+        "@signalsafe/learning-core": "^0.2.0",
+        "@signalsafe/platform-core": "^0.1.3",
+        "@signalsafe/platform-react": "^0.4.0",
+        "@signalsafe/simulator-core": "0.7.4",
+        "@signalsafe/simulator-device": "0.22.2",
+        "@signalsafe/simulator-editor-react": "0.1.5",
+        "@signalsafe/simulator-react": "0.22.2",
+        "@signalsafe/simulator-theme-bootstrap": "0.13.6",
+        "@signalsafe/slide-editor-react": "0.1.3",
+        "@signalsafe/tree-spec": "0.4.6",
+        "@signalsafe/tree-spec-assessment": "0.4.5",
+        "@signalsafe/tree-spec-editor": "0.5.3",
+        "@signalsafe/tree-spec-editor-core": "0.2.6",
+        "@signalsafe/tree-spec-editor-react": "0.3.6",
+        "jquery": "4.1.0",
+        "libphonenumber-js": "1.13.17",
+        "select2": "4.2.0",
+        "zod": "4.6.7"
     },
     "devDependencies": {
         "@mdxeditor/editor": "4.5.0",
-        "@testing-library/jest-dom": "7.0.1",
+        "@testing-library/jest-dom": "8.0.0",
         "@testing-library/react": "16.3.3",
+        "@types/jquery": "^3.5.34",
+        "@types/node": "26.6.6",
         "@types/react": "19.3.0",
         "@types/react-dom": "19.3.0",
         "@types/react-test-renderer": "19.3.1",
+        "@types/select2": "^4.0.63",
         "@vitest/coverage-v8": "5.1.0",
         "jsdom": "30.1.3",
         "oxfmt": "0.72.0",
@@ -66,11 +543,11 @@
         "vitest": "5.1.0"
     },
     "peerDependencies": {
-        "@mdxeditor/editor": ">=4.2.5 <5",
         "react": "^18.3.1 || ^19.3.1",
-        "react-bootstrap": ">=2.10 <3"
+        "react-bootstrap": ">=2.10 <3",
+        "react-dom": "^18.3.1 || ^19.3.1"
     },
     "engines": {
-        "node": ">=22.12.0"
+        "node": ">=24"
     }
 }

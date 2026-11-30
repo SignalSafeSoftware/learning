@@ -1,0 +1,68 @@
+import type { TableQuery } from '@signalsafe/data-table/configuration';
+import type { LessonImageLibrary } from '../lessons/editor/ImageAssetPicker.js';
+import type { CategoriesClient } from './CategoriesPage.js';
+import type {
+    StaffContentEntry,
+    StaffContentPage,
+    StaffCourseDependency,
+    StaffCoursePreview,
+    StaffDraftRecord,
+    StaffDraftSave,
+    StaffDraftFreeze,
+    EmptyContentRequest,
+    StaffLessonPreview,
+    StaffLessonTopics,
+    StaffScenarioPreview,
+    StaffSimulatorPreview,
+    StaffSimulatorConfiguration,
+} from '@signalsafe/learning-core/contracts/authoring/types';
+
+/** The content pages own presentation; each realm owns transport and authorization. */
+export interface ContentClient extends CategoriesClient {
+    lessonImages: LessonImageLibrary;
+    scenarios: { preview(id: string, signal?: AbortSignal): Promise<StaffScenarioPreview> };
+    simulators: {
+        preview(id: string, signal?: AbortSignal): Promise<StaffSimulatorPreview>;
+        configuration(signal?: AbortSignal): Promise<StaffSimulatorConfiguration>;
+    };
+    contentPage(
+        kind: StaffContentEntry['kind'],
+        query: TableQuery,
+        signal?: AbortSignal,
+    ): Promise<StaffContentPage>;
+    authoringDraft(id: string, signal?: AbortSignal): Promise<StaffDraftRecord>;
+    saveAuthoringDraft(
+        id: string,
+        body: StaffDraftSave,
+        signal?: AbortSignal,
+    ): Promise<StaffDraftRecord>;
+    freezeAuthoringDraft(
+        id: string,
+        body: StaffDraftFreeze,
+        signal?: AbortSignal,
+    ): Promise<StaffDraftRecord>;
+    executeAuthoringDraft(
+        id: string,
+        body: EmptyContentRequest,
+        signal?: AbortSignal,
+    ): Promise<StaffDraftRecord>;
+    courseDependency(
+        kind: StaffCourseDependency['step_type'],
+        id: string,
+        signal?: AbortSignal,
+    ): Promise<StaffCourseDependency>;
+    coursePreview(id: string, signal?: AbortSignal): Promise<StaffCoursePreview>;
+    lessonPreview(id: string, signal?: AbortSignal): Promise<StaffLessonPreview>;
+    lessonTopics(id: string, signal?: AbortSignal): Promise<StaffLessonTopics>;
+}
+
+export class ContentHttpError extends Error {
+    constructor(
+        readonly status: number,
+        readonly code: string,
+        message: string,
+    ) {
+        super(message);
+        this.name = 'ContentHttpError';
+    }
+}

@@ -1,13 +1,17 @@
 {
-    "name": "learning-react-workspace",
-    "private": true,
-    "version": "0.0.0",
-    "workspaces": [
-        "typescript"
-    ],
-    "scripts": {
-        "build": "npm run build --workspace @signalsafe/learning-react",
-        "typecheck": "npm run typecheck --workspace @signalsafe/learning-react",
-        "test": "npm run test --workspace @signalsafe/learning-react"
-    }
+  "name": "learning-react-workspace",
+  "version": "0.0.0",
+  "private": true,
+  "workspaces": [
+    "typescript"
+  ],
+  "scripts": {
+    "build": "npm run build --workspace @signalsafe/learning-react",
+    "typecheck": "npm run typecheck --workspace @signalsafe/learning-react",
+    "test": "npm run test --workspace @signalsafe/learning-react"
+  },
+  "devDependencies": {
+    "@vitest/coverage-v8": "5.1.0",
+    "vitest": "5.1.0"
+  }
 }

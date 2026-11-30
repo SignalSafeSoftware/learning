@@ -44,16 +44,59 @@ const browser = new JSDOM('', {
 try {
     browser.window.eval(chunks[0].code);
     const document = browser.window.document;
-    for (const section of ['reference', 'lesson']) {
+    for (
+        let attempt = 0;
+        attempt < 100 &&
+        (document.querySelectorAll('.select2-container').length < 2 ||
+            document.querySelector('#production-categories option[value="report"]')?.textContent !==
+                'Reporting');
+        attempt++
+    ) {
+        await new Promise((resolve) => setTimeout(resolve, 20));
+    }
+    assert.equal(
+        document.querySelectorAll('.select2-container').length,
+        2,
+        'Both public selectors register real Select2 in production',
+    );
+    assert.equal(
+        document.querySelectorAll('#select2-consumer [role="combobox"]').length,
+        2,
+        'Both Select2 controls are accessible',
+    );
+    assert.deepEqual(
+        Array.from(
+            document.querySelector('#production-categories').selectedOptions,
+            (option) => option.value,
+        ),
+        ['report'],
+        'Authored category selection survives production initialization',
+    );
+    assert.equal(
+        document.querySelector('#production-categories option[value="report"]')?.textContent,
+        'Reporting',
+        'The strict category response populates the authored label rather than the retained-key fallback',
+    );
+    assert.equal(
+        document.querySelectorAll('[role="alert"]').length,
+        0,
+        'Both selectors accept their strict fixture responses',
+    );
+    browser.window.unmountSelect2Consumer();
+    assert.equal(
+        document.querySelectorAll('.select2-container').length,
+        0,
+        'Both real Select2 controls are destroyed on unmount',
+    );
+    for (const section of ['reference', 'scenario']) {
         const node = document.getElementById(section);
-        assert.ok(node?.querySelector('label.provider-label'), `${section}: shared label context`);
+        assert.ok(node?.querySelector('.provider-nav'), `${section}: shared navigation context`);
+        assert.ok(node.querySelector('.provider-link'), `${section}: shared tab-link context`);
         assert.ok(
-            node.querySelector('input.provider-control'),
-            `${section}: shared control context`,
+            node.querySelector('.provider-content'),
+            `${section}: shared tab-content context`,
         );
     }
-    assert.ok(document.querySelector('#lesson .provider-button'), 'Shared button context');
-    assert.ok(document.querySelector('#lesson .provider-alert'), 'Shared alert context');
 } finally {
     browser.window.close();
     for (const channel of channels) {

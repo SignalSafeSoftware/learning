@@ -1,5 +1,7 @@
 # learning-react TypeScript
 
-Version 0.2.0 is published for React 18.3.1 and 19.3.1 through the established immutable `ts-v0.2.0` workflow. See [usage and boundaries](docs/README.md) and [current reconciliation](../docs/release-reconciliation-2026-11-15.md).
+Version 0.3.0 is the breaking extraction release for reusable course, lesson, scenario and simulator authoring and learner delivery. See [ownership and host integration](docs/README.md) and [candidate migration](docs/current-release-candidate.md).
 
-Public exports and compatibility ranges remain unchanged. Hosts own their state, transport, permissions and product rules.
+DeliveryPlus supplies narrow typed ports for transport, permissions, authenticated identities, navigation and retained reports. Content, slide, TreeSpec and simulator owners continue to render their existing reusable implementations.
+
+Publication was authorized on 2026-11-29. Matching release workflows and verified registry archives establish availability; no deployment is included.

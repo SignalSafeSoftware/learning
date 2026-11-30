@@ -1,4 +1,28 @@
-# Current npm release: @signalsafe/learning-react 0.2.1
+# Current learning-react state
+
+Version 0.3.0 is the breaking release. Earlier publication evidence remains in dated release documents. Publication was authorized on 2026-11-29; matching release workflows and verified registry archives establish availability. No deployment is included.
+
+## Owned implementations
+
+- `typescript/src/authoring`: content collection presentation, draft recovery and reviewed publication UI, host navigation/appearance interfaces and categories.
+- `typescript/src/courses`, `lessons`, `scenarios`, `simulators`: current controlled authoring workflows and semantic adapters to existing editor, TreeSpec and simulator owners.
+- `typescript/src/delivery`: learner course progression, assessment/simulation orchestration and exact-source lesson reading/completion behind narrow typed client and host ports.
+
+Learning-core owns canonical generated authoring/delivery/lesson contracts and pure domain rules. Platform packages own identity/text/time primitives and generic forms, tables, actions, focus and dialog behavior. Content-editor-react owns generic Markdown/canvas editing, including MetadataMarkdownEditor. Slide-editor-react owns generic deck, timing, playback and measurement. Simulator and TreeSpec owners remain the same; this extraction does not duplicate them.
+
+## Host boundaries
+
+DeliveryPlus administration and workspace mount the content workspace through ContentLibraryHost, which supplies its browser router, unsaved-change guard and saved appearance. CustomerCourseLearning supplies LearningDeliveryHost for authentication error identity, assignment navigation and retained evidence/history/attestation/decision slots. HTTP URLs, authenticated transport, authorization, repositories, transactions and product security/certificate/report workflows stay in DeliveryPlus.
+
+The old LessonForm/LessonMetadataEditor exports and obsolete local definitions are removed. There are no forwarding aliases for retired APIs. Historical lesson Markdown reading is isolated in learning-core/content/legacyMarkdown; current authoring follows current domain contracts.
+
+## Verification and release
+
+Strict owner source/declaration checks, unchanged 100% per-file handwritten coverage, exact artifact/React 18/19 consumer checks and real host lint/types/builds are required. Generated output is checked against canonical Python authority and current-backend drift. Local artifacts prove review/installability, not registry publication or deployment.
+
+See [TypeScript boundaries](../typescript/docs/README.md), [candidate migration](../typescript/docs/current-release-candidate.md) and [release policy](../RELEASING.md). Future naming or unrelated persistence migrations are separate work and must not be inferred from old tenant/company notes.
+
+## Historical trusted-publishing release: @signalsafe/learning-react 0.2.1
 
 The trusted-publishing migration prepares patch `0.2.1` under immutable
 GitHub tag `ts-v0.2.1`. Current release and authentication instructions are in
@@ -8,56 +32,3 @@ unchanged by this patch. Host adoption and Python releases remain independent.
 
 The release workflow is the source of publication evidence. This documentation
 follow-up does not reseal or republish an immutable package archive or move a tag.
-
-## Historical release and state record
-
-The previous snapshot below is retained for context; its version and publication
-status statements apply to that earlier snapshot.
-
-### learning-react current state and planned host migration
-
-## Published checkpoint — 2026-11-15
-
-`@signalsafe/learning-react@0.2.0` is published. Immutable [`ts-v0.2.0`](https://github.com/SignalSafeSoftware/learning-react/tree/ts-v0.2.0) identifies source `8f105c6c45983df7685c05a1f37ac48921635e26`; its [Node 22/24 checks and publisher](https://github.com/SignalSafeSoftware/learning-react/actions/runs/43804573618) succeeded. The actual npm archive matched all 10 members of the reviewed pack, including the runtime and declarations. See [registry identity and compatibility evidence](release-reconciliation-2026-11-15.md).
-
-The canonical owning checkout passed a fresh committed-lock `npm ci --ignore-scripts` on Node 24.16.0/npm 11.21.2, audit with zero vulnerabilities, strict types, lint, formatting, 2 component tests, build, pack dry-run, installed-artifact checks and normal strict React 18.3.1/19.3.1 consumer types and UI checks. Original ignored environments and artifacts were preserved before regeneration; authored source, locks and index remained unchanged. Application deployment is verified separately from package publication.
-
-Historical sections below retain their original dates and are not current publication or adoption claims. This documentation follow-up does not change or republish the immutable archive.
-
-## Release preparation — 2026-10-21
-
-TypeScript 0.1.1 provides controlled lesson and Markdown presentation with no platform/core package dependency. Host policy and transport remain external. Current owner builds match the runtime bytes installed in DeliveryPlus. Documentation, tooling and dependency metadata updates do not imply registry publication or production cutover. See [the release gates](release-candidate-2026-10-21.md).
-
-## Historical architecture and adoption notes
-
-The dated observations below retain their original evidence context. They are not current release or migration acceptance results.
-
-Reviewed 2026-10-15 against canonical source and DeliveryPlus manifests. Company removal is **planned host/core migration work**, not an implemented change in this snapshot. No source, export, dependency or version changes are made here.
-
-## Current implemented contract
-
-`typescript/package.json` declares `@signalsafe/learning-react` `0.1.1`, matching DeliveryPlus's `frontend/package.json` local `signalsafe-learning-react-0.1.1.tgz` pin. Existing documentation labels it an unpublished candidate; the local host pin is not evidence of publication or deployment. The package has no Python implementation and no platform-core, platform-react or learning-core dependency. React, React Bootstrap and MDXEditor are peers.
-
-| Export         | Current responsibility                                                                                                                                                                                     |
-| -------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `./form`       | Controlled `LessonForm`: key, title, takeaway, description, category, summary, Markdown, estimated minutes and active state; host feedback, content-editor slot, metadata callbacks and save/cancel events |
-| `./lessons`    | `LessonMetadataEditor` for Markdown metadata editing                                                                                                                                                       |
-| `./styles.css` | Shared metadata-editor styling                                                                                                                                                                             |
-
-The form preserves numeric input as UI state (`estimated_minutes: string`); hosts convert and validate transport values. It contains no Company model, `company_id`, `is_master`, membership list, selected-company state or company-selection UI. Components do not fetch data, authorize users, parse hostnames or select databases.
-
-DeliveryPlus administration and workspace use the same `frontend/shared/domains/content/LessonFormPage.tsx` through host adapters. That page imports learning-core validation directly, owns form policy and transport conversion, and supplies the content editor, routing and permissions. Simulator add/edit host pages also consume the metadata editor. No artificial UI-to-core dependency is required.
-
-## Planned host/core migration
-
-The customer-subdomain feature (`DeliveryPlus/docs/features/customer-subdomains.md` in the host repository) uses one customer database per tenant. Customer workspace and portable identity/learning will have no Company entity, relationship or `company_id` scoping. Company business records, host registry and company entitlement grants stay in DeliveryPlus administration. The host keeps opaque immutable tenant context for request/JWT/job isolation and database selection; these details do not become lesson-form props.
-
-There is currently no company field to remove from this package's public lesson form contract. Preserve the portable controlled forms, metadata editor, content editor slot, strict bindings, feedback and accessibility. Do not add Company/Tenant props, a tenant selector, subdomain parsing, JWT logic or a replacement presentation fork.
-
-DeliveryPlus must change workspace lesson adapters, company-scoped routes/API calls, current-user company projections and navigation while keeping the shared form. Learning-core/host persistence must remove company scope and stop deriving `is_master` from a null company ID; explicit administration catalog distribution, provenance and editability rules belong to the host design. Any read-only or publish restrictions still need to reach the form through existing host policy, not a master-company-null heuristic inside the component.
-
-Preserve lesson-key rules, Markdown/checkpoint validation, required fields, nonnegative integer duration conversion, active state, content timestamps and save/cancel behavior. Company removal does not authorize weaker runtime validation or data loss. A UI change is justified only if the implemented host contract requires it; no speculative public API names, release versions or new packages are selected here.
-
-Before package/host adoption changes, inventory other consumers, including unresolved PhoneMe usage. Future verification covers administration and customer host adapters, validation feedback, metadata editing, keyboard/accessibility behavior, type/lint/tests/build/artifact checks and generated host API drift. This documentation-only snapshot does not claim that the future migration has been tested.
-
-See ecosystem adoption and migration ownership (`DeliveryPlus/docs/ai/ecosystem-package-summary.md` in the host repository), [package adoption](README.md) and [TypeScript usage](../typescript/docs/README.md).

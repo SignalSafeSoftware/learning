@@ -1,9 +1,23 @@
 # learning-react TypeScript
 
-This guide documents the published TypeScript package. See [current publication evidence](https://github.com/SignalSafeSoftware/learning-react/blob/main/docs/release-reconciliation-2026-11-15.md); [release preparation](release-candidate-2026-10-21.md) retains its historical date.
+Version 0.3.0 owns the current course/lesson/scenario workspace, reviewed draft recovery and publication presentation, semantic lesson authoring, simulator authoring projections and controlled learner delivery. Publication was authorized on 2026-11-29; matching release workflows and verified registry archives establish availability. No deployment is included.
 
-Version 0.2.0 is the published React 18/19 compatibility release verified on 2026-11-15. Controlled lesson form and Markdown metadata editor. It has no core or platform dependency. Form state and rendering callbacks stay here; hosts call learning-core for domain content validation.
+## Authoring
 
-Hosts own permissions, HTTP contracts, validation policy, navigation and persistence. React components accept controlled values, feedback and events; they do not fetch data. Form values (including empty numeric input strings) are UI state, not generated HTTP schemas.
+Import defining modules such as `@signalsafe/learning-react/authoring/StaffContentLibrary`, `courses/StaffCourseAuthor`, `lessons/LessonAuthor`, `lessons/editor/LessonEditor` and `scenarios/ScenarioEditor`. The `authoring/client` module defines `ContentClient`; hosts implement its operations using their authenticated HTTP adapters and generated contracts. The package does not select URLs, credentials, tenants or persistence providers.
 
-Run root npm typecheck, tests and build, plus the workspace lint, format:check and pack:dry-run commands. Run scripts/check_npm_artifact.mjs and scripts/check_react_peers.mjs after building. The latter verifies strict packed consumers on React 18.3.1 and 19.3.1. Publishing requires an explicit release request.
+Provide `AuthoringHostContext` from `authoring/AuthoringHost` with the observed location, navigation, link rendering and unsaved-change guard. `LearningAppearanceContext` from `authoring/LearningAppearance` carries the surrounding color scheme. Browser route blocking, before-unload handling and theme persistence remain host responsibilities. `StaffContentNavigation` scopes current workspace navigation and prevents stale draft callbacks from navigating a later session.
+
+Generic Markdown/canvas controls belong to content-editor-react; deck layout, playback and timeline measurement belong to slide-editor-react. TreeSpec and simulator packages remain their implementation authorities. Learning components adapt lesson semantics and snapshot data to those existing owners.
+
+## Delivery
+
+`delivery/CourseLearning` uses `LearningDeliveryClient` from `delivery/ports`. Provide `LearningHostContext` from `delivery/LearningHost` with typed host errors and render slots for assignment navigation, retained evidence, lesson history, attestations and attempt decisions. Hosts retain their report/security/certificate workflows. The package preserves identity scope checks, request cancellation, immutable source selection, uncertain mutation handling and event ordering.
+
+## Contracts and verification
+
+Canonical generated domain contracts, strict parsers, pure snapshot/draft rules and delivery refinements belong to learning-core. HTTP-specific response adapters, endpoint policies and authorization remain in the host. Do not copy transport schemas or use this package to bypass a host's validation.
+
+Run `npm run typecheck`, `npm run lint`, `npm run format:check`, `npm run test:coverage`, `npm run build` and `npm run pack:dry-run` in `typescript`. Retain 100% per-file handwritten coverage. Root artifact and React peer scripts verify packed imports, Bootstrap provider context and React 18/19 consumers. The initial review used exact sealed artifacts. Release verification uses normal registry dependencies and honest locks; no peer-resolution bypass is supported.
+
+See [current npm release preparation](release-preparation.md) for registry blockers, stale locks and the exact pending release gates.

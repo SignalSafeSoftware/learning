@@ -2,7 +2,7 @@
 import { afterEach, beforeEach, expect, it, vi } from 'vitest';
 import { existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
-import { join, resolve } from 'node:path';
+import { dirname, join, resolve } from 'node:path';
 import process from 'node:process';
 import console from 'node:console';
 
@@ -35,8 +35,16 @@ function fixture(name = '@signalsafe/learning-react') {
         name,
         version: '1.2.3',
         devDependencies: { typescript: '7.0.2' },
+        dependencies: {
+            '@signalsafe/learning-core': '^0.2.0',
+            '@signalsafe/platform-core': '^0.1.3',
+            '@signalsafe/platform-react': '^0.4.0',
+        },
         exports: {
-            './form': { types: './dist/Form.d.ts', import: './dist/Form.js' },
+            './scenarios/ScenarioGraphTabs': {
+                types: './dist/scenarios/ScenarioGraphTabs.d.ts',
+                import: './dist/scenarios/ScenarioGraphTabs.js',
+            },
             './styles.css': './dist/styles.css',
         },
     };
@@ -70,14 +78,17 @@ function command(_executable, args, options) {
             join(installedRoot, 'package.json'),
             JSON.stringify(installedOverride ?? rootManifest),
         );
+        function writeInstalled(file, text) {
+            const target = join(installedRoot, file);
+            mkdirSync(dirname(target), { recursive: true });
+            writeFileSync(target, text);
+        }
         for (const entry of Object.values(rootManifest.exports)) {
-            if (typeof entry === 'string') writeFileSync(join(installedRoot, entry), 'body {}');
+            if (typeof entry === 'string') writeInstalled(entry, 'body {}');
             else {
-                writeFileSync(
-                    join(installedRoot, entry.types),
-                    'export declare function Form(): void;',
-                );
-                writeFileSync(join(installedRoot, entry.import), importedSource);
+                if (entry.types)
+                    writeInstalled(entry.types, 'export declare function View(): void;');
+                if (entry.import) writeInstalled(entry.import, importedSource);
             }
         }
     } else if (failCommand === 'types' && args[0].endsWith('/tsc')) {
@@ -205,18 +216,48 @@ it.each(['check_npm_artifact.mjs', 'check_react_peers.mjs'])(
 );
 
 it.each([
-    ['dependencies', '@signalsafe/platform-core'],
-    ['dependencies', '@signalsafe/platform-react'],
-    ['dependencies', '@signalsafe/learning-core'],
-    ['peerDependencies', '@signalsafe/platform-core'],
-    ['peerDependencies', '@signalsafe/platform-react'],
-    ['peerDependencies', '@signalsafe/learning-core'],
-])('rejects a forbidden %s coupling to %s before install', async (bucket, name) => {
+    ['missing', '@signalsafe/platform-core'],
+    ['missing', '@signalsafe/platform-react'],
+    ['missing', '@signalsafe/learning-core'],
+    ['peer-only', '@signalsafe/platform-core'],
+    ['peer-only', '@signalsafe/platform-react'],
+    ['peer-only', '@signalsafe/learning-core'],
+])('rejects %s runtime ownership of %s before install', async (kind, name) => {
     const { root, manifest } = fixture();
-    manifest[bucket] = { [name]: '*' };
+    delete manifest.dependencies[name];
+    if (kind === 'peer-only') manifest.peerDependencies = { [name]: '*' };
     writeFileSync(join(root, 'typescript/package.json'), JSON.stringify(manifest));
     command.rootManifest = manifest;
     const { checkNpmArtifact } = await import('../../scripts/check_npm_artifact.mjs');
-    expect(() => checkNpmArtifact(root)).toThrow();
+    expect(() => checkNpmArtifact(root)).toThrow(`${name}: defining dependency must be declared`);
     expect(state.run).toHaveBeenCalledTimes(1);
+});
+
+it.each(['./form', './lessons'])('rejects superseded public API %s', async (retired) => {
+    const { root, manifest } = fixture();
+    manifest.exports[retired] = './dist/retired.js';
+    writeFileSync(join(root, 'typescript/package.json'), JSON.stringify(manifest));
+    command.rootManifest = manifest;
+    const { checkNpmArtifact } = await import('../../scripts/check_npm_artifact.mjs');
+    expect(() => checkNpmArtifact(root)).toThrow('retired form APIs must not be forwarded');
+    expect(state.run).toHaveBeenCalledTimes(1);
+});
+it('rejects a package without defining runtime dependencies', async () => {
+    const { root, manifest } = fixture();
+    delete manifest.dependencies;
+    writeFileSync(join(root, 'typescript/package.json'), JSON.stringify(manifest));
+    command.rootManifest = manifest;
+    const { checkNpmArtifact } = await import('../../scripts/check_npm_artifact.mjs');
+    expect(() => checkNpmArtifact(root)).toThrow('defining dependency must be declared');
+    expect(state.run).toHaveBeenCalledTimes(1);
+});
+it('checks declaration-only and runtime-only conditional exports', async () => {
+    const { root, manifest } = fixture();
+    manifest.exports['./types'] = { types: './dist/types.d.ts' };
+    manifest.exports['./runtime'] = { import: './dist/runtime.js' };
+    writeFileSync(join(root, 'typescript/package.json'), JSON.stringify(manifest));
+    command.rootManifest = manifest;
+    const { checkNpmArtifact } = await import('../../scripts/check_npm_artifact.mjs');
+    checkNpmArtifact(root);
+    expect(state.run).toHaveBeenCalledTimes(2);
 });
