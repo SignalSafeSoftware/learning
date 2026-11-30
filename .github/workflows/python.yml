@@ -52,7 +52,7 @@ jobs:
       - run: uv sync --frozen --group dev --no-build --no-install-project
       - name: Verify the supported repository and ORM cohort
         run: |
-          uv pip install --python .venv/bin/python --only-binary=:all: "${{ matrix.cohort.repository }}" "${{ matrix.cohort.orm }}"
+          uv pip install --upgrade --python .venv/bin/python --only-binary=:all: "${{ matrix.cohort.repository }}" "${{ matrix.cohort.orm }}"
           uv pip check --python .venv/bin/python
       - run: .venv/bin/ruff check src tests ../scripts
       - run: .venv/bin/ruff format --check src tests ../scripts
