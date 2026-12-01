@@ -7,6 +7,12 @@ body {
 .workspace-shell {
     --workspace-header-height: 56px;
     --workspace-sidebar-width: 70px;
+    display: flex;
+    flex-direction: column;
+    min-height: 100vh;
+}
+.workspace-shell > main {
+    flex: 1;
 }
 .workspace-shell[data-collapsed='false'] {
     --workspace-sidebar-width: 280px;
@@ -76,6 +82,9 @@ body {
 }
 .workspace-stage {
     min-width: 0;
+}
+.gallery-footer {
+    padding-bottom: 5rem;
 }
 /* Viewport layout utility supplied by both hosts to the package-owned graph. */
 .workspace-stage .h-70vh {
