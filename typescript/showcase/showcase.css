@@ -82,6 +82,9 @@ body {
     gap: 3rem;
     padding: 3.2rem 3vw 2.8rem;
 }
+.demo-intro > div {
+    min-width: 0;
+}
 .demo-eyebrow {
     font-size: 0.7rem;
     letter-spacing: 0.14em;
@@ -95,6 +98,7 @@ body {
     letter-spacing: -0.055em;
     line-height: 1.08;
     margin-bottom: 1rem;
+    overflow-wrap: anywhere;
 }
 .demo-lede {
     font-size: 1.1rem;
@@ -188,6 +192,7 @@ body {
     background: #eef4ef;
     border-radius: 0.4rem;
     align-self: start;
+    overflow-wrap: anywhere;
 }
 .demo-notes h3 {
     font-size: 1.35rem;

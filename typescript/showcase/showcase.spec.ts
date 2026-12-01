@@ -78,8 +78,16 @@ test('mobile navigation remains usable with enlarged text', async ({ page }) => 
     await page.goto('/');
     await page.addStyleTag({ content: 'html { font-size: 200%; }' });
     await expect(page.getByRole('button', { name: 'Add reinforcement lesson' })).toBeVisible();
-    const overflow = await page.evaluate(
-        () => document.documentElement.scrollWidth > window.innerWidth,
+    const overflow = await page.evaluate(() =>
+        Array.from(document.querySelectorAll('body *'))
+            .filter((element) => {
+                const bounds = element.getBoundingClientRect();
+                return bounds.right > window.innerWidth + 1 || bounds.left < -1;
+            })
+            .map((element) => ({ tag: element.tagName, text: element.textContent?.slice(0, 100) })),
     );
-    expect(overflow).toBe(false);
+    expect(overflow).toEqual([]);
+    expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(
+        390,
+    );
 });
