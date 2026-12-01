@@ -9,7 +9,7 @@ TypeScript 0.3.0 provides the extraction release for course, lesson, scenario an
 
 ## Interactive playground
 
-[Open the Learning React playground](https://signalsafesoftware.github.io/learning-react/) to browse Courses, Lessons, Scenarios, Simulators and Categories. Pages mounts the same `StaffContentLibrary` and `CategoriesPage` public exports as DeliveryPlus. Their `NativePagedTable` lists use `@signalsafe/data-table`; selecting or creating content opens the package-owned course, lesson or scenario authoring workflow, including draft recovery and reviewed publication.
+[Open the Learning React playground](https://signalsafesoftware.github.io/learning-react/) to browse Courses, Lessons, Scenarios and Categories. Simulator management is a DeliveryPlus host capability and is excluded from Pages navigation and sample data. Pages mounts the same `StaffContentLibrary` and `CategoriesPage` public exports as DeliveryPlus. Their `NativePagedTable` lists use `@signalsafe/data-table`; selecting or creating content opens the package-owned course, lesson or scenario authoring workflow, including draft recovery and reviewed publication.
 
 The showcase uses the same Bootswatch Sandstone 5.3.8 theme and Quartz/light/Bootstrap table appearance as the DeliveryPlus workspace. Its compact header, sidebar, breadcrumbs and content navigation replace the former marketing hero and card framing.
 

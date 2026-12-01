@@ -9,7 +9,8 @@ import {
 } from '@signalsafe/learning-react/authoring/staffContentRoutes';
 import { createContentClient } from './contentClient.js';
 
-export type Collection = 'courses' | 'lessons' | 'scenarios' | 'simulators' | 'categories';
+export const collections = ['courses', 'lessons', 'scenarios', 'categories'] as const;
+export type Collection = (typeof collections)[number];
 function historyIndex(): number | undefined {
     const state: unknown = window.history.state;
     return state !== null &&
@@ -20,7 +21,13 @@ function historyIndex(): number | undefined {
         : undefined;
 }
 function pathname() {
-    return '/' + window.location.hash.slice(1).replace(/^\//, '').replace(/^$/, 'courses');
+    const requested =
+        '/' + window.location.hash.slice(1).replace(/^\//, '').replace(/^$/, 'courses');
+    return collections.some(
+        (section) => requested === '/' + section || requested.startsWith('/' + section + '/'),
+    )
+        ? requested
+        : '/courses';
 }
 type Departure = Readonly<{ message: string; allowed: () => boolean }>;
 function sameSession(left: string, right: string) {
@@ -87,15 +94,18 @@ export function Collections({ notice }: Readonly<{ notice: (message: string) => 
         window.dispatchEvent(new Event('learning-route-change'));
     }, []);
     useEffect(() => {
-        if (historyIndex() === undefined)
-            window.history.replaceState(
-                { learningPageIndex: index.current },
-                '',
-                window.location.href,
-            );
+        window.history.replaceState(
+            { learningPageIndex: index.current },
+            '',
+            '#' + current.current,
+        );
         function changed() {
             const target = pathname();
-            if (target === current.current) return;
+            if (target === current.current) {
+                index.current = historyIndex() ?? index.current + 1;
+                window.history.replaceState({ learningPageIndex: index.current }, '', '#' + target);
+                return;
+            }
             if (
                 !sameSession(current.current, target) &&
                 departure.current &&
@@ -105,15 +115,18 @@ export function Collections({ notice }: Readonly<{ notice: (message: string) => 
                 const targetIndex = historyIndex();
                 if (targetIndex !== undefined && targetIndex !== index.current)
                     window.history.go(index.current - targetIndex);
-                else
+                else {
+                    index.current += 1;
                     window.history.replaceState(
                         { learningPageIndex: index.current },
                         '',
                         '#' + current.current,
                     );
+                }
                 return;
             }
             index.current = historyIndex() ?? index.current + 1;
+            window.history.replaceState({ learningPageIndex: index.current }, '', '#' + target);
             current.current = target;
             setPath(target);
             window.dispatchEvent(new Event('learning-route-change'));
@@ -169,9 +182,7 @@ export function Collections({ notice }: Readonly<{ notice: (message: string) => 
                             ? 'lesson'
                             : section === 'scenarios'
                               ? 'scenario'
-                              : section === 'simulators'
-                                ? 'template'
-                                : 'course'
+                              : 'course'
                     }
                     onFailure={onFailure}
                 />

@@ -328,7 +328,7 @@ test('workspace chrome matches DeliveryPlus theme and compact content geometry',
     expect(appearance.bodyFont).toContain('Roboto');
     await expect(
         page.getByRole('navigation', { name: 'Content library pages' }).getByRole('link'),
-    ).toHaveCount(5);
+    ).toHaveCount(4);
     await page.screenshot({ path: '/tmp/learning-workspace-desktop.png', fullPage: true });
     await page.getByRole('button', { name: 'Expand sidebar', exact: true }).click();
     await expect(page.getByRole('button', { name: 'Collapse sidebar', exact: true })).toBeVisible();
@@ -349,19 +349,49 @@ test('workspace chrome matches DeliveryPlus theme and compact content geometry',
     await expect(page.getByRole('grid', { name: 'Courses', exact: true })).toBeVisible();
 });
 
-test('simulators use the actual list, author and publication workflow', async ({ page }) => {
-    const errors: string[] = [];
-    page.on('pageerror', (error) => errors.push(error.message));
+test('simulator management is excluded from Pages navigation and deep links', async ({ page }) => {
+    await page.goto('/#/courses');
+    const navigation = page.getByRole('navigation', { name: 'Content library pages' });
+    await expect(navigation.getByRole('link')).toHaveText([
+        'Courses',
+        'Lessons',
+        'Scenarios',
+        'Categories',
+    ]);
+    await expect(navigation.getByRole('link', { name: 'Simulators', exact: true })).toHaveCount(0);
     await page.goto('/#/simulators');
-    await expect(page.getByRole('grid', { name: 'Simulators', exact: true })).toBeVisible();
+    await expect(page).toHaveURL(/#\/courses$/);
+    await expect(page.getByRole('grid', { name: 'Courses', exact: true })).toBeVisible();
+    await expect(page.getByRole('grid', { name: 'Simulators', exact: true })).toHaveCount(0);
+    await expect(page.getByRole('button', { name: 'Create simulator', exact: true })).toHaveCount(
+        0,
+    );
+});
+
+test('rejecting an unsupported hash preserves dirty edits and multi-entry history rollback', async ({
+    page,
+}) => {
+    await page.goto('/#/scenarios');
     await page
-        .getByRole('link', { name: 'Edit draft Verify a payment request — draft', exact: true })
+        .getByRole('link', { name: 'Edit draft An unexpected payment request', exact: true })
         .click();
-    await page.getByLabel('Simulator name', { exact: true }).fill('Reviewed shared simulator');
-    await page.getByRole('button', { name: 'Save template draft', exact: true }).click();
-    await page.getByRole('button', { name: 'Review simulator publication', exact: true }).click();
-    await page.getByRole('button', { name: 'Publish reviewed template', exact: true }).click();
-    await expect(page.getByRole('alert')).toHaveCount(0);
-    await expect(page.getByText('Simulator publication recorded.', { exact: true })).toBeVisible();
-    expect(errors).toEqual([]);
+    await page.getByLabel('title', { exact: true }).fill('Retained unsaved scenario');
+    await page.getByRole('tab', { name: 'Canvas', exact: true }).click();
+    const unsupported = page.waitForEvent('dialog');
+    await page.evaluate(() => {
+        window.location.hash = '/simulators';
+    });
+    await (await unsupported).dismiss();
+    await expect(page).toHaveURL(/\/edit\/graph$/);
+    const departure = page.waitForEvent('dialog');
+    await page.evaluate(() => window.history.go(-3));
+    await (await departure).dismiss();
+    await expect(page).toHaveURL(/\/edit\/graph$/);
+    await page.goBack();
+    await expect(page).toHaveURL(/\/edit\/graph$/);
+    await page.goBack();
+    await expect(page).toHaveURL(/\/edit\/properties$/);
+    await expect(page.getByLabel('title', { exact: true })).toHaveValue(
+        'Retained unsaved scenario',
+    );
 });

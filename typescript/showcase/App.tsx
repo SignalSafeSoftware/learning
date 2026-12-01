@@ -6,15 +6,15 @@ import {
     StaffDetailBreadcrumbContext,
     type StaffDetailBreadcrumb,
 } from '@signalsafe/learning-react/authoring/StaffDetailBreadcrumb';
-import { Collections, type Collection } from './Collections.js';
+import { Collections, collections, type Collection } from './Collections.js';
 
-const sections: ReadonlyArray<{ id: Collection; name: string }> = [
-    { id: 'courses', name: 'Courses' },
-    { id: 'lessons', name: 'Lessons' },
-    { id: 'scenarios', name: 'Scenarios' },
-    { id: 'simulators', name: 'Simulators' },
-    { id: 'categories', name: 'Categories' },
-];
+const labels: Readonly<Record<Collection, string>> = {
+    courses: 'Courses',
+    lessons: 'Lessons',
+    scenarios: 'Scenarios',
+    categories: 'Categories',
+};
+const sections = collections.map((id) => ({ id, name: labels[id] }));
 const tableAppearance = appearancePreferences({
     preset: 'quartz',
     colorScheme: 'light',
