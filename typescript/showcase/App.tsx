@@ -119,12 +119,6 @@ export function App() {
                                     <button className="nav-link btn btn-link" onClick={reset}>
                                         Reset examples
                                     </button>
-                                    <a
-                                        className="nav-link"
-                                        href="https://github.com/SignalSafeSoftware/learning-react"
-                                    >
-                                        Repository
-                                    </a>
                                 </nav>
                             </div>
                         </header>
@@ -230,6 +224,19 @@ export function App() {
                                 {notice}
                             </footer>
                         </main>
+                        <footer className="workspace-content gallery-footer border-top">
+                            <nav aria-label="Project links" className="d-flex flex-wrap gap-3">
+                                <a href="https://github.com/SignalSafeSoftware/learning-react">
+                                    Repository
+                                </a>
+                                <a href="https://github.com/SignalSafeSoftware/learning-react/blob/main/docs/README.md">
+                                    Documentation
+                                </a>
+                                <a href="https://www.npmjs.com/package/@signalsafe/learning-react">
+                                    npm
+                                </a>
+                            </nav>
+                        </footer>
                     </div>
                 </StaffDetailBreadcrumbContext.Provider>
             </LearningAppearanceContext.Provider>

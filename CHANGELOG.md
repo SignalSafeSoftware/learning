@@ -1,5 +1,10 @@
 # Changelog
 
+## TypeScript 0.3.3 — 2026-12-01
+
+- Move gallery project links into the page footer and keep the footer at the bottom of short pages.
+- Adopt Content Editor 0.1.11 and Slide Editor 0.1.8 for the unified Bootswatch-style editor tab row.
+
 ## TypeScript 0.3.2 — 2026-12-01
 
 - Adopt Content Editor 0.1.10 and Slide Editor 0.1.7 so the published learning gallery receives the same toolbar geometry and shared rendering fixes as the standalone galleries.
