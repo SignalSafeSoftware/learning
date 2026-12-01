@@ -27,7 +27,7 @@ import type { $ZodIssue } from 'zod/v4/core';
 import { slideFields } from './puckFields.js';
 import { PropertyField } from '@signalsafe/content-editor-react/PropertyField';
 import { authoringUuid } from '@signalsafe/content-editor-react/authoringUuid';
-import { useMemo, useState, useRef, type ReactNode } from 'react';
+import { useEffect, useMemo, useState, useRef, type ReactNode } from 'react';
 import { createPortal } from 'react-dom';
 import type {
     LessonSlideDocumentInput,
@@ -131,6 +131,7 @@ export function LessonSlides({
     onChange,
     readOnly = false,
     onPreviewChange,
+    active = true,
     validationIssues = [],
 }: Readonly<{
     properties?: ReactNode;
@@ -142,6 +143,7 @@ export function LessonSlides({
     validationIssues?: readonly $ZodIssue[];
     readOnly?: boolean;
     onPreviewChange?: (preview: boolean) => void;
+    active?: boolean;
 }>) {
     const workspace = useSlideWorkspace(document.lesson.slides, readOnly, onPreviewChange);
     const {
@@ -168,6 +170,13 @@ export function LessonSlides({
         openComponentPicker,
         editing,
     } = workspace;
+    const pause = playback.pause;
+    useEffect(() => {
+        if (!active) {
+            pause();
+            setContinuous(false);
+        }
+    }, [active, pause, setContinuous]);
     const preferences = useCanvasTheme();
     const [localPreviewWidth, setLocalPreviewWidth] = useState<SlideViewport>('full');
     const previewWidth = preferences ? viewportId(preferences.width) : localPreviewWidth;
@@ -453,7 +462,7 @@ export function LessonSlides({
     );
     return (
         <>
-            {editing && copyId && (
+            {active && editing && copyId && (
                 <CopyComponentDialog
                     slides={document.lesson.slides}
                     sourceId={slide.id}
@@ -505,8 +514,9 @@ export function LessonSlides({
                 issues={editing ? <SlideIssuesPanel issues={slideIssues} /> : undefined}
             >
                 <PuckSlideEditor
+                    active={active}
                     readOnly={readOnly}
-                    playbackActive={playback.playing}
+                    playbackActive={active && playback.playing}
                     interactionResetKey={`${slide.id}:${playback.revision}`}
                     canNavigate={{
                         previous: index > 0,
@@ -688,7 +698,7 @@ export function LessonSlides({
                 segments={narration}
                 contextKey={`${slide.id}:${playback.revision}`}
                 settingsTarget={narrationTarget}
-                playing={playback.playing}
+                playing={active && playback.playing}
                 timeMs={playback.timeMs}
                 speed={playback.speed}
                 volume={volume}

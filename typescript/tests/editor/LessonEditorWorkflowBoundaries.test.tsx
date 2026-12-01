@@ -1,8 +1,11 @@
+import { LearningAppearanceContext } from '../../src/authoring/LearningAppearance.js';
 import { requiredFixture } from './requiredFixture.js';
-import { useState, type FormEvent } from 'react';
+import { useState, type FormEvent, type ReactNode } from 'react';
 import { createBootstrapBlock } from '@signalsafe/content-editor-react/bootstrapRegistry';
-import { cleanup, fireEvent, render, screen } from '@testing-library/react';
+import { act, cleanup, fireEvent, render, screen, waitFor } from '@testing-library/react';
 import { afterEach, expect, it, vi } from 'vitest';
+import { StaffContentNavigationContext } from '../../src/authoring/StaffContentNavigation.js';
+import type { ContentEditorPage } from '../../src/authoring/staffContentRoutes.js';
 import { LessonEditor } from '../../src/lessons/editor/LessonEditor.js';
 import type { LessonDraftState } from '../../src/lessons/editor/LessonDraftStatus.js';
 import {
@@ -39,6 +42,35 @@ function props() {
         draftState: clean,
     };
 }
+function LessonNavigation({
+    children,
+    initialPage = 'properties',
+}: Readonly<{
+    children: ReactNode;
+    initialPage?: ContentEditorPage;
+}>) {
+    const [page, setPage] = useState<ContentEditorPage>(initialPage);
+    return (
+        <StaffContentNavigationContext.Provider
+            value={{
+                route: { type: 'new', kind: 'lesson', page },
+                changePage: setPage,
+                setTitle: vi.fn(),
+                editRelease: vi.fn(),
+                previewRelease: vi.fn(),
+                savedDraft: vi.fn(),
+                allowDeparture: vi.fn(),
+                departureAllowed: () => false,
+            }}
+        >
+            <button type="button" onClick={() => setPage('properties')}>
+                Browser back to details
+            </button>
+            {children}
+        </StaffContentNavigationContext.Provider>
+    );
+}
+
 it('wires explicit save, history and review actions to the owning host while keeping deletion undo accessible', () => {
     const value = props(),
         review = vi.fn((event: FormEvent<HTMLFormElement>) => event.preventDefault());
@@ -128,7 +160,6 @@ it('leaves native input undo to the input and component deletion keys out of inl
             properties={<input aria-label="Native lesson field" defaultValue="Text" />}
         />,
     );
-    fireEvent.click(screen.getByRole('tab', { name: 'Settings' }));
     const input = screen.getByRole('textbox', { name: 'Native lesson field' });
     expect(fireEvent.keyDown(input, { key: 'z', ctrlKey: true })).toBe(true);
     expect(value.history.undo).not.toHaveBeenCalled();
@@ -137,6 +168,7 @@ it('leaves native input undo to the input and component deletion keys out of inl
 it('protects authored history while preview is active and restores it on return to editing', () => {
     const value = props();
     const view = render(<LessonEditor {...value} />);
+    fireEvent.click(screen.getByRole('button', { name: 'Edit lesson slides' }));
     fireEvent.click(screen.getByRole('button', { name: 'Preview' }));
     expect(screen.getByRole('button', { name: 'Undo' })).toBeDisabled();
     expect(screen.getByRole('button', { name: 'Redo' })).toBeDisabled();
@@ -160,19 +192,23 @@ it('saves staged portalled inspector choices into the lesson passed to the host'
     function Host() {
         const [text, setText] = useState(JSON.stringify(document));
         return (
-            <LessonEditor
-                {...value}
-                text={text}
-                onChange={setText}
-                workflow={{ saveDraft: () => saved(text), cancel: value.workflow.cancel }}
-            />
+            <LessonNavigation>
+                <LessonEditor
+                    {...value}
+                    text={text}
+                    onChange={setText}
+                    workflow={{ saveDraft: () => saved(text), cancel: value.workflow.cancel }}
+                />
+            </LessonNavigation>
         );
     }
     const view = render(<Host />);
+    fireEvent.click(screen.getByRole('button', { name: 'Edit lesson slides' }));
     const row = view.container.querySelector('[data-outline-block="color"]');
     if (!row) throw new Error('Missing practice choice in the outline');
     fireEvent.click(row);
     fireEvent.change(screen.getByLabelText('Choice 1 label'), { target: { value: 'Sky blue' } });
+    fireEvent.click(screen.getByRole('button', { name: 'Browser back to details' }));
     fireEvent.click(screen.getByRole('button', { name: 'Save draft' }));
     expect(saved).toHaveBeenCalledTimes(1);
     const actual = slideDocumentSchema.parse(
@@ -186,4 +222,160 @@ it('saves staged portalled inspector choices into the lesson passed to the host'
     ).toMatchObject({
         options: [{ label: 'Sky blue', value: 'blue' }],
     });
+});
+
+it('keeps lesson details separate from slide settings while both edit the same retained draft', () => {
+    const value = props();
+    function Host() {
+        const [title, setTitle] = useState('Retained lesson');
+        const [text, setText] = useState(value.text);
+        return (
+            <LessonNavigation>
+                <LessonEditor
+                    {...value}
+                    text={text}
+                    onChange={setText}
+                    properties={
+                        <input
+                            aria-label="Lesson title"
+                            value={title}
+                            onChange={(event) => setTitle(event.target.value)}
+                        />
+                    }
+                />
+            </LessonNavigation>
+        );
+    }
+    const confirm = vi.spyOn(window, 'confirm');
+    render(<Host />);
+    expect(screen.queryByRole('tab', { name: 'Canvas' })).not.toBeInTheDocument();
+    fireEvent.change(screen.getByRole('textbox', { name: 'Lesson title' }), {
+        target: { value: 'Edited lesson' },
+    });
+    fireEvent.click(screen.getByRole('button', { name: 'Edit lesson slides' }));
+    expect(screen.queryByRole('textbox', { name: 'Lesson title' })).not.toBeInTheDocument();
+    expect(screen.queryByRole('button', { name: 'Edit lesson details' })).not.toBeInTheDocument();
+    fireEvent.click(screen.getByRole('button', { name: 'Add slide' }));
+    expect(screen.getByRole('button', { name: 'Reorder slide 2' })).toBeInTheDocument();
+    fireEvent.click(screen.getByRole('button', { name: 'Browser back to details' }));
+    expect(screen.getByRole('textbox', { name: 'Lesson title' })).toHaveValue('Edited lesson');
+    expect(screen.queryByRole('tab', { name: 'Canvas' })).not.toBeInTheDocument();
+    fireEvent.click(screen.getByRole('button', { name: 'Edit lesson slides' }));
+    expect(screen.getByRole('button', { name: 'Reorder slide 2' })).toBeInTheDocument();
+    expect(confirm).not.toHaveBeenCalled();
+});
+
+it('preserves slide preview independently of lesson detail history', () => {
+    const value = props();
+    render(
+        <LessonNavigation>
+            <LessonEditor {...value} />
+        </LessonNavigation>,
+    );
+    fireEvent.click(screen.getByRole('button', { name: 'Edit lesson slides' }));
+    fireEvent.click(screen.getByRole('button', { name: 'Preview' }));
+    expect(screen.getByRole('button', { name: 'Undo' })).toBeDisabled();
+    fireEvent.click(screen.getByRole('button', { name: 'Browser back to details' }));
+    expect(screen.getByRole('button', { name: 'Undo' })).toBeEnabled();
+    fireEvent.click(screen.getByRole('button', { name: 'Edit lesson slides' }));
+    expect(screen.getByRole('button', { name: 'Back to editing' })).toBeInTheDocument();
+});
+
+it('retains an invalid slide inspector across history navigation and reveals it when saving lesson details', async () => {
+    const document = createSlideDocument();
+    const slideId = requiredFixture(document.lesson.slides[0], 'first slide').id;
+    const choice = createBootstrapBlock('PracticeSelect', 'retained-choice');
+    choice.props.options = [
+        { label: 'Blue', value: 'blue' },
+        { label: 'Red', value: 'red' },
+    ];
+    requiredFixture(document.content[slideId], 'first content').content = [choice];
+    const value = props();
+    function Host() {
+        const [text, setText] = useState(JSON.stringify(document));
+        return (
+            <LessonNavigation initialPage="slides">
+                <LessonEditor
+                    {...value}
+                    text={text}
+                    onChange={setText}
+                    properties={<input aria-label="Lesson title" defaultValue="Retained" />}
+                />
+            </LessonNavigation>
+        );
+    }
+    const view = render(<Host />);
+    const row = view.container.querySelector('[data-outline-block="retained-choice"]');
+    if (!row) throw new Error('Missing retained choice');
+    fireEvent.click(row);
+    fireEvent.change(screen.getByLabelText('Choice 1 value'), { target: { value: 'red' } });
+    fireEvent.click(screen.getByRole('button', { name: 'Save draft' }));
+    expect(value.workflow.saveDraft).not.toHaveBeenCalled();
+    expect(screen.getByRole('group', { name: 'Choices' })).toHaveFocus();
+    fireEvent.click(screen.getByRole('button', { name: 'Browser back to details' }));
+    fireEvent.click(screen.getByRole('button', { name: 'Edit lesson slides' }));
+    expect(screen.getByLabelText('Choice 1 value')).toBeVisible();
+    expect(screen.getByLabelText('Choice 1 value')).toHaveValue('red');
+    fireEvent.click(screen.getByRole('button', { name: 'Browser back to details' }));
+    expect(screen.getByRole('textbox', { name: 'Lesson title' })).toBeVisible();
+    expect(screen.queryByLabelText('Choice 1 value')).not.toBeVisible();
+    fireEvent.click(screen.getByRole('button', { name: 'Save draft' }));
+    expect(value.workflow.saveDraft).not.toHaveBeenCalled();
+    expect(screen.getByLabelText('Choice 1 value')).toBeVisible();
+    expect(screen.getByLabelText('Choice 1 value')).toHaveValue('red');
+    await act(() => new Promise<void>((resolve) => requestAnimationFrame(() => resolve())));
+    await waitFor(() => expect(screen.getByRole('group', { name: 'Choices' })).toHaveFocus());
+});
+
+it('pauses retained slide playback when the lesson details page becomes active', async () => {
+    const value = props();
+    render(
+        <LessonNavigation>
+            <LessonEditor {...value} properties={<p>Lesson details</p>} />
+        </LessonNavigation>,
+    );
+    fireEvent.click(screen.getByRole('button', { name: 'Edit lesson slides' }));
+    fireEvent.click(screen.getByRole('button', { name: 'Play' }));
+    expect(screen.getByRole('button', { name: 'Pause' })).toBeInTheDocument();
+    fireEvent.click(screen.getByRole('button', { name: 'Browser back to details' }));
+    expect(screen.getByText('Lesson details')).toBeVisible();
+    expect(screen.queryByRole('button', { name: 'Pause' })).not.toBeInTheDocument();
+    fireEvent.click(screen.getByRole('button', { name: 'Edit lesson slides' }));
+    await waitFor(() => expect(screen.getByRole('button', { name: 'Play' })).toBeInTheDocument());
+    expect(screen.queryByRole('button', { name: 'Pause' })).not.toBeInTheDocument();
+});
+
+it('shows host theme controls only when the host supplies that capability', () => {
+    const change = vi.fn();
+    const value = props();
+    const view = render(
+        <LearningAppearanceContext.Provider value={{ colorScheme: 'light' }}>
+            <LessonEditor {...value} />
+        </LearningAppearanceContext.Provider>,
+    );
+    fireEvent.click(screen.getByRole('button', { name: 'Edit lesson slides' }));
+    fireEvent.click(screen.getByRole('button', { name: 'Layout' }));
+    expect(screen.queryByRole('menuitem', { name: 'Theme' })).not.toBeInTheDocument();
+    expect(screen.queryByRole('menuitem', { name: 'Variant' })).not.toBeInTheDocument();
+    fireEvent.click(screen.getByRole('button', { name: 'Layout' }));
+    view.rerender(
+        <LearningAppearanceContext.Provider
+            value={{
+                colorScheme: 'light',
+                editorTheme: {
+                    themes: ['Sandstone', 'Flatly'],
+                    theme: 'Sandstone',
+                    mode: 'light',
+                    onThemeChange: change,
+                    onModeChange: vi.fn(),
+                },
+            }}
+        >
+            <LessonEditor {...value} />
+        </LearningAppearanceContext.Provider>,
+    );
+    fireEvent.click(screen.getByRole('button', { name: 'Layout' }));
+    fireEvent.click(screen.getByRole('menuitem', { name: 'Theme' }));
+    fireEvent.click(screen.getByRole('menuitemradio', { name: 'Flatly' }));
+    expect(change).toHaveBeenCalledWith('Flatly');
 });

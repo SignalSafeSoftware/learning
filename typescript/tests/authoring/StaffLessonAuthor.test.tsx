@@ -89,8 +89,6 @@ function author(fetcher: typeof fetch, releaseId?: string, onFailure = vi.fn(), 
     };
 }
 function fill() {
-    const settings = screen.queryByRole('tab', { name: 'Settings' });
-    if (settings) fireEvent.click(settings);
     for (const [label, value] of [
         ['Lesson key', 'verify'],
         ['Lesson title', 'Verify requests'],
@@ -131,7 +129,8 @@ describe('staff immutable lesson authoring', () => {
         author(fetcher);
         expect(screen.queryByRole('dialog')).not.toBeInTheDocument();
         expect(screen.queryByRole('button', { name: 'Next' })).not.toBeInTheDocument();
-        expect(screen.getByRole('button', { name: 'Add slide' })).toBeVisible();
+        expect(screen.queryByRole('button', { name: 'Add slide' })).not.toBeInTheDocument();
+        expect(screen.getByRole('button', { name: 'Edit lesson slides' })).toBeVisible();
         expect(screen.queryByRole('button', { name: 'Add topic' })).not.toBeInTheDocument();
         fill();
         fireEvent.change(screen.getByLabelText('Description'), {
@@ -153,7 +152,6 @@ describe('staff immutable lesson authoring', () => {
         await review();
         const initial = screen.getByText('Release identity').parentElement?.textContent;
         fireEvent.click(screen.getByRole('button', { name: 'Edit lesson draft' }));
-        fireEvent.click(screen.getByRole('tab', { name: 'Settings' }));
         expect(screen.getByLabelText('Lesson title')).toHaveValue('Verify requests');
         fireEvent.change(screen.getByLabelText('Lesson title'), {
             target: { value: 'Changed title' },
@@ -262,7 +260,6 @@ describe('staff immutable lesson authoring', () => {
         author(fetcher, entry.release_id);
         fireEvent.click(await screen.findByRole('button', { name: 'Create next version' }));
         await screen.findByRole('heading', { name: 'Create a new lesson version' });
-        fireEvent.click(await screen.findByRole('tab', { name: 'Settings' }));
         expect(screen.getByLabelText('Version')).toHaveValue('2');
         expect(screen.getByLabelText('Estimated minutes')).toHaveValue('0');
         expect(screen.queryByLabelText('Lesson Markdown')).not.toBeInTheDocument();
@@ -306,7 +303,6 @@ describe('staff immutable lesson authoring', () => {
         author(fetcher, entry.release_id);
         fireEvent.click(await screen.findByRole('button', { name: 'Create next version' }));
         await screen.findByRole('heading', { name: 'Create a new lesson version' });
-        fireEvent.click(await screen.findByRole('tab', { name: 'Settings' }));
         await screen.findByLabelText('Version');
         fireEvent.click(screen.getByRole('button', { name: 'Cancel' }));
         await screen.findByRole('button', { name: 'Create next version' });

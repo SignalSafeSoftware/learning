@@ -18,7 +18,8 @@ export const LessonImageLibraryContext = createContext<LessonImageLibrary | null
 export function ImageAssetPicker({
     hasImage,
     onSelect,
-}: Readonly<{ hasImage: boolean; onSelect: (url: string) => void }>) {
+    active = true,
+}: Readonly<{ active?: boolean; hasImage: boolean; onSelect: (url: string) => void }>) {
     const library = useContext(LessonImageLibraryContext);
     const [open, setOpen] = useState(false);
     const [items, setItems] = useState<StaffImageAsset[]>([]);
@@ -135,7 +136,8 @@ export function ImageAssetPicker({
                 {hasImage ? 'Replace image' : 'Choose image'}
             </Button>
             <Modal
-                show={open}
+                show={active && open}
+                restoreFocus={active}
                 onHide={() => setOpen(false)}
                 size="lg"
                 aria-labelledby="lesson-image-library-title"

@@ -1,7 +1,7 @@
 import type { StaffContentEntry } from '@signalsafe/learning-core/contracts/authoring/types';
 
 export type ContentKind = StaffContentEntry['kind'];
-export type ContentEditorPage = 'properties' | 'graph' | 'simulator';
+export type ContentEditorPage = 'properties' | 'graph' | 'simulator' | 'slides';
 export const contentCollections: Record<ContentKind, string> = {
     course: '/courses',
     lesson: '/lessons',
@@ -39,6 +39,7 @@ export function readContentRoute(path: string): ContentRoute | undefined {
     const validPage =
         page === 'properties' ||
         (kind === 'scenario' && page === 'graph') ||
+        (kind === 'lesson' && page === 'slides') ||
         (kind === 'template' && page === 'simulator');
     if (parts[1] === 'new' && parts[2] === 'edit' && parts.length === 4 && validPage)
         return { type: 'new', kind, page };
