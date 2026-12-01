@@ -51,7 +51,14 @@ export function App() {
     }
     return (
         <LearningAppearanceContext.Provider value={{ colorScheme: 'light' }}>
-            <a className="demo-skip" href="#playground-main">
+            <a
+                className="demo-skip"
+                href="#playground-main"
+                onClick={(event) => {
+                    event.preventDefault();
+                    document.getElementById('playground-main')?.focus();
+                }}
+            >
                 Skip to playground
             </a>
             <header className="demo-header">

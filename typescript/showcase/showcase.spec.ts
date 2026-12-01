@@ -80,6 +80,11 @@ test('lesson authoring saves and opens the actual learner preview', async ({ pag
     page.on('pageerror', (error) => errors.push(error.message));
     await page.goto('/#lessons');
     await page.getByRole('link', { name: 'Pause before you act', exact: true }).click();
+    const editorUrl = page.url();
+    await page.getByRole('link', { name: 'Skip to playground', exact: true }).focus();
+    await page.keyboard.press('Enter');
+    await expect(page.getByRole('main')).toBeFocused();
+    expect(page.url()).toBe(editorUrl);
     await expect(page.getByRole('group', { name: 'Slide canvas' })).toBeVisible();
     await page
         .getByRole('group', { name: 'Slide canvas' })
