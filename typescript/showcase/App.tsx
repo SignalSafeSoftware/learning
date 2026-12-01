@@ -25,7 +25,7 @@ const sections: ReadonlyArray<{ id: Section; name: string; description: string }
     },
 ];
 function currentSection(): Section | undefined {
-    const candidate = window.location.hash.slice(1).split('/')[0];
+    const candidate = window.location.hash.slice(1).replace(/^\//, '').split('/')[0];
     return sections.find((section) => section.id === candidate)?.id;
 }
 
@@ -40,11 +40,12 @@ export function App() {
             const next = currentSection();
             if (next) setSection(next);
         };
-        window.addEventListener('hashchange', changed);
-        return () => window.removeEventListener('hashchange', changed);
+        window.addEventListener('learning-route-change', changed);
+        return () => window.removeEventListener('learning-route-change', changed);
     }, []);
     const selected = sections.find((item) => item.id === section);
     function reset() {
+        if (!window.dispatchEvent(new Event('learning-reset', { cancelable: true }))) return;
         setResetKey((value) => value + 1);
         window.location.hash = section;
         setNotice('All sample data has been reset.');
@@ -122,7 +123,7 @@ export function App() {
                     </span>
                 </div>
                 <div className="demo-stage">
-                    <Collections key={resetKey} section={section} notice={setNotice} />
+                    <Collections key={resetKey} notice={setNotice} />
                 </div>
             </main>
             <footer className="demo-footer">
