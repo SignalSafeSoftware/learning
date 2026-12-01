@@ -7,6 +7,9 @@ import {
 } from '../../src/authoring/staffContentRoutes.js';
 it.each<ContentRoute>([
     { type: 'list', kind: 'template' },
+    { type: 'new', kind: 'lesson', page: 'slides' },
+    { type: 'draft', kind: 'lesson', id: 'draft-one', page: 'slides' },
+    { type: 'release', kind: 'lesson', id: 'release-three', mode: 'edit', page: 'slides' },
     { type: 'new', kind: 'template', page: 'simulator' },
     { type: 'draft', kind: 'scenario', id: 'private-draft', page: 'graph' },
     { type: 'release', kind: 'template', id: 'release-one', mode: 'preview', page: 'properties' },
@@ -16,6 +19,8 @@ it.each<ContentRoute>([
 });
 it.each([
     '/simulators/drafts/one/edit/graph',
+    '/courses/drafts/one/edit/slides',
+    '/scenarios/new/edit/slides',
     '/scenarios/drafts/one/edit/simulator',
     '/simulators/releases/%2Fhidden/preview',
     '/simulators/releases/%ZZ/preview',

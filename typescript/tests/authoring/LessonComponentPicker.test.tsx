@@ -191,15 +191,16 @@ it('adds an empty slide without default components or a simulator', async () => 
     expect(screen.getByRole('button', { name: 'Add element' })).toBeEnabled();
 });
 
-it('keeps slide movement controls without restoring content movement controls', () => {
+it('keeps reorder grips without redundant slide or content movement buttons', () => {
     editor();
     fireEvent.click(screen.getByRole('button', { name: '2. Paragraph' }));
     expect(screen.queryByRole('button', { name: 'Move block up' })).not.toBeInTheDocument();
     expect(screen.queryByRole('button', { name: 'Move block down' })).not.toBeInTheDocument();
     expect(screen.getByRole('button', { name: 'Duplicate component' })).toBeEnabled();
     expect(screen.getByRole('button', { name: 'Delete block' })).toBeEnabled();
-    expect(screen.getByRole('button', { name: 'Move up' })).toBeInTheDocument();
-    expect(screen.getByRole('button', { name: 'Move down' })).toBeInTheDocument();
+    expect(screen.queryByRole('button', { name: 'Move up' })).not.toBeInTheDocument();
+    expect(screen.getByRole('button', { name: 'Reorder slide 1' })).toBeInTheDocument();
+    expect(screen.queryByRole('button', { name: 'Move down' })).not.toBeInTheDocument();
 });
 
 it('creates a Bootstrap row and column with nested content and editable widths', async () => {

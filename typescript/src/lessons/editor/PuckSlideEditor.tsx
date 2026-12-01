@@ -353,6 +353,7 @@ export function PuckSlideEditor({
     addOpen,
     onCloseAdd,
     data,
+    active = true,
     slideId,
     onChange,
     editing,
@@ -378,6 +379,7 @@ export function PuckSlideEditor({
     onNavigate,
     canNavigate,
 }: Readonly<{
+    active?: boolean;
     interactionResetKey?: string | number;
     playbackActive?: boolean;
     onNavigate?: (direction: 'next' | 'previous') => void;
@@ -417,6 +419,7 @@ export function PuckSlideEditor({
         <SimulatorLayout.Provider value={layout}>
             <SimulatorSlot.Provider value={simulator}>
                 <ContentAuthoringWorkspace<SlideRootProps, SlideViewport>
+                    active={active}
                     addOpen={addOpen}
                     onCloseAdd={onCloseAdd}
                     properties={properties}
@@ -463,10 +466,10 @@ export function PuckSlideEditor({
                             : undefined
                     }
                     renderImagePicker={(hasImage, onSelect) => (
-                        <ImageAssetPicker hasImage={hasImage} onSelect={onSelect} />
+                        <ImageAssetPicker active={active} hasImage={hasImage} onSelect={onSelect} />
                     )}
                     renderBlockFields={calloutFields}
-                    settingsTitle="Lesson settings"
+                    settingsTitle="Slide settings"
                     settingsExtra={
                         <section aria-label="Lesson narration">
                             <p className="small text-muted">

@@ -50,7 +50,6 @@ import { topic, manifest } from './staffLessonTopicFixture.js';
 import { preview, json } from './staffLessonFixture.js';
 afterEach(() => vi.restoreAllMocks());
 function fill() {
-    fireEvent.click(screen.getByRole('tab', { name: 'Settings' }));
     for (const [label, value] of [
         ['Lesson key', 'verify'],
         ['Lesson title', 'Verify requests'],
@@ -60,7 +59,7 @@ function fill() {
         fireEvent.change(screen.getByLabelText(label), { target: { value } });
 }
 async function openSlides() {
-    fireEvent.click(await screen.findByRole('tab', { name: 'Canvas' }));
+    fireEvent.click(await screen.findByRole('button', { name: 'Edit lesson slides' }));
 }
 function withTopics(fetcher: typeof fetch): typeof fetch {
     const authoring = withAuthoring(fetcher);
@@ -157,9 +156,8 @@ describe('staff topic-aware lesson authoring', () => {
         );
         fireEvent.click(await screen.findByRole('button', { name: 'Create next version' }));
         await screen.findByRole('heading', { name: 'Create a new lesson version' });
-        fireEvent.click(await screen.findByRole('tab', { name: 'Settings' }));
         expect(screen.getByLabelText('Version')).toHaveValue('2');
-        fireEvent.click(await screen.findByRole('tab', { name: 'Canvas' }));
+        fireEvent.click(await screen.findByRole('button', { name: 'Edit lesson slides' }));
         expect(
             await screen.findByText(topic.name, { selector: '[aria-label="Slide canvas"] h2' }),
         ).toBeInTheDocument();

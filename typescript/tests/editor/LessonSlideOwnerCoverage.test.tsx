@@ -160,6 +160,7 @@ it('keeps workspace controls in the supplied portal while switching preview with
         expect(
             within(target).queryByRole('combobox', { name: 'Canvas width' }),
         ).not.toBeInTheDocument();
+        fireEvent.click(screen.getByRole('button', { name: 'Canvas settings' }));
         expect(screen.getByRole('combobox', { name: 'Canvas width' })).toBeInTheDocument();
         fireEvent.change(screen.getByRole('combobox', { name: 'Canvas width' }), {
             target: { value: 'mobile' },
@@ -169,6 +170,7 @@ it('keeps workspace controls in the supplied portal while switching preview with
                 .getByRole('region', { name: 'Lesson slides' })
                 .querySelector('.lesson-preview-mobile'),
         ).toBeInTheDocument();
+        fireEvent.click(screen.getByRole('button', { name: 'Canvas settings' }));
         fireEvent.click(within(target).getByRole('button', { name: 'Back to editing' }));
         expect(within(target).getByRole('button', { name: 'Preview' })).toBeInTheDocument();
         expect(changes).not.toHaveBeenCalled();
@@ -430,7 +432,7 @@ it('persists learner viewport choices through the shared canvas preference provi
             <LessonSlides document={fixture()} onChange={vi.fn()} />
         </CanvasThemeProvider>,
     );
-    fireEvent.click(screen.getByRole('tab', { name: 'Settings' }));
+    fireEvent.click(screen.getByRole('button', { name: 'Canvas settings' }));
     const width = screen.getByRole('combobox', { name: 'Canvas width' });
     fireEvent.change(width, { target: { value: '768' } });
     expect(width).toHaveValue('768');

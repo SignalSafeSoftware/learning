@@ -1,5 +1,12 @@
 # Changelog
 
+## TypeScript 0.3.1 — 2026-12-01
+
+- Separate parent lesson metadata from the slide editor, preserving shared draft/history and reviewed immutable publication workflows.
+- Correct scenario edit access, category styling, read-only player sizing and editor/footer bounds. Use grip-based slide reordering and compact consistent toolbar controls.
+- Reuse the package-owned workspace in Pages with host-owned sidebar navigation, bundled theme/variation choices and no simulator-management section. Theme controls remain opt-in for hosts.
+- Require Content Editor 0.1.9 and Slide Editor 0.1.6 for the shared layout, inspector, popup and lifecycle contracts.
+
 ## 0.2.1 — 2026-11-23
 
 - Publish npm releases through GitHub Actions OIDC trusted publishing.

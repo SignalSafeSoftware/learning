@@ -6,6 +6,7 @@ import {
     StaffDetailBreadcrumbContext,
     type StaffDetailBreadcrumb,
 } from '@signalsafe/learning-react/authoring/StaffDetailBreadcrumb';
+import { useShowcaseTheme } from './useShowcaseTheme.js';
 import { Collections, collections, type Collection } from './Collections.js';
 
 const labels: Readonly<Record<Collection, string>> = {
@@ -14,12 +15,13 @@ const labels: Readonly<Record<Collection, string>> = {
     scenarios: 'Scenarios',
     categories: 'Categories',
 };
+const icons: Readonly<Record<Collection, string>> = {
+    courses: 'collection',
+    lessons: 'journal-text',
+    scenarios: 'diagram-3',
+    categories: 'tags',
+};
 const sections = collections.map((id) => ({ id, name: labels[id] }));
-const tableAppearance = appearancePreferences({
-    preset: 'quartz',
-    colorScheme: 'light',
-    iconSet: 'bootstrap',
-});
 function currentSection(): Collection {
     const candidate = window.location.hash.slice(1).replace(/^\//, '').split('/')[0];
     return sections.find((section) => section.id === candidate)?.id ?? 'courses';
@@ -27,6 +29,12 @@ function currentSection(): Collection {
 
 /** Workspace chrome is host-owned; lists, forms and editors stay in their packages. */
 export function App() {
+    const { site, colorScheme, ready, error } = useShowcaseTheme();
+    const tableAppearance = appearancePreferences({
+        preset: 'quartz',
+        colorScheme,
+        iconSet: 'bootstrap',
+    });
     const [section, setSection] = useState(currentSection);
     const [resetKey, setResetKey] = useState(0);
     const [notice, setNotice] = useState(
@@ -57,7 +65,7 @@ export function App() {
         const observer = new ResizeObserver(measure);
         observer.observe(element);
         return () => observer.disconnect();
-    }, []);
+    }, [ready]);
     const selected = sections.find((item) => item.id === section);
     function reset() {
         if (!window.dispatchEvent(new Event('learning-reset', { cancelable: true }))) return;
@@ -65,9 +73,10 @@ export function App() {
         window.location.hash = '/' + section;
         setNotice('All sample data has been reset.');
     }
+    if (!ready) return <p role="status">Loading workspace theme…</p>;
     return (
         <TableThemeProvider theme={tableAppearance} filterMode="popup">
-            <LearningAppearanceContext.Provider value={{ colorScheme: 'light' }}>
+            <LearningAppearanceContext.Provider value={{ colorScheme, editorTheme: site }}>
                 <StaffDetailBreadcrumbContext.Provider value={setDetail}>
                     <div
                         ref={shell}
@@ -137,18 +146,28 @@ export function App() {
                                     <span aria-hidden="true">{collapsed ? '→' : '←'}</span>
                                 </button>
                             </div>
-                            <nav className="nav nav-pills flex-column workspace-sidebar-nav">
-                                <a
-                                    className="nav-link active"
-                                    href="#/courses"
-                                    aria-label="Content library"
-                                    title={collapsed ? 'Content library' : undefined}
-                                >
-                                    <span className="workspace-sidebar-icon" aria-hidden="true">
-                                        📚
-                                    </span>
-                                    {!collapsed && <span>Content library</span>}
-                                </a>
+                            <nav
+                                aria-label="Content library pages"
+                                className="nav nav-pills flex-column workspace-sidebar-nav"
+                            >
+                                {sections.map((item) => (
+                                    <a
+                                        key={item.id}
+                                        href={'#/' + item.id}
+                                        className={`nav-link${section === item.id ? ' active' : ''}`}
+                                        aria-label={item.name}
+                                        aria-current={section === item.id ? 'page' : undefined}
+                                        title={collapsed ? item.name : undefined}
+                                    >
+                                        <i
+                                            className={`bi bi-${icons[item.id]} workspace-sidebar-icon`}
+                                            aria-hidden="true"
+                                        />
+                                        <span className={collapsed ? 'visually-hidden' : undefined}>
+                                            {item.name}
+                                        </span>
+                                    </a>
+                                ))}
                             </nav>
                         </aside>
                         <main
@@ -197,23 +216,10 @@ export function App() {
                                     )}
                                 </ol>
                             </nav>
-                            <nav
-                                aria-label="Content library pages"
-                                className="tenant-section-navigation d-flex flex-wrap gap-2 mb-3"
-                            >
-                                {sections.map((item) => (
-                                    <a
-                                        key={item.id}
-                                        href={'#/' + item.id}
-                                        className={`btn btn-sm ${section === item.id ? 'btn-primary' : 'btn-outline-primary'}`}
-                                        aria-current={section === item.id ? 'page' : undefined}
-                                    >
-                                        {item.name}
-                                    </a>
-                                ))}
-                            </nav>
+
                             <h1 className="visually-hidden">Content library</h1>
                             <div className="workspace-stage">
+                                {error && <p role="alert">{error}</p>}
                                 <Collections key={resetKey} notice={setNotice} />
                             </div>
                             <footer

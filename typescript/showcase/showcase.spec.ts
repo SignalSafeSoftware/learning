@@ -55,11 +55,11 @@ test('collections use the shared data-table grid and actual create forms', async
         await page.getByRole('button', { name: 'Create ' + singular, exact: true }).click();
         await expect(page).toHaveURL(new RegExp('#/' + section + '/new/edit/properties$'));
         await expect(page.getByRole('grid')).toHaveCount(0);
+        await expect(page.getByLabel(label, { exact: true })).toBeVisible();
         if (singular === 'lesson')
             await expect(
                 page.getByRole('group', { name: 'Slide canvas', exact: true }),
-            ).toBeVisible();
-        else await expect(page.getByLabel(label, { exact: true })).toBeVisible();
+            ).toHaveCount(0);
     }
     expect(errors).toEqual([]);
 });
@@ -215,9 +215,11 @@ test('lesson uses actual canvas editing, draft persistence, review and publicati
     const errors: string[] = [];
     page.on('pageerror', (error) => errors.push(error.message));
     await page.goto('/#/lessons');
+    await expect(page.getByRole('link', { name: /^Edit slides for/ })).toHaveCount(0);
     await page
         .getByRole('link', { name: 'Edit draft Pause before you act — draft', exact: true })
         .click();
+    await page.getByRole('button', { name: 'Edit lesson slides', exact: true }).click();
     const canvas = page.getByRole('group', { name: 'Slide canvas', exact: true });
     await canvas.getByRole('heading', { name: 'Pause before you act', exact: true }).dblclick();
     await page
@@ -253,6 +255,13 @@ test('shared grid scrolls within its host at mobile width and enlarged text', as
     await page.keyboard.press('Enter');
     await expect(page.getByRole('main')).toBeFocused();
     expect(page.url()).toBe(url);
+    await page.getByRole('button', { name: 'Open menu', exact: true }).click();
+    await page
+        .getByRole('navigation', { name: 'Content library pages' })
+        .getByRole('link', { name: 'Lessons', exact: true })
+        .click();
+    await expect(page.getByRole('grid', { name: 'Lessons', exact: true })).toBeVisible();
+    await expect(page.getByRole('button', { name: 'Open menu', exact: true })).toBeVisible();
 });
 
 test('scenario publication retains the real recovery receipt and reset respects dirty edits', async ({
@@ -298,7 +307,7 @@ test('workspace chrome matches DeliveryPlus theme and compact content geometry',
         const header = document.querySelector('header');
         const main = document.querySelector('main');
         const breadcrumb = document.querySelector('.breadcrumb');
-        const navigation = document.querySelector('.tenant-section-navigation');
+        const navigation = document.querySelector('.workspace-sidebar-nav');
         if (!header || !main || !breadcrumb || !navigation)
             throw new Error('Workspace chrome is missing');
         return {
@@ -322,10 +331,11 @@ test('workspace chrome matches DeliveryPlus theme and compact content geometry',
         contentX: 70,
         contentPadding: '16px 24px',
         breadcrumbY: 72,
-        navigationY: 124,
         breadcrumbBackground: 'rgb(248, 245, 240)',
     });
     expect(appearance.bodyFont).toContain('Roboto');
+    await expect(page.locator('main nav[aria-label="Content library pages"]')).toHaveCount(0);
+    await expect(page.locator('aside nav[aria-label="Content library pages"]')).toHaveCount(1);
     await expect(
         page.getByRole('navigation', { name: 'Content library pages' }).getByRole('link'),
     ).toHaveCount(4);
@@ -394,4 +404,252 @@ test('rejecting an unsupported hash preserves dirty edits and multi-entry histor
     await expect(page.getByLabel('title', { exact: true })).toHaveValue(
         'Retained unsaved scenario',
     );
+});
+
+test('published scenarios expose editing and categories use the styled Select2 control', async ({
+    page,
+}) => {
+    await page.goto('/#/scenarios');
+    await page
+        .getByRole('link', { name: 'Edit An unexpected payment request, version 1', exact: true })
+        .click();
+    await expect(page).toHaveURL(/scenarios\/releases\/[^/]+\/edit\/properties$/);
+    await expect(page.getByLabel('title', { exact: true })).toHaveValue(
+        'An unexpected payment request',
+    );
+    const select = page.locator('select.select2-hidden-accessible');
+    await expect(select).toHaveCount(1);
+    await expect(select).toHaveCSS('position', 'absolute');
+    await expect(select).toHaveCSS('width', '1px');
+    const categories = page.getByRole('combobox', { name: 'Categories', exact: true });
+    await categories.click();
+    await page.getByRole('option', { name: 'Reporting', exact: true }).click();
+    await expect(
+        page.locator('.select2-selection__choice', { hasText: 'Reporting' }),
+    ).toBeVisible();
+    await page.keyboard.press('Escape');
+    await page.getByLabel('title', { exact: true }).fill('Updated payment request');
+    await page.getByRole('button', { name: 'Save scenario draft', exact: true }).click();
+    await expect(page.getByLabel('version', { exact: true })).toHaveValue('2');
+    await page.getByRole('button', { name: 'Review scenario publication', exact: true }).click();
+    await page.getByRole('button', { name: 'Confirm scenario publication', exact: true }).click();
+    await expect(
+        page.getByText('Scenario published. The exact receipt is retained in content drafts.', {
+            exact: true,
+        }),
+    ).toBeVisible();
+    await page
+        .getByRole('navigation', { name: 'Content library pages' })
+        .getByRole('link', { name: 'Scenarios', exact: true })
+        .click();
+    await expect(
+        page.getByRole('link', { name: 'Edit Updated payment request, version 2', exact: true }),
+    ).toBeVisible();
+    await page
+        .getByRole('link', { name: 'View An unexpected payment request, version 1', exact: true })
+        .click();
+    await expect(
+        page.getByRole('heading', {
+            name: 'An unexpected payment request · Version 1',
+            exact: true,
+        }),
+    ).toBeVisible();
+});
+
+test('lesson workspace fills the available height and keeps its status clear of the host sidebar', async ({
+    page,
+}) => {
+    await page.setViewportSize({ width: 1440, height: 900 });
+    await page.goto('/#/lessons/releases/00000000-0000-4000-8000-000000000102/edit/slides');
+    await expect(page.getByRole('group', { name: 'Slide canvas', exact: true })).toBeVisible();
+    for (const expanded of [false, true]) {
+        if (expanded)
+            await page.getByRole('button', { name: 'Expand sidebar', exact: true }).click();
+        await expect
+            .poll(async () =>
+                page.evaluate(() => {
+                    const footer = document
+                        .querySelector('.editor-page-statusbar')
+                        ?.getBoundingClientRect();
+                    const sidebar = document
+                        .querySelector('.workspace-sidebar')
+                        ?.getBoundingClientRect();
+                    const center = document
+                        .querySelector('.lesson-slide-center')
+                        ?.getBoundingClientRect();
+                    const playback = document
+                        .querySelector('.center-playback-footer')
+                        ?.getBoundingClientRect();
+                    return Boolean(
+                        footer &&
+                        sidebar &&
+                        center &&
+                        playback &&
+                        Math.abs(footer.left - sidebar.right) < 2 &&
+                        Math.abs(footer.right - innerWidth) < 2 &&
+                        Math.abs(footer.bottom - innerHeight) < 2 &&
+                        footer.top - center.bottom >= 7 &&
+                        footer.top - center.bottom <= 9 &&
+                        playback.bottom <= footer.top + 2,
+                    );
+                }),
+            )
+            .toBe(true);
+    }
+    await page.getByRole('button', { name: 'Collapse sidebar', exact: true }).click();
+    await expect(page.locator('.lesson-timeline-active output')).toHaveCount(0);
+    await page.screenshot({ path: '/tmp/learning-editor-compact-timeline.png', fullPage: false });
+});
+
+test('lesson details and slides have separate pages with one retained draft and narration-only settings', async ({
+    page,
+}) => {
+    await page.setViewportSize({ width: 1440, height: 900 });
+    await page.goto('/#/lessons');
+    await expect(page.getByRole('link', { name: /^Edit slides for/ })).toHaveCount(0);
+    await page
+        .getByRole('link', { name: 'Edit Pause before you act, version 1', exact: true })
+        .click();
+    await expect(page).toHaveURL(/\/edit\/properties$/);
+    await expect(page.getByLabel('Lesson key', { exact: true })).toHaveValue('pause-and-verify');
+    await expect(page.getByRole('group', { name: 'Slide canvas', exact: true })).toHaveCount(0);
+    await page.screenshot({ path: '/tmp/learning-lesson-details-editor.png', fullPage: true });
+    await page.getByLabel('Lesson title', { exact: true }).fill('Retained lesson details');
+    await page.getByRole('button', { name: 'Edit lesson slides', exact: true }).click();
+    await expect(page).toHaveURL(/\/edit\/slides$/);
+    await expect(page.getByRole('group', { name: 'Slide canvas', exact: true })).toBeVisible();
+    await page.getByRole('button', { name: 'Canvas settings', exact: true }).click();
+    await expect(page.getByLabel('Canvas theme', { exact: true })).toBeVisible();
+    await expect(page.getByLabel('Canvas variant', { exact: true })).toBeVisible();
+    await page.getByLabel('Canvas width', { exact: true }).selectOption('992');
+    await page.keyboard.press('Escape');
+    await page.getByRole('tab', { name: 'Settings', exact: true }).click();
+    await expect(page.getByLabel('Narration enabled', { exact: true })).toBeVisible();
+    await expect(page.getByLabel('Lesson key', { exact: true })).toHaveCount(0);
+    await expect(page.getByLabel('Canvas theme', { exact: true })).toHaveCount(0);
+    await page.getByRole('tab', { name: 'Canvas', exact: true }).click();
+    await page.screenshot({ path: '/tmp/learning-slide-editor-toolbar.png', fullPage: false });
+    await expect(
+        page.getByRole('button', { name: 'Edit lesson details', exact: true }),
+    ).toHaveCount(0);
+    await page.goBack();
+    await expect(page.getByLabel('Lesson title', { exact: true })).toHaveValue(
+        'Retained lesson details',
+    );
+    await page.goForward();
+    await expect(page).toHaveURL(/\/edit\/slides$/);
+    page.once('dialog', (dialog) => dialog.dismiss());
+    await page
+        .getByRole('navigation', { name: 'Content library pages' })
+        .getByRole('link', { name: 'Courses', exact: true })
+        .click();
+    await expect(page).toHaveURL(/\/edit\/slides$/);
+    await page.getByRole('button', { name: 'Save draft', exact: true }).click();
+    await expect(page).toHaveURL(/\/drafts\/[^/]+\/edit\/slides$/);
+    await page
+        .getByRole('navigation', { name: 'Content library pages' })
+        .getByRole('link', { name: 'Lessons', exact: true })
+        .click();
+    await page
+        .getByRole('link', { name: 'Edit draft Retained lesson details', exact: true })
+        .click();
+    await expect(page.getByLabel('Lesson title', { exact: true })).toHaveValue(
+        'Retained lesson details',
+    );
+    await page
+        .getByRole('navigation', { name: 'Content library pages' })
+        .getByRole('link', { name: 'Lessons', exact: true })
+        .click();
+    await page
+        .getByRole('link', { name: 'Edit Pause before you act, version 1', exact: true })
+        .click();
+    await expect(page).toHaveURL(/\/releases\/[^/]+\/edit\/properties$/);
+    await page.getByRole('button', { name: 'Edit lesson slides', exact: true }).click();
+    await expect(page).toHaveURL(/\/releases\/[^/]+\/edit\/slides$/);
+    await expect(page.getByRole('group', { name: 'Slide canvas', exact: true })).toBeVisible();
+});
+
+test('canvas preferences stay accessible at enlarged text', async ({ page }) => {
+    await page.setViewportSize({ width: 1280, height: 700 });
+    await page.goto('/#/lessons/releases/00000000-0000-4000-8000-000000000102/edit/slides');
+    await page.addStyleTag({ content: 'html {font-size:200%;}' });
+    await page.getByRole('button', { name: 'Canvas settings', exact: true }).click();
+    await expect(page.getByLabel('Canvas width', { exact: true })).toBeVisible();
+    await expect
+        .poll(() =>
+            page.locator('.editor-canvas-menu-fields').evaluate((menu) => {
+                const rect = menu.getBoundingClientRect();
+                return (
+                    !menu.closest('.lesson-slide-center') &&
+                    rect.top >= 0 &&
+                    rect.bottom <= innerHeight &&
+                    rect.left >= 0 &&
+                    rect.right <= innerWidth
+                );
+            }),
+        )
+        .toBe(true);
+    await page.getByLabel('Canvas width', { exact: true }).scrollIntoViewIfNeeded();
+    await page.getByLabel('Canvas width', { exact: true }).selectOption('992');
+    await expect(page.getByLabel('Canvas width', { exact: true })).toHaveValue('992');
+});
+
+test('lesson details retain the natural height of the read-only player below the properties', async ({
+    page,
+}) => {
+    await page.setViewportSize({ width: 1280, height: 700 });
+    await page.goto('/#/lessons/releases/00000000-0000-4000-8000-000000000102/preview');
+    const player = page.locator('.slide-editor[data-read-only="true"] .content-editor-columns');
+    await expect(player).toBeVisible();
+    await expect
+        .poll(() => player.evaluate((element) => element.getBoundingClientRect().height))
+        .toBeGreaterThan(300);
+    await page.getByRole('button', { name: 'Play', exact: true }).scrollIntoViewIfNeeded();
+    await expect(page.getByRole('button', { name: 'Play', exact: true })).toBeVisible();
+    await expect
+        .poll(() => player.evaluate((element) => element.getBoundingClientRect().height))
+        .toBeGreaterThan(300);
+    await page.screenshot({ path: '/tmp/lesson-details-player-fixed.png', fullPage: true });
+});
+
+test('Pages supplies site theme and variation choices without losing the lesson draft', async ({
+    page,
+}) => {
+    await page.goto('/#/lessons/releases/00000000-0000-4000-8000-000000000102/edit/properties');
+    await page.getByLabel('Lesson title', { exact: true }).fill('Theme-preserved lesson');
+    await page.getByRole('button', { name: 'Edit lesson slides', exact: true }).click();
+    await page.getByRole('button', { name: 'Layout', exact: true }).click();
+    await page.getByRole('menuitem', { name: 'Theme', exact: true }).click();
+    await page.getByRole('menuitemradio', { name: 'Flatly', exact: true }).click();
+    await expect(page.locator('link[data-workspace-theme="Flatly"]')).toHaveCount(1);
+    await expect(page.locator('link[data-workspace-theme="Sandstone"]')).toHaveCount(0);
+    await page.getByRole('button', { name: 'Layout', exact: true }).click();
+    await page.getByRole('menuitem', { name: 'Variant', exact: true }).click();
+    await page.getByRole('menuitemradio', { name: 'Dark', exact: true }).click();
+    await expect(page.locator('html')).toHaveAttribute('data-bs-theme', 'dark');
+    await expect(page.getByRole('toolbar', { name: 'Slide editor actions' })).toContainText(
+        'Theme-preserved lesson',
+    );
+    await expect(page.getByRole('group', { name: 'Slide canvas', exact: true })).toBeVisible();
+    await page.goBack();
+    await expect(page.getByLabel('Lesson title', { exact: true })).toHaveValue(
+        'Theme-preserved lesson',
+    );
+});
+
+test('slide rows use the grip instead of separate movement buttons', async ({ page }) => {
+    await page.goto('/#/lessons/releases/00000000-0000-4000-8000-000000000102/edit/slides');
+    await expect(page.getByRole('button', { name: 'Move up', exact: true })).toHaveCount(0);
+    await expect(page.getByRole('button', { name: 'Move down', exact: true })).toHaveCount(0);
+    await expect(page.getByRole('button', { name: 'Duplicate slide', exact: true })).toBeEnabled();
+    const grip = page.getByRole('button', { name: 'Reorder slide 1', exact: true });
+    await expect(grip).toHaveAttribute('draggable', 'true');
+    await grip.press('Alt+ArrowDown');
+    await expect(
+        page.getByRole('button', { name: '02 Pause before you act', exact: true }),
+    ).toBeVisible();
+    await page.getByRole('button', { name: 'Reorder slide 2', exact: true }).press('Alt+ArrowUp');
+    await expect(
+        page.getByRole('button', { name: '01 Pause before you act', exact: true }),
+    ).toBeVisible();
 });

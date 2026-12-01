@@ -41,7 +41,7 @@ function setup(initial = fixture(), validationIssues: readonly ZodIssue[] = []) 
     const view = render(<Host />);
     return { view, changes, current: () => saved };
 }
-it('adds empty slides and moves selected slides in both directions through the outline actions', async () => {
+it('adds empty slides and moves selected slides in both directions through the outline gripper keyboard controls', async () => {
     const host = setup(),
         initial = host.current().lesson.slides.map((slide) => slide.id);
     await act(async () => {
@@ -51,14 +51,20 @@ it('adds empty slides and moves selected slides in both directions through the o
     const added = host.current().lesson.slides.at(-1);
     if (!added) throw new Error('Missing added slide');
     expect(host.current().content[added.id]?.content).toEqual([]);
-    expect(screen.getByRole('button', { name: 'Move down' })).toBeDisabled();
-    fireEvent.click(screen.getByRole('button', { name: 'Move up' }));
+    expect(screen.queryByRole('button', { name: 'Move down' })).not.toBeInTheDocument();
+    fireEvent.keyDown(screen.getByRole('button', { name: 'Reorder slide 3' }), {
+        key: 'ArrowUp',
+        altKey: true,
+    });
     expect(host.current().lesson.slides.map((slide) => slide.id)).toEqual([
         initial[0],
         added.id,
         initial[1],
     ]);
-    fireEvent.click(screen.getByRole('button', { name: 'Move down' }));
+    fireEvent.keyDown(screen.getByRole('button', { name: 'Reorder slide 2' }), {
+        key: 'ArrowDown',
+        altKey: true,
+    });
     expect(host.current().lesson.slides.at(-1)?.id).toBe(added.id);
     fireEvent.click(screen.getByRole('button', { name: 'Collapse slide 3' }));
     expect(screen.queryByLabelText('Slide content')).not.toBeInTheDocument();
@@ -276,8 +282,11 @@ it('retains explicit failures for empty/missing public slide data and falls back
         'aria-current',
         'step',
     );
-    expect(screen.getByRole('button', { name: 'Move up' })).toBeDisabled();
-    expect(screen.getByRole('button', { name: 'Move down' })).toBeDisabled();
-    fireEvent.click(screen.getByRole('button', { name: 'Move up' }));
+    expect(screen.queryByRole('button', { name: 'Move up' })).not.toBeInTheDocument();
+    expect(screen.queryByRole('button', { name: 'Move down' })).not.toBeInTheDocument();
+    fireEvent.keyDown(screen.getByRole('button', { name: 'Reorder slide 1' }), {
+        key: 'ArrowUp',
+        altKey: true,
+    });
     expect(changes).not.toHaveBeenCalled();
 });

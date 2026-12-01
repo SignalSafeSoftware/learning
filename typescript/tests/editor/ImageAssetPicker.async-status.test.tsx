@@ -223,3 +223,30 @@ it('replaces deferred listing status with the existing error alert on failure', 
         'Could not load images. Close this window and try again.',
     );
 });
+
+it('hides the image dialog while the retained slide editor is inactive and restores its search on return', async () => {
+    const library: LessonImageLibrary = {
+        list: vi
+            .fn<LessonImageLibrary['list']>()
+            .mockResolvedValue({ items: [asset('retained')], next_cursor: null }),
+        upload: vi.fn<LessonImageLibrary['upload']>(),
+    };
+    const select = vi.fn();
+    const content = (active: boolean) => (
+        <LessonImageLibraryContext.Provider value={library}>
+            <ImageAssetPicker active={active} hasImage={false} onSelect={select} />
+        </LessonImageLibraryContext.Provider>
+    );
+    const view = render(content(true));
+    fireEvent.click(screen.getByRole('button', { name: 'Choose image' }));
+    await screen.findByRole('button', { name: 'Use retained.png' });
+    fireEvent.change(screen.getByRole('searchbox'), { target: { value: 'retained' } });
+    view.rerender(content(false));
+    await waitFor(() => expect(screen.queryByRole('dialog')).not.toBeInTheDocument());
+    view.rerender(content(true));
+    await screen.findByRole('dialog');
+    expect(screen.getByRole('searchbox')).toHaveValue('retained');
+    expect(screen.getByRole('button', { name: 'Use retained.png' })).toBeVisible();
+    expect(library.list).toHaveBeenCalledOnce();
+    expect(select).not.toHaveBeenCalled();
+});

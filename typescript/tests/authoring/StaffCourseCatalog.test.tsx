@@ -1,5 +1,5 @@
 import { AuthoringMemoryHost as MemoryRouter } from './authoringMemoryFixture.js';
-import { render, screen, fireEvent, waitFor } from '@testing-library/react';
+import { render, screen, fireEvent, waitFor, within } from '@testing-library/react';
 import { describe, it, expect, vi } from 'vitest';
 import { StaffContentLibrary } from '../../src/authoring/StaffContentLibrary.js';
 import { withContentResponses } from './staffContentFixture.js';
@@ -26,8 +26,9 @@ describe('staff course catalogue adoption', () => {
         fireEvent.click(
             await screen.findByRole('link', { name: 'View Security course, version 1' }),
         );
-        await screen.findByRole('button', { name: 'Create new course version' });
-        fireEvent.click(screen.getByRole('button', { name: 'Back to courses' }));
+        const details = await screen.findByLabelText('Course publication details');
+        await within(details).findByRole('button', { name: 'Create new course version' });
+        fireEvent.click(within(details).getByRole('button', { name: 'Back to courses' }));
         await waitFor(() =>
             expect(
                 screen.getByRole('link', { name: 'View Security course, version 1' }),

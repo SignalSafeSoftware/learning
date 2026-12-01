@@ -219,11 +219,11 @@ describe('lesson editing confidence', () => {
         expect(state.document().lesson.slides).toHaveLength(2);
         const issues = screen.getByLabelText('Issues');
         expect(within(issues).getAllByRole('button', { name: /Slide 1/ })).toHaveLength(2);
-        fireEvent.click(screen.getByRole('tab', { name: 'Settings' }));
+        fireEvent.click(screen.getByRole('button', { name: 'Canvas settings' }));
         const width = screen.getByRole('combobox', { name: 'Canvas width' });
         const mobile = within(width).getByRole('option', { name: 'xs (<576px)' });
         fireEvent.change(width, { target: { value: mobile.getAttribute('value') } });
-        fireEvent.click(screen.getByRole('tab', { name: 'Canvas' }));
+        fireEvent.click(screen.getByRole('button', { name: 'Canvas settings' }));
         fireEvent.click(screen.getByRole('button', { name: 'Preview' }));
         expect(
             screen.queryByRole('complementary', { name: 'Slide inspector' }),
@@ -443,9 +443,8 @@ it('keeps the editor, focused field, and undo history through autosave', async (
             />
         </StaffContentNavigationContext.Provider>,
     );
-    expect(screen.getAllByRole('region', { name: 'Lesson slides' })).toHaveLength(1);
+    expect(screen.queryByRole('region', { name: 'Lesson slides' })).not.toBeInTheDocument();
     expect(screen.getAllByRole('toolbar', { name: 'Lesson actions' })).toHaveLength(1);
-    fireEvent.click(screen.getByRole('tab', { name: 'Settings' }));
     const title = screen.getByRole('textbox', { name: 'Lesson title' });
     fireEvent.change(title, { target: { value: 'Walkthrough' } });
     expect(fireEvent.keyDown(title, { key: 'z', ctrlKey: true })).toBe(true);
@@ -468,7 +467,7 @@ it('keeps the editor, focused field, and undo history through autosave', async (
     expect(screen.getByRole('textbox', { name: 'Lesson title' })).toBe(title);
     expect(
         within(screen.getByRole('toolbar', { name: 'Lesson actions' })).getByRole('button', {
-            name: 'Preview',
+            name: 'Edit lesson slides',
         }),
     ).toBeInTheDocument();
     expect(savedDraft).toHaveBeenCalledWith(expect.any(String));
@@ -498,6 +497,7 @@ it('restores an explicitly saved empty JSON buffer without replacing it with gen
             onPublished={vi.fn()}
         />,
     );
+    fireEvent.click(screen.getByRole('button', { name: 'Edit lesson slides' }));
     expect(screen.getByLabelText('Lesson content JSON')).toHaveValue('');
 });
 

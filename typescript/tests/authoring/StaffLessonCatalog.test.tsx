@@ -83,7 +83,6 @@ describe('standalone staff lesson publications', () => {
         expect(screen.queryByRole('button', { name: /^Edit courses/ })).not.toBeInTheDocument();
         expect(screen.queryByRole('button', { name: /^Edit scenarios/ })).not.toBeInTheDocument();
         fireEvent.click(edit);
-        fireEvent.click(await screen.findByRole('tab', { name: 'Settings' }));
         expect(await screen.findByLabelText('Lesson title')).toHaveValue('Verify requests');
         fireEvent.click(screen.getByRole('button', { name: 'Cancel' }));
         await waitFor(() =>
@@ -181,7 +180,6 @@ describe('standalone staff lesson publications', () => {
         await screen.findByRole('link', { name: 'View Verify requests, version 1' });
         fireEvent.click(screen.getByRole('button', { name: 'Create lesson' }));
         expect(await screen.findByRole('form', { name: 'Lesson draft' })).toBeInTheDocument();
-        fireEvent.click(screen.getByRole('tab', { name: 'Settings' }));
         await waitFor(() =>
             expect(screen.getByRole('combobox', { name: 'Categories' })).toBeEnabled(),
         );

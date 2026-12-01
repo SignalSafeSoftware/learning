@@ -17,6 +17,7 @@ import {
     contentSessionKey,
     readContentRoute,
     type ContentRoute,
+    type ContentEditorPage,
 } from './staffContentRoutes.js';
 import { StaffContentNavigationContext, useContentTitle } from './StaffContentNavigation.js';
 import { StaffDetailBreadcrumbContext } from './StaffDetailBreadcrumb.js';
@@ -280,7 +281,7 @@ export function StaffContentLibrary({
         [kind, navigate],
     );
     const changePage = useCallback(
-        (page: 'properties' | 'graph' | 'simulator') => {
+        (page: ContentEditorPage) => {
             const next = { ...route, page };
             void navigate(contentPath(next));
         },
@@ -327,7 +328,11 @@ export function StaffContentLibrary({
                       ? 'Graph editor'
                       : route.page === 'simulator'
                         ? 'Simulator editor'
-                        : 'Properties',
+                        : route.page === 'slides'
+                          ? 'Slide editor'
+                          : kind === 'lesson'
+                            ? 'Lesson editor'
+                            : 'Properties',
             onBack: back,
         });
         return () => setBreadcrumb(undefined);
@@ -396,7 +401,7 @@ export function StaffContentLibrary({
                     : []),
             ],
             actions: [
-                ...(canAuthor && (kind === 'course' || kind === 'lesson' || kind === 'template')
+                ...(canAuthor
                     ? [
                           {
                               id: `edit-${kind}`,

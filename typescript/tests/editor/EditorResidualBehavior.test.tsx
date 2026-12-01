@@ -40,6 +40,7 @@ it('forwards the site theme through the complete lesson editor and applies the h
             }}
         />,
     );
+    fireEvent.click(screen.getByRole('button', { name: 'Edit lesson slides' }));
     fireEvent.click(screen.getByRole('button', { name: 'Layout' }));
     fireEvent.click(screen.getByText('Theme', { exact: true }));
     fireEvent.click(await screen.findByRole('menuitemradio', { name: 'Custom' }));

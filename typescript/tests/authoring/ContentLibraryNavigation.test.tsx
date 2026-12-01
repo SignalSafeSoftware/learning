@@ -314,6 +314,21 @@ describe('content workspace navigation port', () => {
             expect(screen.getByRole('button', { name: 'Create course' })).toBeEnabled(),
         );
     });
+    it('identifies a lesson slide-editor deep link in its breadcrumb', async () => {
+        const p = ports();
+        const path = `/lessons/releases/${RELEASE}/edit/slides`;
+        const { breadcrumb } = mount(path, 'lesson', p.api);
+        expect(screen.getByRole('heading', { name: 'Released lesson' })).toBeVisible();
+        await waitFor(() =>
+            expect(breadcrumb).toHaveBeenCalledWith(
+                expect.objectContaining({
+                    collectionPath: '/lessons',
+                    path,
+                    view: 'Slide editor',
+                }),
+            ),
+        );
+    });
     it('provides simulator editor breadcrumbs for its secondary tab', async () => {
         const p = ports();
         const { breadcrumb } = mount('/simulators/new/edit/properties', 'template', p.api);
@@ -347,6 +362,38 @@ describe('content workspace navigation port', () => {
             '/lessons',
         );
     });
+    it('offers scenario release editing through the shared editor route', async () => {
+        const p = ports([row('scenario')]);
+        mount('/scenarios', 'scenario', p.api);
+        const edit = await screen.findByRole('link', {
+            name: 'Edit Available record, version 1',
+        });
+        expect(edit).toHaveAttribute('href', `/scenarios/releases/${RELEASE}/edit/properties`);
+        fireEvent.click(edit);
+        expect(await screen.findByRole('heading', { name: 'Released scenario' })).toBeVisible();
+    });
+
+    it('keeps lesson table editing on the parent lesson page without a slide action', async () => {
+        const p = ports([
+            row('lesson'),
+            row('lesson', {
+                record_type: 'draft',
+                record_id: DRAFT,
+                status: 'Draft',
+                version: null,
+            }),
+        ]);
+        mount('/lessons', 'lesson', p.api);
+        expect(
+            await screen.findByRole('link', { name: 'Edit Available record, version 1' }),
+        ).toHaveAttribute('href', `/lessons/releases/${RELEASE}/edit/properties`);
+        expect(screen.getByRole('link', { name: 'Edit draft Available record' })).toHaveAttribute(
+            'href',
+            `/lessons/drafts/${DRAFT}/edit/properties`,
+        );
+        expect(screen.queryByRole('link', { name: /^Edit slides for/ })).not.toBeInTheDocument();
+    });
+
     it('hides authoring for deep links when capability is absent', () => {
         const p = ports();
         mount(`/courses/drafts/${DRAFT}/edit/properties`, 'course', p.api, { canAuthor: false });

@@ -35,6 +35,7 @@ export function LessonDocumentEditor({
     imageAssets,
     simulatorLibrary,
     onPreviewChange,
+    active = true,
 }: Readonly<{
     text: string;
     onChange: (text: string, label?: string, group?: string) => void;
@@ -45,6 +46,7 @@ export function LessonDocumentEditor({
     imageAssets?: LessonImageLibrary;
     simulatorLibrary?: LessonSimulatorLibrary;
     onPreviewChange?: (preview: boolean) => void;
+    active?: boolean;
 }>) {
     const [preview, setPreview] = useState(false);
     const value = useMemo(() => parseDocument(text), [text]);
@@ -119,6 +121,7 @@ export function LessonDocumentEditor({
                             : document && (
                                   <AuthoringNumbers.Provider value={numberContext}>
                                       <LessonSlides
+                                          active={active}
                                           {...(controlsTarget === undefined
                                               ? {}
                                               : { controlsTarget: controlsTarget })}
