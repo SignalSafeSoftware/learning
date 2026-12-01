@@ -505,6 +505,7 @@ test('lesson details and slides have separate pages with one retained draft and 
     page,
 }) => {
     await page.setViewportSize({ width: 1440, height: 900 });
+    await page.clock.install();
     await page.goto('/#/lessons');
     await expect(page.getByRole('link', { name: /^Edit slides for/ })).toHaveCount(0);
     await page
@@ -538,14 +539,29 @@ test('lesson details and slides have separate pages with one retained draft and 
     );
     await page.goForward();
     await expect(page).toHaveURL(/\/edit\/slides$/);
-    page.once('dialog', (dialog) => dialog.dismiss());
-    await page
-        .getByRole('navigation', { name: 'Content library pages' })
-        .getByRole('link', { name: 'Courses', exact: true })
-        .click();
+    await expect(page.getByRole('group', { name: 'Slide canvas', exact: true })).toBeVisible();
+    // Earlier edits may already be autosaved. Pause its two-second timer before
+    // making the fresh edit whose departure confirmation this assertion covers.
+    await page.clock.pauseAt(new Date(Date.now() + 2000));
+    await page.getByLabel('Slide name', { exact: true }).fill('Unsaved slide after history');
+    await expect(
+        page.getByRole('button', { name: '01 Unsaved slide after history', exact: true }),
+    ).toBeVisible();
+    await Promise.all([
+        page.waitForEvent('dialog').then(async (dialog) => {
+            expect(dialog.type()).toBe('confirm');
+            expect(dialog.message()).toBe('Leave without saving your lesson changes?');
+            await dialog.dismiss();
+        }),
+        page
+            .getByRole('navigation', { name: 'Content library pages' })
+            .getByRole('link', { name: 'Courses', exact: true })
+            .click(),
+    ]);
     await expect(page).toHaveURL(/\/edit\/slides$/);
     await page.getByRole('button', { name: 'Save draft', exact: true }).click();
     await expect(page).toHaveURL(/\/drafts\/[^/]+\/edit\/slides$/);
+    await page.clock.resume();
     await page
         .getByRole('navigation', { name: 'Content library pages' })
         .getByRole('link', { name: 'Lessons', exact: true })
