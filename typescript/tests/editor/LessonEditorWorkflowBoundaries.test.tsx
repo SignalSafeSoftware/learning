@@ -224,7 +224,7 @@ it('saves staged portalled inspector choices into the lesson passed to the host'
     });
 });
 
-it('keeps lesson details separate from slide settings while both edit the same retained draft', () => {
+it('keeps lesson details separate from slide settings while both edit the same retained draft', async () => {
     const value = props();
     function Host() {
         const [title, setTitle] = useState('Retained lesson');
@@ -252,15 +252,23 @@ it('keeps lesson details separate from slide settings while both edit the same r
     fireEvent.change(screen.getByRole('textbox', { name: 'Lesson title' }), {
         target: { value: 'Edited lesson' },
     });
-    fireEvent.click(screen.getByRole('button', { name: 'Edit lesson slides' }));
+    await act(async () => {
+        fireEvent.click(screen.getByRole('button', { name: 'Edit lesson slides' }));
+    });
     expect(screen.queryByRole('textbox', { name: 'Lesson title' })).not.toBeInTheDocument();
     expect(screen.queryByRole('button', { name: 'Edit lesson details' })).not.toBeInTheDocument();
-    fireEvent.click(screen.getByRole('button', { name: 'Add slide' }));
+    await act(async () => {
+        fireEvent.click(screen.getByRole('button', { name: 'Add slide' }));
+    });
     expect(screen.getByRole('button', { name: 'Reorder slide 2' })).toBeInTheDocument();
-    fireEvent.click(screen.getByRole('button', { name: 'Browser back to details' }));
+    await act(async () => {
+        fireEvent.click(screen.getByRole('button', { name: 'Browser back to details' }));
+    });
     expect(screen.getByRole('textbox', { name: 'Lesson title' })).toHaveValue('Edited lesson');
     expect(screen.queryByRole('tab', { name: 'Canvas' })).not.toBeInTheDocument();
-    fireEvent.click(screen.getByRole('button', { name: 'Edit lesson slides' }));
+    await act(async () => {
+        fireEvent.click(screen.getByRole('button', { name: 'Edit lesson slides' }));
+    });
     expect(screen.getByRole('button', { name: 'Reorder slide 2' })).toBeInTheDocument();
     expect(confirm).not.toHaveBeenCalled();
 });
@@ -345,7 +353,7 @@ it('pauses retained slide playback when the lesson details page becomes active',
     expect(screen.queryByRole('button', { name: 'Pause' })).not.toBeInTheDocument();
 });
 
-it('shows host theme controls only when the host supplies that capability', () => {
+it('shows host theme controls only when the host supplies that capability', async () => {
     const change = vi.fn();
     const value = props();
     const view = render(
@@ -353,29 +361,43 @@ it('shows host theme controls only when the host supplies that capability', () =
             <LessonEditor {...value} />
         </LearningAppearanceContext.Provider>,
     );
-    fireEvent.click(screen.getByRole('button', { name: 'Edit lesson slides' }));
-    fireEvent.click(screen.getByRole('button', { name: 'Layout' }));
+    await act(async () => {
+        fireEvent.click(screen.getByRole('button', { name: 'Edit lesson slides' }));
+    });
+    await act(async () => {
+        fireEvent.click(screen.getByRole('button', { name: 'Layout' }));
+    });
     expect(screen.queryByRole('menuitem', { name: 'Theme' })).not.toBeInTheDocument();
     expect(screen.queryByRole('menuitem', { name: 'Variant' })).not.toBeInTheDocument();
-    fireEvent.click(screen.getByRole('button', { name: 'Layout' }));
-    view.rerender(
-        <LearningAppearanceContext.Provider
-            value={{
-                colorScheme: 'light',
-                editorTheme: {
-                    themes: ['Sandstone', 'Flatly'],
-                    theme: 'Sandstone',
-                    mode: 'light',
-                    onThemeChange: change,
-                    onModeChange: vi.fn(),
-                },
-            }}
-        >
-            <LessonEditor {...value} />
-        </LearningAppearanceContext.Provider>,
-    );
-    fireEvent.click(screen.getByRole('button', { name: 'Layout' }));
-    fireEvent.click(screen.getByRole('menuitem', { name: 'Theme' }));
-    fireEvent.click(screen.getByRole('menuitemradio', { name: 'Flatly' }));
+    await act(async () => {
+        fireEvent.click(screen.getByRole('button', { name: 'Layout' }));
+    });
+    await act(async () => {
+        view.rerender(
+            <LearningAppearanceContext.Provider
+                value={{
+                    colorScheme: 'light',
+                    editorTheme: {
+                        themes: ['Sandstone', 'Flatly'],
+                        theme: 'Sandstone',
+                        mode: 'light',
+                        onThemeChange: change,
+                        onModeChange: vi.fn(),
+                    },
+                }}
+            >
+                <LessonEditor {...value} />
+            </LearningAppearanceContext.Provider>,
+        );
+    });
+    await act(async () => {
+        fireEvent.click(screen.getByRole('button', { name: 'Layout' }));
+    });
+    await act(async () => {
+        fireEvent.click(screen.getByRole('menuitem', { name: 'Theme' }));
+    });
+    await act(async () => {
+        fireEvent.click(screen.getByRole('menuitemradio', { name: 'Flatly' }));
+    });
     expect(change).toHaveBeenCalledWith('Flatly');
 });
