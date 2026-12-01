@@ -30,7 +30,7 @@ jobs:
       - run: npm run format:check --workspace @signalsafe/learning-react
       - run: npm run showcase:build --workspace @signalsafe/learning-react
       - name: Install Chromium
-        run: npx playwright install --with-deps chromium
+        run: node node_modules/@playwright/test/cli.js install --with-deps chromium
       - name: Verify real components and responsive navigation
         run: npm run showcase:test --workspace @signalsafe/learning-react
       - uses: actions/upload-artifact@v7
