@@ -175,6 +175,9 @@ export function Collections({
                         ))}
                     {selected.kind === 'scenarios' && (
                         <ScenarioDemo
+                            key={selected.id}
+                            id={selected.id}
+                            title={selected.name}
                             graph={selected.graph}
                             onChange={(graph) => change({ ...selected, graph })}
                             save={() => notice('Scenario draft retained for this browser tab.')}

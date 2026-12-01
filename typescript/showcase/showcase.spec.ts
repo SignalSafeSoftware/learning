@@ -74,6 +74,11 @@ test('the scenario canvas mounts its real editor and validation controls', async
             )
             .first(),
     ).toBeVisible();
+    await page.getByRole('link', { name: 'Back to scenarios', exact: true }).click();
+    await page.getByRole('link', { name: 'A new contact asks for help', exact: true }).click();
+    await expect(
+        page.getByRole('cell', { name: 'A new contact asks for help', exact: true }),
+    ).toBeVisible();
     expect(errors).toEqual([]);
 });
 

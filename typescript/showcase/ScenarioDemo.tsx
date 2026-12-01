@@ -3,10 +3,14 @@ import type { TreeSpecWire } from '@signalsafe/tree-spec';
 import { useState } from 'react';
 
 export default function ScenarioDemo({
+    id,
+    title,
     graph,
     onChange,
     save,
 }: Readonly<{
+    id: string;
+    title: string;
     graph: TreeSpecWire;
     onChange: (graph: TreeSpecWire) => void;
     save: () => void;
@@ -19,9 +23,9 @@ export default function ScenarioDemo({
             view={view}
             onViewChange={setView}
             info={{
-                scenarioId: 'sample-payment-request',
+                scenarioId: id,
                 versionId: 'browser-draft',
-                name: 'An unexpected payment request',
+                name: title,
                 createdAt: null,
                 updatedAt: null,
             }}
