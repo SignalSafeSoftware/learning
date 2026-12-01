@@ -3,12 +3,14 @@ import { LessonEditor } from '@signalsafe/learning-react/lessons/editor/LessonEd
 import type { LessonDraftState } from '@signalsafe/learning-react/lessons/editor/LessonDraftStatus';
 
 export default function LessonDemo({
+    title,
     history,
     draftState,
     save,
     cancel,
     review,
 }: Readonly<{
+    title: string;
     history: ReturnType<typeof useContentHistory<string>>;
     draftState: LessonDraftState;
     save: () => void;
@@ -24,7 +26,7 @@ export default function LessonDemo({
             }}
         >
             <LessonEditor
-                title="Pause before you act"
+                title={title}
                 text={history.value}
                 onChange={history.change}
                 history={history}

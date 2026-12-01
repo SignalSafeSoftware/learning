@@ -4,9 +4,11 @@ import type { StaffCourseStep } from '@signalsafe/learning-core/contracts/author
 import { lessonStep } from './fixtures.js';
 
 export default function CourseDemo({
+    title,
     steps,
     onChange,
 }: Readonly<{
+    title: string;
     steps: StaffCourseStep[];
     onChange: (steps: StaffCourseStep[]) => void;
 }>) {
@@ -71,7 +73,7 @@ export default function CourseDemo({
                 </p>
             </aside>
             <div>
-                <h3>Everyday security habits</h3>
+                <h3>{title}</h3>
                 <p className="text-body-secondary">{steps.length} steps · example course</p>
                 <StaffCourseSteps steps={steps} />
                 <StaffCourseAssessments

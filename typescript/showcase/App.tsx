@@ -1,13 +1,7 @@
-import { lazy, Suspense, useEffect, useState } from 'react';
-import { useContentHistory } from '@signalsafe/content-editor-react/useContentHistory';
+import { useEffect, useState } from 'react';
 import { LearningAppearanceContext } from '@signalsafe/learning-react/authoring/LearningAppearance';
-import { createCourse, createLesson, createScenario } from './fixtures.js';
-
-const CourseDemo = lazy(() => import('./CourseDemo.js'));
-const LessonDemo = lazy(() => import('./LessonDemo.js'));
-const ScenarioDemo = lazy(() => import('./ScenarioDemo.js'));
-const PreviewDemo = lazy(() => import('./PreviewDemo.js'));
-type Section = 'courses' | 'lessons' | 'scenarios' | 'preview';
+import { Collections, type Collection } from './Collections.js';
+type Section = Collection;
 const sections: ReadonlyArray<{ id: Section; name: string; description: string }> = [
     {
         id: 'courses',
@@ -25,24 +19,19 @@ const sections: ReadonlyArray<{ id: Section; name: string; description: string }
         description: 'Explore decisions, choices and consequences on a real graph.',
     },
     {
-        id: 'preview',
-        name: 'Learner preview',
-        description: 'Play back the lesson you have been editing.',
+        id: 'categories',
+        name: 'Categories',
+        description: 'Browse and maintain the categories used to organize your content.',
     },
 ];
 function currentSection(): Section | undefined {
-    const candidate = window.location.hash.slice(1);
+    const candidate = window.location.hash.slice(1).split('/')[0];
     return sections.find((section) => section.id === candidate)?.id;
 }
 
 export function App() {
     const [section, setSection] = useState<Section>(() => currentSection() ?? 'courses');
-    const [steps, setSteps] = useState(createCourse);
-    const [graph, setGraph] = useState(createScenario);
-    const [initial] = useState(() => JSON.stringify(createLesson()));
-    const history = useContentHistory(initial);
-    const [saved, setSaved] = useState(initial);
-    const [savedAt, setSavedAt] = useState<Date | null>(null);
+    const [resetKey, setResetKey] = useState(0);
     const [notice, setNotice] = useState(
         'Example data only. Edits stay in this browser tab and reset when the page reloads.',
     );
@@ -55,18 +44,9 @@ export function App() {
         return () => window.removeEventListener('hashchange', changed);
     }, []);
     const selected = sections.find((item) => item.id === section);
-    function save() {
-        setSaved(history.value);
-        setSavedAt(new Date());
-        setNotice('Lesson draft saved for this browser tab.');
-    }
     function reset() {
-        const lesson = JSON.stringify(createLesson());
-        setSteps(createCourse());
-        setGraph(createScenario());
-        history.reset(lesson);
-        setSaved(lesson);
-        setSavedAt(null);
+        setResetKey((value) => value + 1);
+        window.location.hash = section;
         setNotice('All sample data has been reset.');
     }
     return (
@@ -135,45 +115,7 @@ export function App() {
                     </span>
                 </div>
                 <div className="demo-stage">
-                    <Suspense
-                        fallback={
-                            <p role="status" className="p-4">
-                                Loading the {selected?.name.toLowerCase()} components…
-                            </p>
-                        }
-                    >
-                        {section === 'courses' && <CourseDemo steps={steps} onChange={setSteps} />}
-                        {section === 'lessons' && (
-                            <LessonDemo
-                                history={history}
-                                draftState={{
-                                    failed: false,
-                                    failureMessage: '',
-                                    saving: false,
-                                    dirty: history.value !== saved,
-                                    savedAt,
-                                }}
-                                save={save}
-                                cancel={() => {
-                                    history.reset(saved);
-                                    setNotice('Returned to the saved lesson draft.');
-                                }}
-                                review={() => {
-                                    window.location.hash = 'preview';
-                                }}
-                            />
-                        )}
-                        {section === 'scenarios' && (
-                            <ScenarioDemo
-                                graph={graph}
-                                onChange={setGraph}
-                                save={() => {
-                                    setNotice('Scenario draft retained for this browser tab.');
-                                }}
-                            />
-                        )}
-                        {section === 'preview' && <PreviewDemo text={history.value} />}
-                    </Suspense>
+                    <Collections key={resetKey} section={section} notice={setNotice} />
                 </div>
             </main>
             <footer className="demo-footer">

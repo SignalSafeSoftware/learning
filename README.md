@@ -9,7 +9,7 @@ TypeScript 0.3.0 provides the extraction release for course, lesson, scenario an
 
 ## Interactive playground
 
-[Open the Learning React playground](https://signalsafesoftware.github.io/learning-react/) to try the real course outline, lesson editor, scenario graph and learner slide preview. Its sample data stays in the browser tab; there is no account, backend or production data connection. Switching sections retains edits; Reset examples or reloading restores the samples.
+[Open the Learning React playground](https://signalsafesoftware.github.io/learning-react/) to browse Courses, Lessons, Scenarios and Categories as lists. Select an item or choose Create to open its editor; use Back to return to its list. Lesson Review opens learner slide playback. Its sample data stays in the browser tab; there is no account, backend or production data connection. Each item retains its own edits when switching sections; Reset examples or reloading restores the samples.
 
 The demo consumes the package's built public exports, alongside the existing content, slide and TreeSpec owners. It does not copy those implementations. GitHub Pages publishes only the compiled demo from `main`; pull requests build and run Chromium checks without deploying. This does not publish an npm release.
 

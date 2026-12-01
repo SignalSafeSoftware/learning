@@ -260,3 +260,12 @@ body {
         padding: 0.8rem;
     }
 }
+
+.demo-collection-table {
+    width: 100%;
+    table-layout: fixed;
+}
+.demo-collection-table th,
+.demo-collection-table td {
+    overflow-wrap: anywhere;
+}

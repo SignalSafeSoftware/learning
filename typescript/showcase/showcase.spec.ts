@@ -7,6 +7,7 @@ test('course controls use real outline components and retain state across naviga
     page.on('pageerror', (error) => errors.push(error.message));
     await page.goto('/');
     await expect(page.getByRole('heading', { name: 'Learning, assembled.' })).toBeVisible();
+    await page.getByRole('link', { name: 'Everyday security habits', exact: true }).click();
     await page.getByRole('button', { name: 'Add reinforcement lesson' }).click();
     await expect(page.getByText('3 steps · example course')).toBeVisible();
     await page.getByRole('button', { name: 'Toggle practice requirement' }).click();
@@ -17,13 +18,17 @@ test('course controls use real outline components and retain state across naviga
         .getByRole('navigation', { name: 'Playground sections' })
         .getByRole('link', { name: 'Lessons' })
         .click();
-    await expect(page.getByRole('group', { name: 'Slide canvas' })).toBeVisible();
+    await expect(page.getByRole('table')).toBeVisible();
+    await expect(page.getByRole('group', { name: 'Slide canvas' })).toHaveCount(0);
     await page
         .getByRole('navigation', { name: 'Playground sections' })
         .getByRole('link', { name: 'Courses' })
         .click();
+    await page.getByRole('link', { name: 'Everyday security habits', exact: true }).click();
     await expect(page.getByText('3 steps · example course')).toBeVisible();
     await page.getByRole('button', { name: 'Reset examples' }).click();
+    await expect(page.getByRole('table')).toBeVisible();
+    await page.getByRole('link', { name: 'Everyday security habits', exact: true }).click();
     await expect(page.getByText('2 steps · example course')).toBeVisible();
     expect(errors).toEqual([]);
 });
@@ -32,6 +37,7 @@ test('lesson authoring saves and opens the actual learner preview', async ({ pag
     const errors: string[] = [];
     page.on('pageerror', (error) => errors.push(error.message));
     await page.goto('/#lessons');
+    await page.getByRole('link', { name: 'Pause before you act', exact: true }).click();
     await expect(page.getByRole('group', { name: 'Slide canvas' })).toBeVisible();
     await page
         .getByRole('group', { name: 'Slide canvas' })
@@ -45,10 +51,7 @@ test('lesson authoring saves and opens the actual learner preview', async ({ pag
     await expect(page.getByRole('status', { name: 'Playground status' })).toContainText(
         'Lesson draft saved',
     );
-    await page
-        .getByRole('navigation', { name: 'Playground sections' })
-        .getByRole('link', { name: 'Learner preview' })
-        .click();
+    await page.getByRole('button', { name: 'Review', exact: true }).click();
     await expect(
         page.getByRole('heading', { name: 'Pause, verify, report', exact: true }),
     ).toBeVisible();
@@ -60,6 +63,7 @@ test('the scenario canvas mounts its real editor and validation controls', async
     const errors: string[] = [];
     page.on('pageerror', (error) => errors.push(error.message));
     await page.goto('/#scenarios');
+    await page.getByRole('link', { name: 'An unexpected payment request', exact: true }).click();
     await expect(page.getByRole('button', { name: 'zoom in', exact: true })).toBeVisible();
     await expect(page.getByRole('button', { name: 'Validate', exact: true })).toBeVisible();
     await page.getByRole('button', { name: 'Validate', exact: true }).click();
@@ -77,7 +81,7 @@ test('mobile navigation remains usable with enlarged text', async ({ page }) => 
     await page.setViewportSize({ width: 390, height: 844 });
     await page.goto('/');
     await page.addStyleTag({ content: 'html { font-size: 200%; }' });
-    await expect(page.getByRole('button', { name: 'Add reinforcement lesson' })).toBeVisible();
+    await expect(page.getByRole('button', { name: 'Create course', exact: true })).toBeVisible();
     const overflow = await page.evaluate(() =>
         Array.from(document.querySelectorAll('body *'))
             .filter((element) => {
@@ -90,4 +94,34 @@ test('mobile navigation remains usable with enlarged text', async ({ page }) => 
     expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(
         390,
     );
+});
+
+test('all collection links open lists, and category creation returns to its list', async ({
+    page,
+}) => {
+    for (const section of ['courses', 'lessons', 'scenarios', 'categories']) {
+        await page.goto('/#' + section);
+        await expect(page.getByRole(section === 'categories' ? 'grid' : 'table')).toBeVisible();
+        await expect(page.getByRole('group', { name: 'Slide canvas' })).toHaveCount(0);
+        await expect(page.getByRole('button', { name: 'Validate', exact: true })).toHaveCount(0);
+    }
+    await page.getByRole('button', { name: 'Create category', exact: true }).click();
+    await page.getByLabel('Category key', { exact: true }).fill('awareness');
+    await page.getByLabel('Category name', { exact: true }).fill('Security awareness');
+    await page.getByRole('button', { name: 'Save category', exact: true }).click();
+    await expect(page.getByRole('grid', { name: 'Categories' })).toContainText(
+        'Security awareness',
+    );
+    await page.getByRole('button', { name: 'Edit Security awareness', exact: true }).click();
+    await page.getByLabel('Category name', { exact: true }).fill('Updated awareness');
+    await page.getByRole('button', { name: 'Save category', exact: true }).click();
+    await expect(page.getByRole('grid', { name: 'Categories' })).toContainText('Updated awareness');
+    await page
+        .getByRole('navigation', { name: 'Playground sections' })
+        .getByRole('link', { name: 'Courses' })
+        .click();
+    await page.getByRole('button', { name: 'Create course', exact: true }).click();
+    await page.getByRole('textbox', { name: 'Name', exact: true }).fill('New sample course');
+    await page.getByRole('link', { name: 'Back to courses', exact: true }).click();
+    await expect(page.getByRole('table')).toContainText('New sample course');
 });
