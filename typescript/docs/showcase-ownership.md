@@ -1,0 +1,18 @@
+# GitHub Pages ownership
+
+The Pages application is a small host for the same public authoring workspace used by DeliveryPlus:
+
+| Surface    | Owning component                                                                                     | List implementation                              |
+| ---------- | ---------------------------------------------------------------------------------------------------- | ------------------------------------------------ |
+| Courses    | `authoring/StaffContentLibrary` → `courses/StaffCourseAuthor` / `StaffCourseRelease`                 | `platform-react/NativePagedTable` → `data-table` |
+| Lessons    | `authoring/StaffContentLibrary` → `lessons/LessonAuthor` / `LessonPublicationForm` / `LessonRelease` | Same shared table                                |
+| Scenarios  | `authoring/StaffContentLibrary` → `scenarios/ScenarioEditor` / `ScenarioRelease`                     | Same shared table                                |
+| Categories | `authoring/CategoriesPage`                                                                           | Same shared table                                |
+
+`showcase/Collections.tsx` supplies `AuthoringHostContext`: logical content routes are stored in the URL hash, table links receive a hash URL, and dirty departures are confirmed. Editor tabs retain their package session identity. `showcase/contentClient.ts` supplies canonical-contract-shaped in-memory records instead of an HTTP server. It is illustrative persistence, not an alternative list, editor or publication controller. Records and uploaded-image URLs are discarded when the sample session resets.
+
+DeliveryPlus uses `ContentLibraryHost` for router/theme integration and authenticated `StaffClient` / `WorkspaceContentClient` implementations of `ContentClient`. Those adapters keep authentication, generated HTTP response validation and realm-specific transport. They must not be replaced by the showcase client.
+
+The accompanying DeliveryPlus ownership review found further candidates for a separate learning-core extraction: shared authoring draft/receipt invariants, enrollment semantic validation and learner decision receipt correlation. Those changes require preserving the stronger staff validation, customer authorization checks and malformed-response coverage in both hosts. No HTTP contract or host dependency migration is part of the Pages correction.
+
+Browser checks exercise the real grids, create forms, published-row previews, retained drafts, course/lesson/scenario publication, recovery receipts, dirty editor tabs, browser history, reset and enlarged-text navigation. Package unit tests cover ordinary and hash-based table links and collection controller reconstruction. Pages builds the package before importing its public exports; it never aliases imports to an alternative demo implementation.

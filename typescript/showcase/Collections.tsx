@@ -1,254 +1,179 @@
-import { lazy, Suspense, useEffect, useState } from 'react';
+import { useCallback, useContext, useEffect, useRef, useState } from 'react';
+import { AuthoringHostContext } from '@signalsafe/learning-react/authoring/AuthoringHost';
+import { StaffContentLibrary } from '@signalsafe/learning-react/authoring/StaffContentLibrary';
 import { CategoriesPage } from '@signalsafe/learning-react/authoring/CategoriesPage';
-import { useContentHistory } from '@signalsafe/content-editor-react/useContentHistory';
-import type { StaffCourseStep } from '@signalsafe/learning-core/contracts/authoring/types';
-import type { TreeSpecWire } from '@signalsafe/tree-spec';
-import { createCategoryClient } from './categoryClient.js';
-import { createCourse, createLesson, createScenario } from './fixtures.js';
+import { StaffContentNavigationContext } from '@signalsafe/learning-react/authoring/StaffContentNavigation';
+import {
+    contentSessionKey,
+    readContentRoute,
+} from '@signalsafe/learning-react/authoring/staffContentRoutes';
+import { createContentClient } from './contentClient.js';
 
-const CourseDemo = lazy(() => import('./CourseDemo.js'));
-const LessonDemo = lazy(() => import('./LessonDemo.js'));
-const ScenarioDemo = lazy(() => import('./ScenarioDemo.js'));
-const PreviewDemo = lazy(() => import('./PreviewDemo.js'));
 export type Collection = 'courses' | 'lessons' | 'scenarios' | 'categories';
-type Entry = { id: string; name: string } & (
-    | { kind: 'courses'; steps: StaffCourseStep[] }
-    | { kind: 'lessons'; text: string }
-    | { kind: 'scenarios'; graph: TreeSpecWire }
-);
-function createEntry(kind: Exclude<Collection, 'categories'>, name: string): Entry {
-    const common = { id: crypto.randomUUID(), name };
-    if (kind === 'courses') return { ...common, kind, steps: createCourse() };
-    if (kind === 'lessons') return { ...common, kind, text: JSON.stringify(createLesson()) };
-    return { ...common, kind, graph: createScenario() };
+function historyIndex(): number | undefined {
+    const state: unknown = window.history.state;
+    return state !== null &&
+        typeof state === 'object' &&
+        'learningPageIndex' in state &&
+        typeof state.learningPageIndex === 'number'
+        ? state.learningPageIndex
+        : undefined;
 }
-function LessonItem({
-    entry,
-    change,
-    notice,
+function pathname() {
+    return '/' + window.location.hash.slice(1).replace(/^\//, '').replace(/^$/, 'courses');
+}
+type Departure = Readonly<{ message: string; allowed: () => boolean }>;
+function sameSession(left: string, right: string) {
+    const current = readContentRoute(left);
+    const next = readContentRoute(right);
+    return (
+        current !== undefined &&
+        next !== undefined &&
+        contentSessionKey(current) === contentSessionKey(next)
+    );
+}
+function DepartureGuard({
+    dirty,
+    message,
+    update,
 }: Readonly<{
-    entry: Extract<Entry, { kind: 'lessons' }>;
-    change: (entry: Entry) => void;
-    notice: (message: string) => void;
+    dirty: boolean;
+    message: string;
+    update: (guard: Departure | undefined) => void;
 }>) {
-    const [initial] = useState(entry.text);
-    const history = useContentHistory(initial);
-    const [saved, setSaved] = useState(initial);
-    const [savedAt, setSavedAt] = useState<Date | null>(null);
+    const navigation = useContext(StaffContentNavigationContext);
     useEffect(() => {
-        if (entry.text !== history.value) change({ ...entry, text: history.value });
-    }, [entry, history.value, change]);
-    return (
-        <LessonDemo
-            title={entry.name}
-            history={{
-                ...history,
-                change: (text, label, group) => {
-                    history.change(text, label, group);
-                    change({ ...entry, text });
-                },
-            }}
-            draftState={{
-                failed: false,
-                failureMessage: '',
-                saving: false,
-                dirty: history.value !== saved,
-                savedAt,
-            }}
-            save={() => {
-                setSaved(history.value);
-                setSavedAt(new Date());
-                notice('Lesson draft saved for this browser tab.');
-            }}
-            cancel={() => {
-                history.reset(saved);
-                change({ ...entry, text: saved });
-                notice('Returned to the saved lesson draft.');
-            }}
-            review={() => {
-                change({ ...entry, text: history.value });
-                window.location.hash = `lessons/${entry.id}/preview`;
-            }}
-        />
-    );
-}
-export function Collections({
-    section,
-    notice,
-}: Readonly<{ section: Collection; notice: (message: string) => void }>) {
-    const [entries, setEntries] = useState<Entry[]>(() => [
-        createEntry('courses', 'Everyday security habits'),
-        createEntry('courses', 'Safe communication'),
-        createEntry('lessons', 'Pause before you act'),
-        createEntry('lessons', 'Verify through another channel'),
-        createEntry('scenarios', 'An unexpected payment request'),
-        createEntry('scenarios', 'A new contact asks for help'),
-    ]);
-    const [categoryClient] = useState(createCategoryClient);
-    const [route, setRoute] = useState(window.location.hash);
-    const [search, setSearch] = useState('');
-    const [error, setError] = useState('');
-    useEffect(() => {
-        const changed = () => {
-            setRoute(window.location.hash);
-            setSearch('');
-            setError('');
+        update(
+            dirty ? { message, allowed: () => navigation?.departureAllowed() ?? false } : undefined,
+        );
+        function beforeUnload(event: BeforeUnloadEvent) {
+            if (dirty) event.preventDefault();
+        }
+        window.addEventListener('beforeunload', beforeUnload);
+        return () => {
+            update(undefined);
+            window.removeEventListener('beforeunload', beforeUnload);
         };
-        window.addEventListener('hashchange', changed);
-        return () => window.removeEventListener('hashchange', changed);
-    }, []);
-    const parts = route.slice(1).split('/');
-    const selected =
-        parts[0] === section
-            ? entries.find((entry) => entry.kind === section && entry.id === parts[1])
-            : undefined;
-    function change(next: Entry) {
-        setEntries((current) => current.map((entry) => (entry.id === next.id ? next : entry)));
+    }, [dirty, message, update, navigation]);
+    return null;
+}
+
+/** Only navigation and sample persistence belong to this host. All UI is package-owned. */
+export function Collections({ notice }: Readonly<{ notice: (message: string) => void }>) {
+    const [api] = useState(createContentClient);
+    useEffect(() => () => api.dispose(), [api]);
+    const [path, setPath] = useState(pathname);
+    const current = useRef(path);
+    const index = useRef(historyIndex() ?? 0);
+    const departure = useRef<Departure | undefined>(undefined);
+    const update = useRef((guard: Departure | undefined) => {
+        departure.current = guard;
+    }).current;
+    function navigate(target: string, options?: Readonly<{ replace?: boolean }>) {
+        if (target === current.current) return;
+        if (
+            !sameSession(current.current, target) &&
+            departure.current &&
+            !departure.current.allowed() &&
+            !window.confirm(departure.current.message)
+        )
+            return;
+        if (!options?.replace) index.current += 1;
+        const state = { learningPageIndex: index.current };
+        if (options?.replace) window.history.replaceState(state, '', '#' + target);
+        else window.history.pushState(state, '', '#' + target);
+        current.current = target;
+        setPath(target);
+        window.dispatchEvent(new Event('learning-route-change'));
     }
-    if (section === 'categories')
-        return (
-            <>
-                <p>
-                    Organize sample content with the package's category list and create/edit forms.
-                </p>
-                {error && <p role="alert">{error}</p>}
-                <CategoriesPage
-                    api={categoryClient}
-                    onFailure={(failure) =>
-                        setError(
-                            failure instanceof Error
-                                ? failure.message
-                                : 'The category action could not be completed.',
-                        )
-                    }
-                />
-            </>
-        );
-    if (parts[1] && !selected)
-        return (
-            <>
-                <p role="alert">This item does not exist in this browser session.</p>
-                <a href={`#${section}`}>Back to {section}</a>
-            </>
-        );
-    if (selected)
-        return (
-            <>
-                <a className="btn btn-outline-secondary mb-3" href={`#${section}`}>
-                    Back to {section}
-                </a>
-                <h3>{selected.name}</h3>
-                <label className="form-label d-block mb-3">
-                    Name
-                    <input
-                        className="form-control"
-                        value={selected.name}
-                        onChange={(event) => change({ ...selected, name: event.target.value })}
-                    />
-                </label>
-                <Suspense fallback={<p role="status">Loading editor…</p>}>
-                    {selected.kind === 'courses' && (
-                        <CourseDemo
-                            title={selected.name}
-                            steps={selected.steps}
-                            onChange={(steps) => change({ ...selected, steps })}
-                        />
-                    )}
-                    {selected.kind === 'lessons' &&
-                        (parts[2] === 'preview' ? (
-                            <>
-                                <a
-                                    className="btn btn-outline-primary mb-3"
-                                    href={`#lessons/${selected.id}`}
-                                >
-                                    Back to lesson editor
-                                </a>
-                                <PreviewDemo text={selected.text} />
-                            </>
-                        ) : (
-                            <LessonItem
-                                key={selected.id}
-                                entry={selected}
-                                change={change}
-                                notice={notice}
-                            />
-                        ))}
-                    {selected.kind === 'scenarios' && (
-                        <ScenarioDemo
-                            key={selected.id}
-                            id={selected.id}
-                            title={selected.name}
-                            graph={selected.graph}
-                            onChange={(graph) => change({ ...selected, graph })}
-                            save={() => notice('Scenario draft retained for this browser tab.')}
-                        />
-                    )}
-                </Suspense>
-            </>
-        );
-    const singular =
-        section === 'courses' ? 'course' : section === 'lessons' ? 'lesson' : 'scenario';
-    const rows = entries.filter(
-        (entry) =>
-            entry.kind === section && entry.name.toLowerCase().includes(search.toLowerCase()),
-    );
+    useEffect(() => {
+        if (historyIndex() === undefined)
+            window.history.replaceState(
+                { learningPageIndex: index.current },
+                '',
+                window.location.href,
+            );
+        function changed() {
+            const target = pathname();
+            if (target === current.current) return;
+            if (
+                !sameSession(current.current, target) &&
+                departure.current &&
+                !departure.current.allowed() &&
+                !window.confirm(departure.current.message)
+            ) {
+                const targetIndex = historyIndex();
+                if (targetIndex !== undefined && targetIndex !== index.current)
+                    window.history.go(index.current - targetIndex);
+                else
+                    window.history.replaceState(
+                        { learningPageIndex: index.current },
+                        '',
+                        '#' + current.current,
+                    );
+                return;
+            }
+            index.current = historyIndex() ?? index.current + 1;
+            current.current = target;
+            setPath(target);
+            window.dispatchEvent(new Event('learning-route-change'));
+        }
+        function clicked(event: MouseEvent) {
+            if (
+                event.defaultPrevented ||
+                event.button !== 0 ||
+                event.ctrlKey ||
+                event.metaKey ||
+                event.shiftKey ||
+                event.altKey
+            )
+                return;
+            const anchor = event.target instanceof Element ? event.target.closest('a') : null;
+            const href = anchor?.getAttribute('href');
+            if (!href?.startsWith('#') || href === '#playground-main') return;
+            event.preventDefault();
+            navigate('/' + href.slice(1).replace(/^\//, ''));
+        }
+        function reset(event: Event) {
+            if (departure.current && !window.confirm(departure.current.message))
+                event.preventDefault();
+        }
+        window.addEventListener('learning-reset', reset);
+        window.addEventListener('hashchange', changed);
+        document.addEventListener('click', clicked);
+        return () => {
+            window.removeEventListener('learning-reset', reset);
+            window.removeEventListener('hashchange', changed);
+            document.removeEventListener('click', clicked);
+        };
+    }, []);
+    const onFailure = useCallback((error: unknown) => notice(String(error)), [notice]);
+    const section = path.split('/')[1];
     return (
-        <section aria-label={`${section} list`}>
-            <div className="d-flex flex-wrap justify-content-between gap-3 mb-3">
-                <label className="form-label">
-                    Search {section}
-                    <input
-                        className="form-control"
-                        type="search"
-                        value={search}
-                        onChange={(event) => setSearch(event.target.value)}
-                    />
-                </label>
-                <button
-                    className="btn btn-primary align-self-end"
-                    onClick={() => {
-                        const entry = createEntry(section, `New ${singular}`);
-                        setEntries((current) => [...current, entry]);
-                        window.location.hash = `${section}/${entry.id}`;
-                    }}
-                >
-                    Create {singular}
-                </button>
-            </div>
-            <div className="table-responsive">
-                <table className="table demo-collection-table">
-                    <caption>
-                        {rows.length} {section} · browser examples
-                    </caption>
-                    <thead>
-                        <tr>
-                            <th scope="col">Name</th>
-                            <th scope="col">Status</th>
-                            <th scope="col">Actions</th>
-                        </tr>
-                    </thead>
-                    <tbody>
-                        {rows.map((entry) => (
-                            <tr key={entry.id}>
-                                <td>
-                                    <a href={`#${section}/${entry.id}`}>{entry.name}</a>
-                                </td>
-                                <td>Draft</td>
-                                <td>
-                                    <a
-                                        className="btn btn-sm btn-outline-primary"
-                                        href={`#${section}/${entry.id}`}
-                                        aria-label={`Edit ${entry.name}`}
-                                    >
-                                        Edit
-                                    </a>
-                                </td>
-                            </tr>
-                        ))}
-                    </tbody>
-                </table>
-            </div>
-            {rows.length === 0 && <p role="status">No {section} match your search.</p>}
-        </section>
+        <AuthoringHostContext.Provider
+            value={{
+                location: { pathname: path, search: '', hash: '' },
+                navigate,
+                href: (target) => '#' + target,
+                renderLink: (target, children) => <a href={'#' + target}>{children}</a>,
+                renderUnsavedChanges: (props) => <DepartureGuard {...props} update={update} />,
+            }}
+        >
+            {section === 'categories' ? (
+                <CategoriesPage api={api} onFailure={onFailure} />
+            ) : (
+                <StaffContentLibrary
+                    api={api}
+                    kind={
+                        section === 'lessons'
+                            ? 'lesson'
+                            : section === 'scenarios'
+                              ? 'scenario'
+                              : 'course'
+                    }
+                    onFailure={onFailure}
+                />
+            )}
+        </AuthoringHostContext.Provider>
     );
 }

@@ -154,7 +154,14 @@ export function StaffContentLibrary({
         relationSources?.scope === 'selected' &&
         selectedReleaseIds.length === relationSources.ids.length;
     const host = useAuthoringHost();
-    const { location, navigate } = host;
+    const { location, navigate, href } = host;
+    const routeHref = useCallback(
+        (target: ContentRoute) => {
+            const path = contentPath(target);
+            return href?.(path) ?? path;
+        },
+        [href],
+    );
     const parsed = useMemo(() => readContentRoute(location.pathname), [location.pathname]);
     const route = useMemo<ContentRoute>(
         () => (parsed?.kind === kind ? parsed : { type: 'list', kind }),
@@ -394,7 +401,7 @@ export function StaffContentLibrary({
                           {
                               id: `edit-${kind}`,
                               href: (row: StaffContentEntry) =>
-                                  contentPath({
+                                  routeHref({
                                       type: 'release',
                                       kind,
                                       id: row.record_id,
@@ -417,7 +424,7 @@ export function StaffContentLibrary({
                 {
                     id: 'view',
                     href: (row: StaffContentEntry) =>
-                        contentPath({
+                        routeHref({
                             type: 'release',
                             kind,
                             id: row.record_id,
@@ -437,7 +444,7 @@ export function StaffContentLibrary({
                 {
                     id: 'recover',
                     href: (row: StaffContentEntry) =>
-                        contentPath({ type: 'draft', kind, id: row.record_id, page: 'properties' }),
+                        routeHref({ type: 'draft', kind, id: row.record_id, page: 'properties' }),
                     label: (row) =>
                         row.status === 'Publication recorded'
                             ? `View receipt for ${row.title || 'untitled draft'}`
@@ -453,7 +460,7 @@ export function StaffContentLibrary({
                 },
             ],
         }),
-        [kind, busy, hasRelationSources, open, navigate, attachments, canAuthor],
+        [kind, busy, hasRelationSources, open, navigate, attachments, canAuthor, routeHref],
     );
     let editor;
     if (
@@ -563,6 +570,7 @@ export function StaffContentLibrary({
                     receipts are retained.
                 </p>
                 <NativePagedTable
+                    key={kind}
                     queryControls
                     {...(kind === 'course'
                         ? relationSources === undefined

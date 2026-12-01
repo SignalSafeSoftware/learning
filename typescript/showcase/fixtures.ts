@@ -1,4 +1,3 @@
-import type { StaffCourseStep } from '@signalsafe/learning-core/contracts/authoring/types';
 import { parseScenarioDraftGraph } from '@signalsafe/learning-core/content/scenarioGraph';
 import { createSlideDocument } from '@signalsafe/learning-react/lessons/editor/slideDocument';
 
@@ -20,39 +19,6 @@ export function createLesson() {
                 'Share the suspicious message with your security team. If you already acted, report it quickly so they can help contain the impact.',
         },
     ]);
-}
-
-export function lessonStep(index: number): StaffCourseStep {
-    return {
-        step_id: `lesson-${index}`,
-        order: index,
-        step_type: 'lesson',
-        required: true,
-        completion_mode: 'manual',
-        name: index === 0 ? 'Recognize the request' : `Reinforcement lesson ${index}`,
-        description: 'Build a habit of pausing and independently verifying unexpected requests.',
-        content: {
-            content_id: '00000000-0000-4000-8000-000000000101',
-            release_id: '00000000-0000-4000-8000-000000000102',
-            version: 1,
-            digest: 'a'.repeat(64),
-        },
-    };
-}
-
-export function createCourse(): StaffCourseStep[] {
-    return [
-        lessonStep(0),
-        {
-            ...lessonStep(1),
-            step_id: 'practice-1',
-            step_type: 'practice_scenario',
-            required: false,
-            completion_mode: 'scenario',
-            name: 'An unexpected payment request',
-            description: 'Practice choosing a safe response to a message that creates urgency.',
-        },
-    ];
 }
 
 export function createScenario() {

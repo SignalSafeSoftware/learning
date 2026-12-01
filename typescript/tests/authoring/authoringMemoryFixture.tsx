@@ -4,7 +4,12 @@ import { AuthoringHostContext, type AuthoringHost } from '../../src/authoring/Au
 export function AuthoringMemoryHost({
     children,
     initialEntries = ['/'],
-}: Readonly<{ children: ReactNode; initialEntries?: readonly string[] }>) {
+    href,
+}: Readonly<{
+    children: ReactNode;
+    initialEntries?: readonly string[];
+    href?: (path: string) => string;
+}>) {
     const [path, setPath] = useState(initialEntries[0] ?? '/');
     const host = useMemo<AuthoringHost>(() => {
         const location = new URL(path, 'https://content-fixture.invalid');
@@ -22,8 +27,9 @@ export function AuthoringMemoryHost({
                     {text}
                 </a>
             ),
+            ...(href === undefined ? {} : { href }),
             renderUnsavedChanges: () => null,
         };
-    }, [path]);
+    }, [path, href]);
     return <AuthoringHostContext.Provider value={host}>{children}</AuthoringHostContext.Provider>;
 }

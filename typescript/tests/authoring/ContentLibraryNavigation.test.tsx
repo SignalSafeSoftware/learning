@@ -174,6 +174,70 @@ function mount(
     return { ...view, failed, breadcrumb };
 }
 describe('content workspace navigation port', () => {
+    it('reloads the data-table controller when the host switches collection kind', async () => {
+        const p = ports();
+        const failure = vi.fn();
+        function Collection({ kind }: Readonly<{ kind: StaffContentEntry['kind'] }>) {
+            return (
+                <AuthoringMemoryHost initialEntries={['/courses']}>
+                    <StaffContentLibrary api={p.api} kind={kind} onFailure={failure} />
+                </AuthoringMemoryHost>
+            );
+        }
+        const view = render(<Collection kind="course" />);
+        await waitFor(() =>
+            expect(screen.getByRole('button', { name: 'Create course' })).toBeEnabled(),
+        );
+        view.rerender(<Collection kind="lesson" />);
+        await waitFor(() =>
+            expect(screen.getByRole('button', { name: 'Create lesson' })).toBeEnabled(),
+        );
+        expect(p.read).toHaveBeenLastCalledWith(
+            'lesson',
+            expect.anything(),
+            expect.any(AbortSignal),
+        );
+        view.rerender(<Collection kind="course" />);
+        await waitFor(() =>
+            expect(screen.getByRole('button', { name: 'Create course' })).toBeEnabled(),
+        );
+        expect(p.read).toHaveBeenLastCalledWith(
+            'course',
+            expect.anything(),
+            expect.any(AbortSignal),
+        );
+        expect(failure).not.toHaveBeenCalled();
+    });
+
+    it('formats release and draft action URLs through the static host without changing logical routes', async () => {
+        const p = ports([
+            row('course'),
+            row('course', {
+                record_id: DRAFT,
+                record_type: 'draft',
+                status: 'Draft',
+                version: null,
+            }),
+        ]);
+        render(
+            <AuthoringMemoryHost initialEntries={['/courses']} href={(path) => '#' + path}>
+                <StaffContentLibrary api={p.api} kind="course" onFailure={vi.fn()} />
+            </AuthoringMemoryHost>,
+        );
+        expect(
+            await screen.findByRole('link', { name: 'Edit Available record, version 1' }),
+        ).toHaveAttribute('href', `#/courses/releases/${RELEASE}/edit/properties`);
+        expect(
+            screen.getByRole('link', { name: 'View Available record, version 1' }),
+        ).toHaveAttribute('href', `#/courses/releases/${RELEASE}/preview`);
+        expect(screen.getByRole('link', { name: 'Edit draft Available record' })).toHaveAttribute(
+            'href',
+            `#/courses/drafts/${DRAFT}/edit/properties`,
+        );
+        fireEvent.click(screen.getByRole('link', { name: 'View Available record, version 1' }));
+        expect(await screen.findByRole('heading', { name: preview.name })).toBeVisible();
+    });
+
     it.each([
         ['scenario', '/scenarios/new/edit/properties', 'New scenario'],
         ['lesson', '/lessons/new/edit/properties', 'New lesson'],

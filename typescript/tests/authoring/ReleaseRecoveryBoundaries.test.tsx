@@ -184,6 +184,8 @@ it('keeps course breadcrumb navigation blocked during one same-tick retained wit
     );
     const p = courseView({}, registry);
     await screen.findByRole('button', { name: 'Withdraw course publication' });
+    // The button commits before the breadcrumb's passive registration effect.
+    await waitFor(() => expect(back).toBeTypeOf('function'));
     act(() => back?.());
     expect(p.back).toHaveBeenCalledOnce();
     p.back.mockClear();
@@ -481,6 +483,7 @@ it('keeps the lesson breadcrumb guarded during pending topic loading and resumes
         registry,
     );
     const button = await screen.findByRole('button', { name: 'Create next version' });
+    await waitFor(() => expect(back).toBeTypeOf('function'));
     act(() => back?.());
     expect(p.back).toHaveBeenCalledOnce();
     p.back.mockClear();

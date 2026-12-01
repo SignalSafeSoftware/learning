@@ -42,63 +42,192 @@ test('category list adapter supports every filter operator exposed by the shared
     }
 });
 
-test('course controls use real outline components and retain state across navigation', async ({
-    page,
-}) => {
+test('collections use the shared data-table grid and actual create forms', async ({ page }) => {
     const errors: string[] = [];
     page.on('pageerror', (error) => errors.push(error.message));
-    await page.goto('/');
-    await expect(page.getByRole('heading', { name: 'Learning, assembled.' })).toBeVisible();
-    await page.getByRole('link', { name: 'Everyday security habits', exact: true }).click();
-    await page.getByRole('button', { name: 'Add reinforcement lesson' }).click();
-    await expect(page.getByText('3 steps · example course')).toBeVisible();
-    await page.getByRole('button', { name: 'Toggle practice requirement' }).click();
-    await expect(
-        page.getByRole('listitem').filter({ hasText: 'An unexpected payment request' }),
-    ).toContainText('Required');
+    for (const [section, singular, label] of [
+        ['courses', 'course', 'Course name'],
+        ['lessons', 'lesson', 'Lesson title'],
+        ['scenarios', 'scenario', 'title'],
+    ] as const) {
+        await page.goto('/#/' + section);
+        await expect(page.getByRole('grid')).toBeVisible();
+        await page.getByRole('button', { name: 'Create ' + singular, exact: true }).click();
+        await expect(page).toHaveURL(new RegExp('#/' + section + '/new/edit/properties$'));
+        await expect(page.getByRole('grid')).toHaveCount(0);
+        if (singular === 'lesson')
+            await expect(
+                page.getByRole('group', { name: 'Slide canvas', exact: true }),
+            ).toBeVisible();
+        else await expect(page.getByLabel(label, { exact: true })).toBeVisible();
+    }
+    expect(errors).toEqual([]);
+});
+
+test('categories use the actual list and editor', async ({ page }) => {
+    await page.goto('/#/categories');
+    await expect(page.getByRole('grid', { name: 'Categories' })).toBeVisible();
+    await page.getByRole('button', { name: 'Create category', exact: true }).click();
+    await page.getByLabel('Category key', { exact: true }).fill('awareness');
+    await page.getByLabel('Category name', { exact: true }).fill('Security awareness');
+    await page.getByRole('button', { name: 'Save category', exact: true }).click();
+    await expect(page.getByRole('grid')).toContainText('Security awareness');
+    await page.getByRole('button', { name: 'Edit Security awareness', exact: true }).click();
+    await page.getByLabel('Category name', { exact: true }).fill('Updated awareness');
+    await page.getByRole('button', { name: 'Save category', exact: true }).click();
+    await expect(page.getByRole('grid')).toContainText('Updated awareness');
+});
+
+test('unsaved authoring guards host navigation', async ({ page }) => {
+    await page.goto('/#/courses');
+    await page.getByRole('button', { name: 'Create course', exact: true }).click();
+    await page.getByLabel('Course name', { exact: true }).fill('Unsaved course');
+    page.once('dialog', (dialog) => dialog.dismiss());
     await page
         .getByRole('navigation', { name: 'Playground sections' })
         .getByRole('link', { name: 'Lessons' })
         .click();
-    await expect(page.getByRole('table')).toBeVisible();
-    await expect(page.getByRole('group', { name: 'Slide canvas' })).toHaveCount(0);
+    await expect(page.getByLabel('Course name', { exact: true })).toHaveValue('Unsaved course');
+    await expect(page).toHaveURL(/#\/courses\/new\/edit\/properties$/);
+    page.once('dialog', (dialog) => dialog.accept());
+    await page
+        .getByRole('navigation', { name: 'Playground sections' })
+        .getByRole('link', { name: 'Lessons' })
+        .click();
+    await expect(page.getByRole('grid', { name: 'Lessons' })).toBeVisible();
+});
+
+test('published rows and retained drafts use package preview and course publication workflows', async ({
+    page,
+}) => {
+    await page.goto('/#/courses');
+    const view = page.getByRole('link', {
+        name: 'View Safer everyday decisions, version 1',
+        exact: true,
+    });
+    await expect(view).toHaveAttribute(
+        'href',
+        '#/courses/releases/00000000-0000-4000-8000-000000000201/preview',
+    );
+    await view.click();
+    await expect(
+        page.getByRole('heading', { name: 'Safer everyday decisions', exact: true }),
+    ).toBeVisible();
+    await page.getByRole('button', { name: 'Back to courses', exact: true }).click();
+    await page
+        .getByRole('link', { name: 'Edit draft Safer everyday decisions — draft', exact: true })
+        .click();
+    await page.getByLabel('Course name', { exact: true }).fill('Reviewed shared course');
+    await page.getByRole('button', { name: 'Save course draft', exact: true }).click();
+    await expect(
+        page.getByText('Draft saved privately for your staff account.', { exact: true }),
+    ).toBeVisible();
+    await page
+        .getByRole('navigation', { name: 'Playground sections' })
+        .getByRole('link', { name: 'Lessons' })
+        .click();
+    await expect(page.getByRole('grid', { name: 'Lessons' })).toBeVisible();
     await page
         .getByRole('navigation', { name: 'Playground sections' })
         .getByRole('link', { name: 'Courses' })
         .click();
-    await page.getByRole('link', { name: 'Everyday security habits', exact: true }).click();
-    await expect(page.getByText('3 steps · example course')).toBeVisible();
-    await page.getByRole('button', { name: 'Reset examples' }).click();
-    await expect(page.getByRole('table')).toBeVisible();
-    await page.getByRole('link', { name: 'Everyday security habits', exact: true }).click();
-    await expect(page.getByText('2 steps · example course')).toBeVisible();
-    expect(errors).toEqual([]);
+    await page
+        .getByRole('link', { name: 'Edit draft Reviewed shared course', exact: true })
+        .click();
+    await expect(page.getByLabel('Course name', { exact: true })).toHaveValue(
+        'Reviewed shared course',
+    );
+    await page.getByRole('button', { name: 'Review course', exact: true }).click();
+    await page.getByRole('button', { name: 'Publish reviewed course', exact: true }).click();
+    await expect(
+        page.getByRole('heading', { name: 'Reviewed shared course', exact: true }),
+    ).toBeVisible();
+    await expect(page.getByRole('status', { name: 'Playground status' })).not.toContainText(
+        'Error',
+    );
 });
 
-test('lesson authoring saves and opens the actual learner preview', async ({ page }) => {
+test('scenario graph tabs preserve dirty edits and browser Back can be cancelled repeatedly', async ({
+    page,
+}) => {
+    await page.goto('/#/scenarios');
+    await page
+        .getByRole('link', { name: 'Edit draft An unexpected payment request', exact: true })
+        .click();
+    await page.getByLabel('title', { exact: true }).fill('Unsaved scenario');
+    await page.getByRole('tab', { name: 'Canvas', exact: true }).click();
+    await expect(page.getByRole('button', { name: 'Validate', exact: true })).toBeVisible();
+    await expect(page).toHaveURL(/\/edit\/graph$/);
+    await page.getByRole('tab', { name: 'Properties', exact: true }).click();
+    await expect(page.getByLabel('title', { exact: true })).toHaveValue('Unsaved scenario');
+    page.once('dialog', (dialog) => dialog.dismiss());
+    await page
+        .getByRole('navigation', { name: 'Playground sections' })
+        .getByRole('link', { name: 'Courses' })
+        .click();
+    await expect(page.getByLabel('title', { exact: true })).toHaveValue('Unsaved scenario');
+    await page.goBack();
+    await expect(page).toHaveURL(/\/edit\/graph$/);
+    await page.goBack();
+    await expect(page).toHaveURL(/\/edit\/properties$/);
+    page.once('dialog', (dialog) => dialog.dismiss());
+    await page.goBack();
+    await expect(page).toHaveURL(/\/edit\/properties$/);
+    page.once('dialog', (dialog) => dialog.accept());
+    await page.goBack();
+    await expect(page.getByRole('grid', { name: 'Scenarios' })).toBeVisible();
+});
+
+test('content adapter honors actual table columns, filters, numeric versions and pages', async () => {
+    const { createContentClient } = await import('./contentClient.js');
+    const api = createContentClient();
+    const query = {
+        page: 0,
+        pageSize: 1,
+        sort: [{ column: 'created_on', direction: 'desc' as const }],
+        filters: [],
+    };
+    const first = await api.contentPage('course', query);
+    expect(first.total).toBe(2);
+    expect(first.items).toHaveLength(1);
+    const second = await api.contentPage('course', { ...query, page: 1 });
+    expect(second.items[0]?.record_id).not.toBe(first.items[0]?.record_id);
+    for (const column of ['title', 'state', 'version', 'category', 'created_on']) {
+        await expect(
+            api.contentPage('course', { ...query, sort: [{ column, direction: 'asc' }] }),
+        ).resolves.toHaveProperty('total', 2);
+    }
+    const published = await api.contentPage('course', {
+        ...query,
+        filters: [{ column: 'state', operator: 'equals', value: 'Published' }],
+    });
+    expect(published.items[0]?.record_type).toBe('release');
+    const versions = await api.contentPage('course', {
+        ...query,
+        filters: [{ column: 'version', operator: 'greaterThan', value: 0 }],
+    });
+    expect(versions.items[0]?.version).toBe(1);
+});
+
+test('lesson uses actual canvas editing, draft persistence, review and publication', async ({
+    page,
+}) => {
     const errors: string[] = [];
     page.on('pageerror', (error) => errors.push(error.message));
-    await page.goto('/#lessons');
-    await page.getByRole('link', { name: 'Pause before you act', exact: true }).click();
-    const editorUrl = page.url();
-    await page.getByRole('link', { name: 'Skip to playground', exact: true }).focus();
-    await page.keyboard.press('Enter');
-    await expect(page.getByRole('main')).toBeFocused();
-    expect(page.url()).toBe(editorUrl);
-    await expect(page.getByRole('group', { name: 'Slide canvas' })).toBeVisible();
+    await page.goto('/#/lessons');
     await page
-        .getByRole('group', { name: 'Slide canvas' })
-        .getByRole('heading', { name: 'Pause before you act' })
-        .dblclick();
+        .getByRole('link', { name: 'Edit draft Pause before you act — draft', exact: true })
+        .click();
+    const canvas = page.getByRole('group', { name: 'Slide canvas', exact: true });
+    await canvas.getByRole('heading', { name: 'Pause before you act', exact: true }).dblclick();
     await page
-        .getByRole('textbox', { name: 'Edit heading on canvas' })
+        .getByRole('textbox', { name: 'Edit heading on canvas', exact: true })
         .fill('Pause, verify, report');
     await page.getByRole('button', { name: 'Done editing', exact: true }).click();
     await page.getByRole('button', { name: 'Save draft', exact: true }).click();
-    await expect(page.getByRole('status', { name: 'Playground status' })).toContainText(
-        'Lesson draft saved',
-    );
     await page.getByRole('button', { name: 'Review', exact: true }).click();
+    await expect(page.getByRole('button', { name: 'Publish lesson', exact: true })).toBeVisible();
+    await page.getByRole('button', { name: 'Publish lesson', exact: true }).click();
     await expect(
         page.getByRole('heading', { name: 'Pause, verify, report', exact: true }),
     ).toBeVisible();
@@ -106,74 +235,54 @@ test('lesson authoring saves and opens the actual learner preview', async ({ pag
     expect(errors).toEqual([]);
 });
 
-test('the scenario canvas mounts its real editor and validation controls', async ({ page }) => {
-    const errors: string[] = [];
-    page.on('pageerror', (error) => errors.push(error.message));
-    await page.goto('/#scenarios');
-    await page.getByRole('link', { name: 'An unexpected payment request', exact: true }).click();
-    await expect(page.getByRole('button', { name: 'zoom in', exact: true })).toBeVisible();
-    await expect(page.getByRole('button', { name: 'Validate', exact: true })).toBeVisible();
-    await page.getByRole('button', { name: 'Validate', exact: true }).click();
-    await expect(
-        page
-            .getByText(
-                'A message from a new number asks you to approve an urgent payment. What do you do?',
-            )
-            .first(),
-    ).toBeVisible();
-    await page.getByRole('link', { name: 'Back to scenarios', exact: true }).click();
-    await page.getByRole('link', { name: 'A new contact asks for help', exact: true }).click();
-    await expect(
-        page.getByRole('cell', { name: 'A new contact asks for help', exact: true }),
-    ).toBeVisible();
-    expect(errors).toEqual([]);
-});
-
-test('mobile navigation remains usable with enlarged text', async ({ page }) => {
+test('shared grid scrolls within its host at mobile width and enlarged text', async ({ page }) => {
     await page.setViewportSize({ width: 390, height: 844 });
-    await page.goto('/');
+    await page.goto('/#/courses');
     await page.addStyleTag({ content: 'html { font-size: 200%; }' });
+    await expect(page.getByRole('grid', { name: 'Courses' })).toBeVisible();
     await expect(page.getByRole('button', { name: 'Create course', exact: true })).toBeVisible();
-    const overflow = await page.evaluate(() =>
-        Array.from(document.querySelectorAll('body *'))
-            .filter((element) => {
-                const bounds = element.getBoundingClientRect();
-                return bounds.right > window.innerWidth + 1 || bounds.left < -1;
-            })
-            .map((element) => ({ tag: element.tagName, text: element.textContent?.slice(0, 100) })),
-    );
-    expect(overflow).toEqual([]);
     expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(
         390,
     );
+    const href = await page
+        .getByRole('link', { name: 'Skip to playground', exact: true })
+        .getAttribute('href');
+    expect(href).toBe('#playground-main');
+    const url = page.url();
+    await page.getByRole('link', { name: 'Skip to playground', exact: true }).focus();
+    await page.keyboard.press('Enter');
+    await expect(page.getByRole('main')).toBeFocused();
+    expect(page.url()).toBe(url);
 });
 
-test('all collection links open lists, and category creation returns to its list', async ({
+test('scenario publication retains the real recovery receipt and reset respects dirty edits', async ({
     page,
 }) => {
-    for (const section of ['courses', 'lessons', 'scenarios', 'categories']) {
-        await page.goto('/#' + section);
-        await expect(page.getByRole(section === 'categories' ? 'grid' : 'table')).toBeVisible();
-        await expect(page.getByRole('group', { name: 'Slide canvas' })).toHaveCount(0);
-        await expect(page.getByRole('button', { name: 'Validate', exact: true })).toHaveCount(0);
-    }
-    await page.getByRole('button', { name: 'Create category', exact: true }).click();
-    await page.getByLabel('Category key', { exact: true }).fill('awareness');
-    await page.getByLabel('Category name', { exact: true }).fill('Security awareness');
-    await page.getByRole('button', { name: 'Save category', exact: true }).click();
-    await expect(page.getByRole('grid', { name: 'Categories' })).toContainText(
-        'Security awareness',
-    );
-    await page.getByRole('button', { name: 'Edit Security awareness', exact: true }).click();
-    await page.getByLabel('Category name', { exact: true }).fill('Updated awareness');
-    await page.getByRole('button', { name: 'Save category', exact: true }).click();
-    await expect(page.getByRole('grid', { name: 'Categories' })).toContainText('Updated awareness');
+    await page.goto('/#/scenarios/drafts/00000000-0000-4000-8000-000000000402/edit/properties');
+    await page.getByLabel('title', { exact: true }).fill('Reviewed scenario');
+    page.once('dialog', (dialog) => dialog.dismiss());
+    await page.getByRole('button', { name: 'Reset examples', exact: true }).click();
+    await expect(page.getByLabel('title', { exact: true })).toHaveValue('Reviewed scenario');
+    await page.getByRole('button', { name: 'Review scenario publication', exact: true }).click();
+    await page.getByRole('button', { name: 'Confirm scenario publication', exact: true }).click();
+    await expect(
+        page.getByText('Scenario published. The exact receipt is retained in content drafts.', {
+            exact: true,
+        }),
+    ).toBeVisible();
     await page
         .getByRole('navigation', { name: 'Playground sections' })
-        .getByRole('link', { name: 'Courses' })
+        .getByRole('link', { name: 'Scenarios' })
         .click();
-    await page.getByRole('button', { name: 'Create course', exact: true }).click();
-    await page.getByRole('textbox', { name: 'Name', exact: true }).fill('New sample course');
-    await page.getByRole('link', { name: 'Back to courses', exact: true }).click();
-    await expect(page.getByRole('table')).toContainText('New sample course');
+    await page
+        .getByRole('link', { name: 'View receipt for Reviewed scenario', exact: true })
+        .click();
+    await expect(page.getByRole('button', { name: 'Execute retained command' })).toHaveCount(0);
+    await expect(
+        page.getByRole('heading', { name: 'Publication command recorded', exact: true }),
+    ).toBeVisible();
+    await page.getByRole('button', { name: 'Reset examples', exact: true }).click();
+    await expect(page.getByRole('grid', { name: 'Scenarios' })).toContainText(
+        'An unexpected payment request',
+    );
 });

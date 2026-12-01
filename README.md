@@ -9,9 +9,9 @@ TypeScript 0.3.0 provides the extraction release for course, lesson, scenario an
 
 ## Interactive playground
 
-[Open the Learning React playground](https://signalsafesoftware.github.io/learning-react/) to browse Courses, Lessons, Scenarios and Categories as lists. Select an item or choose Create to open its editor; use Back to return to its list. Lesson Review opens learner slide playback. Its sample data stays in the browser tab; there is no account, backend or production data connection. Each item retains its own edits when switching sections; Reset examples or reloading restores the samples.
+[Open the Learning React playground](https://signalsafesoftware.github.io/learning-react/) to browse Courses, Lessons, Scenarios and Categories. Pages mounts the same `StaffContentLibrary` and `CategoriesPage` public exports as DeliveryPlus. Their `NativePagedTable` lists use `@signalsafe/data-table`; selecting or creating content opens the package-owned course, lesson or scenario authoring workflow, including draft recovery and reviewed publication.
 
-The demo consumes the package's built public exports, alongside the existing content, slide and TreeSpec owners. It does not copy those implementations. GitHub Pages publishes only the compiled demo from `main`; pull requests build and run Chromium checks without deploying. This does not publish an npm release.
+The showcase owns only its page chrome, hash navigation/departure guard and an in-memory `ContentClient` with illustrative records. It has no account, backend or production connection. Save changes before switching sections; Reset examples or reloading restores the samples. No separate list table, course outline controller, lesson editor wrapper or scenario editor is maintained for Pages. GitHub Pages publishes the compiled showcase from `main`; pull requests build and run Chromium checks without deploying. This does not publish an npm release.
 
 For a local preview on Node 24: run `npm ci --ignore-scripts`, `npm run showcase:build --workspace @signalsafe/learning-react`, then `npm run showcase:preview --workspace @signalsafe/learning-react`. The preview URL is `http://127.0.0.1:4192`. Run its browser checks with `npm run showcase:test --workspace @signalsafe/learning-react` after installing Chromium with `npx playwright install chromium`.
 
