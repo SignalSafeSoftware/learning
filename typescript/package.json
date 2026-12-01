@@ -495,6 +495,10 @@
         "prepublishOnly": "npm run build",
         "pack:dry-run": "npm pack --dry-run --ignore-scripts",
         "check:peers": "node ../scripts/check_react_peers.mjs",
+        "showcase:build": "npm run build && tsc --noEmit -p showcase/tsconfig.json && vite build --config showcase/vite.config.ts && node showcase/check-build.mjs",
+        "showcase:preview": "vite preview --config showcase/vite.config.ts --host 127.0.0.1 --port 4192 --strictPort",
+        "showcase:lint": "oxlint --deny-warnings showcase",
+        "showcase:test": "playwright test --config showcase/playwright.config.ts",
         "test:coverage": "npm run test -- --coverage --testTimeout=30000"
     },
     "dependencies": {
@@ -523,6 +527,8 @@
     },
     "devDependencies": {
         "@mdxeditor/editor": "4.5.0",
+        "@playwright/test": "1.65.1",
+        "@signalsafe/tree-spec-editor-theme-bootstrap": "0.3.9",
         "@testing-library/jest-dom": "8.0.0",
         "@testing-library/react": "16.3.3",
         "@types/jquery": "^3.5.34",
@@ -531,7 +537,9 @@
         "@types/react-dom": "19.3.0",
         "@types/react-test-renderer": "19.3.1",
         "@types/select2": "^4.0.63",
+        "@vitejs/plugin-react": "6.3.0",
         "@vitest/coverage-v8": "5.1.0",
+        "bootstrap-icons": "1.13.1",
         "jsdom": "30.1.3",
         "oxfmt": "0.72.0",
         "oxlint": "1.76.0",
@@ -539,7 +547,9 @@
         "react-bootstrap": "2.10.10",
         "react-dom": "19.3.1",
         "react-test-renderer": "19.3.1",
+        "reactflow": "11.11.4",
         "typescript": "7.0.2",
+        "vite": "8.3.8",
         "vitest": "5.1.0"
     },
     "peerDependencies": {

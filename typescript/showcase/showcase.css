@@ -1,0 +1,271 @@
+:root {
+    color-scheme: light;
+    --demo-ink: #172c39;
+    --demo-muted: #52646e;
+    --demo-paper: #f4f5f1;
+    --bs-primary: #205f63;
+}
+body {
+    margin: 0;
+    background: var(--demo-paper);
+    color: var(--demo-ink);
+    font-family: Inter, ui-sans-serif, system-ui, sans-serif;
+}
+.demo-skip {
+    position: absolute;
+    top: -5rem;
+    left: 1rem;
+    z-index: 10000;
+    padding: 1rem;
+    background: white;
+}
+.demo-skip:focus {
+    top: 1rem;
+}
+.demo-header {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 1.5rem;
+    padding: 1.4rem 3vw;
+    background: #fff;
+    border-bottom: 1px solid #dbe1df;
+}
+.demo-brand {
+    display: flex;
+    align-items: center;
+    gap: 0.8rem;
+    color: var(--demo-ink);
+    text-decoration: none;
+    line-height: 1.25;
+}
+.demo-brand strong {
+    display: block;
+    font-size: 1.05rem;
+}
+.demo-mark {
+    display: grid;
+    place-items: center;
+    width: 2.5rem;
+    height: 2.5rem;
+    border-radius: 0.6rem;
+    background: #205f63;
+    color: white;
+    font-weight: 800;
+    font-size: 1.6rem;
+}
+.demo-header-links {
+    display: flex;
+    align-items: center;
+    gap: 1.5rem;
+    font-size: 0.85rem;
+}
+.demo-header-links a,
+.demo-footer a {
+    color: #20565a;
+    text-underline-offset: 0.2em;
+}
+.demo-badge {
+    border: 1px solid #c3d4cb;
+    border-radius: 2rem;
+    padding: 0.4rem 0.75rem;
+    color: #355d4e;
+    font-size: 0.65rem;
+    letter-spacing: 0.09em;
+    font-weight: 700;
+}
+.demo-intro {
+    display: flex;
+    justify-content: space-between;
+    align-items: end;
+    gap: 3rem;
+    padding: 3.2rem 3vw 2.8rem;
+}
+.demo-intro > div {
+    min-width: 0;
+}
+.demo-eyebrow {
+    font-size: 0.7rem;
+    letter-spacing: 0.14em;
+    font-weight: 700;
+    color: #355d4e;
+    margin-bottom: 1rem;
+}
+.demo-intro h1 {
+    font-size: clamp(2.3rem, 4.5vw, 4rem);
+    font-weight: 650;
+    letter-spacing: -0.055em;
+    line-height: 1.08;
+    margin-bottom: 1rem;
+    overflow-wrap: anywhere;
+}
+.demo-lede {
+    font-size: 1.1rem;
+    line-height: 1.65;
+    color: var(--demo-muted);
+    margin: 0;
+}
+.demo-intro-note {
+    border-left: 2px solid #b8ccc1;
+    padding-left: 1.3rem;
+    font-size: 0.86rem;
+    color: var(--demo-muted);
+    line-height: 1.8;
+}
+.demo-navigation {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 1.2rem;
+    padding: 0 3vw;
+    border-bottom: 1px solid #cad4cf;
+}
+.demo-navigation nav {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 1.7rem;
+}
+.demo-navigation nav a {
+    display: flex;
+    gap: 0.65rem;
+    padding: 1rem 0;
+    color: #52646e;
+    text-decoration: none;
+    border-bottom: 3px solid transparent;
+    font-size: 0.9rem;
+}
+.demo-navigation nav a span {
+    font-size: 0.66rem;
+    line-height: 1.9;
+    color: #587367;
+}
+.demo-navigation nav a[aria-current] {
+    color: #164e52;
+    border-bottom-color: #205f63;
+    font-weight: 700;
+}
+#playground-main {
+    padding: 2rem 3vw;
+}
+.demo-section-heading {
+    display: flex;
+    justify-content: space-between;
+    align-items: start;
+    gap: 2rem;
+    margin-bottom: 1.5rem;
+}
+.demo-section-heading h2 {
+    font-size: 1.4rem;
+    letter-spacing: -0.02em;
+}
+.demo-section-heading p {
+    color: var(--demo-muted);
+    margin: 0;
+    font-size: 0.9rem;
+}
+.demo-session-note {
+    color: #52646e;
+    font-size: 0.76rem;
+    max-width: 22rem;
+    text-align: right;
+}
+.demo-stage {
+    padding: 1.5rem;
+    background: white;
+    border: 1px solid #d4ddd8;
+    border-radius: 0.75rem;
+    min-width: 0;
+}
+/* The host supplies the graph surface's viewport layout utility. */
+.demo-stage .h-70vh {
+    height: 70vh;
+    min-height: 20rem;
+}
+.demo-course-layout {
+    display: grid;
+    grid-template-columns: minmax(14rem, 1fr) minmax(0, 2.5fr);
+    gap: 2.5rem;
+}
+.demo-notes {
+    padding: 1.5rem;
+    background: #eef4ef;
+    border-radius: 0.4rem;
+    align-self: start;
+    overflow-wrap: anywhere;
+}
+.demo-notes h3 {
+    font-size: 1.35rem;
+    margin: 0.8rem 0;
+}
+.demo-notes p {
+    font-size: 0.9rem;
+    line-height: 1.7;
+    color: var(--demo-muted);
+}
+.demo-notes .demo-footnote {
+    margin: 1.3rem 0 0;
+    font-size: 0.75rem;
+}
+.demo-footer {
+    padding: 0 3vw 2rem;
+    display: flex;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 1rem;
+    font-size: 0.78rem;
+    color: var(--demo-muted);
+}
+.demo-footer a {
+    margin-left: 1rem;
+}
+@media (max-width: 760px) {
+    .demo-header,
+    .demo-intro {
+        align-items: start;
+    }
+    .demo-header-links .demo-badge,
+    .demo-intro-note {
+        display: none;
+    }
+    .demo-intro {
+        padding-block: 2rem;
+    }
+    .demo-navigation {
+        align-items: start;
+        flex-direction: column;
+        gap: 0.5rem;
+        padding-bottom: 0.8rem;
+    }
+    .demo-navigation nav {
+        gap: 1rem;
+    }
+    .demo-navigation nav a {
+        font-size: 0.8rem;
+        padding-block: 0.7rem;
+    }
+    .demo-section-heading {
+        flex-direction: column;
+        gap: 0.7rem;
+    }
+    .demo-session-note {
+        text-align: left;
+        max-width: none;
+    }
+    .demo-course-layout {
+        grid-template-columns: minmax(0, 1fr);
+        gap: 1.5rem;
+    }
+    .demo-stage {
+        padding: 0.8rem;
+    }
+}
+
+.demo-collection-table {
+    width: 100%;
+    table-layout: fixed;
+}
+.demo-collection-table th,
+.demo-collection-table td {
+    overflow-wrap: anywhere;
+}
