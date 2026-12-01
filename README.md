@@ -7,6 +7,14 @@
 
 TypeScript 0.3.0 provides the extraction release for course, lesson, scenario and simulator authoring, durable draft recovery and learner delivery. See [current ownership](docs/current-state-summary.md), [host integration](typescript/docs/README.md) and [breaking migration](typescript/docs/current-release-candidate.md).
 
+## Interactive playground
+
+[Open the Learning React playground](https://signalsafesoftware.github.io/learning-react/) to try the real course outline, lesson editor, scenario graph and learner slide preview. Its sample data stays in the browser tab; there is no account, backend or production data connection. Switching sections retains edits; Reset examples or reloading restores the samples.
+
+The demo consumes the package's built public exports, alongside the existing content, slide and TreeSpec owners. It does not copy those implementations. GitHub Pages publishes only the compiled demo from `main`; pull requests build and run Chromium checks without deploying. This does not publish an npm release.
+
+For a local preview on Node 24: run `npm ci --ignore-scripts`, `npm run showcase:build --workspace @signalsafe/learning-react`, then `npm run showcase:preview --workspace @signalsafe/learning-react`. The preview URL is `http://127.0.0.1:4192`. Run its browser checks with `npm run showcase:test --workspace @signalsafe/learning-react` after installing Chromium with `npx playwright install chromium`.
+
 Learning-core owns generated domain contracts and framework-free rules. Learning-react owns controlled presentation and domain-specific authoring/delivery orchestration. Existing content, slide, TreeSpec and simulator packages retain their implementations; platform packages own shared identity and generic UI primitives. DeliveryPlus retains routing, permissions, authentication, transport, saved host preferences and product report/security extensions.
 
 React 18/19 support and strict source, coverage, packed-consumer and host gates remain required. Publication was authorized on 2026-11-29; matching release workflows and verified registry archives establish availability. No deployment is included. [The 0.2.0 publication evidence](docs/release-reconciliation-2026-11-15.md) is historical evidence for the previous archive, not validation of the 0.3.0 release.
