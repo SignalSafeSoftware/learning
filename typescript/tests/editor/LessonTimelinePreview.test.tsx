@@ -306,7 +306,7 @@ it('preserves the actual phone and user navigation across Preview clock and view
     );
     expect(state.device()).toBe(phone);
     expect(screen.getByRole('slider', { name: 'Slide time' })).toHaveValue('1500');
-    chooseCanvasWidth('md (768px)');
+    await chooseCanvasWidth('md (768px)');
     expect(state.device()).toBe(phone);
     fireEvent.click(screen.getByRole('button', { name: 'Play' }));
     await frame(2000);

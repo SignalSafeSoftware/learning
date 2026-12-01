@@ -652,7 +652,7 @@ it('replaces an image directly on the canvas without losing image appearance or 
     expect(screen.getByText('Caption', { selector: 'figcaption' })).toBeInTheDocument();
 });
 
-it('previews at explicit desktop, tablet and phone widths using the learner renderer', () => {
+it('previews at explicit desktop, tablet and phone widths using the learner renderer', async () => {
     editor();
     fireEvent.click(screen.getByRole('button', { name: 'Preview' }));
     for (const [value, width] of [
@@ -660,12 +660,12 @@ it('previews at explicit desktop, tablet and phone widths using the learner rend
         ['md (768px)', '768px'],
         ['xs (<576px)', '375px'],
     ]) {
-        chooseCanvasWidth(value ?? 'Available');
+        await chooseCanvasWidth(value ?? 'Available');
         expect(screen.getByRole('group', { name: 'Slide canvas' })).toHaveStyle({ width });
         expect(screen.getByRole('heading', { name: 'Slide 1' })).toBeInTheDocument();
     }
     fireEvent.click(screen.getByRole('button', { name: 'Back to editing' }));
-    chooseCanvasWidth('md (768px)');
+    await chooseCanvasWidth('md (768px)');
     expect(screen.getByRole('group', { name: 'Slide canvas' })).toHaveStyle({ width: '768px' });
 });
 

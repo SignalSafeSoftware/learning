@@ -426,18 +426,27 @@ it('preserves a disabled-narration draft when duplicating an inactive slide whos
     expect(host.current()).toBe(initial);
 });
 
-it('persists learner viewport choices through the shared canvas preference provider', () => {
+it('persists learner viewport choices through the shared canvas preference provider', async () => {
     render(
         <CanvasThemeProvider>
             <LessonSlides document={fixture()} onChange={vi.fn()} />
         </CanvasThemeProvider>,
     );
-    fireEvent.click(screen.getByRole('button', { name: 'Canvas settings' }));
+    await act(async () => {
+        fireEvent.click(screen.getByRole('button', { name: 'Canvas settings' }));
+    });
     const width = screen.getByRole('combobox', { name: 'Canvas width' });
-    fireEvent.change(width, { target: { value: '768' } });
+    await act(async () => {
+        fireEvent.change(width, { target: { value: '768' } });
+    });
     expect(width).toHaveValue('768');
-    fireEvent.change(width, { target: { value: 'fluid' } });
+    await act(async () => {
+        fireEvent.change(width, { target: { value: 'fluid' } });
+    });
     expect(width).toHaveValue('fluid');
+    await act(async () => {
+        fireEvent.click(screen.getByRole('button', { name: 'Canvas settings' }));
+    });
 });
 
 it('keeps slide row keyboard commands bounded and ignores text editing and learner mutations', () => {

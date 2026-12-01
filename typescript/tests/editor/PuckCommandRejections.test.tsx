@@ -1,6 +1,6 @@
 import { requiredFixture } from './requiredFixture.js';
 import { useState } from 'react';
-import { cleanup, fireEvent, render, screen } from '@testing-library/react';
+import { act, cleanup, fireEvent, render, screen } from '@testing-library/react';
 import { afterEach, expect, it, vi } from 'vitest';
 import {
     blockFamily,
@@ -146,31 +146,51 @@ it('renders a supplied custom learner width without exposing authoring controls'
     expect(screen.queryByRole('combobox', { name: 'Canvas width' })).not.toBeInTheDocument();
     expect(host.change).not.toHaveBeenCalled();
 });
-it('defaults a controlled preview to available width until the host supplies a value', () => {
+it('defaults a controlled preview to available width until the host supplies a value', async () => {
     const width = vi.fn();
     const host = setup(false, { onViewportChange: width });
-    fireEvent.click(screen.getByRole('button', { name: 'Canvas settings' }));
+    await act(async () => {
+        fireEvent.click(screen.getByRole('button', { name: 'Canvas settings' }));
+    });
     expect(screen.getByRole('combobox', { name: 'Canvas width' })).toHaveValue('full');
-    fireEvent.change(screen.getByRole('combobox', { name: 'Canvas width' }), {
-        target: { value: 'mobile' },
+    await act(async () => {
+        fireEvent.change(screen.getByRole('combobox', { name: 'Canvas width' }), {
+            target: { value: 'mobile' },
+        });
     });
     expect(width).toHaveBeenCalledWith('mobile');
     expect(screen.getByRole('combobox', { name: 'Canvas width' })).toHaveValue('full');
     expect(host.change).not.toHaveBeenCalled();
+    await act(async () => {
+        fireEvent.click(screen.getByRole('button', { name: 'Canvas settings' }));
+    });
 });
 
-it('keeps one canvas settings menu on Canvas and omits preferences from Settings in controlled preview', () => {
+it('keeps one canvas settings menu on Canvas and omits preferences from Settings in controlled preview', async () => {
     setup(false, { onViewportChange: vi.fn() });
-    fireEvent.click(screen.getByRole('button', { name: 'Canvas settings' }));
+    await act(async () => {
+        fireEvent.click(screen.getByRole('button', { name: 'Canvas settings' }));
+    });
     expect(screen.getAllByRole('group', { name: 'Canvas settings' })).toHaveLength(1);
     expect(screen.getAllByRole('combobox', { name: 'Canvas width' })).toHaveLength(1);
-    fireEvent.click(screen.getByRole('button', { name: 'Canvas settings' }));
-    fireEvent.click(screen.getByRole('tab', { name: 'Settings' }));
+    await act(async () => {
+        fireEvent.click(screen.getByRole('button', { name: 'Canvas settings' }));
+    });
+    await act(async () => {
+        fireEvent.click(screen.getByRole('tab', { name: 'Settings' }));
+    });
     expect(screen.queryByRole('group', { name: 'Canvas settings' })).not.toBeInTheDocument();
     expect(screen.queryByRole('combobox', { name: 'Canvas width' })).not.toBeInTheDocument();
     expect(screen.queryByRole('button', { name: 'Canvas settings' })).not.toBeInTheDocument();
-    fireEvent.click(screen.getByRole('tab', { name: 'Canvas' }));
-    fireEvent.click(screen.getByRole('button', { name: 'Canvas settings' }));
+    await act(async () => {
+        fireEvent.click(screen.getByRole('tab', { name: 'Canvas' }));
+    });
+    await act(async () => {
+        fireEvent.click(screen.getByRole('button', { name: 'Canvas settings' }));
+    });
     expect(screen.getAllByRole('group', { name: 'Canvas settings' })).toHaveLength(1);
     expect(screen.getAllByRole('combobox', { name: 'Canvas width' })).toHaveLength(1);
+    await act(async () => {
+        fireEvent.click(screen.getByRole('button', { name: 'Canvas settings' }));
+    });
 });

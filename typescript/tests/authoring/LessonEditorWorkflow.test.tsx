@@ -213,24 +213,36 @@ describe('lesson editing confidence', () => {
         });
         expect(state.document()).toBeDefined();
     });
-    it('duplicates a slide, exposes lesson-wide warnings, and previews without authoring controls', () => {
+    it('duplicates a slide, exposes lesson-wide warnings, and previews without authoring controls', async () => {
         const state = editor(createSlideDocument('Long narration '.repeat(50)));
-        fireEvent.click(screen.getByRole('button', { name: 'Duplicate slide' }));
+        await act(async () => {
+            fireEvent.click(screen.getByRole('button', { name: 'Duplicate slide' }));
+        });
         expect(state.document().lesson.slides).toHaveLength(2);
         const issues = screen.getByLabelText('Issues');
         expect(within(issues).getAllByRole('button', { name: /Slide 1/ })).toHaveLength(2);
-        fireEvent.click(screen.getByRole('button', { name: 'Canvas settings' }));
+        await act(async () => {
+            fireEvent.click(screen.getByRole('button', { name: 'Canvas settings' }));
+        });
         const width = screen.getByRole('combobox', { name: 'Canvas width' });
         const mobile = within(width).getByRole('option', { name: 'xs (<576px)' });
-        fireEvent.change(width, { target: { value: mobile.getAttribute('value') } });
-        fireEvent.click(screen.getByRole('button', { name: 'Canvas settings' }));
-        fireEvent.click(screen.getByRole('button', { name: 'Preview' }));
+        await act(async () => {
+            fireEvent.change(width, { target: { value: mobile.getAttribute('value') } });
+        });
+        await act(async () => {
+            fireEvent.click(screen.getByRole('button', { name: 'Canvas settings' }));
+        });
+        await act(async () => {
+            fireEvent.click(screen.getByRole('button', { name: 'Preview' }));
+        });
         expect(
             screen.queryByRole('complementary', { name: 'Slide inspector' }),
         ).not.toBeInTheDocument();
         expect(screen.queryByRole('button', { name: 'Add slide' })).not.toBeInTheDocument();
         expect(document.querySelector('.lesson-preview-mobile')).toBeInTheDocument();
-        fireEvent.click(screen.getByRole('button', { name: 'Back to editing' }));
+        await act(async () => {
+            fireEvent.click(screen.getByRole('button', { name: 'Back to editing' }));
+        });
         expect(screen.getByRole('complementary', { name: 'Slide inspector' })).toBeInTheDocument();
     });
     it('remaps unfinished numeric values by identity after deleting or moving siblings', () => {
