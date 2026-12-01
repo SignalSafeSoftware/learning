@@ -1,4 +1,4 @@
-import { cleanup, fireEvent, render, screen } from '@testing-library/react';
+import { cleanup, fireEvent, render, screen, waitFor } from '@testing-library/react';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import MarkdownPreview from '../../src/lessons/editor/LegacyLessonMarkdown.js';
 
@@ -360,7 +360,7 @@ it('moves focus to checkpoint feedback when its submit control is replaced', asy
     if (!form) throw new Error('Missing checkpoint form');
     fireEvent.submit(form);
     await screen.findByText('Correct!');
-    expect(screen.getByRole('status')).toHaveFocus();
+    await waitFor(() => expect(screen.getByRole('status')).toHaveFocus());
 });
 
 it.each([
