@@ -5,6 +5,7 @@ import type {
     StaffCoursePreview,
     StaffLessonPreview,
     StaffScenarioPreview,
+    StaffSimulatorPreview,
 } from '@signalsafe/learning-core/contracts/authoring/types';
 import {
     zStaffDraftSave,
@@ -14,10 +15,15 @@ import {
     zStaffCoursePreview,
     zStaffLessonPreview,
     zStaffScenarioPreview,
+    zStaffSimulatorPreview,
+    zStaffSimulatorConfiguration,
     zStaffCourseDependency,
     zStaffLessonTopics,
     zEmptyContentRequest,
 } from '@signalsafe/learning-core/contracts/authoring/zod';
+import { SIMULATOR_DEVICE_SCHEMA_SHA256 } from '@signalsafe/learning-core/content/deviceContract';
+import { validTemplateContent } from '@signalsafe/learning-core/content/templateSnapshot';
+import { newTemplateDraft } from '@signalsafe/learning-react/simulators/templateDraft';
 import { scenarioDraft } from '@signalsafe/learning-core/content/scenarioDraft';
 import {
     IMAGE_UPLOAD_TYPES,
@@ -31,7 +37,12 @@ const DATE = '2026-01-01T00:00:00Z';
 const MAX_SAMPLE_IMAGE_PIXELS = 16_000_000;
 const DIGEST = 'a'.repeat(64);
 const id = (suffix: number) => `00000000-0000-4000-8000-${String(suffix).padStart(12, '0')}`;
-export const sampleContentIds = { course: id(201), lesson: id(102), scenario: id(302) };
+export const sampleContentIds = {
+    course: id(201),
+    lesson: id(102),
+    scenario: id(302),
+    template: id(502),
+};
 
 /** Volatile sample host: the production components own every list and authoring workflow. */
 export function createContentClient(): ContentClient & { dispose: () => void } {
@@ -39,6 +50,7 @@ export function createContentClient(): ContentClient & { dispose: () => void } {
     const courses = new Map<string, StaffCoursePreview>();
     const lessons = new Map<string, StaffLessonPreview>();
     const scenarios = new Map<string, StaffScenarioPreview>();
+    const simulators = new Map<string, StaffSimulatorPreview>();
     const topics = new Map<string, unknown>();
     const images: StaffImageAsset[] = [];
     let disposed = false;
@@ -102,6 +114,53 @@ export function createContentClient(): ContentClient & { dispose: () => void } {
             },
         ],
     });
+    const simulator = zStaffSimulatorPreview.parse({
+        release_id: sampleContentIds.template,
+        template_id: id(501),
+        version: 1,
+        key: 'verify-payment-request',
+        name: 'Verify a payment request',
+        description: 'Practice verifying an unexpected payment request through a trusted channel.',
+        channel: 'email',
+        content_json: { subject: 'Please verify this payment request' },
+        simulator_json: {
+            schema_version: 1,
+            entry_point: { app: 'email', screen: 'list' },
+            email: {
+                messages: [
+                    {
+                        id: 'payment-request',
+                        subject: 'Please verify this payment request',
+                        snippet: 'A supplier asks you to update their payment details.',
+                        body: 'Before changing any payment details, contact the supplier using a number already in your records. This sample is fictional.',
+                        from: 'accounts@example.test',
+                        to: 'learner@example.test',
+                        folder_id: 'inbox',
+                        date_at: DATE,
+                    },
+                ],
+            },
+        },
+        thread_id: null,
+        reply_to: null,
+        attachment_name: '',
+        attachment_type: '',
+        attachment_behavior: '',
+        messages: [],
+        browser: null,
+        variants: [],
+        topics: [],
+        variant_group: null,
+        variant_weight: 1,
+        group_members: [],
+        device_contract: SIMULATOR_DEVICE_SCHEMA_SHA256,
+        published_at: DATE,
+        digest: DIGEST,
+        withdrawn_at: null,
+    });
+    if (!validTemplateContent(simulator))
+        throw new Error('The simulator sample must satisfy the owning device contract.');
+    simulators.set(simulator.release_id, simulator);
     lessons.set(lesson.release_id, lesson);
     scenarios.set(scenario.release_id, scenario);
     courses.set(course.release_id, course);
@@ -144,6 +203,10 @@ export function createContentClient(): ContentClient & { dispose: () => void } {
         content_json: lesson.content_json,
         content_json_text: JSON.stringify(lesson.content_json),
         topics: [],
+    });
+    seed(id(404), {
+        ...newTemplateDraft(SIMULATOR_DEVICE_SCHEMA_SHA256, simulator),
+        name: 'Verify a payment request — draft',
     });
     function checked(signal?: AbortSignal) {
         signal?.throwIfAborted();
@@ -225,10 +288,17 @@ export function createContentClient(): ContentClient & { dispose: () => void } {
             },
         },
         simulators: {
-            preview: async () => {
-                throw new ContentHttpError(404, 'not_found', 'No simulator sample is configured.');
+            preview: async (key, signal) => {
+                checked(signal);
+                return required(simulators, key);
             },
-            configuration: async () => ({ schema_version: 1, device_contract: 'sample' }),
+            configuration: async (signal) => {
+                checked(signal);
+                return zStaffSimulatorConfiguration.parse({
+                    schema_version: 1,
+                    device_contract: SIMULATOR_DEVICE_SCHEMA_SHA256,
+                });
+            },
         },
         contentPage: async (kind, query, signal) => {
             checked(signal);
@@ -267,6 +337,19 @@ export function createContentClient(): ContentClient & { dispose: () => void } {
                             value.release_id,
                             value.title,
                             value.category ?? '',
+                            value.version,
+                            value.withdrawn_at,
+                            value.published_at,
+                        ),
+                    );
+            if (kind === 'template')
+                for (const value of simulators.values())
+                    rows.push(
+                        entry(
+                            kind,
+                            value.release_id,
+                            value.name,
+                            value.channel,
                             value.version,
                             value.withdrawn_at,
                             value.published_at,
@@ -526,13 +609,40 @@ export function createContentClient(): ContentClient & { dispose: () => void } {
                     };
                     break;
                 }
-                case 'template_publish':
-                case 'template_withdraw':
-                    throw new ContentHttpError(
-                        422,
-                        'invalid_request',
-                        'Simulator samples are unavailable.',
-                    );
+                case 'template_publish': {
+                    if (!validTemplateContent(command.body))
+                        throw new ContentHttpError(
+                            422,
+                            'invalid_request',
+                            'Check the simulator device content before publishing.',
+                        );
+                    const value = zStaffSimulatorPreview.parse({
+                        ...command.body,
+                        digest: DIGEST,
+                        withdrawn_at: null,
+                    });
+                    simulators.set(value.release_id, value);
+                    receipt = {
+                        ...common,
+                        release_id: value.release_id,
+                        template_id: value.template_id,
+                        version: value.version,
+                        action: 'publish',
+                    };
+                    break;
+                }
+                case 'template_withdraw': {
+                    const value = required(simulators, command.release_id);
+                    simulators.set(value.release_id, { ...value, withdrawn_at: created_at });
+                    receipt = {
+                        ...common,
+                        release_id: value.release_id,
+                        template_id: value.template_id,
+                        version: value.version,
+                        action: 'withdraw',
+                    };
+                    break;
+                }
             }
             const value = zStaffDraftRecord.parse({
                 ...previous,
@@ -545,16 +655,26 @@ export function createContentClient(): ContentClient & { dispose: () => void } {
         },
         courseDependency: async (kind, key, signal) => {
             checked(signal);
-            const value = kind === 'lesson' ? required(lessons, key) : required(scenarios, key);
+            const value =
+                kind === 'lesson'
+                    ? required(lessons, key)
+                    : kind === 'baseline_sim' || kind === 'post_sim'
+                      ? required(simulators, key)
+                      : required(scenarios, key);
             return zStaffCourseDependency.parse({
                 step_type: kind,
                 content: {
-                    content_id: 'lesson_id' in value ? value.lesson_id : value.scenario_id,
+                    content_id:
+                        'lesson_id' in value
+                            ? value.lesson_id
+                            : 'template_id' in value
+                              ? value.template_id
+                              : value.scenario_id,
                     release_id: key,
                     version: value.version,
                     digest: value.digest,
                 },
-                name: value.title,
+                name: 'name' in value ? value.name : value.title,
                 published_at: value.published_at,
                 withdrawn_at: value.withdrawn_at,
             });
