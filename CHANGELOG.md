@@ -1,5 +1,10 @@
 # Changelog
 
+## TypeScript 0.3.2 — 2026-12-01
+
+- Adopt Content Editor 0.1.10 and Slide Editor 0.1.7 so the published learning gallery receives the same toolbar geometry and shared rendering fixes as the standalone galleries.
+- Preserve the existing parent lesson editor, slide editor routes, host-owned appearance controls and immutable publication history.
+
 ## TypeScript 0.3.1 — 2026-12-01
 
 - Separate parent lesson metadata from the slide editor, preserving shared draft/history and reviewed immutable publication workflows.
