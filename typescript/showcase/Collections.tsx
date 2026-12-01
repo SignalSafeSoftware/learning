@@ -9,7 +9,7 @@ import {
 } from '@signalsafe/learning-react/authoring/staffContentRoutes';
 import { createContentClient } from './contentClient.js';
 
-export type Collection = 'courses' | 'lessons' | 'scenarios' | 'categories';
+export type Collection = 'courses' | 'lessons' | 'scenarios' | 'simulators' | 'categories';
 function historyIndex(): number | undefined {
     const state: unknown = window.history.state;
     return state !== null &&
@@ -69,7 +69,7 @@ export function Collections({ notice }: Readonly<{ notice: (message: string) => 
     const update = useRef((guard: Departure | undefined) => {
         departure.current = guard;
     }).current;
-    function navigate(target: string, options?: Readonly<{ replace?: boolean }>) {
+    const navigate = useCallback((target: string, options?: Readonly<{ replace?: boolean }>) => {
         if (target === current.current) return;
         if (
             !sameSession(current.current, target) &&
@@ -85,7 +85,7 @@ export function Collections({ notice }: Readonly<{ notice: (message: string) => 
         current.current = target;
         setPath(target);
         window.dispatchEvent(new Event('learning-route-change'));
-    }
+    }, []);
     useEffect(() => {
         if (historyIndex() === undefined)
             window.history.replaceState(
@@ -169,7 +169,9 @@ export function Collections({ notice }: Readonly<{ notice: (message: string) => 
                             ? 'lesson'
                             : section === 'scenarios'
                               ? 'scenario'
-                              : 'course'
+                              : section === 'simulators'
+                                ? 'template'
+                                : 'course'
                     }
                     onFailure={onFailure}
                 />

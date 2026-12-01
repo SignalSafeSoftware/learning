@@ -84,14 +84,14 @@ test('unsaved authoring guards host navigation', async ({ page }) => {
     await page.getByLabel('Course name', { exact: true }).fill('Unsaved course');
     page.once('dialog', (dialog) => dialog.dismiss());
     await page
-        .getByRole('navigation', { name: 'Playground sections' })
+        .getByRole('navigation', { name: 'Content library pages' })
         .getByRole('link', { name: 'Lessons' })
         .click();
     await expect(page.getByLabel('Course name', { exact: true })).toHaveValue('Unsaved course');
     await expect(page).toHaveURL(/#\/courses\/new\/edit\/properties$/);
     page.once('dialog', (dialog) => dialog.accept());
     await page
-        .getByRole('navigation', { name: 'Playground sections' })
+        .getByRole('navigation', { name: 'Content library pages' })
         .getByRole('link', { name: 'Lessons' })
         .click();
     await expect(page.getByRole('grid', { name: 'Lessons' })).toBeVisible();
@@ -123,12 +123,12 @@ test('published rows and retained drafts use package preview and course publicat
         page.getByText('Draft saved privately for your staff account.', { exact: true }),
     ).toBeVisible();
     await page
-        .getByRole('navigation', { name: 'Playground sections' })
+        .getByRole('navigation', { name: 'Content library pages' })
         .getByRole('link', { name: 'Lessons' })
         .click();
     await expect(page.getByRole('grid', { name: 'Lessons' })).toBeVisible();
     await page
-        .getByRole('navigation', { name: 'Playground sections' })
+        .getByRole('navigation', { name: 'Content library pages' })
         .getByRole('link', { name: 'Courses' })
         .click();
     await page
@@ -142,7 +142,7 @@ test('published rows and retained drafts use package preview and course publicat
     await expect(
         page.getByRole('heading', { name: 'Reviewed shared course', exact: true }),
     ).toBeVisible();
-    await expect(page.getByRole('status', { name: 'Playground status' })).not.toContainText(
+    await expect(page.getByRole('status', { name: 'Sample workspace status' })).not.toContainText(
         'Error',
     );
 });
@@ -162,7 +162,7 @@ test('scenario graph tabs preserve dirty edits and browser Back can be cancelled
     await expect(page.getByLabel('title', { exact: true })).toHaveValue('Unsaved scenario');
     page.once('dialog', (dialog) => dialog.dismiss());
     await page
-        .getByRole('navigation', { name: 'Playground sections' })
+        .getByRole('navigation', { name: 'Content library pages' })
         .getByRole('link', { name: 'Courses' })
         .click();
     await expect(page.getByLabel('title', { exact: true })).toHaveValue('Unsaved scenario');
@@ -245,11 +245,11 @@ test('shared grid scrolls within its host at mobile width and enlarged text', as
         390,
     );
     const href = await page
-        .getByRole('link', { name: 'Skip to playground', exact: true })
+        .getByRole('link', { name: 'Skip to content', exact: true })
         .getAttribute('href');
     expect(href).toBe('#playground-main');
     const url = page.url();
-    await page.getByRole('link', { name: 'Skip to playground', exact: true }).focus();
+    await page.getByRole('link', { name: 'Skip to content', exact: true }).focus();
     await page.keyboard.press('Enter');
     await expect(page.getByRole('main')).toBeFocused();
     expect(page.url()).toBe(url);
@@ -271,7 +271,7 @@ test('scenario publication retains the real recovery receipt and reset respects 
         }),
     ).toBeVisible();
     await page
-        .getByRole('navigation', { name: 'Playground sections' })
+        .getByRole('navigation', { name: 'Content library pages' })
         .getByRole('link', { name: 'Scenarios' })
         .click();
     await page
@@ -285,4 +285,83 @@ test('scenario publication retains the real recovery receipt and reset respects 
     await expect(page.getByRole('grid', { name: 'Scenarios' })).toContainText(
         'An unexpected payment request',
     );
+});
+
+test('workspace chrome matches DeliveryPlus theme and compact content geometry', async ({
+    page,
+}) => {
+    await page.setViewportSize({ width: 1277, height: 900 });
+    await page.goto('/#/courses');
+    await expect(page.getByRole('grid', { name: 'Courses', exact: true })).toBeVisible();
+    await expect(page.getByText('Learning, assembled.', { exact: true })).toHaveCount(0);
+    const appearance = await page.evaluate(() => {
+        const header = document.querySelector('header');
+        const main = document.querySelector('main');
+        const breadcrumb = document.querySelector('.breadcrumb');
+        const navigation = document.querySelector('.tenant-section-navigation');
+        if (!header || !main || !breadcrumb || !navigation)
+            throw new Error('Workspace chrome is missing');
+        return {
+            bodyFont: getComputedStyle(document.body).fontFamily,
+            bodyColor: getComputedStyle(document.body).color,
+            bodyBackground: getComputedStyle(document.body).backgroundColor,
+            headerBackground: getComputedStyle(header).backgroundColor,
+            headerHeight: header.getBoundingClientRect().height,
+            contentX: main.getBoundingClientRect().x,
+            contentPadding: getComputedStyle(main).padding,
+            breadcrumbY: breadcrumb.getBoundingClientRect().y,
+            navigationY: navigation.getBoundingClientRect().y,
+            breadcrumbBackground: getComputedStyle(breadcrumb).backgroundColor,
+        };
+    });
+    expect(appearance).toMatchObject({
+        bodyColor: 'rgb(62, 63, 58)',
+        bodyBackground: 'rgb(255, 255, 255)',
+        headerBackground: 'rgb(50, 93, 136)',
+        headerHeight: 56,
+        contentX: 70,
+        contentPadding: '16px 24px',
+        breadcrumbY: 72,
+        navigationY: 124,
+        breadcrumbBackground: 'rgb(248, 245, 240)',
+    });
+    expect(appearance.bodyFont).toContain('Roboto');
+    await expect(
+        page.getByRole('navigation', { name: 'Content library pages' }).getByRole('link'),
+    ).toHaveCount(5);
+    await page.screenshot({ path: '/tmp/learning-workspace-desktop.png', fullPage: true });
+    await page.getByRole('button', { name: 'Expand sidebar', exact: true }).click();
+    await expect(page.getByRole('button', { name: 'Collapse sidebar', exact: true })).toBeVisible();
+    expect(
+        await page.getByRole('main').evaluate((element) => element.getBoundingClientRect().x),
+    ).toBe(280);
+    await page.getByRole('button', { name: 'Collapse sidebar', exact: true }).click();
+    await page
+        .getByRole('link', { name: 'View Safer everyday decisions, version 1', exact: true })
+        .click();
+    await expect(page.getByRole('navigation', { name: 'Breadcrumb' })).toContainText(
+        'Safer everyday decisions',
+    );
+    await page
+        .getByRole('navigation', { name: 'Breadcrumb' })
+        .getByRole('link', { name: 'Courses', exact: true })
+        .click();
+    await expect(page.getByRole('grid', { name: 'Courses', exact: true })).toBeVisible();
+});
+
+test('simulators use the actual list, author and publication workflow', async ({ page }) => {
+    const errors: string[] = [];
+    page.on('pageerror', (error) => errors.push(error.message));
+    await page.goto('/#/simulators');
+    await expect(page.getByRole('grid', { name: 'Simulators', exact: true })).toBeVisible();
+    await page
+        .getByRole('link', { name: 'Edit draft Verify a payment request — draft', exact: true })
+        .click();
+    await page.getByLabel('Simulator name', { exact: true }).fill('Reviewed shared simulator');
+    await page.getByRole('button', { name: 'Save template draft', exact: true }).click();
+    await page.getByRole('button', { name: 'Review simulator publication', exact: true }).click();
+    await page.getByRole('button', { name: 'Publish reviewed template', exact: true }).click();
+    await expect(page.getByRole('alert')).toHaveCount(0);
+    await expect(page.getByText('Simulator publication recorded.', { exact: true })).toBeVisible();
+    expect(errors).toEqual([]);
 });
