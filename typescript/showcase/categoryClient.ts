@@ -37,6 +37,7 @@ export function createCategoryClient(): CategoriesClient {
                         case 'empty':
                             return value === '';
                         case 'notBlank':
+                        case 'notEmpty':
                             return value !== '';
                         case 'lessThan':
                             return value < expected;

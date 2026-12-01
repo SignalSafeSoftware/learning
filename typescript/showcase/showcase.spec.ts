@@ -1,4 +1,46 @@
 import { expect, test } from '@playwright/test';
+import { FILTER_OPERATOR, type FilterOperator } from '@signalsafe/data-table/configuration';
+import { createCategoryClient } from './categoryClient.js';
+
+test('category list adapter supports every filter operator exposed by the shared table', async () => {
+    const api = createCategoryClient();
+    const cases: ReadonlyArray<{
+        operator: FilterOperator;
+        value?: string;
+        to?: string;
+        names: string[];
+    }> = [
+        { operator: 'contains', value: 'security', names: ['Security habits'] },
+        { operator: 'equals', value: 'Reporting', names: ['Reporting'] },
+        { operator: 'notEqual', value: 'Reporting', names: ['Security habits'] },
+        { operator: 'lessThan', value: 's', names: ['Reporting'] },
+        { operator: 'greaterThan', value: 's', names: ['Security habits'] },
+        { operator: 'inRange', value: 'q', to: 't', names: ['Reporting', 'Security habits'] },
+        { operator: 'blank', names: [] },
+        { operator: 'empty', names: [] },
+        { operator: 'notBlank', names: ['Reporting', 'Security habits'] },
+        { operator: 'notEmpty', names: ['Reporting', 'Security habits'] },
+    ];
+    expect(cases.map((item) => item.operator).sort()).toEqual(
+        Object.values(FILTER_OPERATOR).sort(),
+    );
+    for (const item of cases) {
+        const result = await api.categories({
+            page: 0,
+            pageSize: 50,
+            sort: [{ column: 'name', direction: 'asc' }],
+            filters: [
+                {
+                    column: 'name',
+                    operator: item.operator,
+                    ...(item.value === undefined ? {} : { value: item.value }),
+                    ...(item.to === undefined ? {} : { to: item.to }),
+                },
+            ],
+        });
+        expect(result.items.map((row) => row.name)).toEqual(item.names);
+    }
+});
 
 test('course controls use real outline components and retain state across navigation', async ({
     page,
