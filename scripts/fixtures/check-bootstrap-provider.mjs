@@ -88,7 +88,7 @@ try {
         0,
         'Both real Select2 controls are destroyed on unmount',
     );
-    for (const section of ['reference', 'scenario']) {
+    for (const section of ['reference']) {
         const node = document.getElementById(section);
         assert.ok(node?.querySelector('.provider-nav'), `${section}: shared navigation context`);
         assert.ok(node.querySelector('.provider-link'), `${section}: shared tab-link context`);
@@ -96,6 +96,16 @@ try {
             node.querySelector('.provider-content'),
             `${section}: shared tab-content context`,
         );
+    }
+    const scenario = document.getElementById('scenario');
+    assert.ok(scenario?.querySelector('.editor-workspace-tabs'), 'Scenario uses the shared editor tab row');
+    const tabs = Array.from(scenario.querySelectorAll('[role="tab"]'));
+    assert.deepEqual(tabs.map((tab) => tab.textContent), ['Canvas', 'Settings', 'Source']);
+    assert.equal(tabs[0].getAttribute('aria-selected'), 'true');
+    for (const tab of tabs) {
+        const panel = document.getElementById(tab.getAttribute('aria-controls'));
+        assert.ok(panel, 'Each shared tab has its associated panel');
+        assert.equal(panel.getAttribute('aria-labelledby'), tab.id);
     }
 } finally {
     browser.window.close();
