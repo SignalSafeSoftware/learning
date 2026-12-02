@@ -1,5 +1,9 @@
 # Changelog
 
+## TypeScript 0.2.1 / Python 0.6.1 — 2026-12-02
+
+Require current TreeSpec validators for authored multiple-response and automatic-continuation graphs. Verify both wire versions through the scenario validation boundary.
+
 ## Python 0.6.0 — authorized breaking release (2026-11-29)
 
 - Own portable course, lesson, scenario and simulator publication values, dependency closure, immutable snapshot readers, authoring state and strict domain contracts in `learning_core.content`.

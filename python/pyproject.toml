@@ -3,12 +3,12 @@ requires = ["setuptools>=84.2.1,<85", "wheel>=0.46,<1"]
 build-backend = "setuptools.build_meta"
 [project]
 name = "signalsafe-learning-core"
-version = "0.6.0"
+version = "0.6.1"
 description = "Shared learning-core services and persistence"
 readme = "README.md"
 requires-python = ">=3.12,<4"
 license = "MIT"
-dependencies = ["servicephilosophy>=0.1.2,<0.2", "sqlphilosophy>=0.4,<0.5", "sqlalchemy>=2,<3", "pydantic>=2.14.4,<3", "jsonschema>=4.26,<5", "signalsafe-tree-spec>=0.4.5,<0.5", "signalsafe-tree-spec-assessment>=0.5.4,<0.6"]
+dependencies = ["servicephilosophy>=0.1.2,<0.2", "sqlphilosophy>=0.4,<0.5", "sqlalchemy>=2,<3", "pydantic>=2.14.4,<3", "jsonschema>=4.26,<5", "signalsafe-tree-spec>=0.4.6,<0.5", "signalsafe-tree-spec-assessment>=0.5.4,<0.6"]
 [dependency-groups]
 dev = [
   "build>=1.6.1,<2",

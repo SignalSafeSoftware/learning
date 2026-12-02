@@ -901,7 +901,7 @@ wheels = [
 
 [[package]]
 name = "signalsafe-learning-core"
-version = "0.6.0"
+version = "0.6.1"
 source = { editable = "." }
 dependencies = [
     { name = "jsonschema" },
@@ -929,7 +929,7 @@ requires-dist = [
     { name = "jsonschema", specifier = ">=4.26,<5" },
     { name = "pydantic", specifier = ">=2.14.4,<3" },
     { name = "servicephilosophy", specifier = ">=0.1.2,<0.2" },
-    { name = "signalsafe-tree-spec", specifier = ">=0.4.5,<0.5" },
+    { name = "signalsafe-tree-spec", specifier = ">=0.4.6,<0.5" },
     { name = "signalsafe-tree-spec-assessment", specifier = ">=0.5.4,<0.6" },
     { name = "sqlalchemy", specifier = ">=2,<3" },
     { name = "sqlphilosophy", specifier = ">=0.4,<0.5" },
@@ -948,14 +948,14 @@ dev = [
 
 [[package]]
 name = "signalsafe-tree-spec"
-version = "0.4.5"
+version = "0.4.6"
 source = { registry = "https://pypi.org/simple" }
 dependencies = [
     { name = "pydantic" },
 ]
-sdist = { url = "https://files.pythonhosted.org/packages/b1/83/313241512f60e29d6865dcfe42f0b5655e2e4e4b6a11f3c7a3543d485d9b/signalsafe_tree_spec-0.4.5.tar.gz", hash = "sha256:623e6f86941b8a3d13073e2973c58bb8711614d42c406fcd2a01b4b6da2f423d", size = 13176, upload-time = "2026-11-16T03:17:43.027Z" }
+sdist = { url = "https://files.pythonhosted.org/packages/66/27/88e3da16c3be58f27d986d74c6dd96849323b09319c8d610addedcf78090/signalsafe_tree_spec-0.4.6.tar.gz", hash = "sha256:dec8519661a4d426f0d6ca2c4b0287738a09dfab0dfef98263375a808ea13c4e", size = 14943, upload-time = "2026-12-02T22:52:30.567Z" }
 wheels = [
-    { url = "https://files.pythonhosted.org/packages/30/aa/4e71bbc842c185366aaeb94c119acb413a311445dad196aea6ad96dbdbff/signalsafe_tree_spec-0.4.5-py3-none-any.whl", hash = "sha256:50eda27dcaaeff5c0227621b2e13254be773f7ee4d817f137e9c714df3a1795d", size = 15440, upload-time = "2026-11-16T03:17:41.92Z" },
+    { url = "https://files.pythonhosted.org/packages/ec/d4/0da102aacf306fcf9651e45d38a5e7f32d3a43f8549a5d79323147ce3c69/signalsafe_tree_spec-0.4.6-py3-none-any.whl", hash = "sha256:2011b973746e89efb7201cfbd96057a2ac60868d991711c921a693b2189d51a2", size = 17615, upload-time = "2026-12-02T22:52:29.837Z" },
 ]
 
 [[package]]

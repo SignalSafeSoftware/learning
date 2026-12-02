@@ -1,6 +1,6 @@
 # learning-core TypeScript
 
-Version 0.2.0 owns framework-free course/scenario/topic draft and snapshot rules, category/portable JSON checks, learner scope/timing and run-playback refinements, self-study source matching and the historical lesson Markdown reader.
+Version 0.2.1 owns framework-free course/scenario/topic draft and snapshot rules, category/portable JSON checks, learner scope/timing and run-playback refinements, self-study source matching and the historical lesson Markdown reader.
 
 ## Contract authority
 

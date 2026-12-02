@@ -1,6 +1,8 @@
 # Current learning-core source and adoption
 
-The current versions are Python `0.6.0` and TypeScript `0.2.0`. Hosts review sealed local artifacts through explicit dependency selection; existing release pins and registry publication remain separate from this extraction.
+The current versions are Python `0.6.1` and TypeScript `0.2.1`. Hosts review sealed local artifacts through explicit dependency selection; existing release pins and registry publication remain separate from this extraction.
+
+The current validators require TreeSpec Python 0.4.6 and TypeScript 0.4.7 for multiple-response and automatic-continuation scenario documents.
 
 ## Ownership
 
