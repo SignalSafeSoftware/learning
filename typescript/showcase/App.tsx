@@ -16,7 +16,7 @@ const labels: Readonly<Record<Collection, string>> = {
     categories: 'Categories',
 };
 const icons: Readonly<Record<Collection, string>> = {
-    courses: 'collection',
+    courses: 'book',
     lessons: 'journal-text',
     scenarios: 'diagram-3',
     categories: 'tags',
@@ -66,6 +66,17 @@ export function App() {
         observer.observe(element);
         return () => observer.disconnect();
     }, [ready]);
+    const scenarioEditing =
+        section === 'scenarios' && /\/edit\/(?:graph|properties)$/.test(window.location.hash);
+    const projectLinks = (
+        <nav aria-label="Project links" className="d-flex flex-wrap gap-3">
+            <a href="https://github.com/SignalSafeSoftware/learning-react">Repository</a>
+            <a href="https://github.com/SignalSafeSoftware/learning-react/blob/main/docs/README.md">
+                Documentation
+            </a>
+            <a href="https://www.npmjs.com/package/@signalsafe/learning-react">npm</a>
+        </nav>
+    );
     const selected = sections.find((item) => item.id === section);
     function reset() {
         if (!window.dispatchEvent(new Event('learning-reset', { cancelable: true }))) return;
@@ -76,7 +87,9 @@ export function App() {
     if (!ready) return <p role="status">Loading workspace theme…</p>;
     return (
         <TableThemeProvider theme={tableAppearance} filterMode="popup">
-            <LearningAppearanceContext.Provider value={{ colorScheme, editorTheme: site }}>
+            <LearningAppearanceContext.Provider
+                value={{ colorScheme, editorTheme: site, editorStatus: projectLinks }}
+            >
                 <StaffDetailBreadcrumbContext.Provider value={setDetail}>
                     <div
                         ref={shell}
@@ -216,27 +229,21 @@ export function App() {
                                 {error && <p role="alert">{error}</p>}
                                 <Collections key={resetKey} notice={setNotice} />
                             </div>
-                            <footer
-                                className="small text-muted mt-3"
-                                role="status"
-                                aria-label="Sample workspace status"
-                            >
-                                {notice}
-                            </footer>
+                            {!scenarioEditing && (
+                                <footer
+                                    className="small text-muted mt-3"
+                                    role="status"
+                                    aria-label="Sample workspace status"
+                                >
+                                    {notice}
+                                </footer>
+                            )}
                         </main>
-                        <footer className="workspace-content gallery-footer border-top">
-                            <nav aria-label="Project links" className="d-flex flex-wrap gap-3">
-                                <a href="https://github.com/SignalSafeSoftware/learning-react">
-                                    Repository
-                                </a>
-                                <a href="https://github.com/SignalSafeSoftware/learning-react/blob/main/docs/README.md">
-                                    Documentation
-                                </a>
-                                <a href="https://www.npmjs.com/package/@signalsafe/learning-react">
-                                    npm
-                                </a>
-                            </nav>
-                        </footer>
+                        {!scenarioEditing && (
+                            <footer className="workspace-content gallery-footer border-top">
+                                {projectLinks}
+                            </footer>
+                        )}
                     </div>
                 </StaffDetailBreadcrumbContext.Provider>
             </LearningAppearanceContext.Provider>

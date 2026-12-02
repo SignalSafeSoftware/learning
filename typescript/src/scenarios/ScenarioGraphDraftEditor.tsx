@@ -17,6 +17,7 @@ export function ScenarioGraphDraftEditor({
     info,
     onSaveDraft,
     properties,
+    toolbarActions,
     view,
     onViewChange,
 }: Readonly<{
@@ -26,6 +27,7 @@ export function ScenarioGraphDraftEditor({
     info?: GraphEditorVersionInfo;
     onSaveDraft?: () => Promise<void>;
     properties?: ReactNode;
+    toolbarActions?: ReactNode;
     view?: 'properties' | 'canvas' | 'markup';
     onViewChange?: (view: 'properties' | 'canvas' | 'markup') => void;
 }>) {
@@ -102,15 +104,8 @@ export function ScenarioGraphDraftEditor({
         },
         capabilities: { canValidate: true },
         nodeTypes: [
-            { type: 'prompt' },
-            { type: 'email' },
-            { type: 'sms', label: 'SMS' },
-            { type: 'call' },
-            {
-                type: 'outcome',
-                label: 'Outcome node',
-                patch: { prompt: 'Outcome: what should the learner remember?', choices: [] },
-            },
+            { type: 'prompt', label: 'Add prompt' },
+            { type: 'node', label: 'Add node', patch: { choices: [] } },
         ],
         templates: securityTemplateToolbarEntries(),
     }).filter(
@@ -127,6 +122,7 @@ export function ScenarioGraphDraftEditor({
         <section aria-label="Scenario graph editor">
             <ScenarioGraphEditorSurface
                 properties={properties}
+                toolbarActions={toolbarActions}
                 {...(view === undefined ? {} : { view: view })}
                 {...(onViewChange === undefined ? {} : { onViewChange: onViewChange })}
                 editor={editor}

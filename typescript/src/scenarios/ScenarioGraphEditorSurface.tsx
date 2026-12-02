@@ -1,29 +1,38 @@
-import { useRef, type ReactNode } from 'react';
+import { useState, type ReactNode } from 'react';
 import { ScenarioGraphTabs } from './ScenarioGraphTabs.js';
-import ButtonModule from '#bootstrap/Button';
-import ButtonGroupModule from '#bootstrap/ButtonGroup';
-import ColModule from '#bootstrap/Col';
-import RowModule from '#bootstrap/Row';
-const Button = ButtonModule.default ?? ButtonModule;
-const ButtonGroup = ButtonGroupModule.default ?? ButtonGroupModule;
-const Col = ColModule.default ?? ColModule;
-const Row = RowModule.default ?? RowModule;
+import { EditorCommandBar } from '@signalsafe/content-editor-react/EditorCommandBar';
+import { EditorSidebarLayout } from '@signalsafe/content-editor-react/EditorSidebarLayout';
+import { EditorStatusBar } from '@signalsafe/content-editor-react/EditorStatusBar';
+import JsonTextEditor from '@signalsafe/content-editor-react/JsonTextEditor';
+import { MarkdownEditor } from '@signalsafe/content-editor-react/MarkdownEditor';
+import { MarkdownContent } from '@signalsafe/content-editor-react/MarkdownContent';
+import { ScenarioNodeTypeFields } from './ScenarioNodeTypeFields.js';
+import { ScenarioLayoutActions, ScenarioToolbarActions } from './ScenarioToolbarActions.js';
+import { useLearningAppearance } from '../authoring/LearningAppearance.js';
+import FormModule from '#bootstrap/Form';
+const Form = FormModule.default ?? FormModule;
 import TreeSpecGraphEditor, {
     EdgesPanel,
-    GraphEditorInfoPanel,
     InspectorPanel,
     IssuesPanel,
     NodesPanel,
-    ToolbarPanel,
     type ToolbarPanelProps,
 } from '@signalsafe/tree-spec-editor';
 import type {
     UseTreeSpecEditorResult,
     GraphEditorVersionInfo,
 } from '@signalsafe/tree-spec-editor-react';
-import { GRAPH_SELECTION_KIND, resolveDefaultEdgeType } from '@signalsafe/tree-spec-editor-core';
-import JsonEditor, { type JsonEditorHandle } from '@signalsafe/content-editor-react/JsonViewer';
+import {
+    EDITOR_EDGE_TYPE_OPTIONS,
+    GRAPH_SELECTION_KIND,
+    resolveDefaultEdgeType,
+} from '@signalsafe/tree-spec-editor-core';
 import NodeAppearanceFields from './NodeAppearanceFields.js';
+import { ScenarioMatchedOptions } from './ScenarioMatchedOptions.js';
+import { ScenarioAnswerOptions } from './ScenarioAnswerOptions.js';
+import { ScenarioKeyField } from './ScenarioKeyField.js';
+import { renameScenarioChoice } from './renameScenarioChoice.js';
+import { renameScenarioNode } from './renameScenarioNode.js';
 import NodePromptFields from './NodePromptFields.js';
 
 /** Shared full editor surface. Hosts own loading, persistence, publication, and routing. */
@@ -34,10 +43,12 @@ export function ScenarioGraphEditorSurface({
     versionInfo,
     colorScheme = 'light',
     properties,
+    toolbarActions,
     view,
     onViewChange,
 }: Readonly<{
     properties?: ReactNode;
+    toolbarActions?: ReactNode;
     view?: 'properties' | 'canvas' | 'markup';
     onViewChange?: (view: 'properties' | 'canvas' | 'markup') => void;
     editor: UseTreeSpecEditorResult;
@@ -46,47 +57,57 @@ export function ScenarioGraphEditorSurface({
     versionInfo?: GraphEditorVersionInfo;
     colorScheme?: string;
 }>) {
-    const jsonEditorRef = useRef<JsonEditorHandle>(null);
+    const [controls, setControls] = useState<HTMLSpanElement | null>(null);
+    const { editorTheme, editorStatus } = useLearningAppearance();
     const info = versionInfo ?? editor.versionInfo;
     const inspectorNode = editor.inspectorNode;
+    const selectedChoiceId = editor.selectedEdge?.fromChoiceId ?? editor.focusChoiceId;
+    const selectionPath = inspectorNode
+        ? `${inspectorNode.id}${selectedChoiceId && inspectorNode.choices.some((choice) => choice.id === selectedChoiceId) ? `:${selectedChoiceId}` : ''}`
+        : info?.name || 'Scenario';
     if (editor.tree === null) return null;
     return (
         <div
-            className={`graph-editor-root${effectiveReadOnly ? ' graph-editor-root--read-only' : ''}`}
+            className={`content-editor-shell graph-editor-workspace graph-editor-root${effectiveReadOnly ? ' graph-editor-root--read-only' : ''}`}
         >
-            <div className="mb-3">
-                <ToolbarPanel items={toolbarItems} />
-            </div>
-
-            <Row className="g-3">
-                <Col xs={12} xl={3}>
-                    <GraphEditorInfoPanel
-                        title="Properties"
-                        scenarioId={info?.scenarioId ?? '—'}
-                        versionId={info?.versionId ?? '—'}
-                        name={info?.name ?? '—'}
-                        createdAt={info?.createdAt ?? null}
-                        updatedAt={info?.updatedAt ?? null}
-                        isPublished={editor.isPublished}
-                        autosaveStatus={editor.autosaveStatus}
-                        lastValidatedAt={editor.lastValidatedAt}
-                        defaultEdgeType={resolveDefaultEdgeType(editor.tree._meta)}
-                        {...(effectiveReadOnly
-                            ? {}
-                            : { onUpdateDefaultEdgeType: editor.actions.setDefaultEdgeType })}
-                    />
-                    <IssuesPanel
-                        issues={editor.issues}
-                        tree={editor.tree}
-                        selection={editor.selection}
-                        focusChoiceId={editor.focusChoiceId}
-                        lastValidatedAt={editor.lastValidatedAt}
-                        issueSearch={editor.issueSearch}
-                        onIssueSearchChange={editor.actions.setIssueSearch}
-                        onSelectIssue={editor.actions.selectIssue}
-                        showValidationSummaryInHeader={false}
-                    />
+            <EditorCommandBar
+                title={info?.name || 'Scenario editor'}
+                label="Scenario editor actions"
+            >
+                <span ref={setControls} />
+                <ScenarioToolbarActions items={toolbarItems} workflow={toolbarActions} />
+            </EditorCommandBar>
+            <EditorSidebarLayout
+                className="content-editor-columns graph-editor-workspace-columns"
+                controlsTarget={controls}
+                layoutActions={<ScenarioLayoutActions items={toolbarItems} />}
+                {...(editorTheme === undefined ? {} : { siteTheme: editorTheme })}
+            >
+                <aside className="graph-editor-workspace-sidebar" aria-label="Scenario outline">
                     <NodesPanel
+                        tipText=""
+                        showMiniMapControl={false}
+                        showChoiceCount={false}
+                        onDuplicateNode={editor.actions.duplicateNodeById}
+                        onReorderChoice={(nodeId, choiceId, index) => {
+                            const from = editor.tree?.nodes[nodeId]?.choices.findIndex(
+                                (choice) => choice.id === choiceId,
+                            );
+                            if (from === undefined || from < 0) return;
+                            // The shared graph operation accepts an insertion slot, not a final row index.
+                            editor.actions.repositionChoice(
+                                nodeId,
+                                choiceId,
+                                nodeId,
+                                index > from ? index + 1 : index,
+                            );
+                        }}
+                        nestedChoices
+                        focusChoiceId={editor.focusChoiceId}
+                        onChoiceSelect={editor.actions.selectChoice}
+                        {...(editor.selectedNode && editor.selectedNode.type !== 'node'
+                            ? { onAddChoice: editor.actions.addChoice }
+                            : {})}
                         tree={editor.tree}
                         nodeSearch={editor.nodeSearch}
                         selection={editor.selection}
@@ -100,6 +121,7 @@ export function ScenarioGraphEditorSurface({
                                 id: nodeId,
                             });
                             editor.actions.setFocusNodeId(nodeId);
+                            editor.actions.setFocusChoiceId(null);
                         }}
                         onShowMiniMapChange={editor.actions.setShowMiniMap}
                         {...(effectiveReadOnly
@@ -113,15 +135,77 @@ export function ScenarioGraphEditorSurface({
                             editor.actions.deleteNodeById(nodeId);
                         }}
                     />
-                </Col>
+                    <IssuesPanel
+                        issues={editor.issues}
+                        tree={editor.tree}
+                        selection={editor.selection}
+                        focusChoiceId={editor.focusChoiceId}
+                        lastValidatedAt={editor.lastValidatedAt}
+                        issueSearch={editor.issueSearch}
+                        onIssueSearchChange={editor.actions.setIssueSearch}
+                        onSelectIssue={editor.actions.selectIssue}
+                        showValidationSummaryInHeader={false}
+                    />
+                </aside>
 
-                <Col xs={12} xl={6}>
+                <section
+                    className="graph-editor-workspace-center"
+                    aria-label="Scenario canvas and settings"
+                >
                     <ScenarioGraphTabs
-                        properties={properties}
+                        properties={
+                            <>
+                                {properties}
+                                <div className="mb-3">
+                                    <Form.Check
+                                        id="scenario-show-mini-map"
+                                        label="Mini-map"
+                                        checked={editor.showMiniMap}
+                                        onChange={(event) =>
+                                            editor.actions.setShowMiniMap(event.target.checked)
+                                        }
+                                    />
+                                </div>
+                                <div className="mb-3">
+                                    <label
+                                        htmlFor="scenario-default-edge-type"
+                                        className="form-label"
+                                    >
+                                        Scenario default edge type
+                                    </label>
+                                    <Form.Select
+                                        id="scenario-default-edge-type"
+                                        value={resolveDefaultEdgeType(editor.tree._meta)}
+                                        disabled={effectiveReadOnly}
+                                        onChange={(event) => {
+                                            const option = EDITOR_EDGE_TYPE_OPTIONS.find(
+                                                (option) => option.value === event.target.value,
+                                            );
+                                            if (option?.value && option.value !== 'default')
+                                                editor.actions.setDefaultEdgeType(option.value);
+                                        }}
+                                    >
+                                        {EDITOR_EDGE_TYPE_OPTIONS.filter(
+                                            (option) => option.value !== 'default',
+                                        ).map((option) => (
+                                            <option key={option.value} value={option.value}>
+                                                {option.label}
+                                            </option>
+                                        ))}
+                                    </Form.Select>
+                                    <div className="form-text">
+                                        Used when a choice edge type is set to Default.
+                                    </div>
+                                </div>
+                            </>
+                        }
                         {...(view === undefined ? {} : { view: view })}
                         {...(onViewChange === undefined ? {} : { onViewChange: onViewChange })}
                         canvas={
                             <TreeSpecGraphEditor
+                                renderNodeDisplay={(node) => (
+                                    <MarkdownContent>{node.prompt}</MarkdownContent>
+                                )}
                                 tree={editor.tree}
                                 onChange={editor.actions.setTree}
                                 issues={editor.issues}
@@ -138,47 +222,26 @@ export function ScenarioGraphEditorSurface({
                                 onDeleteNode={editor.actions.deleteNodeById}
                                 onAutoLayout={editor.actions.autoLayout}
                                 colorMode={colorScheme === 'dark' ? 'dark' : 'light'}
-                                className="h-70vh border-0 rounded-0 shadow-none"
+                                className="graph-editor-workspace-canvas"
                             />
                         }
                         json={
-                            <div className="h-70vh d-flex flex-column min-h-0">
-                                <JsonEditor
-                                    ref={jsonEditorRef}
-                                    value={editor.compiledTreeSpec ?? {}}
-                                    className="flex-grow-1"
-                                />
-                            </div>
-                        }
-                        jsonActions={
-                            <ButtonGroup size="sm" className="flex-shrink-0">
-                                <Button
-                                    type="button"
-                                    variant="outline-secondary"
-                                    aria-label="Expand all"
-                                    title="Expand all"
-                                    onClick={() => jsonEditorRef.current?.expandAll()}
-                                >
-                                    <i className="bi bi-arrows-expand" aria-hidden />
-                                </Button>
-                                <Button
-                                    type="button"
-                                    variant="outline-secondary"
-                                    aria-label="Collapse all"
-                                    title="Collapse all"
-                                    onClick={() => jsonEditorRef.current?.collapseAll()}
-                                >
-                                    <i className="bi bi-arrows-collapse" aria-hidden />
-                                </Button>
-                            </ButtonGroup>
+                            <JsonTextEditor
+                                readOnly
+                                ariaLabel="Scenario JSON"
+                                value={JSON.stringify(editor.compiledTreeSpec ?? {}, null, 2)}
+                                onChange={() => {}}
+                            />
                         }
                     />
-                </Col>
+                </section>
 
-                <Col xs={12} xl={3}>
+                <aside className="graph-editor-workspace-inspector" aria-label="Scenario inspector">
                     <div className="border-0 p-0 m-0">
                         {inspectorNode ? (
                             <InspectorPanel
+                                selectionInspector
+                                title="Node properties"
                                 tree={editor.tree}
                                 selectedNode={inspectorNode}
                                 focusChoiceId={editor.focusChoiceId}
@@ -190,9 +253,94 @@ export function ScenarioGraphEditorSurface({
                                 onMoveChoice={editor.actions.moveChoice}
                                 onSetChoiceTarget={editor.actions.setChoiceTarget}
                                 onSetChoiceOutcome={editor.actions.setChoiceOutcome}
-                                onDeleteSelectedNode={editor.actions.deleteSelectedNode}
+                                renderChoiceKey={({ tree, node, choice, isPublished }) => (
+                                    <ScenarioKeyField
+                                        key={`${node.id}:${choice.id}`}
+                                        label="Choice key"
+                                        currentKey={choice.id}
+                                        disabled={isPublished}
+                                        onRename={(value) => {
+                                            const next = renameScenarioChoice(
+                                                tree,
+                                                node.id,
+                                                choice.id,
+                                                value,
+                                            );
+                                            if (next === tree) return;
+                                            editor.actions.setTree(next);
+                                            editor.actions.selectChoice(node.id, value.trim());
+                                        }}
+                                    />
+                                )}
+                                renderChoiceLabel={({
+                                    node,
+                                    choice,
+                                    isPublished,
+                                    onUpdateNode,
+                                }) => (
+                                    <MarkdownEditor
+                                        key={`${node.id}-${choice.id}`}
+                                        label="Label"
+                                        minimal
+                                        markdown={choice.label}
+                                        disabled={isPublished}
+                                        onChange={(label) =>
+                                            onUpdateNode({
+                                                choices: node.choices.map((item) =>
+                                                    item.id === choice.id
+                                                        ? { ...item, label }
+                                                        : item,
+                                                ),
+                                            })
+                                        }
+                                    />
+                                )}
                                 renderPromptField={(context) => (
-                                    <NodePromptFields context={context} />
+                                    <>
+                                        <ScenarioKeyField
+                                            key={context.node.id}
+                                            label="Node key"
+                                            currentKey={context.node.id}
+                                            disabled={effectiveReadOnly}
+                                            onRename={(key) => {
+                                                const next = renameScenarioNode(
+                                                    context.tree,
+                                                    context.node.id,
+                                                    key,
+                                                );
+                                                if (next === context.tree) return;
+                                                editor.actions.setTree(next);
+                                                if (
+                                                    editor.selection.kind ===
+                                                    GRAPH_SELECTION_KIND.NODE
+                                                ) {
+                                                    editor.actions.setSelection({
+                                                        kind: GRAPH_SELECTION_KIND.NODE,
+                                                        id: key.trim(),
+                                                    });
+                                                }
+                                                editor.actions.setFocusNodeId(key.trim());
+                                            }}
+                                        />
+                                        <NodePromptFields context={context} />
+                                    </>
+                                )}
+                                renderAnswerOptions={(context) => (
+                                    <ScenarioAnswerOptions
+                                        key={context.node.id}
+                                        context={context}
+                                    />
+                                )}
+                                hideResponseFields={inspectorNode.type === 'node'}
+                                renderTypeField={(context) => (
+                                    <ScenarioNodeTypeFields context={context} />
+                                )}
+                                typeHelperText=""
+                                renderChoiceMatch={(context) => (
+                                    <ScenarioMatchedOptions
+                                        key={`${context.node.id}-${context.choice.id}`}
+                                        context={context}
+                                    />
                                 )}
                                 collapsibleChoices
                                 onFocusChoice={(choiceId) => {
@@ -231,8 +379,29 @@ export function ScenarioGraphEditorSurface({
                             />
                         ) : null}
                     </div>
-                </Col>
-            </Row>
+                </aside>
+                <EditorStatusBar>
+                    <nav className="editor-selection-toolbar" aria-label="Scenario selection">
+                        <span className="graph-editor-status-label" title={selectionPath}>
+                            {selectionPath}
+                        </span>
+                        {inspectorNode && inspectorNode.type !== 'node' ? (
+                            <>
+                                <span aria-hidden="true">·</span>
+                                <span>
+                                    {inspectorNode.choices.length}{' '}
+                                    {inspectorNode.choices.length === 1 ? 'choice' : 'choices'}
+                                </span>
+                            </>
+                        ) : null}
+                        <span aria-hidden="true">·</span>
+                        <span className="text-muted">
+                            {editor.isPublished ? 'Published' : 'Draft'}
+                        </span>
+                    </nav>
+                    {editorStatus}
+                </EditorStatusBar>
+            </EditorSidebarLayout>
         </div>
     );
 }

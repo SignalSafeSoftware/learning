@@ -545,7 +545,8 @@ it('reopens template layouts after duplicate, delete, undo and redo and previews
     const status = screen.getByRole('navigation', { name: 'Component selection' });
     for (const button of status.querySelectorAll('.editor-path-link'))
         expect(button).toBeDisabled();
-    expect(within(status).getByRole('button', { name: 'Keyboard shortcuts' })).toBeEnabled();
+    expect(within(status).queryByRole('button', { name: 'Keyboard shortcuts' })).toBeNull();
+    expect(screen.getByRole('button', { name: 'Keyboard shortcuts' })).toBeEnabled();
     expect(document.querySelector('[data-selected="true"]')).not.toBeInTheDocument();
     expect(screen.getByText('Option A', { selector: 'h2' })).toBeInTheDocument();
     expect(screen.getByText('Option B', { selector: 'h2' })).toBeInTheDocument();

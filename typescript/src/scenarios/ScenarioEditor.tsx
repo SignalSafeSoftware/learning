@@ -1,3 +1,4 @@
+import './scenario-editor.css';
 import { MarkdownEditor } from '@signalsafe/content-editor-react/MarkdownEditor';
 import { contentCategories } from '@signalsafe/learning-core/content/categories';
 import { CategoriesSelect } from '../authoring/CategoriesSelect.js';
@@ -11,7 +12,11 @@ import { StaffUnsavedChanges } from '../authoring/StaffUnsavedChanges.js';
 import { parseScenarioDraftGraph } from '@signalsafe/learning-core/content/scenarioGraph';
 import { authoringUuid } from '@signalsafe/content-editor-react/authoringUuid';
 import { useValidationFocus } from '@signalsafe/content-editor-react/useValidationFocus';
-import { FormSteps } from '@signalsafe/platform-react/FormSteps';
+import { EditorCommandBar } from '@signalsafe/content-editor-react/EditorCommandBar';
+import { EditorStatusBar } from '@signalsafe/content-editor-react/EditorStatusBar';
+import { useLearningAppearance } from '../authoring/LearningAppearance.js';
+import { EditorActionIcon } from '@signalsafe/content-editor-react/EditorActionIcon';
+import { ReadableButton } from '@signalsafe/content-editor-react/ReadableButton';
 import { useContext, useEffect, useId, useRef, useState } from 'react';
 import type {
     StaffDraftRecord,
@@ -20,7 +25,6 @@ import type {
 } from '@signalsafe/learning-core/contracts/authoring/types';
 import { zStaffScenarioPublishInput } from '@signalsafe/learning-core/contracts/authoring/zod';
 import { PortableScenarioGraph } from './PortableScenarioGraph.js';
-import { ScenarioStimulus } from './ScenarioStimulus.js';
 import { type ContentClient } from '../authoring/client.js';
 import { StaffDraftRecovery } from '../authoring/authoringRecovery.js';
 import { scenarioDraft, scenarioDraftJson } from '@signalsafe/learning-core/content/scenarioDraft';
@@ -41,6 +45,7 @@ export function ScenarioEditor({
     onFailure: (error: unknown) => void;
 }>) {
     const categoriesId = useId();
+    const { editorStatus } = useLearningAppearance();
     const navigation = useContext(StaffContentNavigationContext);
     const [retained] = useState(() => new StaffDraftRecovery(api, recovery));
     const [document, setDocument] = useState(() =>
@@ -54,7 +59,7 @@ export function ScenarioEditor({
             : undefined,
     );
     const { page, setPage } = useContentEditorPage('properties', 'graph');
-    const [graphView, setGraphView] = useState<'canvas' | 'markup'>('canvas');
+    const [graphView, setGraphView] = useState<'properties' | 'canvas' | 'markup'>('canvas');
     const [savedId, setSavedId] = useState<string>();
     const [savedDocument, setSavedDocument] = useState(() => JSON.stringify(document));
     const [busy, setBusy] = useState(false);
@@ -208,168 +213,155 @@ export function ScenarioEditor({
             />
         </fieldset>
     );
+    const workflowActions = (
+        <>
+            <ReadableButton
+                type="button"
+                className="btn btn-outline-secondary btn-sm"
+                aria-label="Review scenario publication"
+                title="Review scenario publication"
+                disabled={locked || command !== undefined}
+                onClick={() => void review()}
+            >
+                <EditorActionIcon action="review" />
+            </ReadableButton>
+            <ReadableButton
+                type="button"
+                className="btn btn-outline-secondary btn-sm"
+                aria-label="Save scenario draft"
+                title="Save scenario draft"
+                disabled={locked || command !== undefined}
+                onClick={() => void save()}
+            >
+                <EditorActionIcon action="save" />
+            </ReadableButton>
+            <ReadableButton
+                type="button"
+                className="btn btn-outline-secondary btn-sm"
+                aria-label="Cancel"
+                title="Cancel"
+                disabled={busy}
+                onClick={leave}
+            >
+                <EditorActionIcon action="cancel" />
+            </ReadableButton>
+        </>
+    );
     return (
         <section aria-label="Scenario authoring">
             <StaffUnsavedChanges
                 dirty={dirty}
                 message="Leave without saving your scenario changes?"
             />
-            <section aria-labelledby="scenario-author-title" aria-busy={busy}>
-                <h2 id="scenario-author-title">
-                    {document.title || (source ? 'Next scenario version' : 'Scenario authoring')}
-                </h2>
+            <section aria-label="Scenario editor" aria-busy={busy}>
                 {message && (
                     <p ref={validationRef} tabIndex={-1} role="status">
                         {message}
                     </p>
                 )}
-                <FormSteps
-                    allVisible
-                    disabled={busy}
-                    navigationActions={
+                {page === 'properties' ? (
+                    <div className="content-editor-shell graph-editor-workspace">
+                        <EditorCommandBar
+                            title={document.title || 'Scenario editor'}
+                            label="Scenario editor actions"
+                        >
+                            <ReadableButton
+                                type="button"
+                                className="btn btn-outline-secondary btn-sm"
+                                onClick={() => {
+                                    setGraphView('canvas');
+                                    setPage('graph');
+                                }}
+                            >
+                                <i className="bi bi-diagram-3 me-2" aria-hidden="true" />
+                                Edit graph
+                            </ReadableButton>
+                            {workflowActions}
+                        </EditorCommandBar>
+                        <section
+                            className="scenario-details-fields p-3"
+                            aria-label="Scenario details"
+                        >
+                            {properties}
+                        </section>
+                        <EditorStatusBar>{editorStatus}</EditorStatusBar>
+                    </div>
+                ) : (
+                    <PortableScenarioGraph
+                        toolbarActions={workflowActions}
+                        recoveryJson={
+                            parseScenarioDraftGraph(graph) === null ? (
+                                <section className="my-3" aria-label="Recover scenario JSON">
+                                    <fieldset disabled={locked || command !== undefined}>
+                                        {' '}
+                                        <label className="form-label d-block">
+                                            TreeSpec JSON
+                                            <textarea
+                                                className="form-control"
+                                                rows={16}
+                                                maxLength={4000000}
+                                                value={document.tree_spec_json_text}
+                                                onChange={(event) =>
+                                                    setDocument((current) => ({
+                                                        ...current,
+                                                        tree_spec_json_text: event.target.value,
+                                                    }))
+                                                }
+                                            />
+                                        </label>
+                                    </fieldset>
+                                </section>
+                            ) : undefined
+                        }
+                        view={graphView}
+                        onViewChange={setGraphView}
+                        value={graph}
+                        info={{
+                            scenarioId: document.scenario_id,
+                            versionId: retained.record?.draft_id ?? 'Unsaved draft',
+                            name: document.title,
+                            createdAt: retained.record?.created_at ?? null,
+                            updatedAt: retained.record?.updated_at ?? null,
+                        }}
+                        onSaveDraft={save}
+                        readOnly={locked || command !== undefined}
+                        onChange={(value) =>
+                            setDocument((current) => ({
+                                ...current,
+                                tree_spec_json_text: JSON.stringify(value, null, 2),
+                            }))
+                        }
+                    />
+                )}
+
+                <section aria-label="Scenario publication review">
+                    {' '}
+                    {command && !resolved && (
                         <>
-                            {!command && (
+                            <p className="text-break">
+                                Release {command.release_id}, version {command.version}
+                            </p>
+                            <button
+                                className="btn btn-primary"
+                                disabled={busy}
+                                onClick={() => void publish()}
+                            >
+                                {retained.record?.state === 'pending'
+                                    ? 'Retry saved scenario publication'
+                                    : 'Confirm scenario publication'}
+                            </button>
+                            {retained.record?.state !== 'pending' && (
                                 <button
-                                    type="button"
-                                    className="btn btn-outline-primary"
-                                    disabled={locked}
-                                    onClick={() => void save()}
+                                    className="btn btn-outline-secondary"
+                                    disabled={busy}
+                                    onClick={() => setCommand(undefined)}
                                 >
-                                    Save scenario draft
+                                    Continue editing scenario
                                 </button>
                             )}
-                            <button
-                                type="button"
-                                className="btn btn-outline-secondary"
-                                disabled={busy}
-                                onClick={leave}
-                            >
-                                Cancel
-                            </button>
                         </>
-                    }
-                    steps={[
-                        {
-                            title: 'Graph editor',
-                            hideHeading: true,
-                            content: (
-                                <>
-                                    <PortableScenarioGraph
-                                        recoveryJson={
-                                            parseScenarioDraftGraph(graph) === null ? (
-                                                <section
-                                                    className="my-3"
-                                                    aria-label="Recover scenario JSON"
-                                                >
-                                                    <fieldset
-                                                        disabled={locked || command !== undefined}
-                                                    >
-                                                        {' '}
-                                                        <label className="form-label d-block">
-                                                            TreeSpec JSON
-                                                            <textarea
-                                                                className="form-control"
-                                                                rows={16}
-                                                                maxLength={4000000}
-                                                                value={document.tree_spec_json_text}
-                                                                onChange={(event) =>
-                                                                    setDocument((current) => ({
-                                                                        ...current,
-                                                                        tree_spec_json_text:
-                                                                            event.target.value,
-                                                                    }))
-                                                                }
-                                                            />
-                                                        </label>
-                                                    </fieldset>
-                                                </section>
-                                            ) : undefined
-                                        }
-                                        properties={properties}
-                                        view={page === 'properties' ? 'properties' : graphView}
-                                        onViewChange={(next) => {
-                                            if (next !== 'properties') setGraphView(next);
-                                            setPage(next === 'properties' ? 'properties' : 'graph');
-                                        }}
-                                        value={graph}
-                                        info={{
-                                            scenarioId: document.scenario_id,
-                                            versionId: retained.record?.draft_id ?? 'Unsaved draft',
-                                            name: document.title,
-                                            createdAt: retained.record?.created_at ?? null,
-                                            updatedAt: retained.record?.updated_at ?? null,
-                                        }}
-                                        onSaveDraft={save}
-                                        readOnly={locked || command !== undefined}
-                                        onChange={(value) =>
-                                            setDocument((current) => ({
-                                                ...current,
-                                                tree_spec_json_text: JSON.stringify(value, null, 2),
-                                            }))
-                                        }
-                                    />
-                                    <ScenarioStimulus
-                                        api={api}
-                                        text={document.tree_spec_json_text}
-                                        canStart={() => !action.current}
-                                        onBusy={(next) => {
-                                            action.current = next;
-                                            setBusy(next);
-                                        }}
-                                        disabled={locked || command !== undefined}
-                                        onChange={(text) =>
-                                            setDocument((current) => ({
-                                                ...current,
-                                                tree_spec_json_text: text,
-                                            }))
-                                        }
-                                        onFailure={onFailure}
-                                    />
-                                </>
-                            ),
-                        },
-                    ]}
-                    actions={
-                        <>
-                            {!command && (
-                                <>
-                                    <button
-                                        className="btn btn-primary"
-                                        disabled={locked}
-                                        onClick={() => void review()}
-                                    >
-                                        Review scenario publication
-                                    </button>
-                                </>
-                            )}
-                            {command && !resolved && (
-                                <>
-                                    <p className="text-break">
-                                        Release {command.release_id}, version {command.version}
-                                    </p>
-                                    <button
-                                        className="btn btn-primary"
-                                        disabled={busy}
-                                        onClick={() => void publish()}
-                                    >
-                                        {retained.record?.state === 'pending'
-                                            ? 'Retry saved scenario publication'
-                                            : 'Confirm scenario publication'}
-                                    </button>
-                                    {retained.record?.state !== 'pending' && (
-                                        <button
-                                            className="btn btn-outline-secondary"
-                                            disabled={busy}
-                                            onClick={() => setCommand(undefined)}
-                                        >
-                                            Continue editing scenario
-                                        </button>
-                                    )}
-                                </>
-                            )}
-                        </>
-                    }
-                />
+                    )}
+                </section>
             </section>
         </section>
     );

@@ -1,5 +1,9 @@
 # Changelog
 
+## TypeScript 0.3.4 — 2026-12-02
+
+Unified editor chrome, selectable node/choice trees, editable keys, rich minimal text fields and coordinated TreeSpec continuation support.
+
 ## TypeScript 0.3.3 — 2026-12-01
 
 - Move gallery project links into the page footer and keep the footer at the bottom of short pages.

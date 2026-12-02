@@ -144,7 +144,7 @@ describe('portable graph authoring and publication boundary', () => {
         renderAuthoring(
             <PortableScenarioGraph value={null} properties={<p>Unfinished metadata</p>} />,
         );
-        fireEvent.click(screen.getByRole('tab', { name: 'JSON' }));
+        fireEvent.click(screen.getByRole('tab', { name: 'Source' }));
         expect(
             screen.getAllByText('Complete valid TreeSpec JSON to open the graph.').length,
         ).toBeGreaterThan(0);

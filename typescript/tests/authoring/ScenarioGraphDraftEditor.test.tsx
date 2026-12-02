@@ -1,3 +1,23 @@
+vi.mock('@signalsafe/content-editor-react/MarkdownEditor', () => ({
+    MarkdownEditor: ({
+        label,
+        markdown,
+        disabled,
+        onChange,
+    }: {
+        label: string;
+        markdown: string;
+        disabled?: boolean;
+        onChange: (value: string) => void;
+    }) => (
+        <textarea
+            aria-label={label}
+            value={markdown}
+            disabled={disabled}
+            onChange={(event) => onChange(event.target.value)}
+        />
+    ),
+}));
 import { useState } from 'react';
 import { fireEvent, render, screen, waitFor } from '@testing-library/react';
 import { expect, it, vi } from 'vitest';
@@ -62,10 +82,10 @@ function Harness({
 it('edits node prompts and adds nodes into the containing draft without losing transitions', async () => {
     render(<Harness />);
     expect(await screen.findByLabelText('Package graph canvas')).toBeInTheDocument();
-    expect(screen.getByRole('tab', { name: 'JSON' })).toBeInTheDocument();
+    expect(screen.getByRole('tab', { name: 'Source' })).toBeInTheDocument();
     expect(screen.getByRole('tab', { name: 'Canvas' })).toBeInTheDocument();
-    fireEvent.click(await screen.findByRole('button', { name: /Verify this sender/ }));
-    fireEvent.change(screen.getByLabelText('Prompt'), {
+    fireEvent.click(await screen.findByRole('button', { name: /^Promptstart$/ }));
+    fireEvent.change(screen.getByLabelText('Display'), {
         target: { value: 'Verify the urgent request' },
     });
     await waitFor(() =>
@@ -80,20 +100,20 @@ it('edits node prompts and adds nodes into the containing draft without losing t
         ).toHaveLength(2),
     );
     expect(screen.getByRole('region', { name: 'Scenario graph editor' })).toBeInTheDocument();
-    expect(screen.getByLabelText('Prompt')).toBeInTheDocument();
+    expect(screen.getByLabelText('Display')).toBeInTheDocument();
 });
 it('accepts external form changes without overwriting them with an older graph', async () => {
     render(<Harness />);
-    fireEvent.click(await screen.findByRole('button', { name: /Verify this sender/ }));
-    fireEvent.change(screen.getByLabelText('Prompt'), { target: { value: 'Earlier graph edit' } });
+    fireEvent.click(await screen.findByRole('button', { name: /^Promptstart$/ }));
+    fireEvent.change(screen.getByLabelText('Display'), { target: { value: 'Earlier graph edit' } });
     await waitFor(() =>
         expect(screen.getByTestId('draft')).toHaveTextContent('Earlier graph edit'),
     );
     fireEvent.click(screen.getByRole('button', { name: 'Update from form' }));
     await waitFor(() =>
-        expect(screen.getByLabelText('Prompt')).toHaveValue('External stimulus update'),
+        expect(screen.getByLabelText('Display')).toHaveValue('External stimulus update'),
     );
-    fireEvent.change(screen.getByLabelText('Prompt'), {
+    fireEvent.change(screen.getByLabelText('Display'), {
         target: { value: 'Earlier graph edit' },
     });
     await waitFor(() =>
@@ -102,8 +122,8 @@ it('accepts external form changes without overwriting them with an older graph',
 });
 it('keeps frozen publication prompts read-only', async () => {
     render(<Harness readOnly />);
-    fireEvent.click(await screen.findByRole('button', { name: /Verify this sender/ }));
-    expect(screen.getByLabelText('Prompt')).toBeDisabled();
+    fireEvent.click(await screen.findByRole('button', { name: /^Promptstart$/ }));
+    expect(screen.getByLabelText('Display')).toBeDisabled();
     expect(screen.queryByRole('button', { name: 'Add node' })).not.toBeInTheDocument();
 });
 
@@ -114,7 +134,7 @@ it('reopens a saved draft with an unfinished node without discarding it', async 
     const target = (await screen.findAllByRole('button', { name: /unfinished.*prompt/ }))[0];
     if (!target) throw new Error('Expected the unfinished node button');
     fireEvent.click(target);
-    expect(screen.getByLabelText('Prompt')).toHaveValue('');
+    expect(screen.getByLabelText('Display')).toHaveValue('');
     expect(screen.getByRole('button', { name: 'Add node' })).toBeInTheDocument();
 });
 
@@ -138,23 +158,25 @@ it('retains canvas, node selection and undo history across Properties, Canvas an
     render(<Harness properties />);
     fireEvent.click(await screen.findByRole('tab', { name: 'Canvas' }));
     const canvas = screen.getByLabelText('Package graph canvas');
-    fireEvent.click(screen.getByRole('button', { name: /Verify this sender/ }));
-    fireEvent.change(screen.getByLabelText('Prompt'), { target: { value: 'Retained graph edit' } });
+    fireEvent.click(screen.getByRole('button', { name: /^Promptstart$/ }));
+    fireEvent.change(screen.getByLabelText('Display'), {
+        target: { value: 'Retained graph edit' },
+    });
     await waitFor(() =>
         expect(screen.getByTestId('draft')).toHaveTextContent('Retained graph edit'),
     );
     const compiled = screen.getByTestId('draft').textContent;
-    fireEvent.click(screen.getByRole('tab', { name: 'JSON' }));
-    fireEvent.click(screen.getByRole('tab', { name: 'Properties' }));
+    fireEvent.click(screen.getByRole('tab', { name: 'Source' }));
+    fireEvent.click(screen.getByRole('tab', { name: 'Settings' }));
     fireEvent.change(screen.getByLabelText('Scenario title'), {
         target: { value: 'Edited metadata' },
     });
     fireEvent.click(screen.getByRole('tab', { name: 'Canvas' }));
     expect(screen.getByLabelText('Package graph canvas')).toBe(canvas);
-    expect(screen.getByLabelText('Prompt')).toHaveValue('Retained graph edit');
+    expect(screen.getByLabelText('Display')).toHaveValue('Retained graph edit');
     expect(screen.getByTestId('draft').textContent).toBe(compiled);
     fireEvent.click(screen.getByRole('button', { name: 'Undo' }));
-    await waitFor(() => expect(screen.getByLabelText('Prompt')).toHaveValue('Verify this sender'));
-    fireEvent.click(screen.getByRole('tab', { name: 'Properties' }));
+    await waitFor(() => expect(screen.getByLabelText('Display')).toHaveValue('Verify this sender'));
+    fireEvent.click(screen.getByRole('tab', { name: 'Settings' }));
     expect(screen.getByLabelText('Scenario title')).toHaveValue('Edited metadata');
 });

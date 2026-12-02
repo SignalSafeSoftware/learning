@@ -77,8 +77,8 @@ it('reopens an unfinished private scenario draft without browser storage', async
     });
     const failure = vi.fn();
     render(<ScenarioEditor api={api} recovery={record} onBack={vi.fn()} onFailure={failure} />);
-    fireEvent.click(await screen.findByRole('tab', { name: 'Canvas' }));
-    fireEvent.click(screen.getByRole('tab', { name: 'JSON' }));
+    fireEvent.click(await screen.findByRole('button', { name: 'Edit graph' }));
+    fireEvent.click(await screen.findByRole('tab', { name: 'Source' }));
     expect(screen.getByLabelText('TreeSpec JSON')).toHaveValue('{ unfinished');
     const save = screen.getByRole('button', { name: 'Save scenario draft' });
     expect(save.parentElement).toBe(screen.getByRole('button', { name: 'Cancel' }).parentElement);
@@ -132,24 +132,28 @@ it('saves graph-authored changes in the existing private draft', async () => {
     fireEvent.change(await screen.findByLabelText('title'), {
         target: { value: 'Shared draft title' },
     });
-    fireEvent.click(await screen.findByRole('tab', { name: 'Canvas' }));
-    expect(screen.getByRole('tab', { name: 'Canvas' })).toHaveAttribute('aria-selected', 'true');
+    fireEvent.click(await screen.findByRole('button', { name: 'Edit graph' }));
+    expect(await screen.findByRole('tab', { name: 'Canvas' })).toHaveAttribute(
+        'aria-selected',
+        'true',
+    );
     expect(
         within(screen.getByRole('tablist', { name: 'Scenario content views' }))
             .getAllByRole('tab')
             .map((tab) => tab.textContent),
-    ).toEqual(['Properties', 'Canvas', 'JSON']);
-    fireEvent.click(await screen.findByRole('button', { name: /Verify the sender/ }));
-    fireEvent.change(screen.getByLabelText('Prompt'), {
+    ).toEqual(['Canvas', 'Settings', 'Source']);
+    fireEvent.click(await screen.findByTitle('start'));
+    fireEvent.change(screen.getByRole('textbox', { name: 'Display' }), {
         target: { value: 'Graph-authored prompt' },
     });
-    fireEvent.click(screen.getByRole('tab', { name: 'Properties' }));
-    expect(screen.getByLabelText('title')).toHaveValue('Shared draft title');
+    fireEvent.click(screen.getByRole('tab', { name: 'Settings' }));
+    expect(screen.queryByLabelText('title')).not.toBeInTheDocument();
     fireEvent.click(screen.getByRole('button', { name: 'Save scenario draft' }));
     await screen.findByText('Private scenario draft saved.');
     const document = save.mock.calls[0]?.[1].document;
     expect(document?.kind).toBe('scenario');
     if (document?.kind !== 'scenario') throw new Error('Missing saved scenario');
+    expect(document.title).toBe('Shared draft title');
     expect(JSON.parse(document.tree_spec_json_text).nodes.start.prompt).toBe(
         'Graph-authored prompt',
     );
@@ -163,11 +167,14 @@ it('does not treat graph initialization as an edit but protects property changes
             throw new Error('Unexpected request');
         }),
     );
-    render(<ScenarioEditor api={api} onBack={back} onFailure={vi.fn()} />);
+    const view = render(<ScenarioEditor api={api} onBack={back} onFailure={vi.fn()} />);
+    fireEvent.click(screen.getByRole('button', { name: 'Edit graph' }));
     await screen.findByRole('region', { name: 'Scenario graph editor' });
     fireEvent.click(screen.getByRole('button', { name: 'Cancel' }));
     expect(back).toHaveBeenCalledOnce();
     expect(confirm).not.toHaveBeenCalled();
+    view.unmount();
+    render(<ScenarioEditor api={api} onBack={back} onFailure={vi.fn()} />);
     fireEvent.change(screen.getByLabelText('title'), { target: { value: 'Changed title' } });
     fireEvent.click(screen.getByRole('button', { name: 'Cancel' }));
     expect(confirm).toHaveBeenCalledWith('Leave without saving your scenario changes?');

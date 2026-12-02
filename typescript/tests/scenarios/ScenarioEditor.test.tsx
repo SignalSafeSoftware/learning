@@ -4,7 +4,6 @@ import { expect, it, vi } from 'vitest';
 import type { MarkdownEditor } from '@signalsafe/content-editor-react/MarkdownEditor';
 import { ScenarioEditor } from '../../src/scenarios/ScenarioEditor.js';
 import type { PortableScenarioGraph } from '../../src/scenarios/PortableScenarioGraph.js';
-import type { ScenarioStimulus } from '../../src/scenarios/ScenarioStimulus.js';
 import type { CategoriesSelect } from '../../src/authoring/CategoriesSelect.js';
 import { scenarioDraft } from '@signalsafe/learning-core/content/scenarioDraft';
 import { parseScenarioDraftGraph } from '@signalsafe/learning-core/content/scenarioGraph';
@@ -46,6 +45,7 @@ vi.mock('../../src/authoring/CategoriesSelect.js', () => ({
 vi.mock('../../src/scenarios/PortableScenarioGraph.js', () => ({
     PortableScenarioGraph: (props: ComponentProps<typeof PortableScenarioGraph>) => (
         <section aria-label="Scenario graph contract" data-view={props.view}>
+            {props.toolbarActions}
             {props.properties}
             {props.recoveryJson}
             <button
@@ -77,16 +77,6 @@ vi.mock('../../src/scenarios/PortableScenarioGraph.js', () => ({
         </section>
     ),
 }));
-vi.mock('../../src/scenarios/ScenarioStimulus.js', () => ({
-    ScenarioStimulus: (props: ComponentProps<typeof ScenarioStimulus>) => (
-        <button
-            disabled={props.disabled}
-            onClick={() => props.onChange(JSON.stringify(scenarioBody.tree_spec))}
-        >
-            Attach exact stimulus contract
-        </button>
-    ),
-}));
 async function setup() {
     const native = vi.fn<typeof fetch>(async (_path, options) =>
             json(
@@ -106,11 +96,12 @@ async function setup() {
         });
     return { native, props: { api, recovery: record, onBack: vi.fn(), onFailure: vi.fn() } };
 }
-it('retains graph and stimulus edits through host-controlled views and reviewed publication', async () => {
+it('retains graph edits through host-controlled views and reviewed publication', async () => {
     const { props, native } = await setup();
     renderAuthoring(<ScenarioEditor {...props} />);
+    fireEvent.click(screen.getByRole('button', { name: 'Edit graph' }));
     fireEvent.click(screen.getByRole('button', { name: 'Emit graph edit' }));
-    fireEvent.click(screen.getByRole('button', { name: 'Attach exact stimulus contract' }));
+    expect(screen.queryByText('Exact device stimulus')).not.toBeInTheDocument();
     fireEvent.click(screen.getByRole('button', { name: 'Open markup contract' }));
     expect(screen.getByRole('region', { name: 'Scenario graph contract' })).toHaveAttribute(
         'data-view',
@@ -121,7 +112,7 @@ it('retains graph and stimulus edits through host-controlled views and reviewed 
     fireEvent.click(screen.getByRole('button', { name: 'Review scenario publication' }));
     await screen.findByText('Review this exact version before publishing.');
     fireEvent.click(screen.getByRole('button', { name: 'Continue editing scenario' }));
-    expect(screen.getByLabelText('title')).toHaveValue('Reviewed scenario');
+    expect(screen.queryByLabelText('title')).not.toBeInTheDocument();
     fireEvent.click(screen.getByRole('button', { name: 'Review scenario publication' }));
     fireEvent.click(await screen.findByRole('button', { name: 'Confirm scenario publication' }));
     expect(await screen.findByText(/Scenario published/)).toBeVisible();
@@ -139,6 +130,7 @@ it('reports a failed save without discarding editable data and then recovers thr
     await act(async () => {});
     expect(props.onFailure).toHaveBeenCalledOnce();
     expect(screen.getByLabelText('title')).toHaveValue('Retained title');
+    fireEvent.click(screen.getByRole('button', { name: 'Edit graph' }));
     fireEvent.click(screen.getByRole('button', { name: 'Save from graph port' }));
     await screen.findByText('Private scenario draft saved.');
     expect(save).toHaveBeenCalledTimes(2);
@@ -160,6 +152,7 @@ it.each(['version', 'difficulty', 'graph'] as const)(
                   }
                 : props.recovery;
         renderAuthoring(<ScenarioEditor {...props} recovery={recovery} />);
+        if (field === 'graph') fireEvent.click(screen.getByRole('button', { name: 'Edit graph' }));
         if (field === 'graph')
             fireEvent.change(screen.getByLabelText('TreeSpec JSON'), {
                 target: { value: '{"nodes":[],"start_node":"start"}' },
@@ -246,7 +239,7 @@ it('recovers an unfinished revision title and omitted optional description witho
             recovery={{ ...props.recovery, document: { ...withoutDescription, title: '' } }}
         />,
     );
-    expect(screen.getByRole('heading', { name: 'Next scenario version' })).toBeVisible();
+    expect(screen.getByLabelText('title')).toBeVisible();
     fireEvent.change(screen.getByLabelText('title'), { target: { value: 'Recovered title' } });
     fireEvent.click(screen.getByRole('button', { name: 'Review scenario publication' }));
     expect(await screen.findByText('Review this exact version before publishing.')).toBeVisible();

@@ -40,7 +40,10 @@ vi.mock('@signalsafe/content-editor-react/MarkdownEditor', () => ({
 }));
 vi.mock('../../src/scenarios/PortableScenarioGraph.js', () => ({
     PortableScenarioGraph: (props: ComponentProps<typeof PortableScenarioGraph>) => (
-        <>{props.properties}</>
+        <>
+            {props.toolbarActions}
+            {props.properties}
+        </>
     ),
 }));
 vi.mock('../../src/simulators/SimulatorContentEditor.js', () => ({
