@@ -34,8 +34,8 @@ export function ScenarioChoiceFeedback({
     };
     const titleId = `choice-feedback-title-${node.id}-${choice.id}`;
     return (
-        <div className="mt-3">
-            <div className="graph-editor-field mt-2">
+        <div className="graph-editor-field-stack">
+            <div className="graph-editor-field">
                 <label htmlFor={titleId} className="graph-editor-field__label">
                     Feedback title
                 </label>
@@ -55,7 +55,7 @@ export function ScenarioChoiceFeedback({
                 markdown={feedback?.body ?? ''}
                 onChange={(body) => patch({ body })}
             />
-            <div className="graph-editor-field mt-2">
+            <div className="graph-editor-field">
                 <label htmlFor={`${titleId}-takeaway`} className="graph-editor-field__label">
                     Takeaway
                 </label>

@@ -337,7 +337,8 @@ test('workspace chrome matches DeliveryPlus theme and compact content geometry',
     await expect(page.locator('aside nav[aria-label="Content library pages"]')).toHaveCount(1);
     await expect(
         page.getByRole('navigation', { name: 'Content library pages' }).getByRole('link'),
-    ).toHaveCount(4);
+    ).toHaveCount(5);
+    await expect(page.getByRole('link', { name: 'Outcomes', exact: true })).toBeVisible();
     await page.screenshot({ path: '/tmp/learning-workspace-desktop.png', fullPage: true });
     await page.getByRole('button', { name: 'Expand sidebar', exact: true }).click();
     await expect(page.getByRole('button', { name: 'Collapse sidebar', exact: true })).toBeVisible();
@@ -366,6 +367,7 @@ test('simulator management is excluded from Pages navigation and deep links', as
         'Lessons',
         'Scenarios',
         'Categories',
+        'Outcomes',
     ]);
     await expect(navigation.getByRole('link', { name: 'Simulators', exact: true })).toHaveCount(0);
     await page.goto('/#/simulators');
@@ -942,7 +944,7 @@ test('outline choice grips reorder only choices and preserve graph routing', asy
     );
     await expect(page.getByLabel('Next node', { exact: true })).toHaveValue('END');
     await expect(
-        page.getByRole('combobox', { name: 'Outcome for verify', exact: true }),
+        page.getByRole('combobox', { name: 'Outcome classification', exact: true }),
     ).toHaveValue('safe');
     await expect(
         page
@@ -1019,7 +1021,9 @@ test('display nodes use rich Markdown and an automatic Next link without choices
     await expect(
         page.locator('.react-flow__node').filter({ hasText: 'Welcome to the lesson' }),
     ).toBeVisible();
-    await expect(page.locator('.react-flow__edge').filter({ hasText: 'Next' })).toHaveCount(1);
+    await expect(page.locator('.graph-editor-edge-label').filter({ hasText: 'Next' })).toHaveCount(
+        1,
+    );
     await page.screenshot({ path: '/tmp/scenario-display-node.png', fullPage: true });
 });
 
@@ -1159,10 +1163,11 @@ test('graph and slide editor chrome share spacing and borders', async ({ page })
     expect(graph.headerBlock).toBe('8px');
     expect(graph.headerInline).toBe('12px');
     expect(graph.body).toBe('12px');
-    await expect(page.locator('.graph-editor-workspace-inspector .content-text-field')).toHaveCSS(
-        'margin-bottom',
-        '0px',
-    );
+    for (const field of await page
+        .locator('.graph-editor-workspace-inspector .content-text-field')
+        .all()) {
+        await expect(field).toHaveCSS('margin-bottom', '0px');
+    }
     await expect(page.locator('.graph-editor-field-stack').last()).toHaveCSS('gap', '12px');
     await page.screenshot({ path: '/tmp/graph-shared-spacing.png' });
     await page.evaluate(() => {
@@ -1179,6 +1184,10 @@ test('graph and slide editor chrome share spacing and borders', async ({ page })
     await page.evaluate(() => {
         document.documentElement.style.fontSize = '';
     });
+    await page.getByRole('button', { name: 'Save scenario draft', exact: true }).click();
+    await expect(
+        page.getByRole('status').filter({ hasText: 'Private scenario draft saved.' }),
+    ).toBeVisible();
     await page.goto('/#/lessons');
     await page
         .getByRole('link', { name: 'Edit Pause before you act, version 1', exact: true })
