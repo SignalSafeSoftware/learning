@@ -35,22 +35,27 @@ export function prepareScenarioPreview(wire: TreeSpecWire) {
             return { spec: null, errors };
         }
     }
-    if (parsed.value)
-        for (const edge of parsed.value.transitions) {
-            const [nodeId, choiceId] = edge.from;
-            const terminal = edge.to === END_NODE_ID ? edge.outcome : undefined;
-            const key = scenarioChoiceOutcome(parsed.value._meta, nodeId, choiceId) ?? terminal;
-            if (terminal && terminal !== assessmentOutcome(parsed.value._meta, key))
-                errors.push(
-                    `The terminal outcome does not match its assessment rule for ${nodeId}:${choiceId}.`,
-                );
-            if (
-                !scenarioOutcomes(parsed.value._meta).some((row) => row.key === key) ||
-                !assessmentOutcome(parsed.value._meta, key)
-            )
-                errors.push(`Choose an outcome classification for ${nodeId}:${choiceId}.`);
-        }
+    if (parsed.value) errors.push(...transitionClassificationErrors(parsed.value));
     return { spec: errors.length ? null : parsed.value, errors };
+}
+
+function transitionClassificationErrors(spec: TreeSpecWire): string[] {
+    const errors: string[] = [];
+    for (const edge of spec.transitions) {
+        const [nodeId, choiceId] = edge.from;
+        const terminal = edge.to === END_NODE_ID ? edge.outcome : undefined;
+        const key = scenarioChoiceOutcome(spec._meta, nodeId, choiceId) ?? terminal;
+        if (terminal && terminal !== assessmentOutcome(spec._meta, key))
+            errors.push(
+                `The terminal outcome does not match its assessment rule for ${nodeId}:${choiceId}.`,
+            );
+        if (
+            !scenarioOutcomes(spec._meta).some((row) => row.key === key) ||
+            !assessmentOutcome(spec._meta, key)
+        )
+            errors.push(`Choose an outcome classification for ${nodeId}:${choiceId}.`);
+    }
+    return errors;
 }
 
 function enterNode(

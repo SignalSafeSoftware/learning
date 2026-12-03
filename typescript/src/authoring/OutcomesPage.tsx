@@ -1,9 +1,11 @@
+import { CatalogIdentityFields } from './CatalogIdentityFields.js';
 import { BOOTSTRAP_OUTCOME_COLORS } from '@signalsafe/learning-core/content/outcomes';
 import { useEffect, useId, useMemo, useRef, useState } from 'react';
-import type { FormEvent } from 'react';
-import type { TableConfig } from '@signalsafe/data-table/configuration';
+import type { SyntheticEvent } from 'react';
+import type { TableConfig, TableQuery } from '@signalsafe/data-table/configuration';
 import type {
     OutcomeRecord,
+    OutcomePage,
     OutcomeValues,
 } from '@signalsafe/learning-core/contracts/authoring/types';
 import { zOutcomeRecord, zOutcomeValues } from '@signalsafe/learning-core/contracts/authoring/zod';
@@ -11,8 +13,6 @@ import { NativePagedTable } from '@signalsafe/platform-react/NativePagedTable';
 import { DialogFooter } from '@signalsafe/platform-react/DialogFooter';
 import { textColumn } from '@signalsafe/platform-react/tableColumns';
 import { useTableActionFocus } from '@signalsafe/platform-react/useTableActionFocus';
-import type { TableQuery } from '@signalsafe/data-table/configuration';
-import type { OutcomePage } from '@signalsafe/learning-core/contracts/authoring/types';
 
 export type OutcomesClient = Readonly<{
     outcomes: (query: TableQuery, signal?: AbortSignal) => Promise<OutcomePage>;
@@ -108,7 +108,7 @@ export function OutcomesPage({
         }),
         [busy, loading, canEdit],
     );
-    async function save(event: FormEvent, outcome: OutcomeRecord | 'new') {
+    async function save(event: SyntheticEvent<HTMLFormElement>, outcome: OutcomeRecord | 'new') {
         event.preventDefault();
         const parsed = zOutcomeValues.safeParse(values);
         if (!parsed.success) {
@@ -159,37 +159,14 @@ export function OutcomesPage({
                     <form id={formId} onSubmit={(event) => void save(event, editing)}>
                         {notice && <p role="alert">{notice}</p>}
                         <fieldset disabled={busy}>
-                            <label className="form-label d-block">
-                                Outcome key
-                                <input
-                                    className="form-control"
-                                    required
-                                    maxLength={64}
-                                    disabled={editing !== 'new'}
-                                    value={values.key}
-                                    onChange={(event) =>
-                                        setValues((value) => ({
-                                            ...value,
-                                            key: event.target.value,
-                                        }))
-                                    }
-                                />
-                            </label>
-                            <label className="form-label d-block">
-                                Outcome name
-                                <input
-                                    className="form-control"
-                                    required
-                                    maxLength={120}
-                                    value={values.name}
-                                    onChange={(event) =>
-                                        setValues((value) => ({
-                                            ...value,
-                                            name: event.target.value,
-                                        }))
-                                    }
-                                />
-                            </label>
+                            <CatalogIdentityFields
+                                kind="Outcome"
+                                values={values}
+                                keyDisabled={editing !== 'new'}
+                                onChange={(field, value) =>
+                                    setValues((previous) => ({ ...previous, [field]: value }))
+                                }
+                            />
                             <label className="form-label d-block">
                                 Background color
                                 <input

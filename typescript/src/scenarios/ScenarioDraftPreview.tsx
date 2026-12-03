@@ -20,10 +20,21 @@ import {
     chooseScenarioPreview,
     submitScenarioPreview,
     scenarioPreviewProgress,
+    type ScenarioPreviewState,
 } from './scenarioPreviewSession.js';
 import '../delivery/learner.css';
 
 const Modal = ModalModule.default ?? ModalModule;
+
+function selectedOutcomeKeys(spec: TreeSpecWire, history: ScenarioPreviewState['history']) {
+    return history.map(
+        (step) =>
+            scenarioChoiceOutcome(spec._meta, step.nodeId, step.choiceId) ??
+            spec.transitions.find(
+                (edge) => edge.from[0] === step.nodeId && edge.from[1] === step.choiceId,
+            )?.outcome,
+    );
+}
 
 export function ScenarioPreviewSession({
     spec,
@@ -43,24 +54,10 @@ export function ScenarioPreviewSession({
     const options =
         node?.response?.type === 'multiple' ? node.response.options : (node?.choices ?? []);
     const appearances = scenarioOutcomeAppearance(spec._meta);
-    const selectedKeys = state.history.map(
-        (step) =>
-            scenarioChoiceOutcome(spec._meta, step.nodeId, step.choiceId) ??
-            spec.transitions.find(
-                (edge) => edge.from[0] === step.nodeId && edge.from[1] === step.choiceId,
-            )?.outcome,
-    );
+    const selectedKeys = selectedOutcomeKeys(spec, state.history);
     const outcomes = summarizeOutcomes(
-        state.history.map((step) => ({
-            outcome:
-                assessmentOutcome(
-                    spec._meta,
-                    scenarioChoiceOutcome(spec._meta, step.nodeId, step.choiceId) ??
-                        spec.transitions.find(
-                            (edge) =>
-                                edge.from[0] === step.nodeId && edge.from[1] === step.choiceId,
-                        )?.outcome,
-                ) ?? null,
+        selectedKeys.map((key) => ({
+            outcome: assessmentOutcome(spec._meta, key) ?? null,
             count: 1n,
         })),
     );

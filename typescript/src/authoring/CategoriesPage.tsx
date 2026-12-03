@@ -1,5 +1,6 @@
+import { CatalogIdentityFields } from './CatalogIdentityFields.js';
 import { useEffect, useId, useMemo, useRef, useState } from 'react';
-import type { FormEvent } from 'react';
+import type { SyntheticEvent } from 'react';
 import type { TableConfig } from '@signalsafe/data-table/configuration';
 import type {
     CategoryRecord,
@@ -105,7 +106,7 @@ export function CategoriesPage({
         }),
         [busy, loading, canEdit],
     );
-    async function save(event: FormEvent, category: CategoryRecord | 'new') {
+    async function save(event: SyntheticEvent<HTMLFormElement>, category: CategoryRecord | 'new') {
         event.preventDefault();
         const parsed = zCategoryValues.safeParse(values);
         if (!parsed.success) {
@@ -156,36 +157,13 @@ export function CategoriesPage({
                     <form id={formId} onSubmit={(event) => void save(event, editing)}>
                         {notice && <p role="alert">{notice}</p>}
                         <fieldset disabled={busy}>
-                            <label className="form-label d-block">
-                                Category key
-                                <input
-                                    className="form-control"
-                                    required
-                                    maxLength={64}
-                                    value={values.key}
-                                    onChange={(event) =>
-                                        setValues((value) => ({
-                                            ...value,
-                                            key: event.target.value,
-                                        }))
-                                    }
-                                />
-                            </label>
-                            <label className="form-label d-block">
-                                Category name
-                                <input
-                                    className="form-control"
-                                    required
-                                    maxLength={120}
-                                    value={values.name}
-                                    onChange={(event) =>
-                                        setValues((value) => ({
-                                            ...value,
-                                            name: event.target.value,
-                                        }))
-                                    }
-                                />
-                            </label>
+                            <CatalogIdentityFields
+                                kind="Category"
+                                values={values}
+                                onChange={(field, value) =>
+                                    setValues((previous) => ({ ...previous, [field]: value }))
+                                }
+                            />
                             <MarkdownEditor
                                 label="Category description"
                                 markdown={values.description}

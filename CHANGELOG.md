@@ -4,7 +4,7 @@
 
 **Host migration:** ContentClient now requires the outcome list/create/update operations supplied by OutcomesClient. Update host adapters before adopting this minor release.
 
-Restore current-draft scenario previews with decision progress, per-choice outcome counts and feedback. Add shared outcome catalog forms, theme-aware background/text colors, graph label navigation and consistent editor controls.
+Restore current-draft scenario previews with decision progress, per-choice outcome counts and feedback. Add shared outcome catalog forms, theme-aware background/text colors, graph label navigation and consistent editor controls. Share category/outcome identity fields, preserve preview choice contrast on hover and focus, and require platform-react 0.4.1 for correct AG Grid 35/36 table height.
 
 ## TypeScript 0.3.4 — 2026-12-02
 

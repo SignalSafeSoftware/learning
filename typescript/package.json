@@ -512,7 +512,7 @@
         "@signalsafe/data-table": "^0.1.9",
         "@signalsafe/learning-core": "0.2.2",
         "@signalsafe/platform-core": "^0.1.3",
-        "@signalsafe/platform-react": "^0.4.0",
+        "@signalsafe/platform-react": "^0.4.1",
         "@signalsafe/simulator-core": "0.7.4",
         "@signalsafe/simulator-device": "0.22.2",
         "@signalsafe/simulator-editor-react": "0.1.5",
