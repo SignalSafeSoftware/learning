@@ -55,14 +55,7 @@ export function validCourseContent(
             reference.version,
             reference.digest,
         ]);
-        const kind =
-            step.step_type === 'baseline_sim' || step.step_type === 'post_sim'
-                ? 'template'
-                : step.step_type === 'baseline_test' ||
-                    step.step_type === 'practice_scenario' ||
-                    step.step_type === 'final_test'
-                  ? 'scenario'
-                  : step.step_type;
+        const kind = courseReferenceKind(step.step_type);
         const releaseKey = `${kind}:${reference.release_id}`;
         const versionKey = `${kind}:${reference.content_id}:${reference.version}`;
         for (const existing of [releases.get(releaseKey), versions.get(versionKey)]) {
@@ -115,4 +108,11 @@ export function validCoursePublication(
         (content.final_scenario == null ||
             (content.final_scenario.step_type === 'final_test' && !content.final_scenario.required))
     );
+}
+
+function courseReferenceKind(kind: StaffCoursePublish['steps'][number]['step_type']): string {
+    if (kind === 'baseline_sim' || kind === 'post_sim') return 'template';
+    if (kind === 'baseline_test' || kind === 'practice_scenario' || kind === 'final_test')
+        return 'scenario';
+    return kind;
 }

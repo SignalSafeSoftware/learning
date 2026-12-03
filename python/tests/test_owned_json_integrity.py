@@ -113,7 +113,8 @@ def test_changed_schema_resource_receipts_are_rejected(
     spec = importlib.util.spec_from_file_location(
         "tampered_schema_probe", device_contract.__file__
     )
-    assert spec is not None and spec.loader is not None
+    assert spec is not None
+    assert spec.loader is not None
     module = importlib.util.module_from_spec(spec)
     with pytest.raises(RuntimeError, match=message):
         spec.loader.exec_module(module)
@@ -171,8 +172,10 @@ def test_exact_scenario_stimulus_is_detached_and_resolved() -> None:
         "payload": value.simulator_json,
     }
     result = simulator_snapshot({"simulator": snapshot}, exact=True)
-    assert result is not None and result.template_id == str(value.template_id)
+    assert result is not None
+    assert result.template_id == str(value.template_id)
     pairs = scenario_simulators(
         {"nodes": {"node": {"render_hints": {"simulator": snapshot}}}}, exact=True
     )
-    assert len(pairs) == 1 and pairs[0][0] == "node"
+    assert len(pairs) == 1
+    assert pairs[0][0] == "node"

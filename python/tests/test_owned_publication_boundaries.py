@@ -43,8 +43,9 @@ def test_invalid_categories(values: object) -> None:
     ],
 )
 def test_reference_boundaries(field: str, value: object) -> None:
+    invalid_input_1 = course().steps[0].content
     with pytest.raises(ValueError):
-        invoke_untyped(replace, course().steps[0].content, **{field: value})
+        invoke_untyped(replace, invalid_input_1, **{field: value})
 
 
 @pytest.mark.parametrize(
@@ -63,8 +64,9 @@ def test_reference_boundaries(field: str, value: object) -> None:
     ],
 )
 def test_step_boundaries(field: str, value: object) -> None:
+    invalid_input_2 = course().steps[0]
     with pytest.raises(ValueError):
-        invoke_untyped(replace, course().steps[0], **{field: value})
+        invoke_untyped(replace, invalid_input_2, **{field: value})
 
 
 @pytest.mark.parametrize(
@@ -105,8 +107,9 @@ def test_course_conflicting_references_and_tampering() -> None:
     )
     with pytest.raises(ValueError):
         replace(value, steps=(step, conflict))
+    invalid_input_3 = (step, replace(step, order=1))
     with pytest.raises(ValueError):
-        replace(value, steps=(step, replace(step, order=1)))
+        replace(value, steps=invalid_input_3)
     with pytest.raises(ValueError):
         replace(value, baseline_scenario=replace(value.steps[-1], order=0, required=True))
     object.__setattr__(value, "digest", "b" * 64)
@@ -124,18 +127,24 @@ def test_course_conflicting_references_and_tampering() -> None:
     ],
 )
 def test_bundle_type_boundaries(field: str, value: object) -> None:
+    invalid_input_4 = CourseReleaseBundle(course(), (lesson(),), (scenario(),))
     with pytest.raises(ValueError):
         invoke_untyped(
             replace,
-            CourseReleaseBundle(course(), (lesson(),), (scenario(),)),
+            invalid_input_4,
             **{field: value},
         )
 
 
 def test_duplicate_template_release_is_rejected() -> None:
     value = template()
+    invalid_input_5 = course()
+    invalid_input_6 = (lesson(),)
+    invalid_input_7 = (scenario(),)
     with pytest.raises(ValueError):
-        CourseReleaseBundle(course(), (lesson(),), (scenario(),), (value, value))
+        CourseReleaseBundle(
+            invalid_input_5, invalid_input_6, invalid_input_7, (value, value)
+        )
 
 
 @pytest.mark.parametrize(

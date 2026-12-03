@@ -10,7 +10,7 @@ export function validScenarioStimuli(value: unknown): boolean {
         if (
             !isRecord(node) ||
             !isRecord(node.render_hints) ||
-            !Object.prototype.hasOwnProperty.call(node.render_hints, 'simulator')
+            !Object.hasOwn(node.render_hints, 'simulator')
         )
             continue;
         try {

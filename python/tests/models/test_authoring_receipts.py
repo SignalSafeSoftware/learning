@@ -187,7 +187,8 @@ def test_wrong_receipt_kind_is_rejected(kind: Kind, action: str) -> None:
     data = record(kind, action)
     wrong = record("course" if kind != "course" else "lesson", action)["receipt"]
     command = data["command"]
-    assert isinstance(wrong, dict) and isinstance(command, dict)
+    assert isinstance(wrong, dict)
+    assert isinstance(command, dict)
     wrong["release_id"] = publication(kind)["release_id"]
     data["receipt"] = wrong
     with pytest.raises(ValidationError):
@@ -218,8 +219,9 @@ def test_editing_pending_and_invalid_cross_content_states() -> None:
         {"receipt": None},
     ]
     for changes in changes_list:
+        invalid_input_1 = {**record("course"), **changes}
         with pytest.raises(ValidationError):
-            StaffDraftRecord.model_validate({**record("course"), **changes})
+            StaffDraftRecord.model_validate(invalid_input_1)
     value = record("course")
     value["document"] = record("lesson")["document"]
     with pytest.raises(ValidationError, match="Command does not belong"):

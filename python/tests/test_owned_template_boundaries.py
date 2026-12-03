@@ -40,8 +40,9 @@ def reference() -> TemplateReleaseReference:
     ],
 )
 def test_reference_exact_boundaries(field: str, value: object) -> None:
+    invalid_input_1 = reference()
     with pytest.raises(TemplatePublicationConflict):
-        invoke_untyped(replace, reference(), **{field: value})
+        invoke_untyped(replace, invalid_input_1, **{field: value})
 
 
 @pytest.mark.parametrize("fields", [[], tuple({} for _ in range(101)), (None,)])
@@ -78,8 +79,9 @@ def test_browser_snapshot_is_detached_and_hashed() -> None:
     ],
 )
 def test_variant_fields_are_exact(field: str, value: object) -> None:
+    invalid_input_2 = template().variants[0]
     with pytest.raises(TemplatePublicationConflict):
-        invoke_untyped(replace, template().variants[0], **{field: value})
+        invoke_untyped(replace, invalid_input_2, **{field: value})
 
 
 @pytest.mark.parametrize(
@@ -180,10 +182,9 @@ def test_template_closure_pins_roots_and_aggregate_budgets(
     )
     with pytest.raises(ValueError, match="incomplete"):
         verify_course_template_closure((), (ref,), base.published_at)
+    invalid_input_3 = base.published_at - timedelta(seconds=1)
     with pytest.raises(ValueError, match="later"):
-        verify_course_template_closure(
-            (base,), (ref,), base.published_at - timedelta(seconds=1)
-        )
+        verify_course_template_closure((base,), (ref,), invalid_input_3)
     with pytest.raises(ValueError, match="unreferenced"):
         verify_course_template_closure((base,), (), base.published_at)
     with monkeypatch.context() as patch:

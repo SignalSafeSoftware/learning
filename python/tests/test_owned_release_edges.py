@@ -113,16 +113,20 @@ def test_paired_rubric_requires_distinct_exact_versions() -> None:
     from learning_core.content.scenarios import ScenarioReleaseData
 
     paired, last = paired_course()
-    assert isinstance(paired, CourseReleaseData) and isinstance(last, ScenarioReleaseData)
+    assert isinstance(paired, CourseReleaseData)
+    assert isinstance(last, ScenarioReleaseData)
     require_paired_scenario_rubric(paired, (scenario(), last))
+    invalid_input_1 = (scenario(),)
     with pytest.raises(ValueError, match="Both assessment"):
-        require_paired_scenario_rubric(paired, (scenario(),))
+        require_paired_scenario_rubric(paired, invalid_input_1)
     final = paired.final_scenario
     baseline = paired.baseline_scenario
-    assert final is not None and baseline is not None
+    assert final is not None
+    assert baseline is not None
     same = replace(paired, final_scenario=replace(final, content=baseline.content))
+    invalid_input_2 = (scenario(),)
     with pytest.raises(ValueError, match="different scenarios"):
-        require_paired_scenario_rubric(same, (scenario(),))
+        require_paired_scenario_rubric(same, invalid_input_2)
     changed = deepcopy(last.tree_spec)
     transitions = changed["transitions"]
     assert isinstance(transitions, list)
@@ -130,8 +134,9 @@ def test_paired_rubric_requires_distinct_exact_versions() -> None:
     assert isinstance(edge, dict)
     edge["delta"] = {"total": 99}
     different = replace(last, tree_spec=changed)
+    invalid_input_3 = (scenario(), different)
     with pytest.raises(ValueError, match="same scoring rubric"):
-        require_paired_scenario_rubric(paired, (scenario(), different))
+        require_paired_scenario_rubric(paired, invalid_input_3)
     require_paired_scenario_rubric(course(), ())
 
 

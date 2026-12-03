@@ -43,21 +43,7 @@ class LessonReleaseData:
             raise ValueError(
                 "A positive signed-32-bit lesson release version is required"
             )
-        for value, maximum, required in (
-            (self.key, 50, True),
-            (self.title, 200, True),
-            (self.short_takeaway, 200, False),
-            (self.description, 16000, False),
-            (self.category, 64, False),
-            (self.summary, 32000, False),
-            (self.content_markdown, 1000000, False),
-        ):
-            if (
-                not isinstance(value, str)
-                or len(value) > maximum
-                or (required and not value.strip())
-            ):
-                raise ValueError("Lesson text exceeds its explicit publication bounds")
+        self._validate_text_bounds()
         if self.estimated_minutes is not None and (
             type(self.estimated_minutes) is not int
             or not 0 <= self.estimated_minutes <= 32767
@@ -78,6 +64,23 @@ class LessonReleaseData:
             LessonSlideDocument.model_validate(self.content_json)
         validate_topics(self.topics)
         object.__setattr__(self, "digest", self._digest())
+
+    def _validate_text_bounds(self) -> None:
+        for value, maximum, required in (
+            (self.key, 50, True),
+            (self.title, 200, True),
+            (self.short_takeaway, 200, False),
+            (self.description, 16000, False),
+            (self.category, 64, False),
+            (self.summary, 32000, False),
+            (self.content_markdown, 1000000, False),
+        ):
+            if (
+                not isinstance(value, str)
+                or len(value) > maximum
+                or (required and not value.strip())
+            ):
+                raise ValueError("Lesson text exceeds its explicit publication bounds")
 
     def _digest(self) -> str:
         payload: list[object] = [

@@ -3202,7 +3202,7 @@ export type SemanticTextProps = ApiPhilosophySharedTypeObject0<ApiPhilosophyShar
 }>;
 export type SimulationEventKind = 'shown' | 'open' | 'open_thread' | 'open_message' | 'search' | 'click' | 'submit_clicked' | 'credential_entered' | 'entered_credentials' | 'report' | 'submit' | 'dismiss' | 'answer' | 'ignore' | 'dial' | 'attachment_opened' | 'attachment_downloaded';
 export type SimulationMetadata = {
-    [key in string]?: boolean | number | number | null;
+    [key in string]?: boolean | number | null;
 };
 export type SlideAccordion = {
     props: AccordionProps;

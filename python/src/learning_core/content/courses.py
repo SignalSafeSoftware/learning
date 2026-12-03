@@ -190,6 +190,13 @@ class CourseReleaseData:
         if type(self.steps) is not tuple or not 1 <= len(self.steps) <= MAX_COURSE_STEPS:
             raise ValueError("A nonempty bounded immutable course step tuple is required")
         self._validate_assessment_fields()
+        self._validate_execution_steps()
+        require_assessment_sequence(
+            [step.step_type.value for step in self.steps],
+            [step.required for step in self.steps],
+        )
+
+    def _validate_execution_steps(self) -> None:
         previous = -1
         identities: set[UUID] = set()
         references: dict[tuple[str, UUID], CourseContentReference] = {}
@@ -215,10 +222,6 @@ class CourseReleaseData:
                     )
             references[key] = step.content
             versions[version_key] = step.content
-        require_assessment_sequence(
-            [step.step_type.value for step in self.steps],
-            [step.required for step in self.steps],
-        )
 
     def _validate_description(self) -> None:
         if type(self.description) is not str or len(self.description) > 16000:
@@ -318,25 +321,22 @@ class CourseReleaseData:
             + ([self.category] if self.category else [])
             + ([{"categories": list(self.categories)}] if self.categories else [])
             + ([{"description": self.description}] if self.description else [])
-            + (
-                [
-                    {
-                        "baseline_scenario": (
-                            self.baseline_scenario.hash_fields()
-                            if self.baseline_scenario
-                            else None
-                        ),
-                        "final_scenario": (
-                            self.final_scenario.hash_fields()
-                            if self.final_scenario
-                            else None
-                        ),
-                    }
-                ]
-                if self.baseline_scenario is not None or self.final_scenario is not None
-                else []
-            )
+            + self._assessment_hash_fields()
         )
+
+    def _assessment_hash_fields(self) -> list[object]:
+        if self.baseline_scenario is None and self.final_scenario is None:
+            return []
+        return [
+            {
+                "baseline_scenario": self.baseline_scenario.hash_fields()
+                if self.baseline_scenario
+                else None,
+                "final_scenario": self.final_scenario.hash_fields()
+                if self.final_scenario
+                else None,
+            }
+        ]
 
     def verify(self) -> None:
         self._validate()

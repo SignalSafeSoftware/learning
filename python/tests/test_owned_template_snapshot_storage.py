@@ -26,10 +26,12 @@ def test_complete_roundtrip_is_detached_and_preserves_signed_64_bit_topic_ids() 
     )
     row = template_snapshot_row(data)
     restored = stored_template_snapshot(row)
-    assert restored == data and restored.digest == data.digest
+    assert restored == data
+    assert restored.digest == data.digest
     assert restored.topics[0].topic_id == 9223372036854775807
     topics = row["topics"]
-    assert isinstance(topics, list) and isinstance(topics[0], dict)
+    assert isinstance(topics, list)
+    assert isinstance(topics[0], dict)
     assert topics[0]["topic_id"] == "9223372036854775807"
     payload = row["simulator_json"]
     assert isinstance(payload, dict)
@@ -95,7 +97,8 @@ def test_malformed_or_changed_storage_is_not_reinterpreted(
 def test_each_variant_field_is_closed_and_digest_protected(field: str) -> None:
     row = deepcopy(template_snapshot_row(template()))
     variants = row["variants"]
-    assert isinstance(variants, list) and isinstance(variants[0], dict)
+    assert isinstance(variants, list)
+    assert isinstance(variants[0], dict)
     del variants[0][field]
     with pytest.raises(ValueError):
         stored_template_snapshot(row)

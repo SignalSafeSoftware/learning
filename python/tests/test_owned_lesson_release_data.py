@@ -48,14 +48,16 @@ def test_exact_text_and_timezone_equivalent_releases_have_stable_digest() -> Non
 
 @pytest.mark.parametrize("version", [0, -1, True, 2**31])
 def test_release_requires_exact_positive_bounded_version(version: int) -> None:
+    invalid_input_1 = release_data()
     with pytest.raises(ValueError, match="version"):
-        replace(release_data(), version=version)
+        replace(invalid_input_1, version=version)
 
 
 @pytest.mark.parametrize("minutes", [-1, True, 32768])
 def test_release_requires_exact_nonnegative_duration(minutes: int) -> None:
+    invalid_input_2 = release_data()
     with pytest.raises(ValueError, match="minutes"):
-        replace(release_data(), estimated_minutes=minutes)
+        replace(invalid_input_2, estimated_minutes=minutes)
 
 
 @pytest.mark.parametrize(
@@ -75,8 +77,9 @@ def test_release_requires_exact_nonnegative_duration(minutes: int) -> None:
 def test_release_rejects_invalid_text_without_truncation(
     update: Callable[[LessonReleaseData], LessonReleaseData],
 ) -> None:
+    invalid_input_3 = release_data()
     with pytest.raises(ValueError, match="publication bounds"):
-        update(release_data())
+        update(invalid_input_3)
 
 
 def test_release_distinguishes_absent_duration_and_update_time_from_zero() -> None:
@@ -87,16 +90,21 @@ def test_release_distinguishes_absent_duration_and_update_time_from_zero() -> No
 
 @pytest.mark.parametrize("field", ["published_at", "content_updated_at"])
 def test_release_refuses_naive_timestamps(field: str) -> None:
-    with pytest.raises(ValueError, match="timezone-aware"):
-        if field == "published_at":
-            replace(release_data(), published_at=NOW.replace(tzinfo=None))
-        else:
-            replace(release_data(), content_updated_at=NOW.replace(tzinfo=None))
+    data = release_data()
+    naive = NOW.replace(tzinfo=None)
+    if field == "published_at":
+        with pytest.raises(ValueError, match="timezone-aware"):
+            replace(data, published_at=naive)
+    else:
+        with pytest.raises(ValueError, match="timezone-aware"):
+            replace(data, content_updated_at=naive)
 
 
 def test_release_refuses_content_updated_after_publication() -> None:
+    invalid_input_4 = release_data()
+    invalid_input_5 = NOW + timedelta(seconds=1)
     with pytest.raises(ValueError, match="after its publication"):
-        replace(release_data(), content_updated_at=NOW + timedelta(seconds=1))
+        replace(invalid_input_4, content_updated_at=invalid_input_5)
 
 
 def test_tampered_snapshot_is_detected_before_publication() -> None:
@@ -116,9 +124,9 @@ def test_release_accepts_owning_package_boundaries_without_truncating() -> None:
         estimated_minutes=32767,
     )
     data.verify()
-    assert (
-        len(data.key) == 50 and len(data.title) == 200 and data.estimated_minutes == 32767
-    )
+    assert len(data.key) == 50
+    assert len(data.title) == 200
+    assert data.estimated_minutes == 32767
 
 
 def test_empty_legacy_markdown_remains_valid_for_metadata_and_slide_lessons() -> None:

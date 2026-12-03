@@ -1,6 +1,10 @@
-import { parseTreeSpecWire } from '@signalsafe/tree-spec';
-import { isTreeSpecWire, type TreeSpecIssueCode, type TreeSpecWire } from '@signalsafe/tree-spec';
-import { isRecord } from '@signalsafe/tree-spec';
+import {
+    parseTreeSpecWire,
+    isTreeSpecWire,
+    isRecord,
+    type TreeSpecIssueCode,
+    type TreeSpecWire,
+} from '@signalsafe/tree-spec';
 import { portableTemplateJson } from './portableJson.js';
 
 /** Native TreeSpec defaults an omitted node type to prompt. This display adapter
@@ -11,9 +15,7 @@ export function parseScenarioGraph(value: unknown) {
     const nodes = Object.fromEntries(
         Object.entries(value.nodes).map(([id, node]) => [
             id,
-            isRecord(node) && !Object.prototype.hasOwnProperty.call(node, 'type')
-                ? { ...node, type: 'prompt' }
-                : node,
+            isRecord(node) && !Object.hasOwn(node, 'type') ? { ...node, type: 'prompt' } : node,
         ]),
     );
     return parseTreeSpecWire({ ...value, nodes });

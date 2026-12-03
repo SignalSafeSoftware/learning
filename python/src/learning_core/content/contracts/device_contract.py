@@ -120,15 +120,7 @@ def _unique_ids(schema: JsonValue, value: JsonValue) -> None:
 
 def _array_ids(schema: JsonObject, value: list[JsonValue]) -> None:
     if schema.get("x-simulator-unique-id") is True:
-        identities: set[str] = set()
-        for item in value:
-            identity = item.get("id") if isinstance(item, dict) else None
-            if isinstance(identity, str):
-                if not identity or identity in identities:
-                    raise ValueError(
-                        "Simulator array identities must be unique and nonempty"
-                    )
-                identities.add(identity)
+        _require_array_identities(value)
     child = schema.get("items")
     if child is not None:
         for item in value:
@@ -170,3 +162,13 @@ def device_contract_json_schema() -> dict[str, object]:
     return {
         key: _wire_schema(value) for key, value in _SCHEMA.items() if key != "$schema"
     }
+
+
+def _require_array_identities(value: list[JsonValue]) -> None:
+    identities: set[str] = set()
+    for item in value:
+        identity = item.get("id") if isinstance(item, dict) else None
+        if isinstance(identity, str):
+            if not identity or identity in identities:
+                raise ValueError("Simulator array identities must be unique and nonempty")
+            identities.add(identity)

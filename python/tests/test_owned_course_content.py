@@ -34,21 +34,24 @@ def test_bundle_verifies_all_content_without_company_or_customer_authority() -> 
 
 @pytest.mark.parametrize("kind", ["lesson", "scenario"])
 def test_incomplete_bundle_is_refused(kind: str) -> None:
-    with pytest.raises(CourseContentMissing):
-        replace(bundle(), lessons=()) if kind == "lesson" else replace(
-            bundle(), scenarios=()
-        )
+    value = bundle()
+    if kind == "lesson":
+        with pytest.raises(CourseContentMissing):
+            replace(value, lessons=())
+    else:
+        with pytest.raises(CourseContentMissing):
+            replace(value, scenarios=())
 
 
 @pytest.mark.parametrize("kind", ["lesson", "scenario"])
 def test_bundle_refuses_duplicate_payloads_even_when_identical(kind: str) -> None:
     value = bundle()
-    with pytest.raises(CoursePublicationConflict, match="Duplicate"):
-        (
+    if kind == "lesson":
+        with pytest.raises(CoursePublicationConflict, match="Duplicate"):
             replace(value, lessons=(*value.lessons, *value.lessons))
-            if kind == "lesson"
-            else replace(value, scenarios=(*value.scenarios, *value.scenarios))
-        )
+    else:
+        with pytest.raises(CoursePublicationConflict, match="Duplicate"):
+            replace(value, scenarios=(*value.scenarios, *value.scenarios))
 
 
 @pytest.mark.parametrize("kind", ["lesson", "scenario"])
@@ -56,21 +59,14 @@ def test_closed_bundle_does_not_accidentally_distribute_unreferenced_content(
     kind: str,
 ) -> None:
     value = bundle()
-    with pytest.raises(CoursePublicationConflict, match="unreferenced"):
-        (
-            replace(
-                value,
-                lessons=(*value.lessons, replace(lesson(), release_id=UUID(int=888))),
-            )
-            if kind == "lesson"
-            else replace(
-                value,
-                scenarios=(
-                    *value.scenarios,
-                    replace(scenario(), version_id=UUID(int=888)),
-                ),
-            )
-        )
+    if kind == "lesson":
+        extra_lesson = replace(lesson(), release_id=UUID(int=888))
+        with pytest.raises(CoursePublicationConflict, match="unreferenced"):
+            replace(value, lessons=(*value.lessons, extra_lesson))
+    else:
+        extra_scenario = replace(scenario(), version_id=UUID(int=888))
+        with pytest.raises(CoursePublicationConflict, match="unreferenced"):
+            replace(value, scenarios=(*value.scenarios, extra_scenario))
 
 
 def test_extra_available_publications_do_not_join_plan() -> None:
@@ -132,10 +128,12 @@ def test_changed_lesson_and_mutable_scenario_payload_are_rechecked() -> None:
 
 def test_pinned_digest_refuses_valid_rehashed_replacement_payload() -> None:
     value = bundle()
+    invalid_input_1 = (replace(value.lessons[0], title="Updated title"),)
     with pytest.raises(CoursePublicationConflict, match="pinned"):
-        replace(value, lessons=(replace(value.lessons[0], title="Updated title"),))
+        replace(value, lessons=invalid_input_1)
+    invalid_input_2 = (replace(value.scenarios[0], title="Updated title"),)
     with pytest.raises(CoursePublicationConflict, match="pinned"):
-        replace(value, scenarios=(replace(value.scenarios[0], title="Updated title"),))
+        replace(value, scenarios=invalid_input_2)
 
 
 def test_bundle_supports_one_dependency_kind_without_inventing_other_payloads() -> None:
