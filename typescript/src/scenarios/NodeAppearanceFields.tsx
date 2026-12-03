@@ -2,11 +2,7 @@ import type { ChangeEvent } from 'react';
 import FormModule from '#bootstrap/Form';
 const Form = FormModule.default ?? FormModule;
 import type { EditorNode } from '@signalsafe/tree-spec-editor-core';
-import {
-    DEFAULT_GRAPH_NODE_WIDTH,
-    getEditorHints,
-    patchEditorHints,
-} from '@signalsafe/tree-spec-editor-core';
+import { getEditorHints, patchEditorHints } from '@signalsafe/tree-spec-editor-core';
 
 export interface NodeAppearanceFieldsProps {
     node: EditorNode;
@@ -186,10 +182,6 @@ export default function NodeAppearanceFields({
                                 updateEditor({ width: parseNumberInput(e.target.value) })
                             }
                         />
-                        <Form.Text className="text-muted">
-                            Auto uses {DEFAULT_GRAPH_NODE_WIDTH}px; use Text wrap to wrap or
-                            truncate overflow.
-                        </Form.Text>
                     </Form.Group>
                 </div>
                 <div className="signalsafe-node-appearance-field">
@@ -205,9 +197,6 @@ export default function NodeAppearanceFields({
                                 updateEditor({ height: parseNumberInput(e.target.value) })
                             }
                         />
-                        <Form.Text className="text-muted">
-                            Auto fits content; set a value to fix height with scroll.
-                        </Form.Text>
                     </Form.Group>
                 </div>
             </div>

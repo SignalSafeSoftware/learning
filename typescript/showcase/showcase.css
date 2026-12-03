@@ -84,7 +84,12 @@ body {
     min-width: 0;
 }
 .gallery-footer {
-    padding-bottom: 5rem;
+    padding: 0.25rem 0.5rem;
+    font-size: 0.75rem;
+    line-height: 1.5;
+}
+.gallery-footer nav {
+    align-items: center;
 }
 /* Viewport layout utility supplied by both hosts to the package-owned graph. */
 .workspace-stage .h-70vh {

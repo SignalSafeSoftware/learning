@@ -1,3 +1,23 @@
+vi.mock('@signalsafe/content-editor-react/MarkdownEditor', () => ({
+    MarkdownEditor: ({
+        label,
+        markdown,
+        disabled,
+        onChange,
+    }: {
+        label: string;
+        markdown: string;
+        disabled?: boolean;
+        onChange: (value: string) => void;
+    }) => (
+        <textarea
+            aria-label={label}
+            value={markdown}
+            disabled={disabled}
+            onChange={(event) => onChange(event.target.value)}
+        />
+    ),
+}));
 import { cleanup, fireEvent, render, screen } from '@testing-library/react';
 import type { InspectorNodeRenderContext } from '@signalsafe/tree-spec-editor';
 import { afterEach, describe, expect, it, vi } from 'vitest';
@@ -23,14 +43,14 @@ function context(
 describe('NodePromptFields', () => {
     it('keeps published prompts read-only', () => {
         render(<NodePromptFields context={context({}, { isPublished: true })} />);
-        expect(screen.getByLabelText('Prompt')).toBeDisabled();
+        expect(screen.getByLabelText('Display')).toBeDisabled();
     });
 
     it('edits the prompt text', () => {
         const ctx = context();
         render(<NodePromptFields context={ctx} />);
 
-        fireEvent.change(screen.getByLabelText('Prompt'), { target: { value: 'New prompt' } });
+        fireEvent.change(screen.getByLabelText('Display'), { target: { value: 'New prompt' } });
         expect(ctx.onUpdateNode).toHaveBeenCalledWith({ prompt: 'New prompt' });
     });
 });

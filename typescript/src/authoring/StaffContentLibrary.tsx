@@ -332,7 +332,9 @@ export function StaffContentLibrary({
                           ? 'Slide editor'
                           : kind === 'lesson'
                             ? 'Lesson editor'
-                            : 'Properties',
+                            : kind === 'scenario'
+                              ? 'Scenario editor'
+                              : 'Properties',
             onBack: back,
         });
         return () => setBreadcrumb(undefined);

@@ -1,12 +1,6 @@
 import { useId, useState, type ReactNode } from 'react';
-import NavModule from '#bootstrap/Nav';
-import TabModule from '#bootstrap/Tab';
-const Nav = NavModule.default ?? NavModule;
-const Tab = TabModule.default ?? TabModule;
-
+import { EditorTabs } from '@signalsafe/content-editor-react/EditorTabs';
 export type ScenarioGraphView = 'properties' | 'canvas' | 'markup';
-
-/** Retained graph panels; hosts supply scenario metadata and route control. */
 export function ScenarioGraphTabs({
     properties,
     canvas,
@@ -23,55 +17,53 @@ export function ScenarioGraphTabs({
     onViewChange?: (view: ScenarioGraphView) => void;
 }>) {
     const id = useId();
-    const [localView, setLocalView] = useState<ScenarioGraphView>(
-        properties ? 'properties' : 'canvas',
-    );
-    const selected = view ?? localView;
+    const [local, setLocal] = useState<ScenarioGraphView>('canvas');
+    const current = view ?? local;
+    const selected =
+        current === 'properties' ? 'Settings' : current === 'markup' ? 'Source' : 'Canvas';
+    const items = properties ? ['Canvas', 'Settings', 'Source'] : ['Canvas', 'Source'];
     return (
-        <Tab.Container
-            id={id}
-            activeKey={selected}
-            onSelect={(next) => {
-                if (next !== 'properties' && next !== 'canvas' && next !== 'markup') return;
-                setLocalView(next);
-                onViewChange?.(next);
-            }}
-        >
-            <div className="mb-3">
-                <div className="d-flex flex-wrap align-items-center justify-content-between gap-2 bg-body">
-                    <Nav
-                        variant="tabs"
-                        className="mb-0 flex-grow-1"
-                        aria-label="Scenario content views"
-                    >
-                        {properties && (
-                            <Nav.Item>
-                                <Nav.Link eventKey="properties">Properties</Nav.Link>
-                            </Nav.Item>
-                        )}
-                        <Nav.Item>
-                            <Nav.Link eventKey="canvas">Canvas</Nav.Link>
-                        </Nav.Item>
-                        <Nav.Item>
-                            <Nav.Link eventKey="markup">JSON</Nav.Link>
-                        </Nav.Item>
-                    </Nav>
-                    {selected === 'markup' ? jsonActions : null}
-                </div>
-                <Tab.Content className="bg-body border border-top-0 rounded-bottom overflow-hidden">
-                    {properties && (
-                        <Tab.Pane eventKey="properties" className="p-3">
-                            {properties}
-                        </Tab.Pane>
-                    )}
-                    <Tab.Pane eventKey="canvas" className="p-0 m-0">
-                        {canvas}
-                    </Tab.Pane>
-                    <Tab.Pane eventKey="markup" className="p-0 m-0" mountOnEnter>
-                        {json}
-                    </Tab.Pane>
-                </Tab.Content>
+        <div className="graph-editor-workspace-tabs">
+            <div className="nav nav-tabs editor-workspace-tabs">
+                <EditorTabs
+                    id={id}
+                    label="Scenario content views"
+                    items={items}
+                    value={selected}
+                    onChange={(value) => {
+                        const next =
+                            value === 'Settings'
+                                ? 'properties'
+                                : value === 'Source'
+                                  ? 'markup'
+                                  : 'canvas';
+                        setLocal(next);
+                        onViewChange?.(next);
+                    }}
+                    panelId={(name) => `${id}-${name}-panel`}
+                />
             </div>
-        </Tab.Container>
+            {items.map((name, index) => (
+                <div
+                    key={name}
+                    role="tabpanel"
+                    id={`${id}-${name}-panel`}
+                    aria-labelledby={`${id}-${index}`}
+                    hidden={selected !== name}
+                    className={`editor-panel-content graph-editor-workspace-tab-panel graph-editor-workspace-tab-${name.toLowerCase()}`}
+                >
+                    {name === 'Canvas' ? (
+                        canvas
+                    ) : name === 'Settings' ? (
+                        properties
+                    ) : (
+                        <>
+                            {jsonActions}
+                            {json}
+                        </>
+                    )}
+                </div>
+            ))}
+        </div>
     );
 }

@@ -39,7 +39,7 @@ it.each([true, false])(
                 <ScenarioGraphDraftEditor value={graph} onChange={change} readOnly={readOnly} />,
             ),
         );
-        await screen.findByRole('button', { name: /n1.*Read-only check/ });
+        await screen.findByTitle('n1');
         if (readOnly)
             expect(screen.queryByRole('button', { name: 'Add node' })).not.toBeInTheDocument();
         else expect(screen.getByRole('button', { name: 'Add node' })).toBeEnabled();

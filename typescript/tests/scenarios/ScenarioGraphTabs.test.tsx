@@ -16,9 +16,9 @@ it('defaults to Canvas without properties and keeps local JSON navigation', () =
         />,
     );
     expect(screen.getByRole('tab', { name: 'Canvas' })).toHaveAttribute('aria-selected', 'true');
-    expect(screen.queryByRole('tab', { name: 'Properties' })).not.toBeInTheDocument();
-    fireEvent.click(screen.getByRole('tab', { name: 'JSON' }));
-    expect(screen.getByRole('tab', { name: 'JSON' })).toHaveAttribute('aria-selected', 'true');
+    expect(screen.queryByRole('tab', { name: 'Settings' })).not.toBeInTheDocument();
+    fireEvent.click(screen.getByRole('tab', { name: 'Source' }));
+    expect(screen.getByRole('tab', { name: 'Source' })).toHaveAttribute('aria-selected', 'true');
     expect(screen.getByLabelText('Exact authored JSON')).toBeVisible();
 });
 it('uses host page authority and reveals JSON actions only in the JSON view', () => {
@@ -40,16 +40,13 @@ it('uses host page authority and reveals JSON actions only in the JSON view', ()
         );
     }
     renderAuthoring(<Host />);
-    expect(screen.getByRole('tab', { name: 'Properties' })).toHaveAttribute(
-        'aria-selected',
-        'true',
-    );
+    expect(screen.getByRole('tab', { name: 'Settings' })).toHaveAttribute('aria-selected', 'true');
     expect(screen.queryByRole('button', { name: 'Copy authored JSON' })).not.toBeInTheDocument();
     fireEvent.click(screen.getByRole('tab', { name: 'Canvas' }));
-    fireEvent.click(screen.getByRole('tab', { name: 'JSON' }));
+    fireEvent.click(screen.getByRole('tab', { name: 'Source' }));
     expect(changed.mock.calls).toEqual([['canvas'], ['markup']]);
     expect(screen.getByRole('button', { name: 'Copy authored JSON' })).toBeVisible();
-    fireEvent.click(screen.getByRole('tab', { name: 'Properties' }));
+    fireEvent.click(screen.getByRole('tab', { name: 'Settings' }));
     expect(screen.getByText('Owned metadata')).toBeVisible();
 });
 it('ignores unrelated navigation keys from a host JSON action slot', () => {
@@ -65,5 +62,5 @@ it('ignores unrelated navigation keys from a host JSON action slot', () => {
     );
     fireEvent.click(screen.getByText('Export authored JSON'));
     expect(changed).not.toHaveBeenCalled();
-    expect(screen.getByRole('tab', { name: 'JSON' })).toHaveAttribute('aria-selected', 'true');
+    expect(screen.getByRole('tab', { name: 'Source' })).toHaveAttribute('aria-selected', 'true');
 });

@@ -1,5 +1,5 @@
 import { useRef, type ComponentProps } from "react";
-import { afterEach, expect, it, vi } from "vitest";
+import { afterAll, afterEach, beforeAll, expect, it, vi } from "vitest";
 import { cleanup, fireEvent, render, screen } from "@testing-library/react";
 import { ScenarioGraphTabs } from "@signalsafe/learning-react/scenarios/ScenarioGraphTabs";
 import {
@@ -12,6 +12,17 @@ import {
   useLearningAppearance,
 } from "@signalsafe/learning-react/authoring/LearningAppearance";
 
+beforeAll(() =>
+  vi.stubGlobal(
+    "ResizeObserver",
+    class {
+      observe() {}
+      unobserve() {}
+      disconnect() {}
+    },
+  ),
+);
+afterAll(() => vi.unstubAllGlobals());
 afterEach(cleanup);
 
 function HostProbe() {
@@ -53,13 +64,11 @@ it("preserves controlled scenario views, authored panels and JSON actions", () =
     onViewChange: changed,
   };
   const view = render(<ScenarioGraphTabs {...props} view="properties" />);
-  expect(screen.getByRole("tab", { name: "Properties" }).getAttribute("aria-selected")).toBe(
-    "true",
-  );
+  expect(screen.getByRole("tab", { name: "Settings" }).getAttribute("aria-selected")).toBe("true");
   fireEvent.click(screen.getByRole("tab", { name: "Canvas" }));
   expect(changed).toHaveBeenCalledWith("canvas");
   view.rerender(<ScenarioGraphTabs {...props} view="markup" />);
-  expect(screen.getByRole("tab", { name: "JSON" }).getAttribute("aria-selected")).toBe("true");
+  expect(screen.getByRole("tab", { name: "Source" }).getAttribute("aria-selected")).toBe("true");
   expect(screen.getByRole("textbox", { name: "Definition" })).toBeDefined();
   expect(screen.getByRole("button", { name: "Validate definition" })).toBeDefined();
   view.rerender(<ScenarioGraphTabs {...props} view="canvas" />);
