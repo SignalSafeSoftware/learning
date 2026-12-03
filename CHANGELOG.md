@@ -1,5 +1,9 @@
 # Changelog
 
+## TypeScript 0.3.5 — 2026-12-03
+
+Restore current-draft scenario previews with decision progress, per-choice outcome counts and feedback. Add shared outcome catalog forms, theme-aware background/text colors, graph label navigation and consistent editor controls.
+
 ## TypeScript 0.3.4 — 2026-12-02
 
 Unified editor chrome, selectable node/choice trees, editable keys, rich minimal text fields and coordinated TreeSpec continuation support. Requires learning-core 0.2.1 for current scenario document validation.

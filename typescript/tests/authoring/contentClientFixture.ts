@@ -5,6 +5,9 @@ const unexpected = async (): Promise<never> => {
 };
 export function contentClientFixture(overrides: Partial<ContentClient> = {}): ContentClient {
     return {
+        outcomes: vi.fn<ContentClient['outcomes']>(unexpected),
+        createOutcome: vi.fn<ContentClient['createOutcome']>(unexpected),
+        updateOutcome: vi.fn<ContentClient['updateOutcome']>(unexpected),
         categories: vi.fn<ContentClient['categories']>(unexpected),
         createCategory: vi.fn<ContentClient['createCategory']>(unexpected),
         updateCategory: vi.fn<ContentClient['updateCategory']>(unexpected),

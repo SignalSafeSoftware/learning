@@ -1,5 +1,6 @@
 import type { TableQuery } from '@signalsafe/data-table/configuration';
 import type { LessonImageLibrary } from '../lessons/editor/ImageAssetPicker.js';
+import type { OutcomesClient } from './OutcomesPage.js';
 import type { CategoriesClient } from './CategoriesPage.js';
 import type {
     StaffContentEntry,
@@ -18,7 +19,7 @@ import type {
 } from '@signalsafe/learning-core/contracts/authoring/types';
 
 /** The content pages own presentation; each realm owns transport and authorization. */
-export interface ContentClient extends CategoriesClient {
+export interface ContentClient extends CategoriesClient, OutcomesClient {
     lessonImages: LessonImageLibrary;
     scenarios: { preview(id: string, signal?: AbortSignal): Promise<StaffScenarioPreview> };
     simulators: {

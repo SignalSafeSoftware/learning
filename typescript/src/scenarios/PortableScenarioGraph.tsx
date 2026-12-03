@@ -1,3 +1,6 @@
+import { scenarioOutcomeAppearance } from './scenarioOutcomeAppearance.js';
+import { scenarioChoiceOutcome } from './scenarioChoiceOutcomes.js';
+import type { OutcomeValues } from '@signalsafe/learning-core/contracts/authoring/types';
 import { EditorCommandBar } from '@signalsafe/content-editor-react/EditorCommandBar';
 import { EditorSidebarLayout } from '@signalsafe/content-editor-react/EditorSidebarLayout';
 import { EditorStatusBar } from '@signalsafe/content-editor-react/EditorStatusBar';
@@ -24,6 +27,7 @@ export function PortableScenarioGraph({
     readOnly = false,
     info,
     onSaveDraft,
+    availableOutcomes,
     properties,
     toolbarActions,
     view,
@@ -35,6 +39,7 @@ export function PortableScenarioGraph({
     readOnly?: boolean;
     info?: GraphEditorVersionInfo;
     onSaveDraft?: () => Promise<void>;
+    availableOutcomes?: readonly OutcomeValues[] | undefined;
     properties?: ReactNode;
     toolbarActions?: ReactNode;
     recoveryJson?: ReactNode;
@@ -51,6 +56,7 @@ export function PortableScenarioGraph({
     if (onChange !== undefined && draft !== null)
         return (
             <ScenarioGraphDraftEditor
+                availableOutcomes={availableOutcomes}
                 value={draft}
                 onChange={onChange}
                 readOnly={readOnly}
@@ -98,6 +104,10 @@ export function PortableScenarioGraph({
         <div className="h-70vh border rounded d-flex flex-column" aria-label="Scenario graph">
             <TreeSpecGraphEditor
                 tree={tree}
+                outcomeAppearance={scenarioOutcomeAppearance(tree._meta)}
+                getChoiceOutcome={(nodeId, choiceId) =>
+                    scenarioChoiceOutcome(tree._meta, nodeId, choiceId)
+                }
                 readOnly={true}
                 onChange={ignoreReadOnlyGraphChange}
                 showMiniMap

@@ -1,3 +1,4 @@
+import { createPreviewScenario } from './previewScenarioFixture.js';
 import { ContentHttpError, type ContentClient } from '@signalsafe/learning-react/authoring/client';
 import type {
     StaffContentEntry,
@@ -24,6 +25,7 @@ import {
     MAX_IMAGE_UPLOAD_BYTES,
 } from '@signalsafe/learning-react/lessons/editor/lessonImageUploads';
 import type { StaffImageAsset } from '@signalsafe/learning-core/content/lessonContracts/types';
+import { createOutcomeClient } from './outcomeClient.js';
 import { createCategoryClient } from './categoryClient.js';
 import { createLesson, createScenario } from './fixtures.js';
 
@@ -129,6 +131,17 @@ export function createContentClient(): ContentClient & { dispose: () => void } {
         steps: course.steps,
     });
     seed(id(402), scenarioDraft(scenario));
+    seed(id(404), {
+        ...scenarioDraft(scenario),
+        source_release_id: null,
+        scenario_id: id(304),
+        slug: 'payment-request-preview-drill',
+        title: 'Payment request drill — five decisions',
+        description:
+            'Local preview practice: follow five decisions or test an early at-risk or compromised outcome.',
+        version: '1',
+        tree_spec_json_text: JSON.stringify(createPreviewScenario(), null, 2),
+    });
     seed(id(403), {
         kind: 'lesson',
         source_release_id: lesson.release_id,
@@ -180,6 +193,7 @@ export function createContentClient(): ContentClient & { dispose: () => void } {
     }
     return {
         ...categories,
+        ...createOutcomeClient(),
         dispose: () => {
             disposed = true;
             for (const image of images) URL.revokeObjectURL(image.url);

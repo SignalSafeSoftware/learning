@@ -14,12 +14,14 @@ const labels: Readonly<Record<Collection, string>> = {
     lessons: 'Lessons',
     scenarios: 'Scenarios',
     categories: 'Categories',
+    outcomes: 'Outcomes',
 };
 const icons: Readonly<Record<Collection, string>> = {
     courses: 'book',
     lessons: 'journal-text',
     scenarios: 'diagram-3',
     categories: 'tags',
+    outcomes: 'flag',
 };
 const sections = collections.map((id) => ({ id, name: labels[id] }));
 function currentSection(): Collection {
@@ -125,11 +127,11 @@ export function App() {
                                     {menuOpen ? 'Close menu' : 'Open menu'}
                                 </button>
                                 <nav
-                                    className="navbar-nav flex-row flex-wrap gap-3 ms-auto"
+                                    className="navbar-nav flex-row flex-wrap align-items-center gap-3 ms-auto"
                                     aria-label="Sample workspace tools"
                                 >
                                     <span className="navbar-text">Sample workspace</span>
-                                    <button className="nav-link btn btn-link" onClick={reset}>
+                                    <button type="button" className="nav-link" onClick={reset}>
                                         Reset examples
                                     </button>
                                 </nav>

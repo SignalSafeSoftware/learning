@@ -1,3 +1,5 @@
+import type { OutcomeValues } from '@signalsafe/learning-core/contracts/authoring/types';
+import { ScenarioDraftPreview } from './ScenarioDraftPreview.js';
 import type { ReactNode } from 'react';
 import { useEffect, useId, useMemo, useRef } from 'react';
 import { buildDefaultToolbarSpec, TOOLBAR_ITEM_KIND } from '@signalsafe/tree-spec-editor';
@@ -16,6 +18,7 @@ export function ScenarioGraphDraftEditor({
     readOnly,
     info,
     onSaveDraft,
+    availableOutcomes,
     properties,
     toolbarActions,
     view,
@@ -26,6 +29,7 @@ export function ScenarioGraphDraftEditor({
     readOnly: boolean;
     info?: GraphEditorVersionInfo;
     onSaveDraft?: () => Promise<void>;
+    availableOutcomes?: readonly OutcomeValues[] | undefined;
     properties?: ReactNode;
     toolbarActions?: ReactNode;
     view?: 'properties' | 'canvas' | 'markup';
@@ -121,6 +125,13 @@ export function ScenarioGraphDraftEditor({
     return (
         <section aria-label="Scenario graph editor">
             <ScenarioGraphEditorSurface
+                previewAction={
+                    <ScenarioDraftPreview
+                        wire={editor.compiledTreeSpec}
+                        title={info?.name ?? editor.versionInfo?.name ?? 'Scenario preview'}
+                    />
+                }
+                availableOutcomes={availableOutcomes}
                 properties={properties}
                 toolbarActions={toolbarActions}
                 {...(view === undefined ? {} : { view: view })}

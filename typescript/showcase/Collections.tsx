@@ -1,6 +1,7 @@
 import { useCallback, useContext, useEffect, useRef, useState } from 'react';
 import { AuthoringHostContext } from '@signalsafe/learning-react/authoring/AuthoringHost';
 import { StaffContentLibrary } from '@signalsafe/learning-react/authoring/StaffContentLibrary';
+import { OutcomesPage } from '@signalsafe/learning-react/authoring/OutcomesPage';
 import { CategoriesPage } from '@signalsafe/learning-react/authoring/CategoriesPage';
 import { StaffContentNavigationContext } from '@signalsafe/learning-react/authoring/StaffContentNavigation';
 import {
@@ -9,7 +10,7 @@ import {
 } from '@signalsafe/learning-react/authoring/staffContentRoutes';
 import { createContentClient } from './contentClient.js';
 
-export const collections = ['courses', 'lessons', 'scenarios', 'categories'] as const;
+export const collections = ['courses', 'lessons', 'scenarios', 'categories', 'outcomes'] as const;
 export type Collection = (typeof collections)[number];
 function historyIndex(): number | undefined {
     const state: unknown = window.history.state;
@@ -172,7 +173,9 @@ export function Collections({ notice }: Readonly<{ notice: (message: string) => 
                 renderUnsavedChanges: (props) => <DepartureGuard {...props} update={update} />,
             }}
         >
-            {section === 'categories' ? (
+            {section === 'outcomes' ? (
+                <OutcomesPage api={api} onFailure={onFailure} />
+            ) : section === 'categories' ? (
                 <CategoriesPage api={api} onFailure={onFailure} />
             ) : (
                 <StaffContentLibrary

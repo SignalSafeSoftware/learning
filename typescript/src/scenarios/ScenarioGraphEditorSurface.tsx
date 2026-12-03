@@ -1,3 +1,9 @@
+import { ScenarioOutcomeSettings } from './ScenarioOutcomeSettings.js';
+import { scenarioOutcomes, assessmentOutcome } from './scenarioOutcomeCatalog.js';
+import { scenarioOutcomeAppearance } from './scenarioOutcomeAppearance.js';
+import type { OutcomeValues } from '@signalsafe/learning-core/contracts/authoring/types';
+import { ScenarioChoiceFeedback } from './ScenarioChoiceFeedback.js';
+import { scenarioChoiceOutcome, setScenarioChoiceOutcome } from './scenarioChoiceOutcomes.js';
 import { useState, type ReactNode } from 'react';
 import { ScenarioGraphTabs } from './ScenarioGraphTabs.js';
 import { EditorCommandBar } from '@signalsafe/content-editor-react/EditorCommandBar';
@@ -42,13 +48,17 @@ export function ScenarioGraphEditorSurface({
     effectiveReadOnly,
     versionInfo,
     colorScheme = 'light',
+    availableOutcomes,
     properties,
     toolbarActions,
+    previewAction,
     view,
     onViewChange,
 }: Readonly<{
+    availableOutcomes?: readonly OutcomeValues[] | undefined;
     properties?: ReactNode;
     toolbarActions?: ReactNode;
+    previewAction?: ReactNode;
     view?: 'properties' | 'canvas' | 'markup';
     onViewChange?: (view: 'properties' | 'canvas' | 'markup') => void;
     editor: UseTreeSpecEditorResult;
@@ -61,6 +71,11 @@ export function ScenarioGraphEditorSurface({
     const { editorTheme, editorStatus } = useLearningAppearance();
     const info = versionInfo ?? editor.versionInfo;
     const inspectorNode = editor.inspectorNode;
+    const navigateToNode = (nodeId: string) => {
+        editor.actions.setSelection({ kind: GRAPH_SELECTION_KIND.NODE, id: nodeId });
+        editor.actions.setFocusNodeId(nodeId);
+        editor.actions.setFocusChoiceId(null);
+    };
     const selectedChoiceId = editor.selectedEdge?.fromChoiceId ?? editor.focusChoiceId;
     const selectionPath = inspectorNode
         ? `${inspectorNode.id}${selectedChoiceId && inspectorNode.choices.some((choice) => choice.id === selectedChoiceId) ? `:${selectedChoiceId}` : ''}`
@@ -75,6 +90,7 @@ export function ScenarioGraphEditorSurface({
                 label="Scenario editor actions"
             >
                 <span ref={setControls} />
+                {previewAction}
                 <ScenarioToolbarActions items={toolbarItems} workflow={toolbarActions} />
             </EditorCommandBar>
             <EditorSidebarLayout
@@ -88,6 +104,7 @@ export function ScenarioGraphEditorSurface({
                         tipText=""
                         showMiniMapControl={false}
                         showChoiceCount={false}
+                        onDeleteChoice={editor.actions.deleteChoice}
                         onDuplicateNode={editor.actions.duplicateNodeById}
                         onReorderChoice={(nodeId, choiceId, index) => {
                             const from = editor.tree?.nodes[nodeId]?.choices.findIndex(
@@ -115,14 +132,7 @@ export function ScenarioGraphEditorSurface({
                         showMiniMap={editor.showMiniMap}
                         isPublished={effectiveReadOnly}
                         onNodeSearchChange={editor.actions.setNodeSearch}
-                        onNodeSelect={(nodeId: string) => {
-                            editor.actions.setSelection({
-                                kind: GRAPH_SELECTION_KIND.NODE,
-                                id: nodeId,
-                            });
-                            editor.actions.setFocusNodeId(nodeId);
-                            editor.actions.setFocusChoiceId(null);
-                        }}
+                        onNodeSelect={navigateToNode}
                         onShowMiniMapChange={editor.actions.setShowMiniMap}
                         {...(effectiveReadOnly
                             ? {}
@@ -156,6 +166,12 @@ export function ScenarioGraphEditorSurface({
                         properties={
                             <>
                                 {properties}
+                                <ScenarioOutcomeSettings
+                                    tree={editor.tree}
+                                    available={availableOutcomes}
+                                    onChange={editor.actions.setTree}
+                                    readOnly={effectiveReadOnly}
+                                />
                                 <div className="mb-3">
                                     <Form.Check
                                         id="scenario-show-mini-map"
@@ -212,6 +228,11 @@ export function ScenarioGraphEditorSurface({
                                 selected={editor.selection}
                                 onSelect={editor.actions.setSelection}
                                 onChoiceSelect={editor.actions.selectChoice}
+                                onNodeNavigate={navigateToNode}
+                                outcomeAppearance={scenarioOutcomeAppearance(editor.tree._meta)}
+                                getChoiceOutcome={(nodeId, choiceId) =>
+                                    scenarioChoiceOutcome(editor.tree?._meta, nodeId, choiceId)
+                                }
                                 onRepositionChoice={editor.actions.repositionChoice}
                                 focusNodeId={editor.focusNodeId}
                                 focusChoiceId={editor.focusChoiceId}
@@ -240,6 +261,68 @@ export function ScenarioGraphEditorSurface({
                     <div className="border-0 p-0 m-0">
                         {inspectorNode ? (
                             <InspectorPanel
+                                hideOutcomeField
+                                renderExtraChoiceFields={(context) => {
+                                    const { tree, node, choice, transition, isPublished } = context;
+                                    return (
+                                        <>
+                                            <div className="graph-editor-field">
+                                                <label
+                                                    className="graph-editor-field__label"
+                                                    htmlFor={`classification-${node.id}-${choice.id}`}
+                                                >
+                                                    Outcome classification
+                                                </label>
+                                                <select
+                                                    id={`classification-${node.id}-${choice.id}`}
+                                                    className="graph-editor-select"
+                                                    disabled={isPublished}
+                                                    value={
+                                                        scenarioChoiceOutcome(
+                                                            tree._meta,
+                                                            node.id,
+                                                            choice.id,
+                                                        ) ??
+                                                        transition?.outcome ??
+                                                        ''
+                                                    }
+                                                    onChange={(event) => {
+                                                        const outcome = event.target.value;
+                                                        if (assessmentOutcome(tree._meta, outcome))
+                                                            editor.actions.setTree(
+                                                                setScenarioChoiceOutcome(
+                                                                    tree,
+                                                                    node.id,
+                                                                    choice.id,
+                                                                    outcome,
+                                                                ),
+                                                            );
+                                                    }}
+                                                >
+                                                    <option value="" disabled>
+                                                        Select classification
+                                                    </option>
+                                                    {scenarioOutcomes(tree._meta)
+                                                        .filter((row) =>
+                                                            assessmentOutcome(tree._meta, row.key),
+                                                        )
+                                                        .map((outcome) => (
+                                                            <option
+                                                                key={outcome.key}
+                                                                value={outcome.key}
+                                                            >
+                                                                {outcome.name}
+                                                            </option>
+                                                        ))}
+                                                </select>
+                                            </div>
+                                            <ScenarioChoiceFeedback
+                                                context={context}
+                                                onChange={editor.actions.setTree}
+                                            />
+                                        </>
+                                    );
+                                }}
                                 selectionInspector
                                 title="Node properties"
                                 tree={editor.tree}
@@ -248,8 +331,8 @@ export function ScenarioGraphEditorSurface({
                                 isPublished={effectiveReadOnly}
                                 onUpdateSelectedNode={editor.actions.updateSelectedNode}
                                 onAddChoice={editor.actions.addChoice}
-                                onSetChoiceType={editor.actions.setChoiceType}
                                 onDeleteChoice={editor.actions.deleteChoice}
+                                onSetChoiceType={editor.actions.setChoiceType}
                                 onMoveChoice={editor.actions.moveChoice}
                                 onSetChoiceTarget={editor.actions.setChoiceTarget}
                                 onSetChoiceOutcome={editor.actions.setChoiceOutcome}
@@ -279,8 +362,9 @@ export function ScenarioGraphEditorSurface({
                                     onUpdateNode,
                                 }) => (
                                     <MarkdownEditor
-                                        key={`${node.id}-${choice.id}`}
+                                        key={`label:${node.id}:${choice.id}`}
                                         label="Label"
+                                        showLinkControl={false}
                                         minimal
                                         markdown={choice.label}
                                         disabled={isPublished}
@@ -338,7 +422,7 @@ export function ScenarioGraphEditorSurface({
                                 typeHelperText=""
                                 renderChoiceMatch={(context) => (
                                     <ScenarioMatchedOptions
-                                        key={`${context.node.id}-${context.choice.id}`}
+                                        key={`match:${context.node.id}:${context.choice.id}`}
                                         context={context}
                                     />
                                 )}
@@ -362,13 +446,7 @@ export function ScenarioGraphEditorSurface({
                                 isPublished={effectiveReadOnly}
                                 onUpdateSelectedNode={editor.actions.updateSelectedNode}
                                 onUpdateChoiceEdgeHints={editor.actions.updateChoiceEdgeHints}
-                                onNodeSelect={(nodeId) => {
-                                    editor.actions.setSelection({
-                                        kind: GRAPH_SELECTION_KIND.NODE,
-                                        id: nodeId,
-                                    });
-                                    editor.actions.setFocusNodeId(nodeId);
-                                }}
+                                onNodeSelect={navigateToNode}
                                 renderAppearanceFields={({ node, isPublished, onUpdateNode }) => (
                                     <NodeAppearanceFields
                                         node={node}
