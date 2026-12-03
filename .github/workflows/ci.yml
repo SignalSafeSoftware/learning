@@ -6,10 +6,16 @@ on:
   pull_request:
     branches: [main]
   workflow_dispatch:
+    inputs:
+      audit_packages:
+        description: Read package Sonar findings without publishing or scanning
+        type: boolean
+        default: false
 permissions:
   contents: read
 jobs:
   typescript:
+    if: github.event_name != 'workflow_dispatch' || !inputs.audit_packages
     uses: ./.github/workflows/typescript.yml
     with:
       publish: ${{ github.event_name == 'push' && startsWith(github.ref, 'refs/tags/ts-v') }}
@@ -19,6 +25,7 @@ jobs:
 
   sonar:
     name: SonarCloud coverage analysis
+    timeout-minutes: 10
     needs: typescript
     if: >-
       github.ref_type != 'tag' &&
@@ -50,6 +57,59 @@ jobs:
       - name: Install locked dependencies for imported TypeScript analysis
         run: npm ci --ignore-scripts --engine-strict
       - name: SonarCloud scan
-        uses: SonarSource/sonarqube-scan-action@59202af334b4ba7b5db01b701b8e79f8b3bef0f4 # v8.5.0
+        uses: SonarSource/sonarqube-scan-action@70bad232163b09d998ea0707ee80c0ec80798c16 # v8.5.1
         with:
           args: -Dsonar.qualitygate.wait=true
+
+  sonar-findings:
+    name: Read package SonarCloud findings
+    if: github.event_name == 'workflow_dispatch' && inputs.audit_packages
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    env:
+      SONAR_TOKEN: ${{ secrets.PACKAGES_SONAR_TOKEN }}
+      SONAR_PROJECT_KEYS: '["SignalSafeSoftware_api-philosophy", "SignalSafeSoftware_content-editor-react", "SignalSafeSoftware_data-table", "SignalSafeSoftware_learning-core", "SignalSafeSoftware_learning-react", "SignalSafeSoftware_lesson-editor-react", "SignalSafeSoftware_platform-core", "SignalSafeSoftware_platform-react", "SignalSafeSoftware_servicephilosophy", "SignalSafeSoftware_simulator-device", "SignalSafeSoftware_simulator-editor-react", "SignalSafeSoftware_simulator-theme-bootstrap", "SignalSafeSoftware_sqlphilosophy", "SignalSafeSoftware_tree-spec", "SignalSafeSoftware_tree-spec-assessment", "SignalSafeSoftware_tree-spec-ts", "signalsafe-package-simulator-core", "signalsafe-package-simulator-react", "signalsafe-package-tree-spec-editor", "signalsafe-package-tree-spec-editor-core", "signalsafe-package-tree-spec-editor-react", "signalsafe-package-tree-spec-learner-react"]'
+    steps:
+      - name: Read open findings using the existing Actions secret
+        shell: bash
+        run: |
+          python3 - <<'PYTHON'
+          import base64, json, os, pathlib, urllib.error, urllib.parse, urllib.request
+          root = pathlib.Path("sonar-findings")
+          root.mkdir()
+          auth = "Basic " + base64.b64encode((os.environ["SONAR_TOKEN"] + ":").encode()).decode()
+          projects = json.loads(os.environ["SONAR_PROJECT_KEYS"])
+          failures = []
+          for project in projects:
+              if "ruleatlas" in project.lower().replace("-", ""):
+                  raise ValueError("Rule Atlas is excluded")
+              result = {"project": project}
+              for endpoint, parameter, field in [("issues/search", "componentKeys", "issues"), ("hotspots/search", "projectKey", "hotspots")]:
+                  items = []
+                  page = 1
+                  try:
+                      while True:
+                          query = {parameter: project, "ps": 500, "p": page}
+                          if field == "issues": query["resolved"] = "false"
+                          request = urllib.request.Request("https://sonarcloud.io/api/" + endpoint + "?" + urllib.parse.urlencode(query), headers={"Authorization": auth})
+                          with urllib.request.urlopen(request, timeout=30) as response:
+                              data = json.load(response)
+                          items.extend(data.get(field, []))
+                          if len(items) >= data.get("paging", {}).get("total", data.get("total", 0)): break
+                          page += 1
+                      result[field] = items
+                  except urllib.error.HTTPError as error:
+                      result[field + "Error"] = error.code
+                      failures.append((project, field, error.code))
+              (root / (project + ".json")).write_text(json.dumps(result, indent=2) + "\n")
+              print(project, "issues", len(result.get("issues", [])), "hotspots", len(result.get("hotspots", [])), "errors", {key:value for key,value in result.items() if key.endswith("Error")})
+          (root / "errors.json").write_text(json.dumps(failures, indent=2) + "\n")
+          if any(code in (401, 403) for _, _, code in failures): raise SystemExit("Sonar findings access failed; see artifact for project status")
+          PYTHON
+      - uses: actions/upload-artifact@v7
+        if: always()
+        with:
+          name: sonar-package-findings-${{ github.sha }}
+          path: sonar-findings
+          if-no-files-found: error
+          retention-days: 7
