@@ -36,4 +36,4 @@ Scenario choices have explicit outcome classifications in `_meta.scenario_assess
 
 ### Managed outcomes
 
-`OutcomesPage` uses the same table/form workflow as Categories and accepts an `OutcomesClient`. Scenario settings adopt catalog definitions into the portable graph snapshot and map custom keys to the existing assessment result classifications. Choices retain their own catalog keys, edge/badge colors follow the snapshot, and preview counts remain distinct by key. Adopting catalog changes is explicit; later edits to the catalog do not silently change a saved scenario.
+`OutcomesPage` uses the same table/form workflow as Categories and accepts an `OutcomesClient`. Scenario settings adopt catalog definitions into the portable graph snapshot and map custom keys to the existing assessment result classifications. Choices retain their own catalog keys, edge/badge colors follow the snapshot, and preview counts remain distinct by key. Editable drafts refresh current catalog definitions while retaining authored definitions missing from the catalog. Read-only published scenarios keep their immutable snapshot.
