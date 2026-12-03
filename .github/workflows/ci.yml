@@ -89,7 +89,7 @@ jobs:
                   page = 1
                   try:
                       while True:
-                          query = {parameter: project, "ps": 500, "p": page}
+                          query = {parameter: project, "organization": "signalsafesoftware", "ps": 500, "p": page}
                           if field == "issues": query["resolved"] = "false"
                           request = urllib.request.Request("https://sonarcloud.io/api/" + endpoint + "?" + urllib.parse.urlencode(query), headers={"Authorization": auth})
                           with urllib.request.urlopen(request, timeout=30) as response:
