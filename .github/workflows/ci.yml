@@ -68,7 +68,7 @@ jobs:
     timeout-minutes: 10
     env:
       SONAR_TOKEN: ${{ secrets.PACKAGES_SONAR_TOKEN }}
-      SONAR_PROJECT_KEYS: '["SignalSafeSoftware_api-philosophy", "SignalSafeSoftware_content-editor-react", "SignalSafeSoftware_data-table", "SignalSafeSoftware_learning-core", "SignalSafeSoftware_learning-react", "SignalSafeSoftware_lesson-editor-react", "SignalSafeSoftware_platform-core", "SignalSafeSoftware_platform-react", "SignalSafeSoftware_servicephilosophy", "SignalSafeSoftware_simulator-device", "SignalSafeSoftware_simulator-editor-react", "SignalSafeSoftware_simulator-theme-bootstrap", "SignalSafeSoftware_sqlphilosophy", "SignalSafeSoftware_tree-spec", "SignalSafeSoftware_tree-spec-assessment", "SignalSafeSoftware_tree-spec-ts", "signalsafe-package-simulator-core", "signalsafe-package-simulator-react", "signalsafe-package-tree-spec-editor", "signalsafe-package-tree-spec-editor-core", "signalsafe-package-tree-spec-editor-react", "signalsafe-package-tree-spec-learner-react"]'
+      SONAR_PROJECT_KEYS: '["SignalSafeSoftware_api-philosophy", "SignalSafeSoftware_content-editor-react", "SignalSafeSoftware_data-table", "SignalSafeSoftware_learning-core", "SignalSafeSoftware_learning-react", "SignalSafeSoftware_lesson-editor-react", "SignalSafeSoftware_platform-core", "SignalSafeSoftware_platform-react", "SignalSafeSoftware_servicephilosophy", "SignalSafeSoftware_simulator-device", "SignalSafeSoftware_simulator-editor-react", "SignalSafeSoftware_simulator-theme-bootstrap", "SignalSafeSoftware_sqlphilosophy", "SignalSafeSoftware_tree-spec-editor-theme-bootstrap", "SignalSafeSoftware_tree-spec-assessment", "SignalSafeSoftware_tree-spec-ts", "signalsafe-package-simulator-core", "signalsafe-package-simulator-react", "signalsafe-package-tree-spec-editor", "signalsafe-package-tree-spec-editor-core", "signalsafe-package-tree-spec-editor-react", "signalsafe-package-tree-spec-learner-react"]'
     steps:
       - name: Read open findings using the existing Actions secret
         shell: bash
@@ -89,7 +89,7 @@ jobs:
               if "ruleatlas" in project.lower().replace("-", ""):
                   raise ValueError("Rule Atlas is excluded")
               result = {"project": project}
-              for endpoint, parameter, field in [("issues/search", "componentKeys", "issues"), ("hotspots/search", "project", "hotspots")]:
+              for endpoint, parameter, field in [("issues/search", "componentKeys", "issues"), ("hotspots/search", "projectKey", "hotspots")]:
                   items = []
                   page = 1
                   try:
