@@ -415,3 +415,24 @@ it('shows published status with host Site appearance controls', async () => {
     fireEvent.click(screen.getByRole('button', { name: 'Layout' }));
     expect(screen.getByText('Site')).toBeVisible();
 });
+it('retains multiple responses and newly added display nodes through the actual draft validator', async () => {
+    const changed = vi.fn();
+    render(<ScenarioGraphDraftEditor value={graph()} onChange={changed} readOnly={false} />);
+    await screen.findByLabelText('Graph canvas boundary');
+    fireEvent.click(screen.getAllByTitle('start')[0]!);
+    fireEvent.change(screen.getByLabelText('Response type'), { target: { value: 'multiple' } });
+    await waitFor(() =>
+        expect(changed).toHaveBeenCalledWith(expect.objectContaining({ wire_version: 2 })),
+    );
+    expect(screen.getByRole('combobox', { name: 'Answer options' })).toBeInTheDocument();
+    fireEvent.click(screen.getByRole('button', { name: 'Templates' }));
+    fireEvent.click(screen.getByRole('menuitem', { name: 'Add node' }));
+    await waitFor(() =>
+        expect(changed).toHaveBeenCalledWith(expect.objectContaining({ wire_version: 3 })),
+    );
+    expect(screen.getByLabelText('Type')).toHaveValue('node');
+    fireEvent.change(screen.getByLabelText('Next node'), { target: { value: 'start' } });
+    const nextId = current().selectedNode?.id;
+    if (!nextId) throw new Error('Missing display node');
+    expect(current().tree?.nodes[nextId]?.next).toBe('start');
+});

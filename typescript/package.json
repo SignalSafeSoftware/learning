@@ -506,7 +506,7 @@
         "@signalsafe/api-philosophy": "0.3.6",
         "@signalsafe/content-editor-react": "0.1.12",
         "@signalsafe/data-table": "^0.1.9",
-        "@signalsafe/learning-core": "^0.2.0",
+        "@signalsafe/learning-core": "0.2.1",
         "@signalsafe/platform-core": "^0.1.3",
         "@signalsafe/platform-react": "^0.4.0",
         "@signalsafe/simulator-core": "0.7.4",
