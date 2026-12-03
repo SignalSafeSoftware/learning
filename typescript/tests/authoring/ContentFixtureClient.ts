@@ -9,6 +9,9 @@ import { portableTemplateJson } from '@signalsafe/learning-core/content/portable
 import { ContentHttpError, type ContentClient } from '../../src/authoring/client.js';
 import {
     zCategoryPage,
+    zOutcomePage,
+    zOutcomeRecord,
+    zOutcomeValues,
     zCategoryRecord,
     zCategoryValues,
     zStaffContentPage,
@@ -90,6 +93,18 @@ export class ContentFixtureClient implements ContentClient {
         this.decoded(zCategoryRecord, '/categories/', 'POST', zCategoryValues.parse(body));
     readonly updateCategory: ContentClient['updateCategory'] = (id, body) =>
         this.decoded(zCategoryRecord, `/categories/${id}/`, 'PUT', zCategoryValues.parse(body));
+    readonly outcomes: ContentClient['outcomes'] = (query, signal) =>
+        this.decoded(
+            zOutcomePage,
+            '/outcomes/?' + queryParameters(query),
+            'GET',
+            undefined,
+            signal,
+        );
+    readonly createOutcome: ContentClient['createOutcome'] = (body) =>
+        this.decoded(zOutcomeRecord, '/outcomes/', 'POST', zOutcomeValues.parse(body));
+    readonly updateOutcome: ContentClient['updateOutcome'] = (id, body) =>
+        this.decoded(zOutcomeRecord, `/outcomes/${id}/`, 'PUT', zOutcomeValues.parse(body));
     readonly contentPage: ContentClient['contentPage'] = (kind, query, signal) =>
         this.decoded(
             zStaffContentPage,

@@ -36,6 +36,13 @@ body {
 }
 .workspace-header button.nav-link {
     width: auto;
+    align-self: center;
+    padding: 0.25rem 0;
+    border: 0;
+    border-radius: 0;
+    background: transparent;
+    box-shadow: none;
+    font: inherit;
     text-decoration: none;
 }
 .workspace-sidebar {

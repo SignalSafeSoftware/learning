@@ -27,3 +27,13 @@ Canonical generated domain contracts, strict parsers, pure snapshot/draft rules 
 Run `npm run typecheck`, `npm run lint`, `npm run format:check`, `npm run test:coverage`, `npm run build` and `npm run pack:dry-run` in `typescript`. Retain 100% per-file handwritten coverage. Root artifact and React peer scripts verify packed imports, Bootstrap provider context and React 18/19 consumers. The initial review used exact sealed artifacts. Release verification uses normal registry dependencies and honest locks; no peer-resolution bypass is supported.
 
 See [current npm release preparation](release-preparation.md) for registry blockers, stale locks and the exact pending release gates.
+
+### Scenario draft preview
+
+The graph toolbar’s Preview scenario action runs a snapshot of the current compiled draft using `@signalsafe/tree-spec-assessment/react/learner`. Temporary host-owned progression uses TreeSpec validation, automatic-path resolution and multiple-response matching. Authors can restart, see the outcome, and close back to the unchanged editor. Reopening captures the latest draft; preview never saves, publishes or sends learner telemetry.
+
+Scenario choices have explicit outcome classifications in `_meta.scenario_assessment.choice_outcomes` (nodeId, choiceId, outcome). This host-owned extension is independent of terminal transition outcomes; legacy terminal outcomes remain a valid fallback. Preview rejects unclassified continuing choices, counts every selected classification through the shared assessment summary, and reports Success, Success but risky, or Failed (compromised takes precedence). Key renames update classification references.
+
+### Managed outcomes
+
+`OutcomesPage` uses the same table/form workflow as Categories and accepts an `OutcomesClient`. Scenario settings adopt catalog definitions into the portable graph snapshot and map custom keys to the existing assessment result classifications. Choices retain their own catalog keys, edge/badge colors follow the snapshot, and preview counts remain distinct by key. Editable drafts refresh current catalog definitions while retaining authored definitions missing from the catalog. Read-only published scenarios keep their immutable snapshot.

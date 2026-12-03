@@ -1,5 +1,7 @@
 # @signalsafe/learning-react 0.3.0 npm release preparation
 
+This is a historical preparation record. Current release identity, dependency floors and gates are defined by [RELEASING.md](../../RELEASING.md) and the checked-in manifest/workflows.
+
 Release version: `0.3.0`. Publication was authorized on 2026-11-29; matching release workflows and verified registry archives establish availability. No deployment is included.
 
 ## Current warning follow-up — 2026-11-30

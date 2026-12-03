@@ -1,3 +1,4 @@
+import { useOutcomeOptions } from '../authoring/useOutcomeOptions.js';
 import './scenario-editor.css';
 import { MarkdownEditor } from '@signalsafe/content-editor-react/MarkdownEditor';
 import { contentCategories } from '@signalsafe/learning-core/content/categories';
@@ -44,6 +45,7 @@ export function ScenarioEditor({
     onBack: () => void;
     onFailure: (error: unknown) => void;
 }>) {
+    const { outcomes: availableOutcomes } = useOutcomeOptions(api);
     const categoriesId = useId();
     const { editorStatus } = useLearningAppearance();
     const navigation = useContext(StaffContentNavigationContext);
@@ -288,6 +290,7 @@ export function ScenarioEditor({
                     </div>
                 ) : (
                     <PortableScenarioGraph
+                        availableOutcomes={availableOutcomes}
                         toolbarActions={workflowActions}
                         recoveryJson={
                             parseScenarioDraftGraph(graph) === null ? (

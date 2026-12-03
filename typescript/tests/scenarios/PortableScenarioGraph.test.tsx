@@ -8,8 +8,14 @@ import type { ScenarioGraphDraftEditor } from '../../src/scenarios/ScenarioGraph
 import { renderAuthoring } from '../authoring/authoringRenderFixture.js';
 import { scenarioBody } from '../authoring/staffScenarioFixture.js';
 vi.mock('@signalsafe/tree-spec-editor', () => ({
-    default: ({ tree, readOnly, onChange }: ComponentProps<typeof TreeSpecGraphEditor>) => (
+    default: ({
+        tree,
+        readOnly,
+        onChange,
+        getChoiceOutcome,
+    }: ComponentProps<typeof TreeSpecGraphEditor>) => (
         <section aria-label="Published graph canvas" data-readonly={readOnly}>
+            <output>{getChoiceOutcome?.('start', 'verify') ?? 'No classification'}</output>
             <button onClick={() => onChange(tree)}>Notify canvas normalization</button>
         </section>
     ),

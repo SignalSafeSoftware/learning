@@ -31,17 +31,17 @@
     --bs-btn-font-size: 1rem;
     --bs-btn-font-weight: 400;
     --bs-btn-line-height: 1.5;
-    --bs-btn-color: var(--bs-primary);
+    --bs-btn-color: var(--bs-body-color, #212529);
     --bs-btn-bg: transparent;
     --bs-btn-border-width: var(--bs-border-width, 1px);
-    --bs-btn-border-color: var(--bs-primary);
-    --bs-btn-hover-color: #fff;
-    --bs-btn-hover-bg: var(--bs-primary);
-    --bs-btn-hover-border-color: var(--bs-primary);
+    --bs-btn-border-color: var(--bs-secondary-color, #6c757d);
+    --bs-btn-hover-color: var(--bs-btn-color);
+    --bs-btn-hover-bg: var(--bs-btn-bg);
+    --bs-btn-hover-border-color: var(--bs-primary, #0d6efd);
     --bs-btn-focus-shadow-rgb: var(--bs-primary-rgb, 13, 110, 253);
-    --bs-btn-disabled-color: var(--bs-primary);
+    --bs-btn-disabled-color: var(--bs-secondary-color, #6c757d);
     --bs-btn-disabled-bg: transparent;
-    --bs-btn-disabled-border-color: var(--bs-primary);
+    --bs-btn-disabled-border-color: var(--bs-secondary-color, #6c757d);
 
     display: block;
     width: 100%;

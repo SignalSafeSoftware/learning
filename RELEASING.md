@@ -1,18 +1,20 @@
 # Releases
 
-The current npm candidate is `@signalsafe/learning-react@0.3.3`, a UI maintenance release over the immutable 0.3.0 extraction baseline. This release continues the authorized npm and GitHub Pages gallery correction; application-host deployment is excluded.
+The current npm candidate is `@signalsafe/learning-react@0.4.0`, the outcome catalog and scenario preview release over the immutable extraction baseline. This release continues the authorized npm and GitHub Pages gallery correction; application-host deployment is excluded.
+
+Host adapters must implement the required outcome list/create/update operations supplied by `OutcomesClient` before adopting this minor release.
 
 ## Current dependency graph
 
-Learning-react 0.3.3 requires learning-core `^0.2.0`, platform-core `^0.1.3`, platform-react `^0.4.0`, data-table `^0.1.9` and the exact editor/simulator versions in its manifest. Learning-core 0.2.0 itself requires API Philosophy 0.3.6 and platform-core `^0.1.3`. Resolve required upstream versions before this dependent.
+Learning-react 0.4.0 requires learning-core `0.2.2`, platform-core `^0.1.3`, platform-react `^0.4.1`, data-table `^0.1.9` and the exact editor/simulator versions in its manifest. Learning-core 0.2.2 itself requires API Philosophy 0.3.6 and platform-core `^0.1.3`. Resolve required upstream versions before this dependent.
 
-The historical preparation recorded unavailable dependencies and a stale lock; the authorized release requires their normal registry resolution. See [the current npm release preparation](typescript/docs/release-preparation.md) for the timestamped registry results, exact lock blockers, dependency order and CI commands. Do not substitute local sibling files, forge integrity fields, broaden ranges or bypass peer checks to produce a release lock.
+The historical preparation recorded unavailable dependencies and a stale lock; the authorized release requires their normal registry resolution. See [the historical npm release preparation](typescript/docs/release-preparation.md) for the timestamped registry results, exact lock blockers, dependency order and CI commands. Do not substitute local sibling files, forge integrity fields, broaden ranges or bypass peer checks to produce a release lock.
 
 ## Release gates
 
 Use the repository's current `.github/workflows/typescript.yml`: full Node 24 and 26 jobs with normal engine-strict frozen npm installation, strict types, lint, formatting, unchanged per-file 100% coverage, build, package-content dry run, installed-artifact checks and real packed React 18/19 consumers. Both Node jobs must actually pass before release. The learning-react peer fixture also checks Bootstrap provider context and production Select2 initialization, validated fixture responses and cleanup. Prior isolated cohort evidence does not substitute for the pending registry-backed lock and CI jobs.
 
-The authorized npm release is built from `typescript/` and uses the exact matching `ts-v0.3.3` tag after required CI passes. The historical read-only preparation did not run tag or publish actions. These UI packages contain no Python implementation; Python distributions release independently in their owning repositories. Host adoption follows actual dependency availability and separately authorized integration verification.
+The authorized npm release is built from `typescript/` and uses the exact matching `ts-v0.4.0` tag after required CI passes. The historical read-only preparation did not run tag or publish actions. These UI packages contain no Python implementation; Python distributions release independently in their owning repositories. Host adoption follows actual dependency availability and separately authorized integration verification.
 
 ## Current npm publishing: GitHub Actions OIDC
 
@@ -23,7 +25,7 @@ Publishing jobs use GitHub-hosted runners, Node 24, npm 11.21.2 and scoped
 `id-token: write` permission. Reusable workflow callers also grant this permission.
 No `NPM_TOKEN` publishing secret or `npm whoami` precheck is required.
 
-For the current authorized release, use `0.3.3` with immutable tag `ts-v0.3.3`
+For the current authorized release, use `0.4.0` with immutable tag `ts-v0.4.0`
 after the migration PR and all required checks pass. Publish only through the
 workflow after merging the reviewed commit; do not move an existing release tag.
 Existing quality gates, package smoke checks and approved-archive checks remain

@@ -22,6 +22,9 @@ import {
 } from '@signalsafe/learning-core/contracts/authoring/zod';
 import type { StaffDraftRecord } from '@signalsafe/learning-core/contracts/authoring/types';
 import { deferred } from './asyncFixture.js';
+vi.mock('../../src/authoring/useOutcomeOptions.js', () => ({
+    useOutcomeOptions: () => ({ outcomes: [], loading: false, failed: false, setRetry: vi.fn() }),
+}));
 vi.mock('@signalsafe/content-editor-react/MarkdownEditor', () => ({
     MarkdownEditor: (props: ComponentProps<typeof MarkdownEditor>) => (
         <textarea

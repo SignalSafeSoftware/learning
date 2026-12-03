@@ -436,3 +436,22 @@ it('retains multiple responses and newly added display nodes through the actual 
     if (!nextId) throw new Error('Missing display node');
     expect(current().tree?.nodes[nextId]?.next).toBe('start');
 });
+
+it('edits a choice classification independently of its destination and ignores an invalid selection', async () => {
+    render(<ScenarioGraphDraftEditor value={graph()} onChange={vi.fn()} readOnly={false} />);
+    await screen.findByLabelText('Graph canvas boundary');
+    fireEvent.click(screen.getByRole('button', { name: 'Select canvas choice' }));
+    const field = screen.getByLabelText('Outcome classification');
+    fireEvent.change(field, { target: { value: 'at_risk' } });
+    expect(current().tree?._meta).toMatchObject({
+        scenario_assessment: {
+            choice_outcomes: [{ nodeId: 'start', choiceId: 'verify', outcome: 'at_risk' }],
+        },
+    });
+    const before = current().tree;
+    fireEvent.change(field, { target: { value: '' } });
+    expect(current().tree).toBe(before);
+    if (!before) throw new Error('Missing graph');
+    act(() => current().actions.setTree({ ...before, _meta: {}, transitions: [] }));
+    expect(screen.getByLabelText('Outcome classification')).toHaveValue('');
+});
