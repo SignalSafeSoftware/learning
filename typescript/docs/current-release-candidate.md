@@ -1,3 +1,9 @@
+# Current quality release preparation: 0.4.2
+
+Compatible patch based on the immutable 0.4.1 source tag, which was not published. Restore no obsolete tags. Unexpected test console errors and warnings now fail, asynchronous editor updates are awaited, semantic grouping/render branches are simplified, and CI jobs and type checking are bounded. Test tooling uses one native-loader Vitest runner and current jsdom.
+
+All 2,335 tests pass with 100% per-file coverage before final upstream dependency adoption. Keep remote checks, browser preview checks, Sonar review, and exact published dependency verification as release gates. Publication is authorized by the current package-quality request; update dependents only after the final registry artifact is verified.
+
 # TypeScript 0.3.0 migration candidate
 
 Publication was authorized on 2026-11-29; matching release workflows and verified registry archives establish availability. No deployment is included.

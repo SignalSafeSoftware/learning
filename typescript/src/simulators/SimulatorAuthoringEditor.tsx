@@ -8,7 +8,7 @@ import { StaffUnsavedChanges } from '../authoring/StaffUnsavedChanges.js';
 import { useValidationFocus } from '@signalsafe/content-editor-react/useValidationFocus';
 import { DialogFooter } from '@signalsafe/platform-react/DialogFooter';
 import { FormSteps } from '@signalsafe/platform-react/FormSteps';
-import { useContext, useEffect, useRef, useState, type FormEvent } from 'react';
+import { useContext, useEffect, useRef, useState, type SyntheticEvent } from 'react';
 import type {
     StaffDraftRecord,
     StaffSimulatorPreview,
@@ -99,7 +99,7 @@ export function SimulatorAuthoringEditor({
             if (active.current) setBusy(false);
         }
     }
-    function review(event: FormEvent<HTMLFormElement>) {
+    function review(event: SyntheticEvent<HTMLFormElement>) {
         event.preventDefault();
         if (action.current || !contentValid) return;
         setMessage('');
@@ -178,7 +178,7 @@ export function SimulatorAuthoringEditor({
                                                 }}
                                                 propertyHeader={
                                                     <label className="form-label d-block">
-                                                        Simulator name
+                                                        Simulator name{' '}
                                                         <input
                                                             className="form-control"
                                                             value={draft.name}

@@ -7,7 +7,7 @@ import {
 import { DetailPageHeading } from '@signalsafe/platform-react/HistoryDetailDialog';
 import { useDetailBreadcrumb } from '@signalsafe/platform-react/detailBreadcrumbs';
 import { PropertyTable, PropertyRow } from '@signalsafe/platform-react/PropertyTable';
-import { useEffect, useRef, useState, type FormEvent } from 'react';
+import { useEffect, useRef, useState, type SyntheticEvent } from 'react';
 import type {
     StaffLessonPreview,
     EmptyContentRequest,
@@ -16,12 +16,12 @@ import type {
 } from '@signalsafe/learning-core/contracts/authoring/types';
 import { type ContentClient, ContentHttpError } from '../authoring/client.js';
 import { StaffDraftRecovery } from '../authoring/authoringRecovery.js';
-import { lessonDraft } from './lessonDraft.js';
+import { lessonDraft, MAX_LESSON_VERSION } from './lessonDraft.js';
 import { contentCategories } from '@signalsafe/learning-core/content/categories';
 import MarkdownPreview from './editor/LegacyLessonMarkdown.js';
 import { matchesLessonSnapshot } from '@signalsafe/learning-core/content/topicSnapshots';
 import { LessonContent } from './LessonContent.js';
-import { MAX_LESSON_VERSION } from './lessonDraft.js';
+
 import { isAbortedRequest, isStaffConflict } from '../authoring/requestErrors.js';
 
 type LessonReleaseProps = Readonly<{
@@ -33,6 +33,12 @@ type LessonReleaseProps = Readonly<{
     onNewVersion: (source: StaffLessonPreview, topics: LessonTopicSnapshotWire[]) => void;
     onFailure: (error: unknown) => void;
 }>;
+
+function withdrawalLabel(busy: boolean, attempted: boolean): string {
+    if (busy) return 'Withdrawing…';
+    if (attempted) return 'Retry same withdrawal';
+    return 'Confirm withdrawal';
+}
 
 export function LessonRelease(props: LessonReleaseProps) {
     return <LessonReleaseSession key={props.releaseId} {...props} />;
@@ -133,7 +139,7 @@ function LessonReleaseSession({
         heading.current?.focus();
     }, []);
     async function withdraw(
-        event: FormEvent<HTMLFormElement>,
+        event: SyntheticEvent<HTMLFormElement>,
         data: StaffLessonPreview,
         command: EmptyContentRequest,
     ) {
@@ -203,6 +209,120 @@ function LessonReleaseSession({
             if (!signal.aborted) setBusy(false);
         }
     }
+    function renderReleaseContent() {
+        if (failed) return <p role="alert">Could not load this release. Reload to try again.</p>;
+        if (!data)
+            return (
+                <p>
+                    <output>Loading release…</output>
+                </p>
+            );
+        return (
+            <>
+                <p>{data.withdrawn_at ? 'Withdrawn release' : 'Published release'}</p>
+                <PropertyTable
+                    title="Lesson properties"
+                    headerActions={
+                        <>
+                            <DetailActionGroup label="Detail actions">
+                                <DetailActionButton
+                                    icon="refresh"
+                                    label="Reload release"
+                                    disabled={busy || (!!command && attempted && !blocked)}
+                                    onClick={() => {
+                                        setCommand(undefined);
+                                        setBlocked(false);
+                                        setAttempted(false);
+                                        setReload((value) => value + 1);
+                                    }}
+                                />
+                            </DetailActionGroup>
+                            {canAuthor && !command && (
+                                <DetailActionGroup label="Lesson publication actions">
+                                    <DetailActionButton
+                                        icon="copy"
+                                        label="Create next version"
+                                        disabled={busy || data.version >= MAX_LESSON_VERSION}
+                                        onClick={() => void newVersion(data)}
+                                    />
+                                    <DetailActionButton
+                                        icon="power"
+                                        label="Withdraw release"
+                                        disabled={busy || data.withdrawn_at !== null}
+                                        onClick={() => {
+                                            setMessage('');
+                                            setCommand({});
+                                        }}
+                                    />
+                                </DetailActionGroup>
+                            )}
+                        </>
+                    }
+                    className="text-break"
+                >
+                    <PropertyRow label="Title">{data.title}</PropertyRow>
+                    <PropertyRow label="Status">
+                        {data.withdrawn_at ? 'Withdrawn' : 'Published'}
+                    </PropertyRow>
+                    <PropertyRow label="Version">{data.version}</PropertyRow>
+                    <PropertyRow label="Categories">
+                        {contentCategories(data).join(', ') || '—'}
+                    </PropertyRow>
+                    <PropertyRow label="Estimated minutes">
+                        {data.estimated_minutes ?? '—'}
+                    </PropertyRow>
+                    <PropertyRow label="Slides">
+                        {data.content_json?.lesson.slides.length ?? 1}
+                    </PropertyRow>
+                    <PropertyRow label="Description">
+                        <MarkdownPreview source={data.description} />
+                    </PropertyRow>
+                    <PropertyRow label="Short takeaway">{data.short_takeaway || '—'}</PropertyRow>
+                    <PropertyRow label="Published">{data.published_at}</PropertyRow>
+                    <PropertyRow label="Content updated">
+                        {data.content_updated_at ?? '—'}
+                    </PropertyRow>
+                    {data.withdrawn_at && (
+                        <PropertyRow label="Withdrawn">{data.withdrawn_at}</PropertyRow>
+                    )}
+                </PropertyTable>
+                <LessonContent key={data.release_id} data={data} showMetadata={false} />
+                {command ? (
+                    <form
+                        aria-label="Confirm lesson withdrawal"
+                        onSubmit={(event) => void withdraw(event, data, command)}
+                    >
+                        <p>
+                            Withdrawal removes current customer access. Published text and existing
+                            learning history are retained. This release cannot be reactivated.
+                        </p>
+                        <fieldset disabled={busy || blocked}>
+                            <legend className="text-break">
+                                Withdraw {data.title} version {data.version}?
+                            </legend>
+                            <button className="btn btn-danger" type="submit">
+                                {withdrawalLabel(busy, attempted)}
+                            </button>
+                        </fieldset>
+                        <button
+                            type="button"
+                            className="btn btn-outline-secondary mt-2"
+                            disabled={busy || attempted}
+                            onClick={() => setCommand(undefined)}
+                        >
+                            Cancel withdrawal
+                        </button>
+                        {attempted && (
+                            <p>
+                                The withdrawal identity is frozen. The command is retained privately
+                                in content drafts for recovery.
+                            </p>
+                        )}
+                    </form>
+                ) : null}
+            </>
+        );
+    }
     return (
         <section aria-label="Manage lesson release">
             <div className="d-flex flex-wrap gap-2 mb-3">
@@ -233,126 +353,11 @@ function LessonReleaseSession({
                 {data ? `${data.title} · Version ${data.version}` : 'Lesson release'}
             </DetailPageHeading>
             {message && (
-                <p role="status" className="text-break">
-                    {message}
+                <p className="text-break">
+                    <output>{message}</output>
                 </p>
             )}
-            {failed ? (
-                <p role="alert">Could not load this release. Reload to try again.</p>
-            ) : !data ? (
-                <p role="status">Loading release…</p>
-            ) : (
-                <>
-                    <p>{data.withdrawn_at ? 'Withdrawn release' : 'Published release'}</p>
-                    <PropertyTable
-                        title="Lesson properties"
-                        headerActions={
-                            <>
-                                <DetailActionGroup label="Detail actions">
-                                    <DetailActionButton
-                                        icon="refresh"
-                                        label="Reload release"
-                                        disabled={busy || (!!command && attempted && !blocked)}
-                                        onClick={() => {
-                                            setCommand(undefined);
-                                            setBlocked(false);
-                                            setAttempted(false);
-                                            setReload((value) => value + 1);
-                                        }}
-                                    />
-                                </DetailActionGroup>
-                                {canAuthor && !command && (
-                                    <DetailActionGroup label="Lesson publication actions">
-                                        <DetailActionButton
-                                            icon="copy"
-                                            label="Create next version"
-                                            disabled={busy || data.version >= MAX_LESSON_VERSION}
-                                            onClick={() => void newVersion(data)}
-                                        />
-                                        <DetailActionButton
-                                            icon="power"
-                                            label="Withdraw release"
-                                            disabled={busy || data.withdrawn_at !== null}
-                                            onClick={() => {
-                                                setMessage('');
-                                                setCommand({});
-                                            }}
-                                        />
-                                    </DetailActionGroup>
-                                )}
-                            </>
-                        }
-                        className="text-break"
-                    >
-                        <PropertyRow label="Title">{data.title}</PropertyRow>
-                        <PropertyRow label="Status">
-                            {data.withdrawn_at ? 'Withdrawn' : 'Published'}
-                        </PropertyRow>
-                        <PropertyRow label="Version">{data.version}</PropertyRow>
-                        <PropertyRow label="Categories">
-                            {contentCategories(data).join(', ') || '—'}
-                        </PropertyRow>
-                        <PropertyRow label="Estimated minutes">
-                            {data.estimated_minutes ?? '—'}
-                        </PropertyRow>
-                        <PropertyRow label="Slides">
-                            {data.content_json?.lesson.slides.length ?? 1}
-                        </PropertyRow>
-                        <PropertyRow label="Description">
-                            <MarkdownPreview source={data.description} />
-                        </PropertyRow>
-                        <PropertyRow label="Short takeaway">
-                            {data.short_takeaway || '—'}
-                        </PropertyRow>
-                        <PropertyRow label="Published">{data.published_at}</PropertyRow>
-                        <PropertyRow label="Content updated">
-                            {data.content_updated_at ?? '—'}
-                        </PropertyRow>
-                        {data.withdrawn_at && (
-                            <PropertyRow label="Withdrawn">{data.withdrawn_at}</PropertyRow>
-                        )}
-                    </PropertyTable>
-                    <LessonContent key={data.release_id} data={data} showMetadata={false} />
-                    {command ? (
-                        <form
-                            aria-label="Confirm lesson withdrawal"
-                            onSubmit={(event) => void withdraw(event, data, command)}
-                        >
-                            <p>
-                                Withdrawal removes current customer access. Published text and
-                                existing learning history are retained. This release cannot be
-                                reactivated.
-                            </p>
-                            <fieldset disabled={busy || blocked}>
-                                <legend className="text-break">
-                                    Withdraw {data.title} version {data.version}?
-                                </legend>
-                                <button className="btn btn-danger" type="submit">
-                                    {busy
-                                        ? 'Withdrawing…'
-                                        : attempted
-                                          ? 'Retry same withdrawal'
-                                          : 'Confirm withdrawal'}
-                                </button>
-                            </fieldset>
-                            <button
-                                type="button"
-                                className="btn btn-outline-secondary mt-2"
-                                disabled={busy || attempted}
-                                onClick={() => setCommand(undefined)}
-                            >
-                                Cancel withdrawal
-                            </button>
-                            {attempted && (
-                                <p>
-                                    The withdrawal identity is frozen. The command is retained
-                                    privately in content drafts for recovery.
-                                </p>
-                            )}
-                        </form>
-                    ) : null}
-                </>
-            )}
+            {renderReleaseContent()}
         </section>
     );
 }

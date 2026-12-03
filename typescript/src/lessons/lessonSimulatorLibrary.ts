@@ -42,9 +42,10 @@ export function createStaffLessonSimulatorLibrary(
             const options = result.items
                 .filter((row) => AVAILABLE_STATUSES.has(row.status))
                 .map((row) => {
+                    const versionLabel = row.record_type === 'draft' ? 'Draft' : `v${row.version}`;
                     const option = {
                         id: `staff-${row.record_type}:${row.record_id}`,
-                        label: `${row.title || 'Untitled simulator'} · ${row.record_type === 'draft' ? 'Draft' : `v${row.version}`}`,
+                        label: `${row.title || 'Untitled simulator'} · ${versionLabel}`,
                     };
                     sources.set(option.id, row);
                     return option;

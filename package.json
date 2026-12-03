@@ -8,10 +8,10 @@
   "scripts": {
     "build": "npm run build --workspace @signalsafe/learning-react",
     "typecheck": "npm run typecheck --workspace @signalsafe/learning-react",
-    "test": "npm run test --workspace @signalsafe/learning-react"
+    "test": "npm run test --workspace @signalsafe/learning-react --"
   },
   "devDependencies": {
-    "@vitest/coverage-v8": "5.1.0",
-    "vitest": "5.1.0"
+    "@vitest/coverage-v8": "5.1.2",
+    "vitest": "5.1.2"
   }
 }

@@ -155,12 +155,9 @@ export function ScenarioPreviewSession({
             />
             {progressTarget
                 ? createPortal(
-                      <span
-                          role="status"
-                          aria-label={`Decision ${progress.current} of ${progress.total}`}
-                      >
+                      <output aria-label={`Decision ${progress.current} of ${progress.total}`}>
                           {progress.current}/{progress.total}
-                      </span>,
+                      </output>,
                       progressTarget,
                   )
                 : null}

@@ -147,7 +147,11 @@ function ScenarioReleaseSession({
             >
                 Scenario publication
             </DetailPageHeading>
-            {message && <p role="status">{message}</p>}
+            {message && (
+                <p>
+                    <output>{message}</output>
+                </p>
+            )}
             {value ? (
                 <>
                     <DetailPageHeading level="h3" className="text-break">

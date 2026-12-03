@@ -94,6 +94,33 @@ export function LessonDocumentEditor({
             disabled={disabled || preview}
         />
     );
+    function renderDocument() {
+        if (!canRender) return jsonEditor;
+        return (
+            document && (
+                <AuthoringNumbers.Provider value={numberContext}>
+                    <LessonSlides
+                        active={active}
+                        {...(controlsTarget === undefined
+                            ? {}
+                            : { controlsTarget: controlsTarget })}
+                        {...(siteTheme === undefined ? {} : { siteTheme: siteTheme })}
+                        onPreviewChange={(value) => {
+                            setPreview(value);
+                            onPreviewChange?.(value);
+                        }}
+                        document={document}
+                        properties={properties}
+                        jsonEditor={jsonEditor}
+                        validationIssues={strict.success ? [] : strict.error.issues}
+                        onChange={(next, label, group) =>
+                            onChange(JSON.stringify(numeric.preserve(next), null, 2), label, group)
+                        }
+                    />
+                </AuthoringNumbers.Provider>
+            )
+        );
+    }
     return (
         <CanvasThemeProvider editor="lesson">
             <LessonSimulatorLibraryContext.Provider value={simulatorLibrary ?? null}>
@@ -116,38 +143,7 @@ export function LessonDocumentEditor({
                                 )}
                             </div>
                         )}
-                        {!canRender
-                            ? jsonEditor
-                            : document && (
-                                  <AuthoringNumbers.Provider value={numberContext}>
-                                      <LessonSlides
-                                          active={active}
-                                          {...(controlsTarget === undefined
-                                              ? {}
-                                              : { controlsTarget: controlsTarget })}
-                                          {...(siteTheme === undefined
-                                              ? {}
-                                              : { siteTheme: siteTheme })}
-                                          onPreviewChange={(value) => {
-                                              setPreview(value);
-                                              onPreviewChange?.(value);
-                                          }}
-                                          document={document}
-                                          properties={properties}
-                                          jsonEditor={jsonEditor}
-                                          validationIssues={
-                                              strict.success ? [] : strict.error.issues
-                                          }
-                                          onChange={(next, label, group) =>
-                                              onChange(
-                                                  JSON.stringify(numeric.preserve(next), null, 2),
-                                                  label,
-                                                  group,
-                                              )
-                                          }
-                                      />
-                                  </AuthoringNumbers.Provider>
-                              )}
+                        {renderDocument()}
                     </fieldset>
                 </LessonImageLibraryContext.Provider>
             </LessonSimulatorLibraryContext.Provider>

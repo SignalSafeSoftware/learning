@@ -346,17 +346,13 @@ export function SimulatorPreviewDevice({
                 <SimulatorRegionalPresentationProvider value={regional}>
                     <SimulatorDeviceApps
                         onSelectedVaultFolderChange={followVaultFolder}
-                        {...(navigationSection === 'entry_point'
-                            ? {}
-                            : photoNavigation === undefined
-                              ? {}
-                              : { photoNavigation: photoNavigation })}
+                        {...(navigationSection !== 'entry_point' && photoNavigation !== undefined
+                            ? { photoNavigation }
+                            : {})}
                         onSelectedPhotoChange={followPhoto}
-                        {...(navigationSection === 'entry_point'
-                            ? {}
-                            : vaultNavigation === undefined
-                              ? {}
-                              : { vaultNavigation: vaultNavigation })}
+                        {...(navigationSection !== 'entry_point' && vaultNavigation !== undefined
+                            ? { vaultNavigation }
+                            : {})}
                         {...(vaultSecretDraft === undefined
                             ? {}
                             : { vaultSecretDraft: vaultSecretDraft })}

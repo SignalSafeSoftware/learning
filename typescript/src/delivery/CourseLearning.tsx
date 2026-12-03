@@ -14,6 +14,10 @@ import { CourseSimulation } from './CourseSimulation.js';
 import { LessonStudy } from './LessonStudy.js';
 import { LessonReader } from './LessonReader.js';
 import type { LearnerLaunch } from '@signalsafe/learning-core/delivery/learnerModel';
+function signedScore(total: number): string {
+    return `${total > 0 ? '+' : ''}${total} points`;
+}
+
 export function CourseLearning(
     props: Readonly<{
         api: LearningDeliveryClient;
@@ -211,8 +215,16 @@ function CourseLearningSession({
                 </PropertyTable>
             </div>
             {host.renderAssignmentsLink()}
-            {loading && <p role="status">Loading course…</p>}
-            {message && <p role="status">{message}</p>}
+            {loading && (
+                <p>
+                    <output>Loading course…</output>
+                </p>
+            )}
+            {message && (
+                <p>
+                    <output>{message}</output>
+                </p>
+            )}
             {detail && (
                 <>
                     <p>Status: {detail.status.replaceAll('_', ' ')}</p>
@@ -232,7 +244,7 @@ function CourseLearningSession({
                                     <dt className="col-sm-4">Change in score</dt>
                                     <dd className="col-sm-8">
                                         {knowledgeLift.state === 'complete' && knowledgeLift.lift
-                                            ? `${knowledgeLift.lift.total > 0 ? '+' : ''}${knowledgeLift.lift.total} points`
+                                            ? signedScore(knowledgeLift.lift.total)
                                             : 'Not available'}
                                     </dd>
                                 </dl>
@@ -296,7 +308,48 @@ function CourseLearningSession({
                     </section>
                     <ol className="list-unstyled" aria-label="course steps">
                         {detail.steps.map((item) => {
+                            const hasRun = detail.run_id !== null;
                             const lessonId = item.lesson_id;
+                            function renderStepAction() {
+                                if (
+                                    item.step_type === 'lesson' &&
+                                    item.completion_mode === 'manual'
+                                )
+                                    return (
+                                        <button
+                                            className="btn btn-outline-primary"
+                                            disabled={busy || item.availability !== 'ready'}
+                                            onClick={() => setSelected(item.step_id)}
+                                        >
+                                            Review lesson completion
+                                        </button>
+                                    );
+                                if (
+                                    ['practice_scenario', 'baseline_sim', 'post_sim'].includes(
+                                        item.step_type,
+                                    )
+                                )
+                                    return (
+                                        <button
+                                            className="btn btn-outline-primary"
+                                            disabled={
+                                                busy ||
+                                                item.availability === 'locked' ||
+                                                !hasRun ||
+                                                (item.step_type === 'practice_scenario' &&
+                                                    item.availability === 'completed' &&
+                                                    item.assessment_attempt_id === null)
+                                            }
+                                            onClick={() => setSelected(item.step_id)}
+                                        >
+                                            Open{' '}
+                                            {item.step_type === 'practice_scenario'
+                                                ? 'practice scenario'
+                                                : 'simulation'}
+                                        </button>
+                                    );
+                                return <p>This step requires its authored completion workflow.</p>;
+                            }
                             return (
                                 <li className="card mb-3" key={item.step_id}>
                                     <div className="card-body">
@@ -317,42 +370,7 @@ function CourseLearningSession({
                                                 Open lesson
                                             </button>
                                         )}
-                                        {item.step_type === 'lesson' &&
-                                        item.completion_mode === 'manual' ? (
-                                            <button
-                                                className="btn btn-outline-primary"
-                                                disabled={busy || item.availability !== 'ready'}
-                                                onClick={() => setSelected(item.step_id)}
-                                            >
-                                                Review lesson completion
-                                            </button>
-                                        ) : [
-                                              'practice_scenario',
-                                              'baseline_sim',
-                                              'post_sim',
-                                          ].includes(item.step_type) ? (
-                                            <button
-                                                className="btn btn-outline-primary"
-                                                disabled={
-                                                    busy ||
-                                                    item.availability === 'locked' ||
-                                                    detail.run_id === null ||
-                                                    (item.step_type === 'practice_scenario' &&
-                                                        item.availability === 'completed' &&
-                                                        item.assessment_attempt_id === null)
-                                                }
-                                                onClick={() => setSelected(item.step_id)}
-                                            >
-                                                Open{' '}
-                                                {item.step_type === 'practice_scenario'
-                                                    ? 'practice scenario'
-                                                    : 'simulation'}
-                                            </button>
-                                        ) : (
-                                            <p>
-                                                This step requires its authored completion workflow.
-                                            </p>
-                                        )}
+                                        {renderStepAction()}
                                     </div>
                                 </li>
                             );

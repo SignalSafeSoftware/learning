@@ -6,6 +6,12 @@ import $ from 'jquery';
 const OTHERWISE = 'otherwise';
 const optionValue = (id: string) => `option:${id}`;
 
+function matchedValues(match: InspectorChoiceRenderContext['choice']['match']): string[] {
+    if (match && 'otherwise' in match) return [OTHERWISE];
+    if (match && 'selected' in match) return match.selected.map(optionValue);
+    return [];
+}
+
 export function ScenarioMatchedOptions({
     context,
 }: Readonly<{ context: InspectorChoiceRenderContext }>) {
@@ -34,13 +40,12 @@ export function ScenarioMatchedOptions({
         control.on('change.scenarioMatch', () => {
             const { node, choice, onUpdateNode } = current.current;
             if (node.response?.type !== 'multiple') return;
-            const values = Array.from(element.selectedOptions, (option) => option.value);
+            const values = new Set(Array.from(element.selectedOptions, (option) => option.value));
             const selected = node.response.options
-                .filter((option) => values.includes(optionValue(option.id)))
+                .filter((option) => values.has(optionValue(option.id)))
                 .map((option) => option.id);
             const wasOtherwise = Boolean(choice.match && 'otherwise' in choice.match);
-            const otherwise =
-                values.includes(OTHERWISE) && (!wasOtherwise || selected.length === 0);
+            const otherwise = values.has(OTHERWISE) && (!wasOtherwise || selected.length === 0);
             onUpdateNode({
                 choices: node.choices.map((item) => {
                     if (item.id === choice.id)
@@ -63,15 +68,7 @@ export function ScenarioMatchedOptions({
         control.append(new Option('Otherwise', OTHERWISE));
         for (const option of options)
             control.append(new Option(option.label, optionValue(option.id)));
-        control
-            .val(
-                match && 'otherwise' in match
-                    ? [OTHERWISE]
-                    : match && 'selected' in match
-                      ? match.selected.map(optionValue)
-                      : [],
-            )
-            .trigger('change.select2');
+        control.val(matchedValues(match)).trigger('change.select2');
     }, [element, options, match]);
     if (!options) return null;
     return (

@@ -77,8 +77,12 @@ export function ScenarioGraphEditorSurface({
         editor.actions.setFocusChoiceId(null);
     };
     const selectedChoiceId = editor.selectedEdge?.fromChoiceId ?? editor.focusChoiceId;
+    const choiceSuffix =
+        selectedChoiceId && inspectorNode?.choices.some((choice) => choice.id === selectedChoiceId)
+            ? `:${selectedChoiceId}`
+            : '';
     const selectionPath = inspectorNode
-        ? `${inspectorNode.id}${selectedChoiceId && inspectorNode.choices.some((choice) => choice.id === selectedChoiceId) ? `:${selectedChoiceId}` : ''}`
+        ? `${inspectorNode.id}${choiceSuffix}`
         : info?.name || 'Scenario';
     if (editor.tree === null) return null;
     return (

@@ -3,6 +3,7 @@ export default defineConfig({
     oxc: { jsx: { runtime: 'automatic', development: false } },
     test: {
         environment: 'jsdom',
+        maxWorkers: 2,
         server: { deps: { inline: [/@signalsafe\//, '@puckeditor/core', '@mdxeditor/editor'] } },
         setupFiles: ['tests/setup.ts'],
         css: { include: [/lesson-slides\.css/] },

@@ -38,7 +38,7 @@ function OutcomeFields({ values, setValues, formId }: CatalogFields<OutcomeValue
     return (
         <>
             <label className="form-label d-block">
-                Background color
+                Background color{' '}
                 <input
                     className="form-control"
                     type="text"
@@ -54,7 +54,7 @@ function OutcomeFields({ values, setValues, formId }: CatalogFields<OutcomeValue
                 />
             </label>
             <label className="form-label d-block">
-                Text color
+                Text color{' '}
                 <input
                     className="form-control"
                     type="text"
@@ -84,7 +84,7 @@ function OutcomeFields({ values, setValues, formId }: CatalogFields<OutcomeValue
                 ))}
             </datalist>
             <label className="form-label d-block">
-                Order
+                Order{' '}
                 <input
                     className="form-control"
                     type="number"

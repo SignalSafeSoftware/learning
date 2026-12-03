@@ -163,6 +163,43 @@ function LearnerSession({ api, source, profileId, onFailure, onBack }: Props) {
             onFailure(error);
         }
     }
+    function renderAttemptContent(currentAttempt: LearnerAttemptResponse) {
+        if (currentAttempt.state.status === 'finished')
+            return (
+                <>
+                    <p>
+                        <output>
+                            {LEARNER_OUTCOME_LABELS[currentAttempt.state.final_outcome]}
+                        </output>
+                    </p>
+                    <LearnerScore score={currentAttempt.state.score} label="Attempt score" />
+                </>
+            );
+        if (canPresentNode(currentAttempt))
+            return (
+                <>
+                    {currentAttempt.state.node.simulator && (
+                        <ScenarioSimulatorStimulus
+                            value={currentAttempt.state.node.simulator.payload}
+                        />
+                    )}
+                    <TreeSpecDecisionView
+                        node={currentAttempt.state.node}
+                        caption={nodePresentationCaption(currentAttempt.state.node.type)}
+                        onChoice={choose}
+                        disabled={attestationMemory || busy || Boolean(notice)}
+                    />
+                </>
+            );
+        return (
+            <p>
+                <output>
+                    This scenario is not available here yet. Your progress is saved. You can return
+                    to your learning history.
+                </output>
+            </p>
+        );
+    }
     return (
         <section
             aria-labelledby="customer-learner-title"
@@ -197,7 +234,11 @@ function LearnerSession({ api, source, profileId, onFailure, onBack }: Props) {
                     </PropertyRow>
                 </PropertyTable>
             </div>
-            {loading && <p role="status">Loading attempt…</p>}
+            {loading && (
+                <p>
+                    <output>Loading attempt…</output>
+                </p>
+            )}
             {notice && <p role="alert">{notice}</p>}
 
             {attempt && (
@@ -207,33 +248,7 @@ function LearnerSession({ api, source, profileId, onFailure, onBack }: Props) {
                             <CourseStepType type={activity.step_type} />
                         </p>
                     )}
-                    {attempt.state.status === 'finished' ? (
-                        <>
-                            <p role="status">
-                                {LEARNER_OUTCOME_LABELS[attempt.state.final_outcome]}
-                            </p>
-                            <LearnerScore score={attempt.state.score} label="Attempt score" />
-                        </>
-                    ) : canPresentNode(attempt) ? (
-                        <>
-                            {attempt.state.node.simulator && (
-                                <ScenarioSimulatorStimulus
-                                    value={attempt.state.node.simulator.payload}
-                                />
-                            )}
-                            <TreeSpecDecisionView
-                                node={attempt.state.node}
-                                caption={nodePresentationCaption(attempt.state.node.type)}
-                                onChoice={choose}
-                                disabled={attestationMemory || busy || Boolean(notice)}
-                            />
-                        </>
-                    ) : (
-                        <p role="status">
-                            This scenario is not available here yet. Your progress is saved. You can
-                            return to your learning history.
-                        </p>
-                    )}
+                    {renderAttemptContent(attempt)}
                     {feedback && (
                         <DecisionFeedbackToast
                             feedback={{

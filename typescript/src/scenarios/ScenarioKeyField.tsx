@@ -20,10 +20,10 @@ export function ScenarioKeyField({
             onRename(value);
             setValue(value.trim());
             setError('');
-        } catch (failure) {
+        } catch (error_) {
             setError(
-                failure instanceof Error
-                    ? failure.message
+                error_ instanceof Error
+                    ? error_.message
                     : `Could not rename ${label.toLowerCase()}.`,
             );
         }

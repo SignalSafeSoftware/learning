@@ -1,7 +1,8 @@
 /* Safe Markdown preview: headings, lists, code, links. No raw HTML. */
 .markdown-preview {
     line-height: 1.5;
-    word-break: break-word;
+    overflow-wrap: anywhere;
+    word-break: normal;
 }
 .markdown-preview-h1 {
     font-size: 1.5rem;

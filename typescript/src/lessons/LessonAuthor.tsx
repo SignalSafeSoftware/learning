@@ -40,13 +40,11 @@ export function LessonAuthor({
     onFailure: (error: unknown) => void;
 }>) {
     const navigation = useContext(StaffContentNavigationContext);
-    const [view, setView] = useState<AuthorView>(() =>
-        releaseId
-            ? editing
-                ? { kind: 'loading' }
-                : { kind: 'release', releaseId, notice: '' }
-            : { kind: 'draft' },
-    );
+    const [view, setView] = useState<AuthorView>(() => {
+        if (!releaseId) return { kind: 'draft' };
+        if (editing) return { kind: 'loading' };
+        return { kind: 'release', releaseId, notice: '' };
+    });
     useEffect(() => {
         if (!editing || !releaseId) return;
         const controller = new AbortController();

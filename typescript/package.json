@@ -1,6 +1,6 @@
 {
     "name": "@signalsafe/learning-react",
-    "version": "0.4.1",
+    "version": "0.4.2",
     "license": "MIT",
     "repository": {
         "type": "git",
@@ -495,7 +495,7 @@
         "typecheck": "tsc --noEmit -p tsconfig.check.json",
         "lint": "oxlint --deny-warnings src",
         "format:check": "oxfmt --check .",
-        "test": "vitest run --configLoader runner --no-cache",
+        "test": "vitest run --configLoader native --no-cache",
         "prepublishOnly": "npm run build",
         "pack:dry-run": "npm pack --dry-run --ignore-scripts",
         "check:peers": "node ../scripts/check_react_peers.mjs",
@@ -539,23 +539,20 @@
         "@types/node": "26.6.6",
         "@types/react": "19.3.0",
         "@types/react-dom": "19.3.0",
-        "@types/react-test-renderer": "19.3.1",
         "@types/select2": "^4.0.63",
         "@vitejs/plugin-react": "6.3.0",
-        "@vitest/coverage-v8": "5.1.0",
         "bootstrap-icons": "1.13.1",
         "bootswatch": "5.3.8",
-        "jsdom": "30.1.3",
+        "jsdom": "31.0.1",
         "oxfmt": "0.72.0",
         "oxlint": "1.76.0",
         "react": "19.3.1",
         "react-bootstrap": "2.10.10",
         "react-dom": "19.3.1",
-        "react-test-renderer": "19.3.1",
         "reactflow": "11.11.4",
         "typescript": "7.0.2",
         "vite": "8.3.8",
-        "vitest": "5.1.0"
+        "vitest-fail-on-console": "0.10.1"
     },
     "peerDependencies": {
         "react": "^18.3.1 || ^19.3.1",

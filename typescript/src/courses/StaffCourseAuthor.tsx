@@ -17,16 +17,15 @@ import { useValidationFocus } from '@signalsafe/content-editor-react/useValidati
 import { DialogFooter } from '@signalsafe/platform-react/DialogFooter';
 import { FormSteps } from '@signalsafe/platform-react/FormSteps';
 import { useContext, useEffect, useId, useRef, useState } from 'react';
-import type {
-    StaffCoursePreview,
-    StaffCoursePublish,
-    StaffCourseReceipt,
+import {
+    type StaffCoursePreview,
+    type StaffCoursePublish,
+    type StaffCourseReceipt,
+    type StaffDraftRecord,
+    type StaffCourseDraft,
 } from '@signalsafe/learning-core/contracts/authoring/types';
 import { type ContentClient } from '../authoring/client.js';
-import type {
-    StaffDraftRecord,
-    StaffCourseDraft,
-} from '@signalsafe/learning-core/contracts/authoring/types';
+
 import { StaffDraftRecovery } from '../authoring/authoringRecovery.js';
 import { isAbortedRequest } from '../authoring/requestErrors.js';
 import {
@@ -38,6 +37,12 @@ import {
 } from '@signalsafe/learning-core/content/courseDraft';
 import { StaffCourseStepEditor } from './StaffCourseStepEditor.js';
 import { StaffCourseSteps } from './StaffCourseSteps.js';
+
+function publicationLabel(busy: boolean, attempted: boolean): string {
+    if (busy) return 'Publishing…';
+    if (attempted) return 'Retry publication';
+    return 'Publish reviewed course';
+}
 
 export function StaffCourseAuthor({
     api,
@@ -216,11 +221,7 @@ export function StaffCourseAuthor({
                             disabled={busy}
                             onClick={() => void publish(command)}
                         >
-                            {busy
-                                ? 'Publishing…'
-                                : attempted
-                                  ? 'Retry publication'
-                                  : 'Publish reviewed course'}
+                            {publicationLabel(busy, attempted)}
                         </button>
                         {!attempted && (
                             <button
@@ -283,7 +284,7 @@ export function StaffCourseAuthor({
                                 <>
                                     {' '}
                                     <label className="form-label d-block">
-                                        Course name
+                                        Course name{' '}
                                         <input
                                             className="form-control"
                                             value={draft.name}
@@ -317,7 +318,7 @@ export function StaffCourseAuthor({
                                         />
                                     </div>
                                     <label className="form-label d-block">
-                                        Course version
+                                        Course version{' '}
                                         <input
                                             className="form-control"
                                             inputMode="numeric"
@@ -370,9 +371,9 @@ export function StaffCourseAuthor({
                         {
                             title: 'Course steps',
                             headerActions: (
-                                <div
+                                <fieldset
                                     className="btn-group ms-auto"
-                                    role="group"
+
                                     aria-label="Course step actions"
                                 >
                                     <button
@@ -385,7 +386,7 @@ export function StaffCourseAuthor({
                                     >
                                         <i className="bi bi-plus-lg" aria-hidden="true" />
                                     </button>
-                                </div>
+                                </fieldset>
                             ),
                             content: (
                                 <>

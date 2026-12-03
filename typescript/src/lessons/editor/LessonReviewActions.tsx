@@ -1,5 +1,5 @@
 import { leaveLesson } from './lessonDeparture.js';
-import type { FormEvent } from 'react';
+import type { SyntheticEvent } from 'react';
 
 export function LessonReviewActions({
     busy,
@@ -14,7 +14,7 @@ export function LessonReviewActions({
     attempted: boolean;
     blocked?: boolean;
     unsaved?: boolean;
-    publish: (event: FormEvent<HTMLFormElement>) => void;
+    publish: (event: SyntheticEvent<HTMLFormElement>) => void;
     edit: () => void;
     cancel: () => void;
 }>) {

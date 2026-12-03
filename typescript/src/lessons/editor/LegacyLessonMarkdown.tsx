@@ -463,7 +463,7 @@ function renderCheckpointForm(
     block: CheckpointBlock,
     blockKey: string,
     submitting: boolean,
-    onSubmit: (event: React.FormEvent<HTMLFormElement>) => void,
+    onSubmit: (event: React.SyntheticEvent<HTMLFormElement>) => void,
 ): ReactNode {
     return (
         <form onSubmit={onSubmit} className="markdown-preview-checkpoint-form">
@@ -489,8 +489,8 @@ function renderCheckpointForm(
                 ))}
             </div>
             <>
-                <p role="status" className="visually-hidden">
-                    {submitting ? 'Submitting…' : ''}
+                <p className="visually-hidden">
+                    <output>{submitting ? 'Submitting…' : ''}</output>
                 </p>
                 <button
                     type="submit"
@@ -519,7 +519,7 @@ function MarkdownCheckpointBlock({
     useEffect(() => {
         if (result?.submitted) feedback.current?.focus();
     }, [result?.submitted]);
-    const handleSubmit = (event: React.FormEvent<HTMLFormElement>) => {
+    const handleSubmit = (event: React.SyntheticEvent<HTMLFormElement>) => {
         event.preventDefault();
         if (submitting) return;
         const selectedAnswer = getSelectedCheckpointAnswer(event.currentTarget, block.id);

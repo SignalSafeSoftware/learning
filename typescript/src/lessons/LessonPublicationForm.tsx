@@ -14,12 +14,14 @@ import {
 import { StaffUnsavedChanges } from '../authoring/StaffUnsavedChanges.js';
 import { useValidationFocus } from '@signalsafe/content-editor-react/useValidationFocus';
 import { PropertyTable, PropertyRow } from '@signalsafe/platform-react/PropertyTable';
-import { useContext, useEffect, useMemo, useRef, useState, type FormEvent } from 'react';
-import type {
-    StaffLessonPreview,
-    StaffLessonPublish,
-    StaffLessonPublicationReceipt,
-    LessonTopicSnapshotWire,
+import { useContext, useEffect, useMemo, useRef, useState, type SyntheticEvent } from 'react';
+import {
+    type StaffLessonPreview,
+    type StaffLessonPublish,
+    type StaffLessonPublicationReceipt,
+    type LessonTopicSnapshotWire,
+    type StaffDraftRecord,
+    type StaffLessonDraftInput,
 } from '@signalsafe/learning-core/contracts/authoring/types';
 import { LessonReviewHeading } from './editor/LessonReviewHeading.js';
 import { LessonReviewActions } from './editor/LessonReviewActions.js';
@@ -28,10 +30,7 @@ import { LessonMetadataFields } from './editor/LessonMetadataFields.js';
 import { createSlideDocument, slideDocumentSchema } from './editor/slideDocument.js';
 import { topicDrafts, topicCommand } from '@signalsafe/learning-core/content/lessonTopicDraft';
 import { type ContentClient } from '../authoring/client.js';
-import type {
-    StaffDraftRecord,
-    StaffLessonDraftInput,
-} from '@signalsafe/learning-core/contracts/authoring/types';
+
 import { StaffDraftRecovery } from '../authoring/authoringRecovery.js';
 import { LessonContent } from './LessonContent.js';
 import { lessonCommand, lessonDraft, restoreLessonDraft, type LessonDraft } from './lessonDraft.js';
@@ -46,6 +45,15 @@ const editorDraftSchema = zStaffLessonDraftInput
         minutes: z.string(),
         version: z.string(),
     });
+function publicationErrors(error: unknown): string[] {
+    if (error instanceof ZodError)
+        return error.issues.map(
+            (issue) => `${issue.path.join(' → ') || 'Lesson'}: ${issue.message}`,
+        );
+    if (error instanceof Error) return [error.message];
+    return ['Check the lesson fields.'];
+}
+
 export function LessonPublicationForm({
     api,
     source,
@@ -160,7 +168,7 @@ export function LessonPublicationForm({
     function update(key: keyof LessonDraft, value: string) {
         history.change(JSON.stringify({ ...draft, [key]: value }), `${key} edited`);
     }
-    async function review(event: FormEvent<HTMLFormElement>) {
+    async function review(event: SyntheticEvent<HTMLFormElement>) {
         event.preventDefault();
         setMessage('');
         if (busy || preparing || draftSave.saving || draftSave.failed) return;
@@ -182,15 +190,7 @@ export function LessonPublicationForm({
             setCommand(nextCommand);
             setCommandTopics(snapshots);
         } catch (error) {
-            setValidationMessages(
-                error instanceof ZodError
-                    ? error.issues.map(
-                          (issue) => `${issue.path.join(' → ') || 'Lesson'}: ${issue.message}`,
-                      )
-                    : error instanceof Error
-                      ? [error.message]
-                      : ['Check the lesson fields.'],
-            );
+            setValidationMessages(publicationErrors(error));
             requestValidationFocus();
             setMessage(
                 'Check the required text, whole numbers and field lengths before reviewing.',
@@ -199,7 +199,7 @@ export function LessonPublicationForm({
             setPreparing(false);
         }
     }
-    async function publish(event: FormEvent<HTMLFormElement>, command: StaffLessonPublish) {
+    async function publish(event: SyntheticEvent<HTMLFormElement>, command: StaffLessonPublish) {
         event.preventDefault();
         if (publishing.current || blocked) return;
         publishing.current = true;
@@ -374,7 +374,7 @@ export function LessonPublicationForm({
                                         }
                                     >
                                         <label className="form-label d-block">
-                                            Version
+                                            Version{' '}
                                             <input
                                                 className="form-control"
                                                 inputMode="numeric"
@@ -387,7 +387,7 @@ export function LessonPublicationForm({
                                             />
                                         </label>
                                         <label className="form-label d-block">
-                                            Estimated minutes
+                                            Estimated minutes{' '}
                                             <input
                                                 className="form-control"
                                                 inputMode="numeric"

@@ -335,7 +335,7 @@ it('renames node and choice keys while preserving selection, links and display t
     fireEvent.click(screen.getByRole('button', { name: 'verify' }));
     fireEvent.blur(screen.getByLabelText('Choice key'));
     fireEvent.change(screen.getByLabelText('Choice key'), { target: { value: 'confirm' } });
-    screen.getByLabelText('Choice key').focus();
+    await act(async () => screen.getByLabelText('Choice key').focus());
     fireEvent.keyDown(screen.getByLabelText('Choice key'), { key: 'Enter' });
     await waitFor(() => expect(current().focusChoiceId).toBe('confirm'));
     expect(screen.getByRole('button', { name: 'confirm' })).toBeVisible();
@@ -412,7 +412,7 @@ it('shows published status with host Site appearance controls', async () => {
         </LearningAppearanceContext.Provider>,
     );
     expect(screen.getByText('Published')).toBeVisible();
-    fireEvent.click(screen.getByRole('button', { name: 'Layout' }));
+    await act(async () => fireEvent.click(screen.getByRole('button', { name: 'Layout' })));
     expect(screen.getByText('Site')).toBeVisible();
 });
 it('retains multiple responses and newly added display nodes through the actual draft validator', async () => {
@@ -425,7 +425,7 @@ it('retains multiple responses and newly added display nodes through the actual 
         expect(changed).toHaveBeenCalledWith(expect.objectContaining({ wire_version: 2 })),
     );
     expect(screen.getByRole('combobox', { name: 'Answer options' })).toBeInTheDocument();
-    fireEvent.click(screen.getByRole('button', { name: 'Templates' }));
+    await act(async () => fireEvent.click(screen.getByRole('button', { name: 'Templates' })));
     fireEvent.click(screen.getByRole('menuitem', { name: 'Add node' }));
     await waitFor(() =>
         expect(changed).toHaveBeenCalledWith(expect.objectContaining({ wire_version: 3 })),

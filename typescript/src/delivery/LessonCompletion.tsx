@@ -8,10 +8,17 @@ import type {
     LessonCompletionBody,
     LessonStudyProgressBody,
 } from '@signalsafe/learning-core/contracts/delivery/types';
-import type { LearningIdentity } from './ports.js';
-import type { LearningDeliveryClient } from './ports.js';
+import { type LearningIdentity, type LearningDeliveryClient } from './ports.js';
+
 import { useLearningHost } from './LearningHost.js';
 import type { LessonStudyTarget } from '@signalsafe/learning-core/delivery/lessonStudy';
+
+function completionMessage(completed: boolean | null): string {
+    if (completed === true) return 'A completion is recorded for this lesson source.';
+    if (completed === null)
+        return 'Retained completion has no exact evidence for this lesson source.';
+    return 'No completion is recorded for this lesson source.';
+}
 
 export function LessonCompletion({
     api,
@@ -181,7 +188,11 @@ export function LessonCompletion({
                     {canComplete ? 'Available' : 'Unavailable'}
                 </PropertyRow>
             </PropertyTable>
-            {message && <p role="status">{message}</p>}
+            {message && (
+                <p>
+                    <output>{message}</output>
+                </p>
+            )}
             {ready && receipt && (
                 <p>
                     Confirmed completion:{' '}
@@ -190,12 +201,8 @@ export function LessonCompletion({
             )}
             {ready && progress && (
                 <div>
-                    <p role="status">
-                        {progress.requested_source_completed === true
-                            ? 'A completion is recorded for this lesson source.'
-                            : progress.requested_source_completed === null
-                              ? 'Retained completion has no exact evidence for this lesson source.'
-                              : 'No completion is recorded for this lesson source.'}
+                    <p>
+                        <output>{completionMessage(progress.requested_source_completed)}</output>
                     </p>
                     {progress.completed_at !== null && (
                         <p>

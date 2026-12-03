@@ -42,7 +42,7 @@ export function lessonDraft(source?: StaffLessonPreview): LessonDraft {
 }
 function integer(value: string, nullable: boolean): number | null {
     if (nullable && value === '') return null;
-    if (!/^(?:0|[1-9][0-9]*)$/.test(value))
+    if (!/^(?:0|[1-9]\d*)$/.test(value))
         throw new Error('Enter whole numbers without leading zeros.');
     return Number(value);
 }

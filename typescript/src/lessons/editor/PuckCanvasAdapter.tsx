@@ -55,8 +55,7 @@ export function toCanvasData(data: PuckSlideData): PuckSlideSlotData {
             'Cannot project persisted root metadata using the reserved slideBlocks slot.',
         );
     if (
-        !props ||
-        !props.simulator ||
+        !props?.simulator ||
         props.title === undefined ||
         !validateSlideContent({
             root: persistedRoot(data),
