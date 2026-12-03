@@ -80,11 +80,16 @@ jobs:
           auth = "Basic " + base64.b64encode((os.environ["SONAR_TOKEN"] + ":").encode()).decode()
           projects = json.loads(os.environ["SONAR_PROJECT_KEYS"])
           failures = []
+          inventory = urllib.request.Request("https://sonarcloud.io/api/projects/search?organization=signalsafesoftware&ps=500", headers={"Authorization": auth})
+          with urllib.request.urlopen(inventory, timeout=30) as response:
+              available = json.load(response)
+          available["components"] = [item for item in available.get("components", []) if "ruleatlas" not in (item.get("key", "") + item.get("name", "")).lower().replace("-", "")]
+          (root / "project-inventory.json").write_text(json.dumps(available, indent=2) + "\n")
           for project in projects:
               if "ruleatlas" in project.lower().replace("-", ""):
                   raise ValueError("Rule Atlas is excluded")
               result = {"project": project}
-              for endpoint, parameter, field in [("issues/search", "componentKeys", "issues"), ("hotspots/search", "projectKey", "hotspots")]:
+              for endpoint, parameter, field in [("issues/search", "componentKeys", "issues"), ("hotspots/search", "project", "hotspots")]:
                   items = []
                   page = 1
                   try:
