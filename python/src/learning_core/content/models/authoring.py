@@ -192,33 +192,7 @@ class StaffDraftRecord(ClosedModel):
             if not self.command.kind.startswith(self.document.kind + "_"):
                 raise ValueError("Command does not belong to this document")
             if self.receipt is not None:
-                command = self.command
-                release_id = (
-                    command.body.release_id
-                    if isinstance(
-                        command,
-                        (
-                            StaffLessonPublishCommand,
-                            StaffCoursePublishCommand,
-                            StaffSimulatorPublishCommand,
-                            StaffScenarioPublishCommand,
-                        ),
-                    )
-                    else command.release_id
-                )
-                action = (
-                    "publish"
-                    if isinstance(
-                        command,
-                        (
-                            StaffLessonPublishCommand,
-                            StaffCoursePublishCommand,
-                            StaffSimulatorPublishCommand,
-                            StaffScenarioPublishCommand,
-                        ),
-                    )
-                    else "withdraw"
-                )
+                release_id, action = _retained_command_result(self.command)
                 if (
                     self.receipt.actor_id,
                     self.receipt.release_id,
@@ -297,3 +271,19 @@ class StaffDraftEntry(ClosedModel):
     title: Annotated[StrictStr, Field(max_length=200)]
     state: Literal["editing", "pending", "resolved"]
     updated_at: StaffLessonTime
+
+
+def _retained_command_result(
+    command: StaffAuthoringCommand,
+) -> tuple[WireUUID, Literal["publish", "withdraw"]]:
+    if isinstance(
+        command,
+        (
+            StaffLessonPublishCommand,
+            StaffCoursePublishCommand,
+            StaffSimulatorPublishCommand,
+            StaffScenarioPublishCommand,
+        ),
+    ):
+        return command.body.release_id, "publish"
+    return command.release_id, "withdraw"

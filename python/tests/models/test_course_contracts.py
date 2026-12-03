@@ -29,8 +29,9 @@ def body() -> dict[str, object]:
 
 def test_publication_preserves_server_owned_operation_identity() -> None:
     StaffCoursePublish.model_validate(body())
+    invalid_input_1 = {**body(), "operation_id": OPERATION_ID}
     with pytest.raises(ValidationError, match="operation_id"):
-        StaffCoursePublish.model_validate({**body(), "operation_id": OPERATION_ID})
+        StaffCoursePublish.model_validate(invalid_input_1)
 
 
 @pytest.mark.parametrize(
@@ -183,8 +184,9 @@ def test_exact_aggregate_boundary_matches_frontend_codepoint_semantics() -> None
     "category", [None, True, 3, " " * 4, "\n", "\r\n", "\u0085", "a" * 65]
 )
 def test_course_category_rejects_invalid_wire_values(category: object) -> None:
+    invalid_input_2 = {**body(), "category": category}
     with pytest.raises(ValidationError):
-        StaffCoursePublish.model_validate({**body(), "category": category})
+        StaffCoursePublish.model_validate(invalid_input_2)
 
 
 def test_course_category_is_saved_in_drafts_and_closed_publication_contracts() -> None:
@@ -223,5 +225,6 @@ def test_category_array_is_strict_and_preserved_by_publication_authority() -> No
 def test_category_array_rejects_malformed_duplicate_or_unbounded_values(
     categories: object,
 ) -> None:
+    invalid_input_3 = {**body(), "categories": categories}
     with pytest.raises(ValidationError):
-        StaffCoursePublish.model_validate({**body(), "categories": categories})
+        StaffCoursePublish.model_validate(invalid_input_3)

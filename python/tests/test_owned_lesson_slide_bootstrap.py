@@ -88,10 +88,9 @@ def test_retired_document_versions_are_rejected(version: int) -> None:
 
 @pytest.mark.parametrize("version", [1, 2])
 def test_new_blocks_cannot_be_smuggled_into_legacy_versions(version: int) -> None:
+    invalid_input_1 = document([block("Container", "container")], version)
     with pytest.raises(ValidationError):
-        LessonSlideDocument.model_validate(
-            document([block("Container", "container")], version)
-        )
+        LessonSlideDocument.model_validate(invalid_input_1)
 
 
 def test_all_bootstrap_families_and_nested_legacy_grid_validate() -> None:
@@ -310,13 +309,12 @@ def test_root_container_is_v3_only_and_unknown_properties_fail_closed() -> None:
     lesson["format"] = "deliveryplus-slides-v2"
     with pytest.raises(ValidationError):
         LessonSlideDocument.model_validate(legacy)
+    invalid_input_2 = {
+        "root": root,
+        "content": [block("Container", "one", arbitraryCss="position:fixed")],
+    }
     with pytest.raises(ValidationError):
-        PuckSlideContent.model_validate(
-            {
-                "root": root,
-                "content": [block("Container", "one", arbitraryCss="position:fixed")],
-            }
-        )
+        PuckSlideContent.model_validate(invalid_input_2)
 
 
 def test_root_fluid_default_preserves_nested_containers() -> None:
@@ -365,10 +363,11 @@ def test_balanced_html_preserves_canonical_blank_target_relationship() -> None:
         SemanticTextProps(id="text", text=markup, element="span", format="html").text
         == markup
     )
+    invalid_input_3 = markup.replace("noopener noreferrer", "opener")
     with pytest.raises(ValidationError):
         SemanticTextProps(
             id="text",
-            text=markup.replace("noopener noreferrer", "opener"),
+            text=invalid_input_3,
             element="span",
             format="html",
         )
@@ -402,8 +401,9 @@ def test_official_sandstone_fixture_uses_canonical_editable_models() -> None:
 def test_new_sandstone_components_keep_strict_input_validation(
     kind: str, props: JsonObject
 ) -> None:
+    invalid_input_4 = document([block(kind, "test", None, **props)])
     with pytest.raises(ValidationError):
-        LessonSlideDocument.model_validate(document([block(kind, "test", None, **props)]))
+        LessonSlideDocument.model_validate(invalid_input_4)
 
 
 def test_spinner_variants_round_trip_and_reject_invalid_properties() -> None:
@@ -426,8 +426,9 @@ def test_spinner_variants_round_trip_and_reject_invalid_properties() -> None:
         {"label": 1},
         {"unexpected": True},
     ):
+        invalid_input_5 = [block("Spinner", "spinner", **props)]
         with pytest.raises(ValidationError):
-            adapter.validate_python([block("Spinner", "spinner", **props)])
+            adapter.validate_python(invalid_input_5)
 
 
 @pytest.mark.parametrize("kind", ["CloseButton", "Placeholder", "PlaceholderButton"])
@@ -440,8 +441,9 @@ def test_remaining_catalog_components_round_trip_strictly(kind: str) -> None:
         {"unexpected": True},
         {"disabled": "true"} if kind == "CloseButton" else {"xs": 13},
     ):
+        invalid_input_6 = [block(kind, "component", **invalid)]
         with pytest.raises(ValidationError):
-            adapter.validate_python([block(kind, "component", **invalid)])
+            adapter.validate_python(invalid_input_6)
 
 
 def test_image_preserves_saved_corner_styles_and_adds_native_circle_option() -> None:

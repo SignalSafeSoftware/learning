@@ -109,13 +109,11 @@ def test_duplicate_ids_keys_and_overlarge_manifests_are_rejected() -> None:
     ]:
         with pytest.raises(ValueError, match="unique"):
             validate_topics(topics)
+    invalid_input_1 = tuple(
+        LessonTopicSnapshot(index + 1, f"key-{index}", "N", "") for index in range(101)
+    )
     with pytest.raises(ValueError, match="bounded"):
-        validate_topics(
-            tuple(
-                LessonTopicSnapshot(index + 1, f"key-{index}", "N", "")
-                for index in range(101)
-            )
-        )
+        validate_topics(invalid_input_1)
 
 
 def test_topic_order_and_tampering_are_retained_in_the_immutable_digest() -> None:

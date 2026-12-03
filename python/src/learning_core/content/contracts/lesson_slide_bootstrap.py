@@ -60,40 +60,16 @@ def validate_slide_url(value: str, *, allow_contact: bool = False) -> str:
 def _validate_inline_attributes(tag: str, attrs: list[tuple[str, str | None]]) -> None:
     allowed = {"title", "lang", "dir", "class"}
     allowed.update(
-        {"href", "target", "rel"}
-        if tag == "a"
-        else {"cite"}
-        if tag == "q"
-        else {"datetime"}
-        if tag == "time"
-        else set()
+        {"a": {"href", "target", "rel"}, "q": {"cite"}, "time": {"datetime"}}.get(
+            tag, set()
+        )
     )
     if len({key for key, _ in attrs}) != len(attrs):
         raise ValueError("Rich text attributes must be unique")
     for key, value in attrs:
         if key not in allowed or value is None or len(value) > 2048:
             raise ValueError("Rich text attributes are not allowed")
-        if key == "class" and (
-            len(value) > 1024
-            or any(
-                not re.fullmatch(
-                    r"(?:text-(?:primary|secondary|success|danger|warning|info|light|dark|body|muted|white)(?:-emphasis|-secondary|-tertiary)?|alert-link|visually-hidden|fw-bold|fw-normal|fst-italic|small)",
-                    token,
-                )
-                for token in value.split()
-            )
-        ):
-            raise ValueError("Invalid rich text classes")
-        if key == "href":
-            validate_slide_url(value, allow_contact=True)
-        elif key == "cite":
-            validate_slide_url(value)
-        elif key == "dir" and value not in {"ltr", "rtl", "auto"}:
-            raise ValueError("Rich text direction is not supported")
-        elif key == "rel" and value != "noopener noreferrer":
-            raise ValueError("Rich text links require canonical safe relationship tokens")
-        elif key == "target" and value not in {"_self", "_blank"}:
-            raise ValueError("Rich text link target is not supported")
+        _validate_inline_attribute_value(key, value)
 
 
 class _InlineMarkup(HTMLParser):
@@ -390,27 +366,7 @@ class SlideAppearance(BootstrapModel):
                 value = getattr(self, prefix + suffix)
                 if value is None:
                     continue
-                tokens = (
-                    (
-                        [part.strip() for part in value.split(",")]
-                        if "," in value
-                        else value.split()
-                    )
-                    if value.strip()
-                    else ["default"]
-                )
-                if not 1 <= len(tokens) <= 4 or any(
-                    re.fullmatch(
-                        r"(?:default|[0-5]|(?:[0-9]+(?:\.[0-9]+)?|\.[0-9]+)(?:px|rem|em|%))",
-                        token,
-                    )
-                    is None
-                    for token in tokens
-                ):
-                    raise ValueError(
-                        "Responsive spacing requires one to four safe Bootstrap "
-                        "or length values"
-                    )
+                _require_responsive_spacing(value)
         return self
 
 
@@ -1273,3 +1229,69 @@ def _validate_table_children(kinds: list[str]) -> None:
     }
     if [phases[kind] for kind in kinds] != sorted(phases[kind] for kind in kinds):
         raise ValueError("Table sections must follow semantic order")
+
+
+_INLINE_CLASS_TOKENS = frozenset(
+    {
+        "alert-link",
+        "visually-hidden",
+        "fw-bold",
+        "fw-normal",
+        "fst-italic",
+        "small",
+        *(
+            f"text-{color}{suffix}"
+            for color in (
+                "primary",
+                "secondary",
+                "success",
+                "danger",
+                "warning",
+                "info",
+                "light",
+                "dark",
+                "body",
+                "muted",
+                "white",
+            )
+            for suffix in ("", "-emphasis", "-secondary", "-tertiary")
+        ),
+    }
+)
+
+
+def _validate_inline_attribute_value(key: str, value: str) -> None:
+    if key == "class" and (
+        len(value) > 1024
+        or any(token not in _INLINE_CLASS_TOKENS for token in value.split())
+    ):
+        raise ValueError("Invalid rich text classes")
+    if key == "href":
+        validate_slide_url(value, allow_contact=True)
+    elif key == "cite":
+        validate_slide_url(value)
+    elif key == "dir" and value not in {"ltr", "rtl", "auto"}:
+        raise ValueError("Rich text direction is not supported")
+    elif key == "rel" and value != "noopener noreferrer":
+        raise ValueError("Rich text links require canonical safe relationship tokens")
+    elif key == "target" and value not in {"_self", "_blank"}:
+        raise ValueError("Rich text link target is not supported")
+
+
+def _require_responsive_spacing(value: str) -> None:
+    if not value.strip():
+        tokens = ["default"]
+    elif "," in value:
+        tokens = [part.strip() for part in value.split(",")]
+    else:
+        tokens = value.split()
+    if not 1 <= len(tokens) <= 4 or any(
+        re.fullmatch(
+            r"(?:default|[0-5]|(?:\d*\.)?\d+(?:px|rem|em|%))", token, flags=re.ASCII
+        )
+        is None
+        for token in tokens
+    ):
+        raise ValueError(
+            "Responsive spacing requires one to four safe Bootstrap or length values"
+        )

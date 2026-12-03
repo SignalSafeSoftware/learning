@@ -25,13 +25,7 @@ def bounded_template_json(value: object) -> None:
                 "Template JSON exceeds its structural bounds"
             )
         if isinstance(item, dict):
-            if any(type(key) is not str or key == "__proto__" for key in item):
-                raise TemplatePublicationConflict(
-                    "Template JSON keys must be portable strings; __proto__ "
-                    "is unsupported"
-                )
-            for key in item:
-                require_native_text(key)
+            _require_template_object_keys(item)
             stack.extend((child, depth + 1) for child in item.values())
         elif isinstance(item, list):
             stack.extend((child, depth + 1) for child in item)
@@ -41,7 +35,7 @@ def bounded_template_json(value: object) -> None:
         encoded = json.dumps(
             value, ensure_ascii=False, allow_nan=False, separators=(",", ":")
         ).encode("utf-8")
-    except (ValueError, UnicodeError, TypeError):
+    except (ValueError, TypeError):
         raise TemplatePublicationConflict(
             "Template JSON cannot be encoded losslessly"
         ) from None
@@ -104,14 +98,27 @@ def require_portable_template_keys(value: object) -> None:
                 "Template JSON exceeds its structural transport bounds"
             )
         if isinstance(item, dict):
-            if any(type(key) is not str or key == "__proto__" for key in item):
-                raise TemplatePublicationConflict(
-                    "The JSON key __proto__ is not portable to browser parsers"
-                )
-            for key in item:
-                json_scalar(key)
+            _require_transport_object_keys(item)
             pending.append((iter(item.values()), depth + 1))
         elif isinstance(item, (list, tuple)):
             pending.append((iter(item), depth + 1))
         else:
             json_scalar(item)
+
+
+def _require_template_object_keys(item: dict[str, object]) -> None:
+    if any(type(key) is not str or key == "__proto__" for key in item):
+        raise TemplatePublicationConflict(
+            "Template JSON keys must be portable strings; __proto__ is unsupported"
+        )
+    for key in item:
+        require_native_text(key)
+
+
+def _require_transport_object_keys(item: dict[str, object]) -> None:
+    if any(type(key) is not str or key == "__proto__" for key in item):
+        raise TemplatePublicationConflict(
+            "The JSON key __proto__ is not portable to browser parsers"
+        )
+    for key in item:
+        json_scalar(key)

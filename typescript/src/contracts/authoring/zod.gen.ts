@@ -13,7 +13,7 @@ import { schemas } from './semantics.gen.js';
 
 import * as z from 'zod';
 
-const createValidatorSchema30 = () =>
+const createValidatorSchema29 = () =>
     z
         .array(
             z
@@ -26,7 +26,7 @@ const createValidatorSchema30 = () =>
         )
         .optional();
 
-const createValidatorSchema29 = () =>
+const createValidatorSchema28 = () =>
     z.iso
         .datetime({ offset: true, local: true })
         .min(20)
@@ -35,7 +35,7 @@ const createValidatorSchema29 = () =>
             patternCheck(String.raw`^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}(?:\.\d{1,6})?Z(?![\s\S])`)
         );
 
-const createValidatorSchema28 = () =>
+const createValidatorSchema27 = () =>
     z
         .array(
             z.union([
@@ -51,7 +51,7 @@ const createValidatorSchema28 = () =>
         )
         .max(100);
 
-const createValidatorSchema26 = () =>
+const createValidatorSchema25 = () =>
     z
         .union([
             z.enum([
@@ -69,7 +69,7 @@ const createValidatorSchema26 = () =>
         .optional()
         .default('primary');
 
-const createValidatorSchema24 = () =>
+const createValidatorSchema23 = () =>
     z
         .string()
         .refine((value) => Array.from(value).length >= 3)
@@ -80,19 +80,19 @@ const createValidatorSchema24 = () =>
             )
         );
 
-const createValidatorSchema21 = () =>
+const createValidatorSchema20 = () =>
     z
         .enum(['primary', 'secondary', 'success', 'info', 'warning', 'danger', 'light', 'dark'])
         .optional()
         .default('primary');
 
-const createValidatorSchema20 = () =>
+const createValidatorSchema19 = () =>
     z
         .enum(['primary', 'secondary', 'success', 'info', 'warning', 'danger', 'light', 'dark'])
         .optional()
         .default('secondary');
 
-const createValidatorSchema19 = () =>
+const createValidatorSchema18 = () =>
     z
         .enum([
             'primary',
@@ -108,7 +108,7 @@ const createValidatorSchema19 = () =>
         ])
         .nullish();
 
-const createValidatorSchema18 = () =>
+const createValidatorSchema17 = () =>
     z
         .array(
             z
@@ -117,7 +117,7 @@ const createValidatorSchema18 = () =>
                 .regex(
                     new RegExp(
                         [
-                            String.fromCharCode(
+                            String.fromCodePoint(
                                 94,
                                 40,
                                 63,
@@ -193,7 +193,7 @@ const createValidatorSchema13 = () =>
         .regex(
             new RegExp(
                 [
-                    String.fromCharCode(
+                    String.fromCodePoint(
                         40,
                         63,
                         58,
@@ -247,7 +247,7 @@ const createValidatorSchema9 = () =>
         .regex(
             new RegExp(
                 [
-                    String.fromCharCode(
+                    String.fromCodePoint(
                         40,
                         63,
                         58,
@@ -651,7 +651,7 @@ const createValidatorShape9 = () => ({
         .string()
         .refine((value) => Array.from(value).length <= 1000)
         .nullish(),
-    background: createValidatorSchema19(),
+    background: createValidatorSchema18(),
     border: z.enum(['all', 'top', 'bottom', 'start', 'end', 'none']).nullish(),
     borderColor: createValidatorSchema14(),
     borderWidth: z
@@ -667,7 +667,7 @@ const createValidatorShape10 = () => ({
         .string()
         .refine((value) => Array.from(value).length <= 1000)
         .nullish(),
-    background: createValidatorSchema19(),
+    background: createValidatorSchema18(),
     border: z.enum(['all', 'top', 'bottom', 'start', 'end', 'none']).nullish(),
     borderColor: createValidatorSchema14(),
     borderWidth: z
@@ -680,12 +680,12 @@ const createValidatorShape10 = () => ({
     cssClasses: z
         .string()
         .refine((value) => Array.from(value).length <= 1024)
-        .check(patternCheck(String.raw`^[a-zA-Z0-9_ :.-]*$`))
+        .check(patternCheck('^[a-zA-Z0-9_ :.-]*$'))
         .nullish(),
 });
 
 const createValidatorShape11 = () => ({
-    background: createValidatorSchema19(),
+    background: createValidatorSchema18(),
     border: z.enum(['all', 'top', 'bottom', 'start', 'end', 'none']).nullish(),
     borderColor: createValidatorSchema14(),
     borderWidth: z
@@ -854,7 +854,7 @@ const createValidatorShape28 = () => ({
     cssClasses: z
         .string()
         .refine((value) => Array.from(value).length <= 1024)
-        .check(patternCheck(String.raw`^[a-zA-Z0-9_ :.-]*$`))
+        .check(patternCheck('^[a-zA-Z0-9_ :.-]*$'))
         .nullish(),
 });
 
@@ -900,14 +900,14 @@ const createValidatorShape35 = () => ({
 });
 
 const createValidatorShape36 = () => ({
-    categories: createValidatorSchema18(),
+    categories: createValidatorSchema17(),
     category: z
         .string()
         .refine((value) => Array.from(value).length <= 64)
         .regex(
             new RegExp(
                 [
-                    String.fromCharCode(
+                    String.fromCodePoint(
                         94,
                         40,
                         63,
@@ -1090,32 +1090,6 @@ const createValidatorShape48 = () => ({
 });
 
 const createValidatorShape49 = () => ({
-    captionsLabel: z
-        .string()
-        .refine((value) => Array.from(value).length <= 2000)
-        .optional()
-        .default('Captions'),
-    captionsLanguage: z
-        .string()
-        .refine((value) => Array.from(value).length >= 1)
-        .refine((value) => Array.from(value).length <= 100)
-        .optional()
-        .default('en'),
-    captionsSrc: z
-        .string()
-        .refine((value) => Array.from(value).length <= 2048)
-        .optional()
-        .default(''),
-    colorMode: z.enum(['light', 'dark']).nullish(),
-    controls: z.boolean().optional().default(true),
-    cssClasses: z
-        .string()
-        .refine((value) => Array.from(value).length <= 1024)
-        .check(patternCheck(String.raw`^[a-zA-Z0-9_ :.-]*$`))
-        .nullish(),
-});
-
-const createValidatorShape50 = () => ({
     key: createValidatorSchema13(),
     name: z
         .string()
@@ -1124,7 +1098,7 @@ const createValidatorShape50 = () => ({
         .regex(
             new RegExp(
                 [
-                    String.fromCharCode(
+                    String.fromCodePoint(
                         40,
                         63,
                         58,
@@ -1159,6 +1133,32 @@ const createValidatorShape50 = () => ({
                 'u'
             )
         ),
+});
+
+const createValidatorShape50 = () => ({
+    captionsLabel: z
+        .string()
+        .refine((value) => Array.from(value).length <= 2000)
+        .optional()
+        .default('Captions'),
+    captionsLanguage: z
+        .string()
+        .refine((value) => Array.from(value).length >= 1)
+        .refine((value) => Array.from(value).length <= 100)
+        .optional()
+        .default('en'),
+    captionsSrc: z
+        .string()
+        .refine((value) => Array.from(value).length <= 2048)
+        .optional()
+        .default(''),
+    colorMode: z.enum(['light', 'dark']).nullish(),
+    controls: z.boolean().optional().default(true),
+    cssClasses: z
+        .string()
+        .refine((value) => Array.from(value).length <= 1024)
+        .check(patternCheck('^[a-zA-Z0-9_ :.-]*$'))
+        .nullish(),
 });
 
 const createValidatorShape52 = () => ({
@@ -1463,7 +1463,7 @@ export const zAudioProps = z
         ...createValidatorShape21(),
         autoPlay: z.boolean().optional().default(false),
         ...createValidatorShape11(),
-        ...createValidatorShape49(),
+        ...createValidatorShape50(),
         ...createValidatorShape8(),
         ...createValidatorShape13(),
         ...createValidatorShape75(),
@@ -1493,7 +1493,7 @@ export const zBadgeProps = z
         ...createValidatorShape22(),
         text: z.string().refine((value) => Array.from(value).length <= 2000),
         ...createValidatorShape12(),
-        variant: createValidatorSchema21(),
+        variant: createValidatorSchema20(),
         ...createValidatorShape26(),
     })
     .strict();
@@ -1577,7 +1577,7 @@ export const zButtonProps = z
         ...createValidatorShape24(),
         ...createValidatorShape55(),
         ...createValidatorShape12(),
-        variant: createValidatorSchema26(),
+        variant: createValidatorSchema25(),
         ...createValidatorShape26(),
     })
     .strict();
@@ -1690,7 +1690,7 @@ export const zCarouselProps = z
         cssClasses: z
             .string()
             .refine((value) => Array.from(value).length <= 1024)
-            .check(patternCheck(String.raw`^[a-zA-Z0-9_ :.-]*$`))
+            .check(patternCheck('^[a-zA-Z0-9_ :.-]*$'))
             .nullish(),
         defaultActiveKey: z
             .string()
@@ -1718,7 +1718,7 @@ export const zCarouselProps = z
 export const zCategoryValues = z
     .object({
         description: z.string().refine((value) => Array.from(value).length <= 16000),
-        ...createValidatorShape50(),
+        ...createValidatorShape49(),
     })
     .strict();
 
@@ -1832,10 +1832,10 @@ export const zDeviceJson = structuralInputSchema(componentSchema(schemas, 'Devic
                             .object({
                                 display_name: z.string(),
                                 email: z.string().optional(),
-                                email_addresses: createValidatorSchema30(),
+                                email_addresses: createValidatorSchema29(),
                                 id: z.string(),
                                 number: z.string().optional(),
-                                phone_numbers: createValidatorSchema30(),
+                                phone_numbers: createValidatorSchema29(),
                             })
                             .catchall(finiteJsonSchema)
                     )
@@ -2251,7 +2251,7 @@ export const zDropdownItemProps = z
         ...createValidatorShape24(),
         ...createValidatorShape55(),
         ...createValidatorShape12(),
-        variant: createValidatorSchema26(),
+        variant: createValidatorSchema25(),
         ...createValidatorShape26(),
     })
     .strict();
@@ -2275,7 +2275,7 @@ export const zDropdownProps = z
             .optional()
             .default('Options'),
         ...createValidatorShape12(),
-        variant: createValidatorSchema20(),
+        variant: createValidatorSchema19(),
         ...createValidatorShape26(),
     })
     .strict();
@@ -2385,7 +2385,7 @@ export const zLessonSimulatorStaffDraftSource = z
         kind: z.literal('staff-draft'),
         name: z.string().refine((value) => Array.from(value).length <= 200),
         template_id: createValidatorSchema1(),
-        updated_at: createValidatorSchema29(),
+        updated_at: createValidatorSchema28(),
     })
     .strict();
 
@@ -2561,7 +2561,7 @@ export const zOffcanvasProps = z
 
 export const zOutcomeValues = z
     .object({
-        color: createValidatorSchema24(),
+        color: createValidatorSchema23(),
         ...createValidatorShape47(),
     })
     .strict();
@@ -2627,7 +2627,7 @@ export const zPlaceholderButtonProps = z
         size: z.enum(['sm', 'lg']).nullish(),
         ...createValidatorShape71(),
         ...createValidatorShape12(),
-        variant: createValidatorSchema20(),
+        variant: createValidatorSchema19(),
         ...createValidatorShape26(),
         ...createValidatorShape64(),
     })
@@ -2659,7 +2659,7 @@ export const zPlaceholderProps = z
         size: z.enum(['xs', 'sm', 'lg']).nullish(),
         ...createValidatorShape71(),
         ...createValidatorShape12(),
-        variant: createValidatorSchema20(),
+        variant: createValidatorSchema19(),
         ...createValidatorShape26(),
         ...createValidatorShape64(),
     })
@@ -2728,7 +2728,7 @@ export const zPracticeInputProps = z
         cssClasses: z
             .string()
             .refine((value) => Array.from(value).length <= 1024)
-            .check(patternCheck(String.raw`^[a-zA-Z0-9_ :.-]*$`))
+            .check(patternCheck('^[a-zA-Z0-9_ :.-]*$'))
             .nullish(),
         defaultValue: z
             .string()
@@ -2874,7 +2874,7 @@ export const zProgressProps = z
         striped: z.boolean().optional().default(false),
         ...createValidatorShape12(),
         value: z.number().optional().default(0),
-        variant: createValidatorSchema21(),
+        variant: createValidatorSchema20(),
         ...createValidatorShape26(),
     })
     .strict();
@@ -2899,10 +2899,7 @@ export const zRelationStatus = z
         all: z.boolean(),
         any: z.boolean(),
         count: z.number().refine(Number.isInteger, { message: 'Expected integer' }).gte(0),
-        pending: z
-            .string()
-            .check(patternCheck(String.raw`^(attach|detach)$`))
-            .nullish(),
+        pending: z.string().check(patternCheck('^(attach|detach)$')).nullish(),
         total: z
             .number()
             .refine(Number.isInteger, { message: 'Expected integer' })
@@ -3909,7 +3906,7 @@ export const zSlideRowProps = z
         cssClasses: z
             .string()
             .refine((value) => Array.from(value).length <= 1024)
-            .check(patternCheck(String.raw`^[a-zA-Z0-9_ :.-]*$`))
+            .check(patternCheck('^[a-zA-Z0-9_ :.-]*$'))
             .nullish(),
         ...createValidatorShape8(),
         ...createValidatorShape20(),
@@ -4211,7 +4208,7 @@ export const zSpinnerProps = z
         size: z.literal('sm').nullish(),
         spacing: z.enum(['compact', 'normal', 'relaxed']).nullish(),
         ...createValidatorShape12(),
-        variant: createValidatorSchema21(),
+        variant: createValidatorSchema20(),
         ...createValidatorShape26(),
     })
     .strict();
@@ -4318,7 +4315,7 @@ export const zStaffCourseStep = z
             .regex(
                 new RegExp(
                     [
-                        String.fromCharCode(
+                        String.fromCodePoint(
                             40,
                             63,
                             58,
@@ -4394,7 +4391,7 @@ export const zStaffCourseWithdrawCommand = z
     })
     .strict();
 
-export const zStaffLessonTime = createValidatorSchema29();
+export const zStaffLessonTime = createValidatorSchema28();
 
 export const zStaffContentEntry = z
     .object({
@@ -4436,7 +4433,7 @@ export const zStaffContentPage = z
 
 export const zStaffCourseDependency = z
     .object({
-        categories: createValidatorSchema18(),
+        categories: createValidatorSchema17(),
         content: zStaffCourseReference,
         name: z
             .string()
@@ -4846,7 +4843,7 @@ export const zTableProps = z
         cssClasses: z
             .string()
             .refine((value) => Array.from(value).length <= 1024)
-            .check(patternCheck(String.raw`^[a-zA-Z0-9_ :.-]*$`))
+            .check(patternCheck('^[a-zA-Z0-9_ :.-]*$'))
             .nullish(),
         ...createValidatorShape8(),
         ...createValidatorShape15(),
@@ -5062,7 +5059,7 @@ export const zVideoProps = z
         ...createValidatorShape21(),
         autoPlay: z.boolean().optional().default(false),
         ...createValidatorShape11(),
-        ...createValidatorShape49(),
+        ...createValidatorShape50(),
         ...createValidatorShape8(),
         ...createValidatorShape13(),
         ...createValidatorShape75(),
@@ -5132,7 +5129,7 @@ export const zCategoryRecord = z
     .object({
         description: z.string().refine((value) => Array.from(value).length <= 16000),
         id: zWireIntIdOutput,
-        ...createValidatorShape50(),
+        ...createValidatorShape49(),
     })
     .strict();
 
@@ -5209,7 +5206,7 @@ export const zLessonTopicSnapshotWire = z
 
 export const zOutcomeRecord = z
     .object({
-        color: createValidatorSchema24(),
+        color: createValidatorSchema23(),
         id: zWireIntIdOutput,
         ...createValidatorShape47(),
     })
@@ -5265,7 +5262,7 @@ export const zPuckSlideContentInput = z
             propertySchema(schemas, 'PuckSlideContent-Input', 'content'),
             schemas
         )
-            .pipe(createValidatorSchema28())
+            .pipe(createValidatorSchema27())
             .superRefine((value, context) =>
                 refineConstraints(
                     missingConstraints(
@@ -5343,7 +5340,7 @@ export const zPuckSlideContentOutput = z
             propertySchema(schemas, 'PuckSlideContent-Output', 'content'),
             schemas
         )
-            .pipe(createValidatorSchema28())
+            .pipe(createValidatorSchema27())
             .superRefine((value, context) =>
                 refineConstraints(
                     missingConstraints(

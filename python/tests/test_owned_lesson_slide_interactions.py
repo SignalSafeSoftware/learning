@@ -59,8 +59,9 @@ def block(kind: str, identity: str, **props: object) -> dict[str, object]:
 def test_new_standalone_blocks_round_trip_and_reject_extra_props(kind: str) -> None:
     result = content(block(kind, "example"))
     assert result.content[0].type == kind
+    invalid_input_1 = block(kind, "example", untrusted="ignored?")
     with pytest.raises(ValidationError):
-        content(block(kind, "example", untrusted="ignored?"))
+        content(invalid_input_1)
 
 
 @pytest.mark.parametrize(
@@ -80,8 +81,9 @@ def test_structural_children_require_semantic_parent(kind: str, parent: str) -> 
     assert content(
         block(parent, "parent"), block(kind, "child", parentId="parent", **props)
     )
+    invalid_input_2 = block(kind, "child", **props)
     with pytest.raises(ValidationError):
-        content(block(kind, "child", **props))
+        content(invalid_input_2)
 
 
 @pytest.mark.parametrize(
@@ -98,8 +100,10 @@ def test_structural_children_require_semantic_parent(kind: str, parent: str) -> 
     ],
 )
 def test_button_rejects_unsafe_or_invalid_actions(props: dict[str, object]) -> None:
+    invalid_input_3 = block("Reveal", "reveal")
+    invalid_input_4 = block("Button", "button", **props)
     with pytest.raises(ValidationError):
-        content(block("Reveal", "reveal"), block("Button", "button", **props))
+        content(invalid_input_3, invalid_input_4)
 
 
 def test_button_targets_and_active_keys_are_checked() -> None:
@@ -113,14 +117,18 @@ def test_button_targets_and_active_keys_are_checked() -> None:
         block("Button", "button", action="select-tab", targetId="tabs", targetKey="one"),
     ]
     assert content(*blocks)
+    invalid_input_5 = block("Tab", "duplicate", parentId="tabs", eventKey="one")
     with pytest.raises(ValidationError):
-        content(*blocks, block("Tab", "duplicate", parentId="tabs", eventKey="one"))
+        content(*blocks, invalid_input_5)
+    invalid_input_6 = block("Tabs", "tabs", defaultActiveKey="missing")
     with pytest.raises(ValidationError):
-        content(block("Tabs", "tabs", defaultActiveKey="missing"))
+        content(invalid_input_6)
+    invalid_input_7 = block("Tabs", "tabs")
+    invalid_input_8 = block("Tab", "tab", parentId="tabs", eventKey="one", disabled=True)
     with pytest.raises(ValidationError):
         content(
-            block("Tabs", "tabs"),
-            block("Tab", "tab", parentId="tabs", eventKey="one", disabled=True),
+            invalid_input_7,
+            invalid_input_8,
             blocks[-1],
         )
 
@@ -136,8 +144,9 @@ def test_button_targets_and_active_keys_are_checked() -> None:
     ],
 )
 def test_embed_rejects_unapproved_sources(source: str) -> None:
+    invalid_input_9 = block("Embed", "embed", src=source)
     with pytest.raises(ValidationError):
-        content(block("Embed", "embed", src=source))
+        content(invalid_input_9)
 
 
 @pytest.mark.parametrize(
@@ -174,8 +183,9 @@ def test_embed_accepts_privacy_preserving_players(source: str) -> None:
 def test_interactions_and_presentation_reject_invalid_data(
     kind: str, props: dict[str, object]
 ) -> None:
+    invalid_input_10 = block(kind, "example", **props)
     with pytest.raises(ValidationError):
-        content(block(kind, "example", **props))
+        content(invalid_input_10)
 
 
 def test_responsive_layout_and_safe_appearance_round_trip() -> None:
@@ -228,8 +238,9 @@ def test_media_captions_are_safe_and_round_trip(kind: str) -> None:
         )
     )
     assert result.model_dump()["content"][0]["props"]["captionsSrc"] == "/captions.vtt"
+    invalid_input_11 = block(kind, "media", captionsSrc="javascript:alert(1)")
     with pytest.raises(ValidationError):
-        content(block(kind, "media", captionsSrc="javascript:alert(1)"))
+        content(invalid_input_11)
 
 
 @pytest.mark.parametrize(

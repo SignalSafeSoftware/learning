@@ -70,15 +70,17 @@ def test_missing_changed_and_extra_course_templates_are_rejected() -> None:
     bundle = simulation_bundle()
     with pytest.raises(CourseContentMissing):
         replace(bundle, templates=())
+    invalid_input_1 = (replace(bundle.templates[0], name="Changed"),)
     with pytest.raises(CoursePublicationConflict):
-        replace(bundle, templates=(replace(bundle.templates[0], name="Changed"),))
+        replace(bundle, templates=invalid_input_1)
+    invalid_input_2 = (
+        *bundle.templates,
+        replace(template(), release_id=UUID(int=800), template_id=UUID(int=801)),
+    )
     with pytest.raises(CoursePublicationConflict, match="unreferenced"):
         replace(
             bundle,
-            templates=(
-                *bundle.templates,
-                replace(template(), release_id=UUID(int=800), template_id=UUID(int=801)),
-            ),
+            templates=invalid_input_2,
         )
 
 
@@ -109,7 +111,6 @@ def test_course_template_dependency_closure_is_exact_and_temporally_valid() -> N
     verified.verify()
     with pytest.raises(CoursePublicationConflict):
         replace(verified, templates=(root,))
+    invalid_input_3 = replace(updated, published_at=NOW - timedelta(seconds=1))
     with pytest.raises(CoursePublicationConflict):
-        replace(
-            verified, course=replace(updated, published_at=NOW - timedelta(seconds=1))
-        )
+        replace(verified, course=invalid_input_3)

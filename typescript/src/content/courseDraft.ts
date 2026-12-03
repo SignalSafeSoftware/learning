@@ -58,7 +58,7 @@ export function prepareCoursePublication(
     publishedAt: string,
     releaseId: string,
 ): StaffCoursePublish {
-    if (!/^[1-9][0-9]*$/.test(draft.version))
+    if (!/^[1-9]\d*$/.test(draft.version))
         throw new Error('Enter an exact positive course version.');
     const value = zStaffCoursePublish.safeParse({
         release_id: releaseId,
@@ -99,7 +99,7 @@ export function appendCourseStep(
     step: StaffCourseStep,
 ): StaffCourseStep[] {
     if (steps.length >= 1000) throw new Error('A course supports at most 1,000 steps.');
-    const order = (steps[steps.length - 1]?.order ?? -1) + 1;
+    const order = (steps.at(-1)?.order ?? -1) + 1;
     if (order > 32767) throw new Error('Reorder the existing steps before adding another step.');
     return [...steps, { ...step, order, content: { ...step.content } }];
 }

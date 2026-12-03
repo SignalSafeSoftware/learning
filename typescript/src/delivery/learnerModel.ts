@@ -41,8 +41,8 @@ export function nodePresentationCaption(type: string) {
 export function canPresentNode(attempt: LearnerAttemptResponse): boolean {
     return (
         attempt.state.status === 'running' &&
-        Object.prototype.hasOwnProperty.call(NODE_CAPTIONS, attempt.state.node.type) &&
-        !Object.prototype.hasOwnProperty.call(attempt.state.node.render_hints, 'simulator')
+        Object.hasOwn(NODE_CAPTIONS, attempt.state.node.type) &&
+        !Object.hasOwn(attempt.state.node.render_hints, 'simulator')
     );
 }
 export function nodeDecision(

@@ -15,30 +15,35 @@ export function portableTemplateJson(value: unknown): boolean {
         if (++nodes > MAX_JSON_NODES + 100 || frame.depth > MAX_JSON_DEPTH + 4) return false;
         const item: unknown = next.value;
         if (item !== null && typeof item === 'object') {
-            if (
-                !Array.isArray(item) &&
-                Object.getPrototypeOf(item) !== Object.prototype &&
-                Object.getPrototypeOf(item) !== null
-            )
-                return false;
-            if (
-                Object.prototype.hasOwnProperty.call(item, '__proto__') ||
-                Object.keys(item).some((key) => !nativeText(key)) ||
-                Object.getOwnPropertySymbols(item).length
-            )
-                return false;
+            if (!portableObject(item)) return false;
             const children: readonly unknown[] = Array.isArray(item) ? item : Object.values(item);
             pending.push({ iterator: children[Symbol.iterator](), depth: frame.depth + 1 });
-        } else if (typeof item === 'string') {
-            if (!nativeText(item)) return false;
-        } else if (typeof item === 'number') {
-            if (
-                !Number.isFinite(item) ||
-                Object.is(item, -0) ||
-                (Number.isInteger(item) && !Number.isSafeInteger(item))
-            )
-                return false;
-        } else if (item !== null && !['string', 'boolean'].includes(typeof item)) return false;
+        } else if (!portableScalar(item)) return false;
     }
     return true;
+}
+
+function portableObject(item: object): boolean {
+    if (
+        !Array.isArray(item) &&
+        Object.getPrototypeOf(item) !== Object.prototype &&
+        Object.getPrototypeOf(item) !== null
+    )
+        return false;
+    return (
+        !Object.hasOwn(item, '__proto__') &&
+        !Object.keys(item).some((key) => !nativeText(key)) &&
+        Object.getOwnPropertySymbols(item).length === 0
+    );
+}
+
+function portableScalar(item: unknown): boolean {
+    if (typeof item === 'string') return nativeText(item);
+    if (typeof item === 'number')
+        return (
+            Number.isFinite(item) &&
+            !Object.is(item, -0) &&
+            (!Number.isInteger(item) || Number.isSafeInteger(item))
+        );
+    return item === null || typeof item === 'boolean';
 }

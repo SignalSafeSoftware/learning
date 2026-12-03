@@ -399,20 +399,7 @@ def require_template_dependencies(items: tuple[TemplateReleaseData, ...]) -> Non
     depths: dict[UUID, int] = {}
     for item in items:
         item.verify()
-        for reference in template_dependencies(item):
-            target = by_id.get(reference.release_id)
-            if target is None or (target.template_id, target.version, target.digest) != (
-                reference.template_id,
-                reference.version,
-                reference.digest,
-            ):
-                raise TemplatePublicationConflict(
-                    "An exact template dependency is missing or changed"
-                )
-            if target.published_at > item.published_at:
-                raise TemplatePublicationConflict(
-                    "Template dependencies cannot follow their publication"
-                )
+        _require_exact_template_dependencies(item, by_id)
         for member in item.group_members:
             if by_id[member.release_id].group_members:
                 raise TemplatePublicationConflict(
@@ -471,4 +458,23 @@ def require_template_content_budget(items: tuple[TemplateReleaseData, ...]) -> N
         if size > MAX_TEMPLATE_CLOSURE_BYTES:
             raise TemplatePublicationConflict(
                 "Template publication content exceeds its aggregate byte bound"
+            )
+
+
+def _require_exact_template_dependencies(
+    item: TemplateReleaseData, by_id: dict[UUID, TemplateReleaseData]
+) -> None:
+    for reference in template_dependencies(item):
+        target = by_id.get(reference.release_id)
+        if target is None or (target.template_id, target.version, target.digest) != (
+            reference.template_id,
+            reference.version,
+            reference.digest,
+        ):
+            raise TemplatePublicationConflict(
+                "An exact template dependency is missing or changed"
+            )
+        if target.published_at > item.published_at:
+            raise TemplatePublicationConflict(
+                "Template dependencies cannot follow their publication"
             )

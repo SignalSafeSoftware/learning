@@ -301,3 +301,11 @@ def test_invalid_category_arrays_are_rejected(categories: tuple[str, ...]) -> No
 
     with pytest.raises(ValueError):
         replace(course(), categories=categories)
+
+
+@pytest.mark.parametrize("value", [None, [], "snapshot", 1, True])
+def test_stored_snapshot_requires_an_object_before_decoding_optional_fields(
+    value: object,
+) -> None:
+    with pytest.raises(ValueError, match="closed format"):
+        stored_course_snapshot(value)

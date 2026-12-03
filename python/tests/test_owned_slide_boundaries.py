@@ -117,22 +117,18 @@ def test_heading_and_callout_exact_value_boundaries() -> None:
 
 
 def test_content_identity_and_inline_citations_fail_closed() -> None:
+    invalid_input_1 = document([block("Container", "same"), block("Container", "same")])
     with pytest.raises(ValueError, match="identities must be unique"):
-        LessonSlideDocument.model_validate(
-            document([block("Container", "same"), block("Container", "same")])
-        )
+        LessonSlideDocument.model_validate(invalid_input_1)
+    invalid_input_2 = document(
+        [
+            block("Blockquote", "quote"),
+            block("Cite", "cite", "quote"),
+            block("Text", "text", "cite", text="wrong", element="p", format="plain"),
+        ]
+    )
     with pytest.raises(ValueError, match="Citations contain"):
-        LessonSlideDocument.model_validate(
-            document(
-                [
-                    block("Blockquote", "quote"),
-                    block("Cite", "cite", "quote"),
-                    block(
-                        "Text", "text", "cite", text="wrong", element="p", format="plain"
-                    ),
-                ]
-            )
-        )
+        LessonSlideDocument.model_validate(invalid_input_2)
 
 
 def slide_values() -> dict[str, object]:
@@ -176,8 +172,9 @@ def cursor(
 def test_timeline_must_fit_without_duplicate_or_overlapping_motion(
     events: list[dict[str, object]],
 ) -> None:
+    invalid_input_3 = {**slide_values(), "events": events}
     with pytest.raises(ValueError):
-        LessonSlide.model_validate({**slide_values(), "events": events})
+        LessonSlide.model_validate(invalid_input_3)
 
 
 def test_cursor_click_ring_and_timeline_schema_are_explicit() -> None:

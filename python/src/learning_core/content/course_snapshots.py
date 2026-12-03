@@ -129,20 +129,11 @@ def _step(value: object) -> CourseStepSnapshot:
 
 
 def stored_course_snapshot(value: object) -> CourseReleaseData:
-    category_fields = (
-        {"category"} if isinstance(value, dict) and "category" in value else set()
-    )
-    categories_fields = (
-        {"categories"} if isinstance(value, dict) and "categories" in value else set()
-    )
-    description_fields = (
-        {"description"} if isinstance(value, dict) and "description" in value else set()
-    )
-    assessment_fields = {
-        key
-        for key in ("baseline_scenario", "final_scenario")
-        if isinstance(value, dict) and key in value
-    }
+    optional_fields = _stored_course_optional_fields(value)
+    category_fields = optional_fields & {"category"}
+    categories_fields = optional_fields & {"categories"}
+    description_fields = optional_fields & {"description"}
+    assessment_fields = optional_fields & {"baseline_scenario", "final_scenario"}
     row = _row(
         value,
         {
@@ -212,3 +203,19 @@ def _categories(value: object) -> tuple[str, ...]:
     if type(value) is not list:
         raise ValueError("Stored course categories require an array")
     return tuple(_text(category) for category in value)
+
+
+def _stored_course_optional_fields(value: object) -> set[str]:
+    if not isinstance(value, dict):
+        return set()
+    return {
+        key
+        for key in (
+            "category",
+            "categories",
+            "description",
+            "baseline_scenario",
+            "final_scenario",
+        )
+        if key in value
+    }

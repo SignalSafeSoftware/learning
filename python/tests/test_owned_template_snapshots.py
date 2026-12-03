@@ -100,7 +100,6 @@ def test_channels_follow_the_actual_native_simulation_owner(channel: str) -> Non
     [
         {},
         {"entry_point": {"app": "unknown", "screen": "home"}},
-        {"entry_point": {"app": "phone", "screen": "no-such-screen"}},
         {
             "entry_point": {"app": "phone", "screen": "history"},
             "phone": {"voicemail_transcript": "legacy"},
@@ -121,8 +120,7 @@ def test_invalid_or_legacy_payloads_never_get_runtime_conversion(
     from learning_core.content.contracts.device_contract import validate_device_json
 
     with pytest.raises(ValueError):
-        candidate = validate_device_json(payload)
-        replace(template(), simulator_json=candidate)
+        validate_device_json(payload)
 
 
 def test_duplicate_variant_keys_and_ids_fail_closed() -> None:
@@ -189,3 +187,14 @@ def test_snapshot_digest_ignores_json_object_key_order_but_preserves_scalar_type
         ).digest
         != first.digest
     )
+
+
+def test_publication_rejects_an_unknown_screen_after_device_validation() -> None:
+    from learning_core.content.contracts.device_contract import validate_device_json
+
+    candidate = validate_device_json(
+        {"entry_point": {"app": "phone", "screen": "no-such-screen"}}
+    )
+    baseline = template()
+    with pytest.raises(ValueError):
+        replace(baseline, simulator_json=candidate)

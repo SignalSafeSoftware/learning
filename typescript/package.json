@@ -140,15 +140,15 @@
         "typecheck": "tsc --noEmit",
         "lint": "oxlint --deny-warnings src",
         "format:check": "oxfmt --check .",
-        "test": "vitest run --configLoader runner --no-cache --coverage",
+        "test": "vitest run --configLoader native --no-cache --coverage",
         "prepublishOnly": "npm run build",
         "pack:dry-run": "npm pack --dry-run --ignore-scripts",
         "generate:device-contract": "node scripts/generate-device-contract.mjs",
         "check:device-contract": "node scripts/generate-device-contract.mjs --check",
-        "coverage:contracts": "vitest run --config vitest.contract-coverage.config.ts --configLoader runner --no-cache --coverage"
+        "coverage:contracts": "vitest run --config vitest.contract-coverage.config.ts --configLoader native --no-cache --coverage"
     },
     "dependencies": {
-        "@signalsafe/api-philosophy": "0.3.6",
+        "@signalsafe/api-philosophy": "0.3.7",
         "@signalsafe/platform-core": "^0.1.3",
         "@signalsafe/simulator-core": "0.7.4",
         "@signalsafe/tree-spec": "0.4.7",
@@ -156,11 +156,9 @@
     },
     "devDependencies": {
         "@types/node": "26.6.6",
-        "@vitest/coverage-v8": "5.1.0",
         "oxfmt": "0.78.0",
         "oxlint": "1.93.0",
-        "typescript": "7.0.2",
-        "vitest": "5.1.0"
+        "typescript": "7.0.2"
     },
     "engines": {
         "node": ">=24"

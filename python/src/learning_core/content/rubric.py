@@ -58,9 +58,7 @@ def _graph_rubric(builder: TreeSpecBuilder) -> str | None:
             return None
         visiting.add(node)
         stack.append((node, True))
-        for transition in edges[node]:
-            if transition.to != END_NODE_ID:
-                stack.append((transition.to, False))
+        stack.extend(_rubric_children(edges[node]))
     return digests.get(root)
 
 
@@ -98,3 +96,11 @@ def require_paired_scenario_rubric(
     rubric = scenario_rubric(first.tree_spec)
     if rubric is None or rubric != scenario_rubric(last.tree_spec):
         raise ValueError("Baseline and final scenarios must use the same scoring rubric")
+
+
+def _rubric_children(transitions: Sequence[Transition]) -> list[tuple[str, bool]]:
+    return [
+        (transition.to, False)
+        for transition in transitions
+        if transition.to != END_NODE_ID
+    ]

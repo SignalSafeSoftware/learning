@@ -89,11 +89,13 @@ def test_freeze_retries_and_receipt_resolution() -> None:
     value = row()
     retained = command()
     freeze_command(value, retained)
-    assert value.state == "pending" and value.revision == 2
+    assert value.state == "pending"
+    assert value.revision == 2
     freeze_command(value, retained)
     assert value.revision == 2
+    invalid_input_1 = command(identity=str(UUID(int=9)))
     with pytest.raises(DraftConflict):
-        freeze_command(value, command(identity=str(UUID(int=9))))
+        freeze_command(value, invalid_input_1)
     receipt: JsonObject = {
         "operation_id": str(UUID(int=3)),
         "actor_id": "1",
@@ -105,18 +107,22 @@ def test_freeze_retries_and_receipt_resolution() -> None:
         "created_at": "2026-01-01T00:00:00Z",
     }
     resolve_command(value, receipt)
-    assert value.state == "resolved" and value.revision == 3
+    assert value.state == "resolved"
+    assert value.revision == 3
     assert draft_record(value).receipt is not None
     with pytest.raises(DraftConflict):
         resolve_command(value, receipt)
+    invalid_input_2 = payload()
     with pytest.raises(DraftConflict):
-        save_document(value, payload())
+        save_document(value, invalid_input_2)
 
 
 def test_wrong_kind_and_unfrozen_receipt_are_rejected() -> None:
     value = row()
+    invalid_input_3 = command("lesson_withdraw")
     with pytest.raises(DraftConflict):
-        freeze_command(value, command("lesson_withdraw"))
+        freeze_command(value, invalid_input_3)
     with pytest.raises(DraftConflict):
         resolve_command(value, {})
-    assert value.revision == 1 and value.state == "editing"
+    assert value.revision == 1
+    assert value.state == "editing"

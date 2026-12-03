@@ -53,16 +53,14 @@ export function outcomeAppearance(
             };
             const luminance = channel(1) * 0.2126 + channel(3) * 0.7152 + channel(5) * 0.0722;
             const whiteContrast = 1.05 / (luminance + 0.05);
+            let textColor = whiteContrast >= 4.5 ? '#ffffff' : '#000000';
+            if (row.text_color) textColor = resolveOutcomeColor(row.text_color, palette);
             return [
                 row.key,
                 {
                     label: row.name,
                     color,
-                    textColor: row.text_color
-                        ? resolveOutcomeColor(row.text_color, palette)
-                        : whiteContrast >= 4.5
-                          ? '#ffffff'
-                          : '#000000',
+                    textColor,
                 },
             ];
         }),
