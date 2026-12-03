@@ -1,6 +1,8 @@
 # Changelog
 
-## TypeScript 0.3.5 — 2026-12-03
+## TypeScript 0.4.0 — 2026-12-03
+
+**Host migration:** ContentClient now requires the outcome list/create/update operations supplied by OutcomesClient. Update host adapters before adopting this minor release.
 
 Restore current-draft scenario previews with decision progress, per-choice outcome counts and feedback. Add shared outcome catalog forms, theme-aware background/text colors, graph label navigation and consistent editor controls.
 
