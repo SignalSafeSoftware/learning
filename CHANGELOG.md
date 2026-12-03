@@ -1,3 +1,7 @@
+## 0.4.1 — 2026-12-03
+
+Adopt the shared sidebar disclosure fix from content-editor-react 0.1.14. Fixed-header panel layout retains independent sidebar visibility.
+
 # Changelog
 
 ## TypeScript 0.4.0 — 2026-12-03
