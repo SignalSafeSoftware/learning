@@ -19,3 +19,7 @@ The `content/legacyMarkdown` parser remains available only to read retained hist
 Run `npm run typecheck`, `npm run lint`, `npm run format:check`, `npm test`, `npm run build` and `npm run pack:dry-run` in `typescript`. Handwritten source retains 100% per-file coverage. Generated files are verified through generator parity, current-backend drift and strict compile/consumer checks. The package contains no HTTP transport or hidden host source path.
 
 See [current npm release preparation](release-preparation.md) for registry blockers, stale locks and the exact pending release gates.
+
+### Outcome catalogs
+
+`@signalsafe/learning-core/content/outcomes` provides portable outcome defaults, `validateOutcomes`, and `outcomeAppearance`. Values use an immutable `key`, display `name`, hex `color`, and `position`; their generated types and validators come from the Pydantic-backed authoring contract closure. Python hosts inherit `OutcomeColumns` and use `OutcomeValues` from `learning_core.content.models.outcomes`, choosing their own mapped registry and authorization. Appearance is independent of scenario assessment policy.

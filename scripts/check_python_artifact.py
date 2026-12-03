@@ -14,7 +14,7 @@ ROOT = Path(__file__).resolve().parents[1]
 PROJECT = tomllib.loads((ROOT / "python/pyproject.toml").read_text())["project"]
 VERSION = PROJECT["version"]
 DISTRIBUTION = PROJECT["name"].replace("-", "_")
-EXPECTED_RUNTIME_FILE_COUNT = 70
+EXPECTED_RUNTIME_FILE_COUNT = 71
 wheel = ROOT / "python/dist" / f"{DISTRIBUTION}-{VERSION}-py3-none-any.whl"
 with zipfile.ZipFile(wheel) as package:
     assert "learning_core/py.typed" in package.namelist()

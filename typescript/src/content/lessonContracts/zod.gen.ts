@@ -13,7 +13,7 @@ import { schemas } from './semantics.gen.js';
 
 import * as z from 'zod';
 
-const createValidatorSchema28 = () =>
+const createValidatorSchema29 = () =>
     z.iso
         .datetime({ offset: true, local: true })
         .min(20)
@@ -22,7 +22,7 @@ const createValidatorSchema28 = () =>
             patternCheck(String.raw`^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}(?:\.\d{1,6})?Z(?![\s\S])`)
         );
 
-const createValidatorSchema27 = () =>
+const createValidatorSchema28 = () =>
     z
         .array(
             z.union([
@@ -38,7 +38,7 @@ const createValidatorSchema27 = () =>
         )
         .max(100);
 
-const createValidatorSchema25 = () =>
+const createValidatorSchema26 = () =>
     z
         .union([
             z.enum([
@@ -679,7 +679,7 @@ const createValidatorShape38 = () => ({
         .lte(2147483647),
 });
 
-const createValidatorShape48 = () => ({
+const createValidatorShape49 = () => ({
     captionsLabel: z
         .string()
         .refine((value) => Array.from(value).length <= 2000)
@@ -705,7 +705,7 @@ const createValidatorShape48 = () => ({
         .nullish(),
 });
 
-const createValidatorShape54 = () => ({
+const createValidatorShape55 = () => ({
     size: z.enum(['sm', 'lg']).nullish(),
     spacing: z.enum(['compact', 'normal', 'relaxed']).nullish(),
     targetId: z
@@ -724,7 +724,7 @@ const createValidatorShape54 = () => ({
         .default('Button'),
 });
 
-const createValidatorShape58 = () => ({
+const createValidatorShape59 = () => ({
     href: z
         .string()
         .refine((value) => Array.from(value).length <= 2048)
@@ -735,7 +735,7 @@ const createValidatorShape58 = () => ({
         .refine((value) => Array.from(value).length <= 100),
 });
 
-const createValidatorShape63 = () => ({
+const createValidatorShape64 = () => ({
     xl: z
         .number()
         .refine(Number.isInteger, { message: 'Expected integer' })
@@ -757,7 +757,7 @@ const createValidatorShape63 = () => ({
         .nullish(),
 });
 
-const createValidatorShape65 = () => ({
+const createValidatorShape66 = () => ({
     rounded: z.enum(['0', '1', '2', '3', '4', '5', 'circle', 'pill']).nullish(),
     rowSpan: z
         .number()
@@ -768,7 +768,7 @@ const createValidatorShape65 = () => ({
         .default(1),
 });
 
-const createValidatorShape66 = () => ({
+const createValidatorShape67 = () => ({
     alt: z.string().refine((value) => Array.from(value).length <= 1000),
     ariaLabel: z
         .string()
@@ -777,7 +777,7 @@ const createValidatorShape66 = () => ({
     aspectRatio: z.enum(['1x1', '4x3', '16x9', '21x9']).nullish(),
 });
 
-const createValidatorShape69 = () => ({
+const createValidatorShape70 = () => ({
     action: z
         .enum([
             'none',
@@ -794,7 +794,7 @@ const createValidatorShape69 = () => ({
     active: z.boolean().nullish(),
 });
 
-const createValidatorShape70 = () => ({
+const createValidatorShape71 = () => ({
     sm: z
         .number()
         .refine(Number.isInteger, { message: 'Expected integer' })
@@ -804,7 +804,7 @@ const createValidatorShape70 = () => ({
     spacing: z.enum(['compact', 'normal', 'relaxed']).nullish(),
 });
 
-const createValidatorShape74 = () => ({
+const createValidatorShape75 = () => ({
     lineHeight: z.enum(['1', 'sm', 'base', 'lg']).nullish(),
     loop: z.boolean().optional().default(false),
 });
@@ -873,10 +873,10 @@ export const zAudioProps = z
         ...createValidatorShape21(),
         autoPlay: z.boolean().optional().default(false),
         ...createValidatorShape11(),
-        ...createValidatorShape48(),
+        ...createValidatorShape49(),
         ...createValidatorShape8(),
         ...createValidatorShape13(),
-        ...createValidatorShape74(),
+        ...createValidatorShape75(),
         ...createValidatorShape2(),
         muted: z.boolean().optional().default(false),
         ...createValidatorShape3(),
@@ -928,7 +928,7 @@ export const zBreadcrumbItemProps = z
         ...createValidatorShape28(),
         ...createValidatorShape8(),
         ...createValidatorShape15(),
-        ...createValidatorShape58(),
+        ...createValidatorShape59(),
         ...createValidatorShape0(),
         ...createValidatorShape22(),
         text: z
@@ -972,22 +972,22 @@ export const zButtonGroupProps = z
 
 export const zButtonProps = z
     .object({
-        ...createValidatorShape69(),
+        ...createValidatorShape70(),
         ...createValidatorShape9(),
         ...createValidatorShape28(),
         disabled: z.boolean().optional().default(false),
         ...createValidatorShape8(),
         ...createValidatorShape15(),
-        ...createValidatorShape58(),
+        ...createValidatorShape59(),
         ...createValidatorShape1(),
         newWindow: z.boolean().optional().default(false),
         ...createValidatorShape23(),
         outline: z.boolean().optional().default(false),
         ...createValidatorShape4(),
         ...createValidatorShape24(),
-        ...createValidatorShape54(),
+        ...createValidatorShape55(),
         ...createValidatorShape12(),
-        variant: createValidatorSchema25(),
+        variant: createValidatorSchema26(),
         ...createValidatorShape26(),
     })
     .strict();
@@ -995,7 +995,7 @@ export const zButtonProps = z
 export const zCardImageProps = z
     .object({
         ...createValidatorShape25(),
-        ...createValidatorShape66(),
+        ...createValidatorShape67(),
         ...createValidatorShape11(),
         ...createValidatorShape28(),
         ...createValidatorShape8(),
@@ -1213,7 +1213,7 @@ export const zDividerProps = z
 
 export const zDropdownItemProps = z
     .object({
-        ...createValidatorShape69(),
+        ...createValidatorShape70(),
         ...createValidatorShape9(),
         ...createValidatorShape28(),
         disabled: z.boolean().optional().default(false),
@@ -1223,16 +1223,16 @@ export const zDropdownItemProps = z
             .refine((value) => Array.from(value).length <= 200)
             .nullish(),
         ...createValidatorShape15(),
-        ...createValidatorShape58(),
+        ...createValidatorShape59(),
         ...createValidatorShape1(),
         newWindow: z.boolean().optional().default(false),
         ...createValidatorShape23(),
         outline: z.boolean().optional().default(false),
         ...createValidatorShape4(),
         ...createValidatorShape24(),
-        ...createValidatorShape54(),
+        ...createValidatorShape55(),
         ...createValidatorShape12(),
-        variant: createValidatorSchema25(),
+        variant: createValidatorSchema26(),
         ...createValidatorShape26(),
     })
     .strict();
@@ -1352,7 +1352,7 @@ export const zLessonSimulatorStaffDraftSource = z
         kind: z.literal('staff-draft'),
         name: z.string().refine((value) => Array.from(value).length <= 200),
         template_id: createValidatorSchema1(),
-        updated_at: createValidatorSchema28(),
+        updated_at: createValidatorSchema29(),
     })
     .strict();
 
@@ -1585,11 +1585,11 @@ export const zPlaceholderButtonProps = z
         ...createValidatorShape3(),
         ...createValidatorShape24(),
         size: z.enum(['sm', 'lg']).nullish(),
-        ...createValidatorShape70(),
+        ...createValidatorShape71(),
         ...createValidatorShape12(),
         variant: createValidatorSchema20(),
         ...createValidatorShape26(),
-        ...createValidatorShape63(),
+        ...createValidatorShape64(),
     })
     .strict();
 
@@ -1617,11 +1617,11 @@ export const zPlaceholderProps = z
         ...createValidatorShape3(),
         ...createValidatorShape24(),
         size: z.enum(['xs', 'sm', 'lg']).nullish(),
-        ...createValidatorShape70(),
+        ...createValidatorShape71(),
         ...createValidatorShape12(),
         variant: createValidatorSchema20(),
         ...createValidatorShape26(),
-        ...createValidatorShape63(),
+        ...createValidatorShape64(),
     })
     .strict();
 
@@ -2522,7 +2522,7 @@ export const zSlideImageProps = z
     .object({
         alignSelf: z.enum(['auto', 'start', 'end', 'center', 'baseline', 'stretch']).nullish(),
         alignment: z.enum(['start', 'center', 'end']),
-        ...createValidatorShape66(),
+        ...createValidatorShape67(),
         ...createValidatorShape11(),
         caption: z.string().refine((value) => Array.from(value).length <= 2000),
         ...createValidatorShape8(),
@@ -3288,7 +3288,7 @@ export const zTableCellProps = z
         ...createValidatorShape8(),
         ...createValidatorShape13(),
         ...createValidatorShape0(),
-        ...createValidatorShape65(),
+        ...createValidatorShape66(),
         ...createValidatorShape29(),
         ...createValidatorShape12(),
         ...createValidatorShape26(),
@@ -3316,7 +3316,7 @@ export const zTableHeaderProps = z
         ...createValidatorShape8(),
         ...createValidatorShape13(),
         ...createValidatorShape0(),
-        ...createValidatorShape65(),
+        ...createValidatorShape66(),
         scope: z.enum(['col', 'row', 'colgroup', 'rowgroup']).optional().default('col'),
         ...createValidatorShape29(),
         ...createValidatorShape12(),
@@ -3533,10 +3533,10 @@ export const zVideoProps = z
         ...createValidatorShape21(),
         autoPlay: z.boolean().optional().default(false),
         ...createValidatorShape11(),
-        ...createValidatorShape48(),
+        ...createValidatorShape49(),
         ...createValidatorShape8(),
         ...createValidatorShape13(),
-        ...createValidatorShape74(),
+        ...createValidatorShape75(),
         ...createValidatorShape2(),
         muted: z.boolean().optional().default(false),
         ...createValidatorShape3(),
@@ -3679,7 +3679,7 @@ export const zPuckSlideContentInput = z
             propertySchema(schemas, 'PuckSlideContent-Input', 'content'),
             schemas
         )
-            .pipe(createValidatorSchema27())
+            .pipe(createValidatorSchema28())
             .superRefine((value, context) =>
                 refineConstraints(
                     missingConstraints(

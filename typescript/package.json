@@ -1,6 +1,6 @@
 {
     "name": "@signalsafe/learning-core",
-    "version": "0.2.1",
+    "version": "0.2.2",
     "license": "MIT",
     "repository": {
         "type": "git",
@@ -126,6 +126,10 @@
         "./content/templateSnapshot": {
             "types": "./dist/content/templateSnapshot.d.ts",
             "import": "./dist/content/templateSnapshot.js"
+        },
+        "./content/outcomes": {
+            "types": "./dist/content/outcomes.d.ts",
+            "import": "./dist/content/outcomes.js"
         }
     },
     "publishConfig": {
@@ -140,7 +144,8 @@
         "prepublishOnly": "npm run build",
         "pack:dry-run": "npm pack --dry-run --ignore-scripts",
         "generate:device-contract": "node scripts/generate-device-contract.mjs",
-        "check:device-contract": "node scripts/generate-device-contract.mjs --check"
+        "check:device-contract": "node scripts/generate-device-contract.mjs --check",
+        "coverage:contracts": "vitest run --config vitest.contract-coverage.config.ts --configLoader runner --no-cache --coverage"
     },
     "dependencies": {
         "@signalsafe/api-philosophy": "0.3.6",

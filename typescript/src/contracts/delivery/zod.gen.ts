@@ -5,7 +5,7 @@ import { schemas } from './semantics.gen.js';
 
 import * as z from 'zod';
 
-const createValidatorSchema46 = () =>
+const createValidatorSchema47 = () =>
     z
         .array(
             z
@@ -47,7 +47,7 @@ const createValidatorSchema0 = () =>
             )
         );
 
-const createValidatorShape68 = () => ({
+const createValidatorShape69 = () => ({
     from: z.string(),
     from_addr: z.string().optional(),
     from_display_name: z.string().optional(),
@@ -71,7 +71,7 @@ const createValidatorShape68 = () => ({
     unread: z.boolean().optional(),
 });
 
-const createValidatorShape106 = () => ({
+const createValidatorShape107 = () => ({
     duration_seconds: z
         .number()
         .refine(Number.isInteger, { message: 'Expected integer' })
@@ -84,7 +84,7 @@ const createValidatorShape106 = () => ({
     timestamp: z.string().optional(),
 });
 
-const createValidatorShape120 = () => ({
+const createValidatorShape121 = () => ({
     last_seen_at: zWireTime.nullable(),
     lesson_id: zWireUuid,
     operation_id: zWireUuid,
@@ -94,7 +94,7 @@ const createValidatorShape120 = () => ({
     updated_on: zWireTime,
 });
 
-const createValidatorShape127 = () => ({
+const createValidatorShape128 = () => ({
     attachment_behavior: z.string().optional(),
     attachment_name: z.string().optional(),
     attachment_type: z.string().optional(),
@@ -111,10 +111,10 @@ export const zDeviceJson = structuralInputSchema(componentSchema(schemas, 'Devic
                             .object({
                                 display_name: z.string(),
                                 email: z.string().optional(),
-                                email_addresses: createValidatorSchema46(),
+                                email_addresses: createValidatorSchema47(),
                                 id: z.string(),
                                 number: z.string().optional(),
-                                phone_numbers: createValidatorSchema46(),
+                                phone_numbers: createValidatorSchema47(),
                             })
                             .catchall(finiteJsonSchema)
                     )
@@ -171,11 +171,11 @@ export const zDeviceJson = structuralInputSchema(componentSchema(schemas, 'Devic
                     .object({
                         detail: z
                             .object({
-                                ...createValidatorShape127(),
+                                ...createValidatorShape128(),
                                 body: z.string(),
                                 cc: z.string().optional(),
                                 date_at: z.string().optional(),
-                                ...createValidatorShape68(),
+                                ...createValidatorShape69(),
                             })
                             .catchall(finiteJsonSchema)
                             .nullish(),
@@ -183,12 +183,12 @@ export const zDeviceJson = structuralInputSchema(componentSchema(schemas, 'Devic
                             .array(
                                 z
                                     .object({
-                                        ...createValidatorShape127(),
+                                        ...createValidatorShape128(),
                                         body: z.string().optional(),
                                         cc: z.string().optional(),
                                         date_at: z.string().optional(),
                                         folder_id: z.string(),
-                                        ...createValidatorShape68(),
+                                        ...createValidatorShape69(),
                                     })
                                     .catchall(finiteJsonSchema)
                             )
@@ -425,7 +425,7 @@ export const zDeviceJson = structuralInputSchema(componentSchema(schemas, 'Devic
                                     .object({
                                         avatar_url: z.string().optional(),
                                         caller_title: z.string().optional(),
-                                        ...createValidatorShape106(),
+                                        ...createValidatorShape107(),
                                         transcript: z.string().optional(),
                                         type: z.enum([
                                             'incoming',
@@ -457,7 +457,7 @@ export const zDeviceJson = structuralInputSchema(componentSchema(schemas, 'Devic
                                         direction: z
                                             .enum(['in', 'out', 'missed', 'voicemail'])
                                             .optional(),
-                                        ...createValidatorShape106(),
+                                        ...createValidatorShape107(),
                                     })
                                     .catchall(finiteJsonSchema)
                             )
@@ -652,6 +652,6 @@ export const zLessonCompletionBody = z
         command_id: zWireIntId,
         completed_at: zWireTime,
         created_on: zWireTime,
-        ...createValidatorShape120(),
+        ...createValidatorShape121(),
     })
     .strict();

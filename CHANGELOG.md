@@ -1,5 +1,9 @@
 # Changelog
 
+## TypeScript 0.2.2 / Python 0.6.2 — 2026-12-03
+
+Add portable outcome catalog models and strict values, Bootstrap or hexadecimal background/text colors, automatic accessible foregrounds, and generated authoring contracts.
+
 ## TypeScript 0.2.1 / Python 0.6.1 — 2026-12-02
 
 Require current TreeSpec validators for authored multiple-response and automatic-continuation graphs. Verify both wire versions through the scenario validation boundary.

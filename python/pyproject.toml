@@ -3,7 +3,7 @@ requires = ["setuptools>=84.2.1,<85", "wheel>=0.46,<1"]
 build-backend = "setuptools.build_meta"
 [project]
 name = "signalsafe-learning-core"
-version = "0.6.1"
+version = "0.6.2"
 description = "Shared learning-core services and persistence"
 readme = "README.md"
 requires-python = ">=3.12,<4"
