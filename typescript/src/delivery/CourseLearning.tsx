@@ -108,8 +108,7 @@ function CourseLearningSession({
         [detail, step],
     );
     async function restart() {
-        if (mutation.current || !detail || detail.status !== 'completed' || detail.run_id === null)
-            return;
+        if (mutation.current || detail?.status !== 'completed' || detail.run_id === null) return;
         const controller = new AbortController();
         mutation.current = controller;
         setBusy(true);

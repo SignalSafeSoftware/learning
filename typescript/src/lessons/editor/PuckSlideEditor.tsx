@@ -14,6 +14,7 @@ import { bootstrapCanvasConfig } from '@signalsafe/content-editor-react/bootstra
 import {
     ContentAuthoringWorkspace,
     type CanvasData,
+    type ContentCanvasRenderState,
 } from '@signalsafe/content-editor-react/ContentAuthoringWorkspace';
 import type { ContentBlock } from '@signalsafe/content-editor-react/contentModel';
 import { requiredItem } from './requiredItem.js';
@@ -68,7 +69,7 @@ import type {
     SlideSimulatorLayoutInput as SlideSimulatorSettings,
 } from '@signalsafe/learning-core/content/lessonContracts/types';
 import { TextSimulatorSlide } from './TextSimulatorSlide.js';
-import { createContext, useContext, useMemo, type ReactNode } from 'react';
+import { createContext, useContext, useMemo, type ReactNode, type ContextType } from 'react';
 
 import {
     zPuckSlideContentInput,
@@ -631,71 +632,7 @@ export function PuckSlideEditor({
                             </>
                         ),
                     }}
-                    renderCanvas={({
-                        data,
-                        selectedId,
-                        selectBlock,
-                        change,
-                        inline,
-                        inspectImage,
-                        addContent,
-                    }) => (
-                        <ContentCanvasRenderingProvider
-                            value={{
-                                blocks: data.content,
-                                timeMs: 0,
-                                editing: true,
-                                inline,
-                                selectedId,
-                                onAdd: addContent,
-                                renderColumnTools: (id) => <ColumnResizeHandle id={id} />,
-                            }}
-                        >
-                            <CanvasToolsContext.Provider
-                                value={{
-                                    data,
-                                    selectedId,
-                                    change: (next, label) =>
-                                        change(
-                                            {
-                                                ...next,
-                                                root: {
-                                                    ...next.root,
-                                                    props: next.root.props ?? {},
-                                                },
-                                            },
-                                            label,
-                                        ),
-                                    inspectImage,
-                                    addContent,
-                                }}
-                            >
-                                <SlideInteractionProvider
-                                    authoring
-                                    selectedId={selectedId}
-                                    blocks={data.content}
-                                >
-                                    <LessonInteractiveCanvas
-                                        data={data}
-                                        selectedId={selectedId}
-                                        onSelect={selectBlock}
-                                        onChange={(next, label) =>
-                                            change(
-                                                {
-                                                    ...next,
-                                                    root: {
-                                                        ...next.root,
-                                                        props: next.root.props ?? {},
-                                                    },
-                                                },
-                                                label,
-                                            )
-                                        }
-                                    />
-                                </SlideInteractionProvider>
-                            </CanvasToolsContext.Provider>
-                        </ContentCanvasRenderingProvider>
-                    )}
+                    renderCanvas={(state) => <LessonAuthoringCanvas {...state} />}
                 >
                     <LessonSlidePreview
                         data={data}
@@ -742,24 +679,22 @@ function createCoreBlock(
     column: SlideBlock | undefined,
 ): SlideBlock {
     const owner = column ? { parentId: column.props.id } : {};
-    switch (type) {
-        case 'Callout':
-            return {
-                type,
-                props: {
-                    id,
-                    ...owner,
-                    text: 'Timed content',
-                    showAfterSeconds: 6,
-                    hideAfterSeconds: 13,
-                },
-            };
-        default:
-            return {
-                type,
-                props: { id, ...owner, text: type === 'Heading' ? 'Slide heading' : 'Lesson text' },
-            };
+    if (type === 'Callout') {
+        return {
+            type,
+            props: {
+                id,
+                ...owner,
+                text: 'Timed content',
+                showAfterSeconds: 6,
+                hideAfterSeconds: 13,
+            },
+        };
     }
+    return {
+        type,
+        props: { id, ...owner, text: type === 'Heading' ? 'Slide heading' : 'Lesson text' },
+    };
 }
 
 function calloutFields(
@@ -825,5 +760,71 @@ function calloutFields(
                 </fieldset>
             )}
         </>
+    );
+}
+
+function LessonAuthoringCanvas({
+    data,
+    selectedId,
+    selectBlock,
+    change,
+    inline,
+    inspectImage,
+    addContent,
+}: ContentCanvasRenderState<SlideRootProps>) {
+    const tools = useMemo<NonNullable<ContextType<typeof CanvasToolsContext>>>(
+        () => ({
+            data,
+            selectedId,
+            change: (next, label) =>
+                change(
+                    {
+                        ...next,
+                        root: {
+                            ...next.root,
+                            props: next.root.props ?? {},
+                        },
+                    },
+                    label,
+                ),
+            inspectImage,
+            addContent,
+        }),
+        [data, selectedId, change, inspectImage, addContent],
+    );
+    return (
+        <ContentCanvasRenderingProvider
+            value={{
+                blocks: data.content,
+                timeMs: 0,
+                editing: true,
+                inline,
+                selectedId,
+                onAdd: addContent,
+                renderColumnTools: (id) => <ColumnResizeHandle id={id} />,
+            }}
+        >
+            <CanvasToolsContext.Provider value={tools}>
+                <SlideInteractionProvider authoring selectedId={selectedId} blocks={data.content}>
+                    <LessonInteractiveCanvas
+                        data={data}
+                        selectedId={selectedId}
+                        onSelect={selectBlock}
+                        onChange={(next, label) =>
+                            change(
+                                {
+                                    ...next,
+                                    root: {
+                                        ...next.root,
+                                        props: next.root.props ?? {},
+                                    },
+                                },
+                                label,
+                            )
+                        }
+                    />
+                </SlideInteractionProvider>
+            </CanvasToolsContext.Provider>
+        </ContentCanvasRenderingProvider>
     );
 }

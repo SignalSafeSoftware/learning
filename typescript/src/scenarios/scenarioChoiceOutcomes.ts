@@ -84,7 +84,7 @@ export function renameScenarioOutcomeReferences(
                           ...entry,
                           nodeId: newNode,
                           choiceId:
-                              choiceRename && entry.choiceId === choiceRename.oldKey
+                              entry.choiceId === choiceRename?.oldKey
                                   ? choiceRename.newKey
                                   : entry.choiceId,
                       }

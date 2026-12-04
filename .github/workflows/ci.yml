@@ -13,6 +13,9 @@ on:
         default: false
 permissions:
   contents: read
+concurrency:
+  group: learning-ci-${{ github.event.pull_request.number || github.ref }}-${{ inputs.audit_packages || false }}
+  cancel-in-progress: true
 jobs:
   typescript:
     if: github.event_name != 'workflow_dispatch' || !inputs.audit_packages

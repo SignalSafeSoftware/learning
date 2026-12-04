@@ -134,7 +134,7 @@ describe('course delivery through typed host ports', () => {
         renderLearning(<CourseLearning {...props} />);
         await screen.findByRole('heading', { name: enrollment.name });
         expect(props.api.courseLearning.restart).toHaveBeenCalledOnce();
-        expect(sessionStorage.length).toBe(0);
+        expect(sessionStorage).toHaveLength(0);
     });
     it.each([new DeliveryFailure(404, 'not_found'), new Error('offline')])(
         'handles unavailable and failed detail loads separately: %s',

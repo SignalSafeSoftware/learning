@@ -286,19 +286,19 @@ function StaffCourseReleaseSession({
                                 Withdraw this course publication? Its immutable content and history
                                 will remain.
                             </p>
-                            <>
-                                <p className="visually-hidden">
-                                    <output>{busy ? 'Withdrawing…' : ''}</output>
-                                </p>
-                                <button
-                                    type="button"
-                                    className="btn btn-danger"
-                                    disabled={busy}
-                                    onClick={() => void withdraw(content)}
-                                >
-                                    {busy ? 'Withdrawing…' : 'Confirm course withdrawal'}
-                                </button>
-                            </>
+
+                            <p className="visually-hidden">
+                                <output>{busy ? 'Withdrawing…' : ''}</output>
+                            </p>
+                            <button
+                                type="button"
+                                className="btn btn-danger"
+                                disabled={busy}
+                                onClick={() => void withdraw(content)}
+                            >
+                                {busy ? 'Withdrawing…' : 'Confirm course withdrawal'}
+                            </button>
+
                             {!attempted && (
                                 <button
                                     type="button"

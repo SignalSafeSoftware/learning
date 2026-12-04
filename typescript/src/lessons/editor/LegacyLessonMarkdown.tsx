@@ -488,18 +488,17 @@ function renderCheckpointForm(
                     </label>
                 ))}
             </div>
-            <>
-                <p className="visually-hidden">
-                    <output>{submitting ? 'Submitting…' : ''}</output>
-                </p>
-                <button
-                    type="submit"
-                    className="btn btn-primary markdown-preview-checkpoint-submit"
-                    disabled={submitting}
-                >
-                    {submitting ? 'Submitting…' : 'Submit'}
-                </button>
-            </>
+
+            <p className="visually-hidden">
+                <output>{submitting ? 'Submitting…' : ''}</output>
+            </p>
+            <button
+                type="submit"
+                className="btn btn-primary markdown-preview-checkpoint-submit"
+                disabled={submitting}
+            >
+                {submitting ? 'Submitting…' : 'Submit'}
+            </button>
         </form>
     );
 }

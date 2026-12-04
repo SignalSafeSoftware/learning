@@ -169,7 +169,7 @@ it('disconnects every transcript observer across StrictMode, payload replacement
         expect(disconnect.mock.calls.length).toBeGreaterThan(0);
         expect(observe.mock.calls.length).toBeGreaterThan(started);
         view.unmount();
-        expect(disconnect.mock.calls.length).toBe(observe.mock.calls.length);
+        expect(disconnect.mock.calls).toHaveLength(observe.mock.calls.length);
     } finally {
         vi.stubGlobal('MutationObserver', original);
     }
