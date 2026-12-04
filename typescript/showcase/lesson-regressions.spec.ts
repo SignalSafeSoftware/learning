@@ -158,28 +158,28 @@ for (const theme of EDITOR_THEMES) {
     });
 }
 
-test('lesson footer remains outside scrolling content and clear of the host sidebar across every canvas size and tab', async ({
-    page,
-}) => {
-    await page.setViewportSize({ width: 1600, height: 1000 });
-    await openLesson(page);
-    await replaceFirstSlide(page, overflowBlocks);
-    const status = page.locator('.editor-canvas-statusbar');
-    const footer = page.locator('.editor-page-statusbar');
-    const scroll = page.locator('.editor-canvas-scroll');
-    expect(
-        await status.evaluate((node) =>
-            Boolean(node.closest('.editor-canvas-viewport, .content-editor-columns')),
-        ),
-    ).toBe(false);
-    for (const name of ['Settings', 'Source', 'Canvas']) {
-        await page.getByRole('tab', { name, exact: true }).click();
-        await expect(status).toBeVisible();
-    }
+for (const width of canvasWidths) {
     for (const expanded of [false, true]) {
-        if (expanded)
-            await page.getByRole('button', { name: 'Expand sidebar', exact: true }).click();
-        for (const width of canvasWidths) {
+        test(`lesson footer stays clear at ${width}px with the host sidebar ${expanded ? 'expanded' : 'collapsed'}`, async ({
+            page,
+        }) => {
+            await page.setViewportSize({ width: 1600, height: 1000 });
+            await openLesson(page);
+            await replaceFirstSlide(page, overflowBlocks);
+            const status = page.locator('.editor-canvas-statusbar');
+            const footer = page.locator('.editor-page-statusbar');
+            const scroll = page.locator('.editor-canvas-scroll');
+            expect(
+                await status.evaluate((node) =>
+                    Boolean(node.closest('.editor-canvas-viewport, .content-editor-columns')),
+                ),
+            ).toBe(false);
+            for (const name of ['Settings', 'Source', 'Canvas']) {
+                await page.getByRole('tab', { name, exact: true }).click();
+                await expect(status).toBeVisible();
+            }
+            if (expanded)
+                await page.getByRole('button', { name: 'Expand sidebar', exact: true }).click();
             await canvasChoice(page, 'width', String(width));
             await page.locator(`[data-outline-block="${id(5)}"]`).click();
             await expect(status.locator('[aria-current="location"]')).toHaveAccessibleName('Text');
@@ -210,19 +210,36 @@ test('lesson footer remains outside scrolling content and clear of the host side
             await page.keyboard.press('Enter');
             await expect(status.locator('[aria-current="location"]')).toBeFocused();
             await expect(status.locator('[aria-current="location"]')).toHaveAccessibleName('Group');
-        }
+            if (expanded) {
+                await page.getByRole('button', { name: 'Collapse sidebar', exact: true }).click();
+                await expect(
+                    page.getByRole('button', { name: 'Expand sidebar', exact: true }),
+                ).toBeVisible();
+                await expect
+                    .poll(async () => {
+                        const current = await footer.boundingBox();
+                        const host = await page.locator('.workspace-sidebar').boundingBox();
+                        return Boolean(
+                            current && host && Math.abs(current.x - host.x - host.width) < 1,
+                        );
+                    })
+                    .toBe(true);
+                await page.getByRole('button', { name: 'Expand sidebar', exact: true }).click();
+                await expect.poll(() => footer.boundingBox()).toEqual(before);
+            }
+            await page.getByRole('button', { name: 'Keyboard shortcuts', exact: true }).click();
+            const dialog = page.getByRole('dialog', { name: 'Keyboard shortcuts', exact: true });
+            await dialog.getByRole('button', { name: 'Close', exact: true }).last().click();
+            await expect(
+                page.getByRole('button', { name: 'Keyboard shortcuts', exact: true }),
+            ).toBeFocused();
+            await page.getByRole('button', { name: 'Preview', exact: true }).click();
+            for (const path of await status.locator('.editor-path-link').all())
+                await expect(path).toBeDisabled();
+            await expect(page.getByRole('button', { name: 'Undo', exact: true })).toBeDisabled();
+        });
     }
-    await page.getByRole('button', { name: 'Keyboard shortcuts', exact: true }).click();
-    const dialog = page.getByRole('dialog', { name: 'Keyboard shortcuts', exact: true });
-    await dialog.getByRole('button', { name: 'Close', exact: true }).last().click();
-    await expect(
-        page.getByRole('button', { name: 'Keyboard shortcuts', exact: true }),
-    ).toBeFocused();
-    await page.getByRole('button', { name: 'Preview', exact: true }).click();
-    for (const path of await status.locator('.editor-path-link').all())
-        await expect(path).toBeDisabled();
-    await expect(page.getByRole('button', { name: 'Undo', exact: true })).toBeDisabled();
-});
+}
 
 test('lesson sidebars collapse independently at every canvas size without losing source or keyboard focus', async ({
     page,
