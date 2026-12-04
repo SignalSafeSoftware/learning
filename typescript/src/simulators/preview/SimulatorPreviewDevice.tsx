@@ -58,7 +58,8 @@ import {
     useSimulatorContactEdits,
 } from './SimulatorContactFormAdapter.js';
 
-function targetHomePage(target: SimulatorEntryPoint['target']): 'vault' | 'photos' | null {
+type HomeTargetPage = 'vault' | 'photos' | null;
+function targetHomePage(target: SimulatorEntryPoint['target']): HomeTargetPage {
     if (target?.kind === 'vault-folder' || target?.kind === 'vault-entry') return 'vault';
     if (target?.kind === 'photo') return 'photos';
     return null;

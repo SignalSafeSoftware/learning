@@ -48,12 +48,13 @@ export function ScenarioGraphDraftEditor({
     }, [onChange]);
     const adapter = useMemo<TreeSpecEditorAdapter>(
         () => ({
-            getVersion: async () => ({ tree_spec: initial.current, is_published: false }),
-            updateVersion: async (_id, payload) => {
-                const parsed = parseScenarioDraftGraph(payload.tree_spec);
-                if (parsed === null) throw new Error('Invalid scenario graph');
-                change.current(parsed);
-            },
+            getVersion: () => Promise.resolve({ tree_spec: initial.current, is_published: false }),
+            updateVersion: (_id, payload) =>
+                Promise.resolve().then(() => {
+                    const parsed = parseScenarioDraftGraph(payload.tree_spec);
+                    if (parsed === null) throw new Error('Invalid scenario graph');
+                    change.current(parsed);
+                }),
         }),
         [],
     );

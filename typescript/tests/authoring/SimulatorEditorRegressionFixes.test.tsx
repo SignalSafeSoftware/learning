@@ -111,7 +111,7 @@ it('refreshes an open photo detail after authoring edits', async () => {
     fireEvent.click(view.tree().getByRole('button', { name: 'Original photo' }));
     await view.preview().findByText('Original photo');
     fireEvent.change(view.fields().getByLabelText('Title'), { target: { value: 'Updated photo' } });
-    await view.preview().findByText('Updated photo');
+    expect(await view.preview().findByText('Updated photo')).toBeVisible();
 });
 it('refreshes the appearance form after an authored preset change', async () => {
     const view = setup();

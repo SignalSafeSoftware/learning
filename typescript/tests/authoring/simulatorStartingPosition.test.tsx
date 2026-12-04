@@ -170,5 +170,5 @@ it('changes an existing preview to a newly selected contact starting item', asyn
             }}
         />,
     );
-    await screen.findByRole('button', { name: 'Edit contact' });
+    expect(await screen.findByRole('button', { name: 'Edit contact' })).toBeVisible();
 });

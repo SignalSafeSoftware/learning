@@ -145,8 +145,8 @@ export function SimulatorAuthoringEditor({
                     {original === undefined ? 'Create simulator' : draft.name}
                 </h2>
                 {message && (
-                    <p ref={validationRef} tabIndex={-1} role={resolved ? 'status' : 'alert'}>
-                        {message}
+                    <p ref={validationRef} tabIndex={-1} role={resolved ? undefined : 'alert'}>
+                        {resolved ? <output>{message}</output> : message}
                     </p>
                 )}
                 {command === undefined ? (
