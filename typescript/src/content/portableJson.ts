@@ -5,7 +5,7 @@ const MAX_JSON_DEPTH = 32;
 /** Run before generated record parsers so no prototype-named key can disappear. */
 export function portableTemplateJson(value: unknown): boolean {
     const pending: { iterator: Iterator<unknown>; depth: number }[] = [
-        { iterator: [value][Symbol.iterator](), depth: 0 },
+        { iterator: jsonIterator([value]), depth: 0 },
     ];
     let nodes = 0;
     for (let frame = pending.pop(); frame !== undefined; frame = pending.pop()) {
@@ -17,10 +17,14 @@ export function portableTemplateJson(value: unknown): boolean {
         if (item !== null && typeof item === 'object') {
             if (!portableObject(item)) return false;
             const children: readonly unknown[] = Array.isArray(item) ? item : Object.values(item);
-            pending.push({ iterator: children[Symbol.iterator](), depth: frame.depth + 1 });
+            pending.push({ iterator: jsonIterator(children), depth: frame.depth + 1 });
         } else if (!portableScalar(item)) return false;
     }
     return true;
+}
+
+function jsonIterator(values: Iterable<unknown>): Iterator<unknown> {
+    return values[Symbol.iterator]();
 }
 
 function portableObject(item: object): boolean {
