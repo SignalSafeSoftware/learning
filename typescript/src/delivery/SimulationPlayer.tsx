@@ -64,7 +64,6 @@ export function SimulationPlayer<T extends SimulationPlayback>({
         const protectUnconfirmedActions = (event: BeforeUnloadEvent) => {
             if (queue.current.length === 0) return;
             event.preventDefault();
-            event.returnValue = '';
         };
         window.addEventListener('beforeunload', protectUnconfirmedActions);
         return () => {
@@ -196,20 +195,10 @@ export function SimulationPlayer<T extends SimulationPlayback>({
         validateDeviceJson(data);
         return data;
     }, [value]);
-    return (
-        <section aria-label={label}>
-            <h2 className="text-break">{title}</h2>
-            <button
-                className="btn btn-outline-secondary mb-3"
-                disabled={busy || uncertain}
-                onClick={onBack}
-            >
-                {backLabel}
-            </button>
-            {message && <p role="alert">{message}</p>}
-            {denied ? (
-                <p role="alert">This simulation is unavailable.</p>
-            ) : uncertain ? (
+    function renderSimulationContent() {
+        if (denied) return <p role="alert">This simulation is unavailable.</p>;
+        if (uncertain)
+            return (
                 <div className="d-flex flex-wrap gap-2">
                     <button
                         className="btn btn-outline-primary"
@@ -222,7 +211,9 @@ export function SimulationPlayer<T extends SimulationPlayback>({
                         Leave without confirming action
                     </button>
                 </div>
-            ) : value === undefined ? (
+            );
+        if (value === undefined)
+            return (
                 <div className="d-flex flex-wrap gap-2">
                     {canStart && (
                         <button
@@ -243,24 +234,42 @@ export function SimulationPlayer<T extends SimulationPlayback>({
                         </button>
                     )}
                 </div>
-            ) : value.status === 'completed' ? (
-                <p role="status">Simulation completed. Your result has been recorded.</p>
-            ) : (
-                <>
-                    {payload && (
-                        <div className="simulator-root simulator-host-device">
-                            <SimulatorDeviceShell value={payload} onSimulatorEvent={interaction} />
-                        </div>
-                    )}
-                    <button
-                        className="btn btn-primary mt-3"
-                        disabled={busy}
-                        onClick={() => enqueue('dismiss', {})}
-                    >
-                        Finish simulation
-                    </button>
-                </>
-            )}
+            );
+        if (value.status === 'completed')
+            return (
+                <p>
+                    <output>Simulation completed. Your result has been recorded.</output>
+                </p>
+            );
+        return (
+            <>
+                {payload && (
+                    <div className="simulator-root simulator-host-device">
+                        <SimulatorDeviceShell value={payload} onSimulatorEvent={interaction} />
+                    </div>
+                )}
+                <button
+                    className="btn btn-primary mt-3"
+                    disabled={busy}
+                    onClick={() => enqueue('dismiss', {})}
+                >
+                    Finish simulation
+                </button>
+            </>
+        );
+    }
+    return (
+        <section aria-label={label}>
+            <h2 className="text-break">{title}</h2>
+            <button
+                className="btn btn-outline-secondary mb-3"
+                disabled={busy || uncertain}
+                onClick={onBack}
+            >
+                {backLabel}
+            </button>
+            {message && <p role="alert">{message}</p>}
+            {renderSimulationContent()}
         </section>
     );
 }

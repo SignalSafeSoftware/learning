@@ -99,6 +99,7 @@ export function LessonReader({
             });
         return () => controller.abort();
     }, [api, entry.lesson_id, entry.editing_revision, fail, reload]);
+    const unavailableTitle = loading ? 'Loading lesson…' : 'lesson unavailable';
     return (
         <section aria-labelledby="lesson-read-title" aria-busy={loading}>
             {!breadcrumbReturn && (
@@ -114,11 +115,7 @@ export function LessonReader({
                 ref={heading}
                 tabIndex={-1}
             >
-                {lesson
-                    ? lesson.title || 'Untitled lesson'
-                    : loading
-                      ? 'Loading lesson…'
-                      : 'lesson unavailable'}
+                {lesson ? lesson.title || 'Untitled lesson' : unavailableTitle}
             </DetailPageHeading>
             <PropertyTable
                 title="lesson properties"
@@ -138,7 +135,11 @@ export function LessonReader({
                 </PropertyRow>
                 <PropertyRow label="Category">{lesson?.category ?? 'Not available'}</PropertyRow>
             </PropertyTable>
-            {loading && <p role="status">Loading lesson…</p>}
+            {loading && (
+                <p>
+                    <output>Loading lesson…</output>
+                </p>
+            )}
             {lesson && target && (
                 <article className="text-break">
                     {lesson.description && <p>{lesson.description}</p>}

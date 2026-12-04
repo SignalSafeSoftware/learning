@@ -32,6 +32,8 @@ import { scenarioDraft, scenarioDraftJson } from '@signalsafe/learning-core/cont
 import { validScenarioStimuli } from '@signalsafe/learning-core/content/scenarioStimuli';
 import { validScenarioPublicationSpec } from '@signalsafe/learning-core/content/scenarioSnapshot';
 
+const SCENARIO_FIELD_MAX_LENGTH = { title: 200, slug: 50, version: 10, difficulty: 5 } as const;
+
 export function ScenarioEditor({
     api,
     source,
@@ -112,8 +114,8 @@ export function ScenarioEditor({
         action.current = true;
         try {
             if (
-                !/^[1-9][0-9]{0,9}$/.test(document.version) ||
-                !/^(0|[1-9][0-9]{0,4})$/.test(document.difficulty) ||
+                !/^[1-9]\d{0,9}$/.test(document.version) ||
+                !/^(0|[1-9]\d{0,4})$/.test(document.difficulty) ||
                 !validScenarioPublicationSpec(graph) ||
                 !validScenarioStimuli(graph)
             )
@@ -175,15 +177,7 @@ export function ScenarioEditor({
                     <input
                         className="form-control"
                         value={document[name]}
-                        maxLength={
-                            name === 'title'
-                                ? 200
-                                : name === 'slug'
-                                  ? 50
-                                  : name === 'version'
-                                    ? 10
-                                    : 5
-                        }
+                        maxLength={SCENARIO_FIELD_MAX_LENGTH[name]}
                         onChange={(event) =>
                             setDocument((current) => ({
                                 ...current,
@@ -257,8 +251,8 @@ export function ScenarioEditor({
             />
             <section aria-label="Scenario editor" aria-busy={busy}>
                 {message && (
-                    <p ref={validationRef} tabIndex={-1} role="status">
-                        {message}
+                    <p ref={validationRef} tabIndex={-1}>
+                        <output>{message}</output>
                     </p>
                 )}
                 {page === 'properties' ? (
@@ -275,8 +269,7 @@ export function ScenarioEditor({
                                     setPage('graph');
                                 }}
                             >
-                                <i className="bi bi-diagram-3 me-2" aria-hidden="true" />
-                                Edit graph
+                                <i className="bi bi-diagram-3 me-2" aria-hidden="true" /> Edit graph
                             </ReadableButton>
                             {workflowActions}
                         </EditorCommandBar>
@@ -298,7 +291,7 @@ export function ScenarioEditor({
                                     <fieldset disabled={locked || command !== undefined}>
                                         {' '}
                                         <label className="form-label d-block">
-                                            TreeSpec JSON
+                                            TreeSpec JSON{' '}
                                             <textarea
                                                 className="form-control"
                                                 rows={16}

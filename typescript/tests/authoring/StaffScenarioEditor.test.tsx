@@ -42,7 +42,7 @@ vi.mock('../../src/authoring/CategoriesSelect.js', () => ({
     ),
 }));
 import { advanceEditorWizard } from './editorWizardTest.js';
-import { fireEvent, screen, within } from '@testing-library/react';
+import { act, fireEvent, screen, within } from '@testing-library/react';
 import { expect, it, vi } from 'vitest';
 import { ScenarioEditor } from '../../src/scenarios/ScenarioEditor.js';
 import { ContentFixtureClient as StaffClient } from './ContentFixtureClient.js';
@@ -167,14 +167,16 @@ it('does not treat graph initialization as an edit but protects property changes
             throw new Error('Unexpected request');
         }),
     );
-    const view = render(<ScenarioEditor api={api} onBack={back} onFailure={vi.fn()} />);
+    const view = await act(async () =>
+        render(<ScenarioEditor api={api} onBack={back} onFailure={vi.fn()} />),
+    );
     fireEvent.click(screen.getByRole('button', { name: 'Edit graph' }));
     await screen.findByRole('region', { name: 'Scenario graph editor' });
     fireEvent.click(screen.getByRole('button', { name: 'Cancel' }));
     expect(back).toHaveBeenCalledOnce();
     expect(confirm).not.toHaveBeenCalled();
     view.unmount();
-    render(<ScenarioEditor api={api} onBack={back} onFailure={vi.fn()} />);
+    await act(async () => render(<ScenarioEditor api={api} onBack={back} onFailure={vi.fn()} />));
     fireEvent.change(screen.getByLabelText('title'), { target: { value: 'Changed title' } });
     fireEvent.click(screen.getByRole('button', { name: 'Cancel' }));
     expect(confirm).toHaveBeenCalledWith('Leave without saving your scenario changes?');

@@ -76,8 +76,9 @@ import {
 } from '@signalsafe/learning-core/content/lessonContracts/zod';
 const CORE_COMPONENT_TYPES = ['Heading', 'Paragraph', 'Callout', 'Simulator'] as const;
 type CorePaletteType = (typeof CORE_COMPONENT_TYPES)[number];
+const CORE_PALETTE_TYPE_SET: ReadonlySet<string> = new Set(CORE_COMPONENT_TYPES);
 function isCorePaletteType(type: string): type is CorePaletteType {
-    return CORE_COMPONENT_TYPES.some((candidate) => candidate === type);
+    return CORE_PALETTE_TYPE_SET.has(type);
 }
 const DEFAULT_SIMULATOR_LAYOUT: SlideSimulatorSettings = {
     visible: true,

@@ -9,6 +9,8 @@ import {
 } from './scenarioOutcomeCatalog.js';
 import { scenarioChoiceOutcome, setScenarioChoiceOutcome } from './scenarioChoiceOutcomes.js';
 
+const STANDARD_OUTCOME_KEYS: readonly string[] = Object.values(TERMINAL_OUTCOME);
+
 export function ScenarioOutcomeSettings({
     tree,
     available,
@@ -37,9 +39,7 @@ export function ScenarioOutcomeSettings({
         if (JSON.stringify(next) !== JSON.stringify(catalog))
             onChange({ ...tree, _meta: patchOutcomeCatalog(tree._meta, { outcomes: next }) });
     }, [tree, available, catalog, onChange, readOnly]);
-    const customOutcomes = catalog.filter(
-        (row) => !Object.values(TERMINAL_OUTCOME).some((key) => key === row.key),
-    );
+    const customOutcomes = catalog.filter((row) => !STANDARD_OUTCOME_KEYS.includes(row.key));
     if (!customOutcomes.length) return null;
     return (
         <section className="mb-3" aria-label="Scenario outcomes">

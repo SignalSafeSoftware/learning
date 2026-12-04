@@ -1,13 +1,17 @@
 import type { OutcomeValues } from '@signalsafe/learning-core/contracts/authoring/types';
 import { ScenarioDraftPreview } from './ScenarioDraftPreview.js';
-import type { ReactNode } from 'react';
-import { useEffect, useId, useMemo, useRef } from 'react';
+import { type ReactNode, useEffect, useId, useMemo, useRef } from 'react';
+
 import { buildDefaultToolbarSpec, TOOLBAR_ITEM_KIND } from '@signalsafe/tree-spec-editor';
-import type { GraphEditorVersionInfo } from '@signalsafe/tree-spec-editor-react';
+import {
+    type GraphEditorVersionInfo,
+    useTreeSpecEditor,
+    type TreeSpecEditorAdapter,
+} from '@signalsafe/tree-spec-editor-react';
 import { ScenarioGraphEditorSurface } from './ScenarioGraphEditorSurface.js';
 import { securityTemplateToolbarEntries } from '../simulators/securityTemplates.js';
 import { useLearningAppearance } from '../authoring/LearningAppearance.js';
-import { useTreeSpecEditor, type TreeSpecEditorAdapter } from '@signalsafe/tree-spec-editor-react';
+
 import { decompileTreeSpec, type TreeSpecWire } from '@signalsafe/tree-spec';
 import { parseScenarioDraftGraph } from '@signalsafe/learning-core/content/scenarioGraph';
 
@@ -120,7 +124,12 @@ export function ScenarioGraphDraftEditor({
                 onSaveDraft === undefined
             ),
     );
-    if (editor.loading) return <p role="status">Loading scenario graph…</p>;
+    if (editor.loading)
+        return (
+            <p>
+                <output>Loading scenario graph…</output>
+            </p>
+        );
     if (editor.tree === null) return <p role="alert">Could not open the scenario graph.</p>;
     return (
         <section aria-label="Scenario graph editor">

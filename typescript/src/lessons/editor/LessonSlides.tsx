@@ -44,9 +44,8 @@ import { resolveSlideSimulator } from './LessonSimulatorLibrary.js';
 import { SlideSimulator } from './SlideSimulator.js';
 import { SlidePlaybackControls } from '@signalsafe/slide-editor-react/SlidePlaybackControls';
 import { SpeechControls } from '@signalsafe/slide-editor-react/SpeechControls';
-import { lessonNarrationWarnings, slideNarration } from './narration.js';
+import { lessonNarrationWarnings, slideNarration, lessonNarrationText } from './narration.js';
 
-import { lessonNarrationText } from './narration.js';
 import { zPuckSlideContentInput } from '@signalsafe/learning-core/content/lessonContracts/zod';
 import { validateDeviceJson } from '@signalsafe/simulator-core/validateDeviceJson';
 import { createSlideTemplate, SLIDE_TEMPLATES, type SlideTemplateId } from './slideTemplates.js';

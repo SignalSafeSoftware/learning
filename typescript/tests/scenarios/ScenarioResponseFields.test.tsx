@@ -41,9 +41,7 @@ function choiceContext(
     return { ...ctx, choice, transition: undefined };
 }
 function select(element: HTMLSelectElement, values: string[]) {
-    act(() => {
-        $(element).val(values).trigger('change');
-    });
+    $(element).val(values).trigger('change');
 }
 it('protects referenced answer identities and permits deleting unused answers', () => {
     const ctx = fixture();
@@ -70,13 +68,22 @@ it('protects referenced answer identities and permits deleting unused answers', 
     expect(document.querySelector('select')).toBeNull();
 });
 it('supports creating answer tags and ignores blank tags', () => {
-    render(<ScenarioAnswerOptions context={fixture()} />);
+    const context = fixture();
+    render(<ScenarioAnswerOptions context={context} />);
     const search = screen.getByRole('searchbox');
     fireEvent.change(search, { target: { value: 'New answer' } });
     fireEvent.input(search);
     fireEvent.keyDown(search, { key: 'Enter', keyCode: 13, which: 13 });
+    expect(context.onUpdateNode).toHaveBeenCalledWith({
+        response: {
+            type: 'multiple',
+            options: expect.arrayContaining([{ id: expect.any(String), label: 'New answer' }]),
+        },
+    });
+    const changes = vi.mocked(context.onUpdateNode).mock.calls.length;
     fireEvent.change(search, { target: { value: '   ' } });
     fireEvent.input(search);
+    expect(context.onUpdateNode).toHaveBeenCalledTimes(changes);
 });
 it('changes matched sets and transfers the single Otherwise route', () => {
     const ctx = fixture();
@@ -117,7 +124,7 @@ it('changes matched sets and transfers the single Otherwise route', () => {
     );
     expect(document.querySelector('select')).toBeNull();
 });
-it('does not apply stale Select2 changes after changing input type', () => {
+it('does not apply stale Select2 changes after changing input type', async () => {
     const ctx = fixture();
     let lastControl: HTMLSelectElement | null = null;
     function Host({ multiple }: { multiple: boolean }) {
@@ -128,7 +135,7 @@ it('does not apply stale Select2 changes after changing input type', () => {
         const node = multiple ? ctx.node : { ...ctx.node, response: { type: 'single' as const } };
         return <ScenarioAnswerOptions context={{ ...ctx, node }} />;
     }
-    const view = render(<Host multiple />);
+    const view = await act(async () => render(<Host multiple />));
     const control = document.querySelector('select');
     if (!control) throw new Error('Missing answers');
     const instance = $(control).data('select2');
@@ -138,7 +145,7 @@ it('does not apply stale Select2 changes after changing input type', () => {
     if (typeof create !== 'function') throw new Error('Missing tag factory');
     expect(create({ term: '   ' })).toBeNull();
     expect(create({ term: ' New ' })).toEqual({ id: expect.any(String), text: 'New' });
-    view.rerender(<Host multiple={false} />);
+    await act(async () => view.rerender(<Host multiple={false} />));
     expect(ctx.onUpdateNode).not.toHaveBeenCalled();
 });
 it('ignores a stale matched-options event when response settings change', () => {

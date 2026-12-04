@@ -10,6 +10,7 @@ permissions:
 jobs:
   checks:
     runs-on: ubuntu-latest
+    timeout-minutes: 45
     strategy:
       fail-fast: false
       matrix:
@@ -21,14 +22,20 @@ jobs:
           node-version: ${{ matrix.node }}
       - run: npm install --global --ignore-scripts npm@11.21.2
       - run: npm ci --ignore-scripts --engine-strict
-      - run: npm run typecheck --workspace @signalsafe/learning-react
+      - name: Check strict types
+        timeout-minutes: 5
+        run: timeout --signal=TERM --kill-after=15s 240s npm run typecheck --workspace @signalsafe/learning-react
       - run: npm run lint --workspace @signalsafe/learning-react
       - run: npm run format:check --workspace @signalsafe/learning-react
-      - run: npm run test:coverage --workspace @signalsafe/learning-react -- --silent=false
+      - name: Test with full coverage
+        timeout-minutes: 30
+        run: npm run test:coverage --workspace @signalsafe/learning-react -- --silent=false
       - run: npm run build
       - run: npm run pack:dry-run --workspace @signalsafe/learning-react
       - run: node scripts/check_npm_artifact.mjs
-      - run: node scripts/check_react_peers.mjs
+      - name: Verify installed React peers
+        timeout-minutes: 10
+        run: node scripts/check_react_peers.mjs
       - run: git diff --check
       - name: Normalize coverage source paths without changing hits
         if: matrix.node == '24'
@@ -42,7 +49,15 @@ jobs:
           assert.equal(execFileSync('git', ['rev-parse', 'HEAD'], { encoding: 'utf8' }).trim(), process.env.GITHUB_SHA);
           const reports = [["typescript/coverage/lcov.info", "typescript"]];
           for (const [filename, workspace] of reports) {
-            const original = readFileSync(filename, 'utf8').split('\n');
+            // Declaration-only records have no executable lines and Sonar does not index them.
+            const records = readFileSync(filename, 'utf8').split('end_of_record');
+            const executable = records.filter(record => {
+              if (!/^SF:.*\.d\.ts$/m.test(record)) return true;
+              assert.ok(!/^(DA|BRDA|FN):/m.test(record), 'A declaration record contains executable coverage');
+              assert.match(record, /^LF:0$/m);
+              return false;
+            });
+            const original = executable.join('end_of_record').split('\n');
             let sources = 0;
             const normalized = original.map((line) => {
               if (!line.startsWith('SF:')) return line;
@@ -75,6 +90,7 @@ jobs:
       contents: read
       id-token: write
     needs: checks
+    timeout-minutes: 10
     if: inputs.publish
     runs-on: ubuntu-latest
     steps:

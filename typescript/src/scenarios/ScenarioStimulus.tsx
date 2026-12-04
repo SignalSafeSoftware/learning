@@ -95,7 +95,7 @@ export function ScenarioStimulus({
         <fieldset disabled={disabled || busy} className="border rounded p-3 my-3">
             <legend className="h5">Exact device stimulus</legend>
             <label className="form-label d-block">
-                Stimulus node ID
+                Stimulus node ID{' '}
                 <input
                     className="form-control"
                     maxLength={MAX_SCENARIO_EXECUTION_ID_LENGTH * 2}
@@ -104,7 +104,7 @@ export function ScenarioStimulus({
                 />
             </label>
             <label className="form-label d-block">
-                Published simulator release ID
+                Published simulator release ID{' '}
                 <input
                     className="form-control"
                     maxLength={36}
@@ -113,7 +113,7 @@ export function ScenarioStimulus({
                 />
             </label>
             <label className="form-label d-block">
-                Published variant key (optional)
+                Published variant key (optional){' '}
                 <input
                     className="form-control"
                     maxLength={64}
@@ -124,7 +124,11 @@ export function ScenarioStimulus({
             <button type="button" className="btn btn-outline-primary" onClick={() => void attach()}>
                 Attach exact device snapshot
             </button>
-            {message && <p role="status">{message}</p>}
+            {message && (
+                <p>
+                    <output>{message}</output>
+                </p>
+            )}
         </fieldset>
     );
 }

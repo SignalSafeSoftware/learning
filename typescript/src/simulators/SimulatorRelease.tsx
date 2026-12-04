@@ -3,8 +3,11 @@ import {
     StaffContentNavigationContext,
     useContentTitle,
 } from '../authoring/StaffContentNavigation.js';
-import { DetailPageHeading } from '@signalsafe/platform-react/HistoryDetailDialog';
-import { useDetailDialogNavigationBlock } from '@signalsafe/platform-react/HistoryDetailDialog';
+import {
+    DetailPageHeading,
+    useDetailDialogNavigationBlock,
+} from '@signalsafe/platform-react/HistoryDetailDialog';
+
 import { PropertyTable, PropertyRow } from '@signalsafe/platform-react/PropertyTable';
 import { useContext, useEffect, useRef, useState } from 'react';
 import { StaffDetailBreadcrumbContext } from '../authoring/StaffDetailBreadcrumb.js';
@@ -129,73 +132,82 @@ function SimulatorReleaseSession({ api, releaseId, onBack, onFailure }: Simulato
                 onFailure={onFailure}
             />
         );
+    function renderReleaseContent() {
+        if (data === undefined)
+            return (
+                <p>
+                    <output>Loading simulator release…</output>
+                </p>
+            );
+        return (
+            <>
+                <PropertyTable
+                    title="Simulation publication properties"
+                    {...(canAuthor
+                        ? {
+                              edit: {
+                                  label: 'Create new template version',
+                                  disabled:
+                                      busy || command !== undefined || data.version >= 2 ** 31 - 1,
+                                  onClick: () =>
+                                      navigation
+                                          ? navigation.editRelease(releaseId)
+                                          : setAuthor(true),
+                              },
+                          }
+                        : {})}
+                    actions={
+                        canAuthor && data.withdrawn_at === null && command === undefined
+                            ? [
+                                  {
+                                      icon: 'power',
+                                      label: 'Withdraw simulator release',
+                                      disabled: busy,
+                                      onClick: () => setCommand({}),
+                                  },
+                              ]
+                            : []
+                    }
+                >
+                    <PropertyRow label="Channel">{data.channel}</PropertyRow>
+                    <PropertyRow label="Status">
+                        {data.withdrawn_at === null ? 'Published' : 'Withdrawn'}
+                    </PropertyRow>
+                    <PropertyRow label="Key">{data.key}</PropertyRow>
+                    <PropertyRow label="Release">{data.release_id}</PropertyRow>
+                </PropertyTable>
+                <SimulatorDevicePreview content={data} />
+                {command !== undefined && (
+                    <form
+                        aria-label="Confirm template withdrawal"
+                        onSubmit={(event) => {
+                            event.preventDefault();
+                            void withdraw(data, command);
+                        }}
+                    >
+                        <p>
+                            Withdraw this exact simulator release? New access is revoked after grant
+                            refresh.
+                        </p>
+                        <button className="btn btn-danger" disabled={busy} type="submit">
+                            Confirm template withdrawal
+                        </button>
+                    </form>
+                )}
+            </>
+        );
+    }
     return (
         <section aria-label="Manage simulator release">
             <DetailPageHeading className="text-break">
                 {data ? `${data.name} · Version ${data.version}` : 'Simulator release'}
             </DetailPageHeading>
-            {message && <p role="status">{message}</p>}
-            {data === undefined ? (
-                <p role="status">Loading simulator release…</p>
-            ) : (
-                <>
-                    <PropertyTable
-                        title="Simulation publication properties"
-                        {...(canAuthor
-                            ? {
-                                  edit: {
-                                      label: 'Create new template version',
-                                      disabled:
-                                          busy ||
-                                          command !== undefined ||
-                                          data.version >= 2 ** 31 - 1,
-                                      onClick: () =>
-                                          navigation
-                                              ? navigation.editRelease(releaseId)
-                                              : setAuthor(true),
-                                  },
-                              }
-                            : {})}
-                        actions={
-                            canAuthor && data.withdrawn_at === null && command === undefined
-                                ? [
-                                      {
-                                          icon: 'power',
-                                          label: 'Withdraw simulator release',
-                                          disabled: busy,
-                                          onClick: () => setCommand({}),
-                                      },
-                                  ]
-                                : []
-                        }
-                    >
-                        <PropertyRow label="Channel">{data.channel}</PropertyRow>
-                        <PropertyRow label="Status">
-                            {data.withdrawn_at === null ? 'Published' : 'Withdrawn'}
-                        </PropertyRow>
-                        <PropertyRow label="Key">{data.key}</PropertyRow>
-                        <PropertyRow label="Release">{data.release_id}</PropertyRow>
-                    </PropertyTable>
-                    <SimulatorDevicePreview content={data} />
-                    {command !== undefined && (
-                        <form
-                            aria-label="Confirm template withdrawal"
-                            onSubmit={(event) => {
-                                event.preventDefault();
-                                void withdraw(data, command);
-                            }}
-                        >
-                            <p>
-                                Withdraw this exact simulator release? New access is revoked after
-                                grant refresh.
-                            </p>
-                            <button className="btn btn-danger" disabled={busy} type="submit">
-                                Confirm template withdrawal
-                            </button>
-                        </form>
-                    )}
-                </>
+            {message && (
+                <p>
+                    <output>{message}</output>
+                </p>
             )}
+            {renderReleaseContent()}
         </section>
     );
 }

@@ -6,8 +6,12 @@ import {
     DetailActionGroup,
     DetailActionButton,
 } from '@signalsafe/platform-react/DetailActionGroup';
-import { DetailPageBack, DetailPageHeading } from '@signalsafe/platform-react/HistoryDetailDialog';
-import { useDetailDialogNavigationBlock } from '@signalsafe/platform-react/HistoryDetailDialog';
+import {
+    DetailPageBack,
+    DetailPageHeading,
+    useDetailDialogNavigationBlock,
+} from '@signalsafe/platform-react/HistoryDetailDialog';
+
 import { useDetailBreadcrumb } from '@signalsafe/platform-react/detailBreadcrumbs';
 import { PropertyTable, PropertyRow } from '@signalsafe/platform-react/PropertyTable';
 import { useEffect, useRef, useState } from 'react';
@@ -185,7 +189,11 @@ function StaffCourseReleaseSession({
                     </button>
                 </DetailPageBack>
             )}
-            {loading && <p role="status">Loading course snapshot…</p>}
+            {loading && (
+                <p>
+                    <output>Loading course snapshot…</output>
+                </p>
+            )}
             {message && <p role="alert">{message}</p>}
             {content === undefined && !loading && (
                 <PropertyTable
@@ -248,14 +256,18 @@ function StaffCourseReleaseSession({
                         </PropertyRow>
                     </PropertyTable>
                     {content.withdrawn_at !== null && (
-                        <p role="status">
-                            This course publication has been withdrawn. Its history is retained.
+                        <p>
+                            <output>
+                                This course publication has been withdrawn. Its history is retained.
+                            </output>
                         </p>
                     )}
                     {!content.dependencies_available && (
-                        <p role="status">
-                            A published dependency is unavailable. This retained snapshot does not
-                            grant access to it.
+                        <p>
+                            <output>
+                                A published dependency is unavailable. This retained snapshot does
+                                not grant access to it.
+                            </output>
                         </p>
                     )}
                     <StaffCourseAssessments
@@ -275,8 +287,8 @@ function StaffCourseReleaseSession({
                                 will remain.
                             </p>
                             <>
-                                <p role="status" className="visually-hidden">
-                                    {busy ? 'Withdrawing…' : ''}
+                                <p className="visually-hidden">
+                                    <output>{busy ? 'Withdrawing…' : ''}</output>
                                 </p>
                                 <button
                                     type="button"

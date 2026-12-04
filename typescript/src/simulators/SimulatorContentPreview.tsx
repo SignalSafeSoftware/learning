@@ -183,15 +183,11 @@ export function SimulatorContentPreview({
                 onHomePageSelect?.(page);
             }}
             {...(navigation?.revision === undefined ? {} : { navigationKey: navigation?.revision })}
-            {...(navigation?.section === 'contacts'
-                ? navigation.itemId === undefined
-                    ? {}
-                    : { selectedContactId: navigation.itemId }
+            {...(navigation?.section === 'contacts' && navigation.itemId !== undefined
+                ? { selectedContactId: navigation.itemId }
                 : {})}
-            {...(navigation?.section === 'email.detail'
-                ? navigation.itemId === undefined
-                    ? {}
-                    : { selectedEmailId: navigation.itemId }
+            {...(navigation?.section === 'email.detail' && navigation.itemId !== undefined
+                ? { selectedEmailId: navigation.itemId }
                 : {})}
             {...(onVaultFolderSelect === undefined
                 ? {}

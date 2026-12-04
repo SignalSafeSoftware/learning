@@ -39,7 +39,7 @@ export function SimulatorDevicePreview({
             <p>Preview changes are temporary. Use the editor to change saved content.</p>
             {content.variants.length > 0 && (
                 <label className="form-label">
-                    Preview variant
+                    Preview variant{' '}
                     <select
                         className="form-select"
                         value={variant}

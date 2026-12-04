@@ -69,7 +69,7 @@ export function SimulatorContentEditor({
         return (
             <fieldset disabled={disabled}>
                 <label className="form-label d-block">
-                    Recover unfinished draft JSON
+                    Recover unfinished draft JSON{' '}
                     <textarea
                         aria-label="Template content JSON"
                         className="form-control font-monospace"
@@ -159,7 +159,9 @@ export function SimulatorContentEditor({
                     validateDeviceJson(conversationDevice(document, context.selectedId));
                 } catch {
                     return (
-                        <p role="status">Complete valid device content to preview the simulator.</p>
+                        <p>
+                            <output>Complete valid device content to preview the simulator.</output>
+                        </p>
                     );
                 }
                 return <SimulatorContentPreview document={document} {...context} />;

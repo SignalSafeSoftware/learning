@@ -69,8 +69,13 @@ export function PortableScenarioGraph({
             />
         );
     if (tree === null) {
-        const notice = <p role="status">Complete valid TreeSpec JSON to open the graph.</p>;
-        return properties || recoveryJson || toolbarActions ? (
+        const notice = (
+            <p>
+                <output>Complete valid TreeSpec JSON to open the graph.</output>
+            </p>
+        );
+        if (!(properties || recoveryJson || toolbarActions)) return notice;
+        return (
             <div className="content-editor-shell graph-editor-workspace">
                 <EditorCommandBar
                     title={info?.name || 'Scenario editor'}
@@ -96,8 +101,6 @@ export function PortableScenarioGraph({
                     </EditorStatusBar>
                 </EditorSidebarLayout>
             </div>
-        ) : (
-            notice
         );
     }
     return (

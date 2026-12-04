@@ -1,6 +1,6 @@
 import { authoringUuid } from '@signalsafe/content-editor-react/authoringUuid';
 import { useValidationFocus } from '@signalsafe/content-editor-react/useValidationFocus';
-import { useEffect, useRef, useState, type FormEvent } from 'react';
+import { useEffect, useRef, useState, type SyntheticEvent } from 'react';
 import type {
     StaffCourseStep,
     StaffCourseDependency,
@@ -36,7 +36,7 @@ export function StaffCourseStepEditor({
         setContent(undefined);
         setMessage('');
     }
-    async function load(event: FormEvent) {
+    async function load(event: SyntheticEvent) {
         event.preventDefault();
         controller.current?.abort();
         const current = new AbortController();
@@ -81,7 +81,7 @@ export function StaffCourseStepEditor({
         <section className="card p-3 mb-3" aria-label="Add course step">
             <form onSubmit={(event) => void load(event)}>
                 <label className="form-label d-block">
-                    Step type
+                    Step type{' '}
                     <select
                         className="form-select"
                         value={kind}
@@ -96,7 +96,7 @@ export function StaffCourseStepEditor({
                     </select>
                 </label>
                 <label className="form-label d-block">
-                    Published release ID
+                    Published release ID{' '}
                     <input
                         className="form-control"
                         required
@@ -111,7 +111,11 @@ export function StaffCourseStepEditor({
                     {loading ? 'Loading release…' : 'Load published release'}
                 </button>
             </form>
-            {loading && <p role="status">Loading published release…</p>}
+            {loading && (
+                <p>
+                    <output>Loading published release…</output>
+                </p>
+            )}
             {message && (
                 <p ref={validationRef} tabIndex={-1} role="alert">
                     {message}
@@ -123,7 +127,7 @@ export function StaffCourseStepEditor({
                         {content.name} · version {content.content.version}
                     </p>
                     <label className="form-label d-block">
-                        Step name
+                        Step name{' '}
                         <input
                             className="form-control"
                             value={name}
@@ -131,7 +135,7 @@ export function StaffCourseStepEditor({
                         />
                     </label>
                     <label className="form-label d-block">
-                        Step description
+                        Step description{' '}
                         <textarea
                             className="form-control"
                             value={description}
@@ -144,7 +148,7 @@ export function StaffCourseStepEditor({
                             className="form-check-input me-2"
                             checked={required}
                             onChange={(event) => setRequired(event.target.checked)}
-                        />
+                        />{' '}
                         Required step
                     </label>
                     <button

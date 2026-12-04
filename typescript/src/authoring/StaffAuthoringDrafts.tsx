@@ -1,7 +1,7 @@
-import { useContext } from 'react';
+import { useContext, useCallback, useEffect, useRef, useState } from 'react';
 import { StaffContentNavigationContext } from './StaffContentNavigation.js';
 import { useValidationFocus } from '@signalsafe/content-editor-react/useValidationFocus';
-import { useCallback, useEffect, useRef, useState } from 'react';
+
 import type {
     StaffDraftRecord,
     StaffLessonPreview,
@@ -192,7 +192,11 @@ function StaffAuthoringDraftSession({
     }
     return (
         <>
-            {busy && <p role="status">Loading saved draft…</p>}
+            {busy && (
+                <p>
+                    <output>Loading saved draft…</output>
+                </p>
+            )}
             {message && (
                 <p ref={validationRef} tabIndex={-1} role="alert">
                     {message}

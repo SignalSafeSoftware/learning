@@ -1,4 +1,4 @@
-import { fireEvent, render, screen, within } from '@testing-library/react';
+import { act, fireEvent, render, screen, within } from '@testing-library/react';
 import { expect, it, vi } from 'vitest';
 import type { ToolbarItem } from '@signalsafe/tree-spec-editor';
 import {
@@ -6,7 +6,7 @@ import {
     ScenarioToolbarActions,
 } from '../../src/scenarios/ScenarioToolbarActions.js';
 
-it('keeps view commands in Layout and moves prompt creation beneath template commands', () => {
+it('keeps view commands in Layout and moves prompt creation beneath template commands', async () => {
     const reset = vi.fn();
     const add = vi.fn();
     const template = vi.fn();
@@ -46,15 +46,17 @@ it('keeps view commands in Layout and moves prompt creation beneath template com
             <ScenarioToolbarActions items={items} workflow={<button>Host save</button>} />
         </>,
     );
-    fireEvent.click(within(screen.getByTestId('layout')).getByText('Reset view'));
+    await act(async () =>
+        fireEvent.click(within(screen.getByTestId('layout')).getByText('Reset view')),
+    );
     expect(reset).toHaveBeenCalledOnce();
     expect(screen.getByText('Auto layout')).toHaveAttribute('aria-disabled', 'true');
     expect(screen.queryByRole('button', { name: 'Save draft' })).toBeNull();
-    fireEvent.click(screen.getByRole('button', { name: 'Templates' }));
-    fireEvent.click(screen.getByText('Blank'));
+    await act(async () => fireEvent.click(screen.getByRole('button', { name: 'Templates' })));
+    await act(async () => fireEvent.click(screen.getByText('Blank')));
     expect(template).toHaveBeenCalledOnce();
-    fireEvent.click(screen.getByRole('button', { name: 'Templates' }));
-    fireEvent.click(screen.getByText('Add prompt'));
+    await act(async () => fireEvent.click(screen.getByRole('button', { name: 'Templates' })));
+    await act(async () => fireEvent.click(screen.getByText('Add prompt')));
     expect(add).toHaveBeenCalledOnce();
     view.rerender(
         <ScenarioToolbarActions
@@ -70,10 +72,10 @@ it('keeps view commands in Layout and moves prompt creation beneath template com
             ]}
         />,
     );
-    fireEvent.click(screen.getByRole('button', { name: 'Templates' }));
+    await act(async () => fireEvent.click(screen.getByRole('button', { name: 'Templates' })));
     expect(screen.getByText('Add prompt')).toHaveAttribute('aria-disabled', 'true');
 });
-it('renders SDK buttons, custom slots and fallback accessible labels', () => {
+it('renders SDK buttons, custom slots and fallback accessible labels', async () => {
     const action = vi.fn();
     const items: ToolbarItem[] = [
         ...['undo', 'redo', 'save-draft', 'validate', 'other'].map((id) => ({
@@ -89,11 +91,13 @@ it('renders SDK buttons, custom slots and fallback accessible labels', () => {
         { kind: 'dropdown', label: <i />, entries: [{ label: 'No callback' }] },
     ];
     render(<ScenarioToolbarActions items={items} />);
-    fireEvent.click(screen.getByRole('button', { name: 'Titled action' }));
-    fireEvent.click(screen.getByRole('button', { name: 'Scenario action' }));
+    await act(async () => fireEvent.click(screen.getByRole('button', { name: 'Titled action' })));
+    await act(async () => fireEvent.click(screen.getByRole('button', { name: 'Scenario action' })));
     expect(action).toHaveBeenCalledTimes(2);
     expect(screen.getByText('Custom slot')).toBeVisible();
     expect(screen.queryByText('Not a command')).toBeNull();
-    fireEvent.click(screen.getByRole('button', { name: 'Scenario actions' }));
-    fireEvent.click(screen.getByText('No callback'));
+    await act(async () =>
+        fireEvent.click(screen.getByRole('button', { name: 'Scenario actions' })),
+    );
+    await act(async () => fireEvent.click(screen.getByText('No callback')));
 });

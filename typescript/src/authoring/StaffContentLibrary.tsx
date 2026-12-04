@@ -1,7 +1,7 @@
 import { DetailBreadcrumbContext } from '@signalsafe/platform-react/detailBreadcrumbs';
 import { DetailPageBack } from '@signalsafe/platform-react/HistoryDetailDialog';
-import type { ReactNode } from 'react';
 import {
+    type ReactNode,
     useCallback,
     useContext,
     useEffect,
@@ -55,6 +55,27 @@ const createLabels: Record<Kind, string> = {
     course: 'Create course',
     template: 'Create simulator',
 };
+
+function draftActionLabel(row: StaffContentEntry): string {
+    if (row.status === 'Publication recorded')
+        return `View receipt for ${row.title || 'untitled draft'}`;
+    const action = row.status === 'Draft' ? 'Edit' : 'Recover';
+    return `${action} draft ${row.title || 'untitled draft'}`;
+}
+function recordActionLabel(row: StaffContentEntry, edit: boolean): string {
+    if (row.record_type === 'release')
+        return `${edit ? 'Edit' : 'View'} ${row.title}, version ${row.version}`;
+    return draftActionLabel(row);
+}
+function contentViewTitle(route: Exclude<ContentRoute, { type: 'list' }>, kind: Kind): string {
+    if (route.type === 'release' && route.mode === 'preview') return 'Preview';
+    if (route.page === 'graph') return 'Graph editor';
+    if (route.page === 'simulator') return 'Simulator editor';
+    if (route.page === 'slides') return 'Slide editor';
+    if (kind === 'lesson') return 'Lesson editor';
+    if (kind === 'scenario') return 'Scenario editor';
+    return 'Properties';
+}
 
 function CourseRelease({
     api,
@@ -240,7 +261,7 @@ export function StaffContentLibrary({
     useTableActionFocus(
         heading,
         () => {
-            const restored = rows.find(
+            const restored = rows.some(
                 (row) => `${row.record_type}:${row.record_id}` === restore.current,
             );
             return listing && restoreArmed.current && !busy && restored
@@ -253,18 +274,13 @@ export function StaffContentLibrary({
         },
     );
     const back = useCallback(() => {
-        void navigate(contentCollections[kind]);
+        navigate(contentCollections[kind]);
     }, [navigate, kind]);
     const open = useCallback(
         (row: StaffContentEntry, edit: boolean) => {
             restoreArmed.current = false;
             restore.current = `${row.record_type}:${row.record_id}`;
-            restoreLabel.current =
-                row.record_type === 'release'
-                    ? `${edit ? 'Edit' : 'View'} ${row.title}, version ${row.version}`
-                    : row.status === 'Publication recorded'
-                      ? `View receipt for ${row.title || 'untitled draft'}`
-                      : `${row.status === 'Draft' ? 'Edit' : 'Recover'} draft ${row.title || 'untitled draft'}`;
+            restoreLabel.current = recordActionLabel(row, edit);
             const next: ContentRoute =
                 row.record_type === 'draft'
                     ? { type: 'draft', kind, id: row.record_id, page: 'properties' }
@@ -276,28 +292,26 @@ export function StaffContentLibrary({
                           page: 'properties',
                       };
             setDetailTitle({ key: contentSessionKey(next), label: row.title });
-            void navigate(contentPath(next));
+            navigate(contentPath(next));
         },
         [kind, navigate],
     );
     const changePage = useCallback(
         (page: ContentEditorPage) => {
             const next = { ...route, page };
-            void navigate(contentPath(next));
+            navigate(contentPath(next));
         },
         [route, navigate],
     );
     const editRelease = useCallback(
         (id: string) => {
-            void navigate(
-                contentPath({ type: 'release', kind, id, mode: 'edit', page: 'properties' }),
-            );
+            navigate(contentPath({ type: 'release', kind, id, mode: 'edit', page: 'properties' }));
         },
         [kind, navigate],
     );
     const previewRelease = useCallback(
         (id: string) => {
-            void navigate(
+            navigate(
                 contentPath({ type: 'release', kind, id, mode: 'preview', page: 'properties' }),
             );
         },
@@ -307,7 +321,7 @@ export function StaffContentLibrary({
         (id: string) => {
             if (route.type === 'list' || (route.type === 'draft' && route.id === id)) return;
             setSavedSession({ draftId: id, origin: editorRoute });
-            void navigate(contentPath({ type: 'draft', kind, id, page: route.page }), {
+            navigate(contentPath({ type: 'draft', kind, id, page: route.page }), {
                 replace: true,
             });
         },
@@ -321,20 +335,7 @@ export function StaffContentLibrary({
             label: creating ? createLabels[kind] : title || titles[kind],
             path: location.pathname,
             collectionPath: contentCollections[kind],
-            view:
-                route.type === 'release' && route.mode === 'preview'
-                    ? 'Preview'
-                    : route.page === 'graph'
-                      ? 'Graph editor'
-                      : route.page === 'simulator'
-                        ? 'Simulator editor'
-                        : route.page === 'slides'
-                          ? 'Slide editor'
-                          : kind === 'lesson'
-                            ? 'Lesson editor'
-                            : kind === 'scenario'
-                              ? 'Scenario editor'
-                              : 'Properties',
+            view: contentViewTitle(route, kind),
             onBack: back,
         });
         return () => setBreadcrumb(undefined);
@@ -394,9 +395,7 @@ export function StaffContentLibrary({
                               icon: 'add' as const,
                               enabled: !busy,
                               run: () => {
-                                  void navigate(
-                                      contentPath({ type: 'new', kind, page: 'properties' }),
-                                  );
+                                  navigate(contentPath({ type: 'new', kind, page: 'properties' }));
                               },
                           },
                       ]
@@ -452,10 +451,7 @@ export function StaffContentLibrary({
                     id: 'recover',
                     href: (row: StaffContentEntry) =>
                         routeHref({ type: 'draft', kind, id: row.record_id, page: 'properties' }),
-                    label: (row) =>
-                        row.status === 'Publication recorded'
-                            ? `View receipt for ${row.title || 'untitled draft'}`
-                            : `${row.status === 'Draft' ? 'Edit' : 'Recover'} draft ${row.title || 'untitled draft'}`,
+                    label: draftActionLabel,
                     icon: 'edit',
                     permission: (row) => ({
                         visible: canAuthor && row.record_type === 'draft',
@@ -579,10 +575,8 @@ export function StaffContentLibrary({
                 <NativePagedTable
                     key={kind}
                     queryControls
-                    {...(kind === 'course'
-                        ? relationSources === undefined
-                            ? {}
-                            : { selection: relationSources }
+                    {...(kind === 'course' && relationSources !== undefined
+                        ? { selection: relationSources }
                         : {})}
                     {...(kind === 'course' ? { onSelection: setRelationSources } : {})}
                     config={config}

@@ -31,8 +31,7 @@ export function projectAuthoringNumbers(value: unknown) {
             path[4] === 'props';
         const allowed = (slidePath && path.length === 3) || eventPath || blockPropsPath;
         const cursorEvent = eventPath && node.command === 'cursor';
-        return allowed
-            ? ((cursorEvent ? cursorNumberRules[key] : undefined) ?? numberRules[key])
-            : undefined;
+        if (!allowed) return undefined;
+        return (cursorEvent ? cursorNumberRules[key] : undefined) ?? numberRules[key];
     });
 }

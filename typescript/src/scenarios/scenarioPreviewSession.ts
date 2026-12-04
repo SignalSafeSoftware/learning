@@ -69,7 +69,7 @@ function enterNode(
     while (!seen.has(current)) {
         seen.add(current);
         const node = spec.nodes[current];
-        if (!node || node.type !== 'node') break;
+        if (node?.type !== 'node') break;
         displays.push(node.prompt ?? '');
         if (!node.next) break;
         current = node.next;
