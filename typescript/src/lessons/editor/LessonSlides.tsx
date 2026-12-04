@@ -121,6 +121,24 @@ function editorPresentation(
     };
 }
 
+function slidePreviewViewport(
+    theme: ReturnType<typeof useCanvasTheme>,
+    fallback: SlideViewport,
+): SlideViewport {
+    return theme ? viewportId(theme.width) : fallback;
+}
+
+function slideEditingContext(document: LessonSlideDocumentInput, index: number) {
+    const slide = document.lesson.slides[index];
+    if (!slide) throw new Error('A lesson must contain a slide.');
+    const data = document.content[slide.id];
+    const effectiveSimulator = resolveSlideSimulator(document, slide.id);
+    const device = effectiveSimulator.simulator;
+    validateDeviceJson(device);
+    if (!data) throw new Error('Missing slide content.');
+    return { slide, data, effectiveSimulator, device };
+}
+
 export function LessonSlides({
     properties,
     controlsTarget,
@@ -178,7 +196,7 @@ export function LessonSlides({
     }, [active, pause, setContinuous]);
     const preferences = useCanvasTheme();
     const [localPreviewWidth, setLocalPreviewWidth] = useState<SlideViewport>('full');
-    const previewWidth = preferences ? viewportId(preferences.width) : localPreviewWidth;
+    const previewWidth = slidePreviewViewport(preferences, localPreviewWidth);
     const [copyId, setCopyId] = useState('');
     const [overflow, setOverflow] = useState<{ slideId: string; ids: string[] }>({
         slideId: '',
@@ -194,13 +212,7 @@ export function LessonSlides({
     const eventsPanel = useRef<HTMLDetailsElement>(null);
     const [selectedEventId, setSelectedEventId] = useState('');
     const [cursorIssue, setCursorIssue] = useState('');
-    const slide = document.lesson.slides[index];
-    if (!slide) throw new Error('A lesson must contain a slide.');
-    const data = document.content[slide.id];
-    const effectiveSimulator = resolveSlideSimulator(document, slide.id);
-    const device = effectiveSimulator.simulator;
-    validateDeviceJson(device);
-    if (!data) throw new Error('Missing slide content.');
+    const { slide, data, effectiveSimulator, device } = slideEditingContext(document, index);
     const narration = useMemo(() => slideNarration(slide, data), [slide, data]);
     const qualityIssues = useMemo(() => lessonQualityIssues(document), [document]);
     const overflowIssues = contentOverflowIssues(overflow, slide, data);

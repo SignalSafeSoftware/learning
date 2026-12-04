@@ -41,6 +41,29 @@ import { renameScenarioChoice } from './renameScenarioChoice.js';
 import { renameScenarioNode } from './renameScenarioNode.js';
 import NodePromptFields from './NodePromptFields.js';
 
+function graphSelectionPath(
+    editor: UseTreeSpecEditorResult,
+    info: GraphEditorVersionInfo | null | undefined,
+): string {
+    const inspectorNode = editor.inspectorNode;
+    const selectedChoiceId = editor.selectedEdge?.fromChoiceId ?? editor.focusChoiceId;
+    const choiceSuffix =
+        selectedChoiceId && inspectorNode?.choices.some((choice) => choice.id === selectedChoiceId)
+            ? `:${selectedChoiceId}`
+            : '';
+    return inspectorNode ? `${inspectorNode.id}${choiceSuffix}` : info?.name || 'Scenario';
+}
+
+function choiceCreationProps(editor: UseTreeSpecEditorResult) {
+    return editor.selectedNode && editor.selectedNode.type !== 'node'
+        ? { onAddChoice: editor.actions.addChoice }
+        : {};
+}
+
+function edgePanelTitle(editor: UseTreeSpecEditorResult): string {
+    return editor.selectedEdge || editor.focusChoiceId ? 'Edges' : 'Appearance';
+}
+
 /** Shared full editor surface. Hosts own loading, persistence, publication, and routing. */
 export function ScenarioGraphEditorSurface({
     editor,
@@ -76,14 +99,7 @@ export function ScenarioGraphEditorSurface({
         editor.actions.setFocusNodeId(nodeId);
         editor.actions.setFocusChoiceId(null);
     };
-    const selectedChoiceId = editor.selectedEdge?.fromChoiceId ?? editor.focusChoiceId;
-    const choiceSuffix =
-        selectedChoiceId && inspectorNode?.choices.some((choice) => choice.id === selectedChoiceId)
-            ? `:${selectedChoiceId}`
-            : '';
-    const selectionPath = inspectorNode
-        ? `${inspectorNode.id}${choiceSuffix}`
-        : info?.name || 'Scenario';
+    const selectionPath = graphSelectionPath(editor, info);
     if (editor.tree === null) return null;
     return (
         <div
@@ -126,9 +142,7 @@ export function ScenarioGraphEditorSurface({
                         nestedChoices
                         focusChoiceId={editor.focusChoiceId}
                         onChoiceSelect={editor.actions.selectChoice}
-                        {...(editor.selectedNode && editor.selectedNode.type !== 'node'
-                            ? { onAddChoice: editor.actions.addChoice }
-                            : {})}
+                        {...choiceCreationProps(editor)}
                         tree={editor.tree}
                         nodeSearch={editor.nodeSearch}
                         selection={editor.selection}
@@ -438,11 +452,7 @@ export function ScenarioGraphEditorSurface({
                         ) : null}
                         {editor.selectedNode || editor.selectedEdge ? (
                             <EdgesPanel
-                                title={
-                                    editor.selectedEdge || editor.focusChoiceId
-                                        ? 'Edges'
-                                        : 'Appearance'
-                                }
+                                title={edgePanelTitle(editor)}
                                 tree={editor.tree}
                                 selectedNode={editor.selectedNode}
                                 selectedEdge={editor.selectedEdge}

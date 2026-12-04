@@ -97,6 +97,79 @@ function homePageForSection(section?: string): 'vault' | 'photos' | null {
 }
 
 /** Same published device-app composition as the public demo; only host data differs. */
+function useAuthoredDeviceAppearance(
+    authored: ReturnType<typeof simulatorHomeContent>['settings'],
+) {
+    const [appearance, setAppearance] = useState<SimulatorAppearance>(defaultAppearance);
+    const [regional, setRegional] = useState<RegionalPreferences>(() => ({
+        country: 'US',
+        language: 'en',
+        currency: 'USD',
+        dateFormat: RegionalDateFormat.Locale,
+        timeFormat: RegionalTimeFormat.TwelveHour,
+        timeZone: Intl.DateTimeFormat().resolvedOptions().timeZone,
+    }));
+    const authoredInputs1 = [authored.appearance] as const;
+    const [previousAuthoredInputs1, setPreviousAuthoredInputs1] =
+        useState<typeof authoredInputs1>();
+    if (
+        !previousAuthoredInputs1 ||
+        authoredInputs1.some((value, index) => !Object.is(value, previousAuthoredInputs1[index]))
+    ) {
+        setPreviousAuthoredInputs1(authoredInputs1);
+        if (authored.appearance) setAppearance(authored.appearance);
+    }
+    const authoredInputs2 = [authored.regional] as const;
+    const [previousAuthoredInputs2, setPreviousAuthoredInputs2] =
+        useState<typeof authoredInputs2>();
+    if (
+        !previousAuthoredInputs2 ||
+        authoredInputs2.some((value, index) => !Object.is(value, previousAuthoredInputs2[index]))
+    ) {
+        setPreviousAuthoredInputs2(authoredInputs2);
+        if (authored.regional) setRegional(authored.regional);
+    }
+    return { appearance, setAppearance, regional, setRegional };
+}
+
+function requestedDeviceHomePage(
+    section: string | undefined,
+    startingPage: 'vault' | 'photos' | null,
+) {
+    return (
+        homePageForSection(section) ??
+        (section === undefined || section === 'entry_point' ? startingPage : null)
+    );
+}
+
+function deviceNavigationOptions(
+    section: string | undefined,
+    photoNavigation: PhotoNavigation | undefined,
+    vaultNavigation: VaultNavigation | undefined,
+) {
+    return {
+        ...(section !== 'entry_point' && photoNavigation !== undefined ? { photoNavigation } : {}),
+        ...(section !== 'entry_point' && vaultNavigation !== undefined ? { vaultNavigation } : {}),
+    };
+}
+
+function visibleDeviceHomePage(
+    current: Readonly<{ key: number | undefined; section: string | undefined }>,
+    key: number | undefined,
+    section: string | undefined,
+    local: ReturnType<typeof homePageForSection>,
+    requested: ReturnType<typeof homePageForSection>,
+) {
+    return current.key === key && current.section === section ? local : requested;
+}
+
+function isContactEditingRoute(state: SimulatorSessionState): boolean {
+    return (
+        state.view.activeApp === SimulatorApp.Phone &&
+        state.view.phone.screen === SimulatorPhoneScreenId.AddContact
+    );
+}
+
 export function SimulatorPreviewDevice({
     onStartingPositionChange,
     conversationId,
@@ -184,21 +257,20 @@ export function SimulatorPreviewDevice({
     );
     const target = state.payload.entryPoint?.target;
     const startingPage = targetHomePage(target);
-    const requestedHomePage =
-        homePageForSection(navigationSection) ??
-        (navigationSection === undefined || navigationSection === 'entry_point'
-            ? startingPage
-            : null);
+    const requestedHomePage = requestedDeviceHomePage(navigationSection, startingPage);
     const authored = useMemo(() => simulatorHomeContent(document).settings, [document]);
     const [homePage, setHomePage] = useState(() => requestedHomePage);
     const [homeNavigation, setHomeNavigation] = useState({
         key: navigationKey,
         section: navigationSection,
     });
-    const visibleHomePage =
-        homeNavigation.key === navigationKey && homeNavigation.section === navigationSection
-            ? homePage
-            : requestedHomePage;
+    const visibleHomePage = visibleDeviceHomePage(
+        homeNavigation,
+        navigationKey,
+        navigationSection,
+        homePage,
+        requestedHomePage,
+    );
     const requestInputs1 = [navigationKey, navigationSection, requestedHomePage] as const;
     const [previousRequestInputs1, setPreviousRequestInputs1] = useState<typeof requestInputs1>();
     if (
@@ -276,9 +348,7 @@ export function SimulatorPreviewDevice({
         [contacts, state.payload.contacts],
     );
     const editing = records.find((item) => item.id === editingId);
-    const onContactRoute =
-        state.view.activeApp === SimulatorApp.Phone &&
-        state.view.phone.screen === SimulatorPhoneScreenId.AddContact;
+    const onContactRoute = isContactEditingRoute(state);
     const authoredInputs0 = [onContactRoute] as const;
     const [previousAuthoredInputs0, setPreviousAuthoredInputs0] =
         useState<typeof authoredInputs0>();
@@ -289,35 +359,8 @@ export function SimulatorPreviewDevice({
         setPreviousAuthoredInputs0(authoredInputs0);
         if (!onContactRoute) setEditingId(null);
     }
-    const [appearance, setAppearance] = useState<SimulatorAppearance>(defaultAppearance);
-    const [regional, setRegional] = useState<RegionalPreferences>(() => ({
-        country: 'US',
-        language: 'en',
-        currency: 'USD',
-        dateFormat: RegionalDateFormat.Locale,
-        timeFormat: RegionalTimeFormat.TwelveHour,
-        timeZone: Intl.DateTimeFormat().resolvedOptions().timeZone,
-    }));
-    const authoredInputs1 = [authored.appearance] as const;
-    const [previousAuthoredInputs1, setPreviousAuthoredInputs1] =
-        useState<typeof authoredInputs1>();
-    if (
-        !previousAuthoredInputs1 ||
-        authoredInputs1.some((value, index) => !Object.is(value, previousAuthoredInputs1[index]))
-    ) {
-        setPreviousAuthoredInputs1(authoredInputs1);
-        if (authored.appearance) setAppearance(authored.appearance);
-    }
-    const authoredInputs2 = [authored.regional] as const;
-    const [previousAuthoredInputs2, setPreviousAuthoredInputs2] =
-        useState<typeof authoredInputs2>();
-    if (
-        !previousAuthoredInputs2 ||
-        authoredInputs2.some((value, index) => !Object.is(value, previousAuthoredInputs2[index]))
-    ) {
-        setPreviousAuthoredInputs2(authoredInputs2);
-        if (authored.regional) setRegional(authored.regional);
-    }
+    const { appearance, setAppearance, regional, setRegional } =
+        useAuthoredDeviceAppearance(authored);
     const [locked, setLocked] = useState(Boolean(store.data?.lock));
     const lock = store.data?.lock;
     const [previousLock, setPreviousLock] = useState(lock);
@@ -346,13 +389,13 @@ export function SimulatorPreviewDevice({
                 <SimulatorRegionalPresentationProvider value={regional}>
                     <SimulatorDeviceApps
                         onSelectedVaultFolderChange={followVaultFolder}
-                        {...(navigationSection !== 'entry_point' && photoNavigation !== undefined
-                            ? { photoNavigation }
-                            : {})}
+                        {...deviceNavigationOptions(
+                            navigationSection,
+                            photoNavigation,
+                            vaultNavigation,
+                        )}
                         onSelectedPhotoChange={followPhoto}
-                        {...(navigationSection !== 'entry_point' && vaultNavigation !== undefined
-                            ? { vaultNavigation }
-                            : {})}
+
                         {...(vaultSecretDraft === undefined
                             ? {}
                             : { vaultSecretDraft: vaultSecretDraft })}

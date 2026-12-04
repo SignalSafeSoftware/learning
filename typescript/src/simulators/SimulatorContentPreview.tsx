@@ -23,6 +23,24 @@ import { useSimulatorPreviewSession } from './preview/useSimulatorPreviewSession
 import { createSimulatorPreviewStore } from './preview/simulatorPreviewStore.js';
 import { simulatorPreviewData } from './preview/simulatorPreviewData.js';
 
+function navigationHomePage(navigation: SimulatorPreviewNavigation | undefined) {
+    const section = navigation?.section;
+    return section === 'settings' || section === 'vault' || section === 'photos'
+        ? section
+        : undefined;
+}
+
+function navigationTargetProps(navigation: SimulatorPreviewNavigation | undefined) {
+    return {
+        ...(navigation?.section === 'contacts' && navigation.itemId !== undefined
+            ? { selectedContactId: navigation.itemId }
+            : {}),
+        ...(navigation?.section === 'email.detail' && navigation.itemId !== undefined
+            ? { selectedEmailId: navigation.itemId }
+            : {}),
+    };
+}
+
 export function SimulatorContentPreview({
     onStartingPositionChange,
     document,
@@ -78,23 +96,11 @@ export function SimulatorContentPreview({
         navigation,
     );
     useSimulatorCallSelection(state, dispatch, selectedCallId);
-    const [homePage, setHomePage] = useState<'settings' | 'vault' | 'photos' | undefined>(() =>
-        navigation?.section === 'settings' ||
-        navigation?.section === 'vault' ||
-        navigation?.section === 'photos'
-            ? navigation.section
-            : undefined,
-    );
+    const [homePage, setHomePage] = useState(() => navigationHomePage(navigation));
     const [previousNavigation, setPreviousNavigation] = useState<typeof navigation>();
     if (previousNavigation !== navigation) {
         setPreviousNavigation(navigation);
-        if (
-            navigation?.section === 'vault' ||
-            navigation?.section === 'photos' ||
-            navigation?.section === 'settings'
-        )
-            setHomePage(navigation.section);
-        else setHomePage(undefined);
+        setHomePage(navigationHomePage(navigation));
     }
     const mappedShortcut = simulatorPreviewShortcut(state);
     const shortcut = mappedShortcut === 'home' ? homePage : mappedShortcut;
@@ -183,12 +189,8 @@ export function SimulatorContentPreview({
                 onHomePageSelect?.(page);
             }}
             {...(navigation?.revision === undefined ? {} : { navigationKey: navigation?.revision })}
-            {...(navigation?.section === 'contacts' && navigation.itemId !== undefined
-                ? { selectedContactId: navigation.itemId }
-                : {})}
-            {...(navigation?.section === 'email.detail' && navigation.itemId !== undefined
-                ? { selectedEmailId: navigation.itemId }
-                : {})}
+            {...navigationTargetProps(navigation)}
+
             {...(onVaultFolderSelect === undefined
                 ? {}
                 : { onVaultFolderSelect: onVaultFolderSelect })}

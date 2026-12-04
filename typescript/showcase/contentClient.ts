@@ -191,6 +191,68 @@ export function createContentClient(): ContentClient & { dispose: () => void } {
             updated_at: updated,
         };
     }
+    function releaseRows(kind: StaffContentEntry['kind']): StaffContentEntry[] {
+        if (kind === 'course')
+            return [...courses.values()].map((value) =>
+                entry(
+                    kind,
+                    value.release_id,
+                    value.name,
+                    value.category ?? '',
+                    value.version,
+                    value.withdrawn_at,
+                    value.published_at,
+                ),
+            );
+        if (kind === 'lesson')
+            return [...lessons.values()].map((value) =>
+                entry(
+                    kind,
+                    value.release_id,
+                    value.title,
+                    value.category ?? '',
+                    value.version,
+                    value.withdrawn_at,
+                    value.published_at,
+                ),
+            );
+        if (kind === 'scenario')
+            return [...scenarios.values()].map((value) =>
+                entry(
+                    kind,
+                    value.release_id,
+                    value.title,
+                    value.category ?? '',
+                    value.version,
+                    value.withdrawn_at,
+                    value.published_at,
+                ),
+            );
+        return [];
+    }
+    function draftStatus(value: StaffDraftRecord): StaffContentEntry['status'] {
+        if (value.state === 'resolved') return 'Publication recorded';
+        if (value.state === 'editing') return 'Draft';
+        return value.command?.kind.endsWith('_withdraw')
+            ? 'Withdrawal pending'
+            : 'Publication pending';
+    }
+    function draftEntry(
+        value: StaffDraftRecord,
+        kind: StaffContentEntry['kind'],
+    ): StaffContentEntry {
+        const document = value.document;
+        return {
+            kind,
+            record_id: value.draft_id,
+            record_type: 'draft',
+            title: 'name' in document ? document.name : document.title,
+            category: 'category' in document ? (document.category ?? '') : '',
+            version: null,
+            status: draftStatus(value),
+            updated_at: value.updated_at,
+        };
+    }
     return {
         ...categories,
         ...createOutcomeClient(),
@@ -252,66 +314,11 @@ export function createContentClient(): ContentClient & { dispose: () => void } {
         },
         contentPage: async (kind, query, signal) => {
             checked(signal);
-            const rows: StaffContentEntry[] = [];
-            if (kind === 'course')
-                for (const value of courses.values())
-                    rows.push(
-                        entry(
-                            kind,
-                            value.release_id,
-                            value.name,
-                            value.category ?? '',
-                            value.version,
-                            value.withdrawn_at,
-                            value.published_at,
-                        ),
-                    );
-            if (kind === 'lesson')
-                for (const value of lessons.values())
-                    rows.push(
-                        entry(
-                            kind,
-                            value.release_id,
-                            value.title,
-                            value.category ?? '',
-                            value.version,
-                            value.withdrawn_at,
-                            value.published_at,
-                        ),
-                    );
-            if (kind === 'scenario')
-                for (const value of scenarios.values())
-                    rows.push(
-                        entry(
-                            kind,
-                            value.release_id,
-                            value.title,
-                            value.category ?? '',
-                            value.version,
-                            value.withdrawn_at,
-                            value.published_at,
-                        ),
-                    );
+            const rows = releaseRows(kind);
             for (const value of drafts.values()) {
                 const document = value.document;
                 if (document.kind !== kind) continue;
-                rows.push({
-                    kind,
-                    record_id: value.draft_id,
-                    record_type: 'draft',
-                    title: 'name' in document ? document.name : document.title,
-                    category: 'category' in document ? (document.category ?? '') : '',
-                    version: null,
-                    status:
-                        value.state === 'resolved'
-                            ? 'Publication recorded'
-                            : value.state === 'editing'
-                              ? 'Draft'
-                              : value.command?.kind.endsWith('_withdraw')
-                                ? 'Withdrawal pending'
-                                : 'Publication pending',
-                    updated_at: value.updated_at,
-                });
+                rows.push(draftEntry(value, kind));
             }
             const field = (row: StaffContentEntry, column: string): string => {
                 switch (column) {

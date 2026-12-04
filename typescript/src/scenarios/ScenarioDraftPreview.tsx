@@ -1,3 +1,4 @@
+import { keyedPreviewText } from './previewTextKeys.js';
 import { scenarioChoiceOutcome, scenarioCompletionTitle } from './scenarioChoiceOutcomes.js';
 import { createPortal } from 'react-dom';
 import { useId, useRef, useState } from 'react';
@@ -36,6 +37,13 @@ function selectedOutcomeKeys(spec: TreeSpecWire, history: ScenarioPreviewState['
     );
 }
 
+function previewCompletionTitle(
+    error: ScenarioPreviewState['error'],
+    counts: Parameters<typeof scenarioCompletionTitle>[0],
+): string {
+    return error ? 'Preview error' : scenarioCompletionTitle(counts);
+}
+
 export function ScenarioPreviewSession({
     spec,
     progressTarget,
@@ -70,19 +78,15 @@ export function ScenarioPreviewSession({
     };
     return (
         <div ref={contrastRoot}>
-            {state.displays.map((display, index) => (
-                <div key={index}>
-                    <MarkdownContent>{display}</MarkdownContent>
+            {keyedPreviewText(state.displays).map(({ key, text }) => (
+                <div key={key}>
+                    <MarkdownContent>{text}</MarkdownContent>
                 </div>
             ))}
             {state.error ? <p role="alert">{state.error}</p> : null}
             {state.nodeId === END_NODE_ID ? (
                 <div role="status">
-                    <h3>
-                        {state.error
-                            ? 'Preview error'
-                            : scenarioCompletionTitle(outcomes.byOutcome)}
-                    </h3>
+                    <h3>{previewCompletionTitle(state.error, outcomes.byOutcome)}</h3>
                     <div className="d-flex gap-2 flex-wrap" aria-label="Outcome counts">
                         {Object.entries(appearances).map(([key, appearance]) => {
                             return (
@@ -176,8 +180,8 @@ function PreviewContent({
         <div role="alert">
             <p>Fix these issues before running the preview:</p>
             <ul>
-                {prepared.errors.map((error, index) => (
-                    <li key={index}>{error}</li>
+                {keyedPreviewText(prepared.errors).map(({ key, text }) => (
+                    <li key={key}>{text}</li>
                 ))}
             </ul>
         </div>

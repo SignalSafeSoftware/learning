@@ -1,3 +1,7 @@
+## TypeScript 0.4.2 — 2026-12-03
+
+Resolve editor contrast, panel scrolling, asynchronous test warnings and Sonar findings while preserving navigation and draft behavior. Enforce unexpected console failures and bounded CI execution. Adopt the verified core, platform, content, slide, graph, canvas and theme quality releases, including the content 0.1.17 card typography correction.
+
 ## 0.4.1 — 2026-12-03
 
 Adopt the shared sidebar disclosure fix from content-editor-react 0.1.14. Fixed-header panel layout retains independent sidebar visibility.

@@ -1,5 +1,8 @@
-import { useCallback, useContext, useEffect, useRef, useState } from 'react';
-import { AuthoringHostContext } from '@signalsafe/learning-react/authoring/AuthoringHost';
+import { useCallback, useContext, useEffect, useMemo, useRef, useState } from 'react';
+import {
+    AuthoringHostContext,
+    type AuthoringHost,
+} from '@signalsafe/learning-react/authoring/AuthoringHost';
 import { StaffContentLibrary } from '@signalsafe/learning-react/authoring/StaffContentLibrary';
 import { OutcomesPage } from '@signalsafe/learning-react/authoring/OutcomesPage';
 import { CategoriesPage } from '@signalsafe/learning-react/authoring/CategoriesPage';
@@ -9,6 +12,21 @@ import {
     readContentRoute,
 } from '@signalsafe/learning-react/authoring/staffContentRoutes';
 import { createContentClient } from './contentClient.js';
+
+function collectionKind(section: string | undefined): 'lesson' | 'scenario' | 'course' {
+    if (section === 'lessons') return 'lesson';
+    return section === 'scenarios' ? 'scenario' : 'course';
+}
+
+function collectionPage(
+    section: string | undefined,
+    api: ReturnType<typeof createContentClient>,
+    onFailure: (error: unknown) => void,
+) {
+    if (section === 'outcomes') return <OutcomesPage api={api} onFailure={onFailure} />;
+    if (section === 'categories') return <CategoriesPage api={api} onFailure={onFailure} />;
+    return <StaffContentLibrary api={api} kind={collectionKind(section)} onFailure={onFailure} />;
+}
 
 export const collections = ['courses', 'lessons', 'scenarios', 'categories', 'outcomes'] as const;
 export type Collection = (typeof collections)[number];
@@ -163,33 +181,19 @@ export function Collections({ notice }: Readonly<{ notice: (message: string) => 
     }, []);
     const onFailure = useCallback((error: unknown) => notice(String(error)), [notice]);
     const section = path.split('/')[1];
+    const host = useMemo<AuthoringHost>(
+        () => ({
+            location: { pathname: path, search: '', hash: '' },
+            navigate,
+            href: (target) => '#' + target,
+            renderLink: (target, children) => <a href={'#' + target}>{children}</a>,
+            renderUnsavedChanges: (props) => <DepartureGuard {...props} update={update} />,
+        }),
+        [path, navigate, update],
+    );
     return (
-        <AuthoringHostContext.Provider
-            value={{
-                location: { pathname: path, search: '', hash: '' },
-                navigate,
-                href: (target) => '#' + target,
-                renderLink: (target, children) => <a href={'#' + target}>{children}</a>,
-                renderUnsavedChanges: (props) => <DepartureGuard {...props} update={update} />,
-            }}
-        >
-            {section === 'outcomes' ? (
-                <OutcomesPage api={api} onFailure={onFailure} />
-            ) : section === 'categories' ? (
-                <CategoriesPage api={api} onFailure={onFailure} />
-            ) : (
-                <StaffContentLibrary
-                    api={api}
-                    kind={
-                        section === 'lessons'
-                            ? 'lesson'
-                            : section === 'scenarios'
-                              ? 'scenario'
-                              : 'course'
-                    }
-                    onFailure={onFailure}
-                />
-            )}
+        <AuthoringHostContext.Provider value={host}>
+            {collectionPage(section, api, onFailure)}
         </AuthoringHostContext.Provider>
     );
 }

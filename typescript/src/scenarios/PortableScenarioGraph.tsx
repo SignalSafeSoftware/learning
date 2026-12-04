@@ -21,6 +21,17 @@ import {
 // The SDK requires a callback even for its read-only canvas.
 const ignoreReadOnlyGraphChange = () => undefined;
 
+type ScenarioGraphView = 'properties' | 'canvas' | 'markup';
+function graphViewOptions(
+    view: ScenarioGraphView | undefined,
+    onViewChange: ((view: ScenarioGraphView) => void) | undefined,
+) {
+    return {
+        ...(view === undefined ? {} : { view }),
+        ...(onViewChange === undefined ? {} : { onViewChange }),
+    };
+}
+
 export function PortableScenarioGraph({
     value,
     onChange,
@@ -43,10 +54,11 @@ export function PortableScenarioGraph({
     properties?: ReactNode;
     toolbarActions?: ReactNode;
     recoveryJson?: ReactNode;
-    view?: 'properties' | 'canvas' | 'markup';
-    onViewChange?: (view: 'properties' | 'canvas' | 'markup') => void;
+    view?: ScenarioGraphView;
+    onViewChange?: (view: ScenarioGraphView) => void;
 }>) {
     const { editorStatus } = useLearningAppearance();
+    const viewOptions = graphViewOptions(view, onViewChange);
     const parsed = useMemo(() => parseScenarioGraph(value), [value]);
     const tree = useMemo(
         () => (parsed.value === null ? null : decompileTreeSpec(parsed.value)),
@@ -64,8 +76,7 @@ export function PortableScenarioGraph({
                 {...(onSaveDraft === undefined ? {} : { onSaveDraft: onSaveDraft })}
                 properties={properties}
                 toolbarActions={toolbarActions}
-                {...(view === undefined ? {} : { view: view })}
-                {...(onViewChange === undefined ? {} : { onViewChange: onViewChange })}
+                {...viewOptions}
             />
         );
     if (tree === null) {
@@ -87,8 +98,8 @@ export function PortableScenarioGraph({
                     <section className="graph-editor-workspace-recovery">
                         <ScenarioGraphTabs
                             properties={properties}
-                            {...(view === undefined ? {} : { view: view })}
-                            {...(onViewChange === undefined ? {} : { onViewChange: onViewChange })}
+                            {...viewOptions}
+
                             canvas={notice}
                             json={recoveryJson ?? notice}
                         />

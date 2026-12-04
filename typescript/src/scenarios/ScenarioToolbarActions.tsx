@@ -42,6 +42,14 @@ export function ScenarioLayoutActions({ items }: Readonly<{ items: ToolbarPanelP
     );
 }
 
+function hiddenToolbarItem(item: ToolbarPanelProps['items'][number], workflow: ReactNode): boolean {
+    return (
+        item.id === 'add' ||
+        isGraphViewAction(item) ||
+        (item.id === 'save-draft' && Boolean(workflow))
+    );
+}
+
 export function ScenarioToolbarActions({
     items,
     workflow,
@@ -52,12 +60,7 @@ export function ScenarioToolbarActions({
     return (
         <>
             {items.map((item, index) => {
-                if (
-                    item.id === 'add' ||
-                    isGraphViewAction(item) ||
-                    (item.id === 'save-draft' && workflow)
-                )
-                    return null;
+                if (hiddenToolbarItem(item, workflow)) return null;
                 if (item.kind === TOOLBAR_ITEM_KIND.BUTTON) {
                     const label =
                         typeof item.label === 'string'

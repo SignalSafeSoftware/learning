@@ -145,6 +145,137 @@ function CourseRelease({
     );
 }
 
+type ContentEditorContext = Readonly<{
+    api: ContentClient;
+    kind: Kind;
+    route: ContentRoute;
+    canAuthor: boolean;
+    selected: StaffContentEntry | undefined;
+    editingRelease: boolean;
+    creating: boolean;
+    back: () => void;
+    editRelease: (id: string) => void;
+    onFailure: (error: unknown) => void;
+}>;
+
+function releaseContentEditor({
+    api,
+    kind,
+    selected,
+    editingRelease,
+    back,
+    editRelease,
+    onFailure,
+}: ContentEditorContext & { selected: StaffContentEntry }) {
+    if (kind === 'scenario')
+        return (
+            <ScenarioRelease
+                api={api}
+                releaseId={selected.record_id}
+                editing={editingRelease}
+                onBack={back}
+                onFailure={onFailure}
+            />
+        );
+    if (kind === 'lesson')
+        return (
+            <LessonAuthor
+                api={api}
+                releaseId={selected.record_id}
+                editing={editingRelease}
+                onBack={back}
+                onFailure={onFailure}
+            />
+        );
+    if (kind === 'template')
+        return editingRelease ? (
+            <SimulatorAuthor
+                api={api}
+                releaseId={selected.record_id}
+                onBack={back}
+                onFailure={onFailure}
+            />
+        ) : (
+            <SimulatorRelease
+                api={api}
+                releaseId={selected.record_id}
+                onBack={back}
+                onFailure={onFailure}
+            />
+        );
+    return (
+        <CourseRelease
+            api={api}
+            identity={selected.record_id}
+            editing={editingRelease}
+            onBack={back}
+            onEdit={() => editRelease(selected.record_id)}
+            onFailure={onFailure}
+        />
+    );
+}
+
+function newContentEditor({ api, kind, back, onFailure }: ContentEditorContext) {
+    if (kind === 'scenario')
+        return <ScenarioEditor api={api} onBack={back} onFailure={onFailure} />;
+    if (kind === 'lesson') return <LessonAuthor api={api} onBack={back} onFailure={onFailure} />;
+    if (kind === 'template')
+        return <SimulatorAuthor api={api} onBack={back} onFailure={onFailure} />;
+    return <StaffCourseAuthor api={api} onCancel={back} onPublished={back} onFailure={onFailure} />;
+}
+
+function contentEditorForRoute(context: ContentEditorContext) {
+    const { route, canAuthor, selected, api, back, onFailure, creating } = context;
+    if (
+        !canAuthor &&
+        (route.type === 'new' ||
+            route.type === 'draft' ||
+            (route.type === 'release' && route.mode === 'edit'))
+    )
+        return <p role="alert">You do not have permission to author this content.</p>;
+    if (selected?.record_type === 'draft')
+        return (
+            <StaffAuthoringDrafts
+                key={selected.record_id}
+                api={api}
+                draftId={selected.record_id}
+                onBack={back}
+                onFailure={onFailure}
+            />
+        );
+    if (selected) return releaseContentEditor({ ...context, selected });
+    if (creating) return newContentEditor(context);
+    return undefined;
+}
+
+function selectedContentEntry(
+    route: ContentRoute,
+    rows: readonly StaffContentEntry[],
+    kind: Kind,
+    detailTitle: Readonly<{ key: string; label: string }>,
+    sessionKey: string,
+): StaffContentEntry | undefined {
+    if (route.type !== 'draft' && route.type !== 'release') return undefined;
+    return (
+        rows.find((row) => row.record_type === route.type && row.record_id === route.id) ?? {
+            kind,
+            record_type: route.type,
+            record_id: route.id,
+            title: detailTitle.key === sessionKey ? detailTitle.label : 'Loading content…',
+            category: '',
+            version: null,
+            status: route.type === 'draft' ? 'Draft' : 'Published',
+            updated_at: '',
+        }
+    );
+}
+
+function selectedRelationReleases(selection: TableSelection | undefined): string[] {
+    return selection?.scope === 'selected'
+        ? selection.ids.filter((id) => id.startsWith('release:')).map((id) => id.slice(8))
+        : [];
+}
+
 export function StaffContentLibrary({
     api,
     kind,
@@ -167,10 +298,7 @@ export function StaffContentLibrary({
 }>) {
     const [relation, setRelation] = useState(false);
     const [relationSources, setRelationSources] = useState<TableSelection>();
-    const selectedReleaseIds =
-        relationSources?.scope === 'selected'
-            ? relationSources.ids.filter((id) => id.startsWith('release:')).map((id) => id.slice(8))
-            : [];
+    const selectedReleaseIds = selectedRelationReleases(relationSources);
     const hasRelationSources =
         selectedReleaseIds.length > 0 &&
         relationSources?.scope === 'selected' &&
@@ -226,21 +354,7 @@ export function StaffContentLibrary({
             setReload((value) => value + 1);
         }
     }
-    const selected: StaffContentEntry | undefined =
-        editorRoute.type === 'draft' || editorRoute.type === 'release'
-            ? (rows.find(
-                  (row) => row.record_type === editorRoute.type && row.record_id === editorRoute.id,
-              ) ?? {
-                  kind,
-                  record_type: editorRoute.type,
-                  record_id: editorRoute.id,
-                  title: detailTitle.key === sessionKey ? detailTitle.label : 'Loading content…',
-                  category: '',
-                  version: null,
-                  status: editorRoute.type === 'draft' ? 'Draft' : 'Published',
-                  updated_at: '',
-              })
-            : undefined;
+    const selected = selectedContentEntry(editorRoute, rows, kind, detailTitle, sessionKey);
     const departure = useRef({ key: sessionKey, allowed: false });
     useLayoutEffect(() => {
         if (departure.current.key !== sessionKey)
@@ -465,89 +579,40 @@ export function StaffContentLibrary({
         }),
         [kind, busy, hasRelationSources, open, navigate, attachments, canAuthor, routeHref],
     );
-    let editor;
-    if (
-        !canAuthor &&
-        (route.type === 'new' ||
-            route.type === 'draft' ||
-            (route.type === 'release' && route.mode === 'edit'))
-    )
-        editor = <p role="alert">You do not have permission to author this content.</p>;
-    else if (selected?.record_type === 'draft')
-        editor = (
-            <StaffAuthoringDrafts
-                key={selected.record_id}
-                api={api}
-                draftId={selected.record_id}
-                onBack={back}
-                onFailure={onFailure}
-            />
-        );
-    else if (selected) {
-        if (kind === 'scenario')
-            editor = (
-                <ScenarioRelease
-                    api={api}
-                    releaseId={selected.record_id}
-                    editing={editingRelease}
-                    onBack={back}
-                    onFailure={onFailure}
-                />
-            );
-        else if (kind === 'lesson')
-            editor = (
-                <LessonAuthor
-                    api={api}
-                    releaseId={selected.record_id}
-                    editing={editingRelease}
-                    onBack={back}
-                    onFailure={onFailure}
-                />
-            );
-        else if (kind === 'template')
-            editor = editingRelease ? (
-                <SimulatorAuthor
-                    api={api}
-                    releaseId={selected.record_id}
-                    onBack={back}
-                    onFailure={onFailure}
-                />
-            ) : (
-                <SimulatorRelease
-                    api={api}
-                    releaseId={selected.record_id}
-                    onBack={back}
-                    onFailure={onFailure}
-                />
-            );
-        else
-            editor = (
-                <CourseRelease
-                    api={api}
-                    identity={selected.record_id}
-                    editing={editingRelease}
-                    onBack={back}
-                    onEdit={() => editRelease(selected.record_id)}
-                    onFailure={onFailure}
-                />
-            );
-    } else if (creating) {
-        if (kind === 'scenario')
-            editor = <ScenarioEditor api={api} onBack={back} onFailure={onFailure} />;
-        else if (kind === 'lesson')
-            editor = <LessonAuthor api={api} onBack={back} onFailure={onFailure} />;
-        else if (kind === 'template')
-            editor = <SimulatorAuthor api={api} onBack={back} onFailure={onFailure} />;
-        else
-            editor = (
-                <StaffCourseAuthor
-                    api={api}
-                    onCancel={back}
-                    onPublished={back}
-                    onFailure={onFailure}
-                />
-            );
-    }
+    const editor = contentEditorForRoute({
+        api,
+        kind,
+        route,
+        canAuthor,
+        selected,
+        editingRelease,
+        creating,
+        back,
+        editRelease,
+        onFailure,
+    });
+    const navigation = useMemo(
+        () => ({
+            route,
+            setTitle,
+            changePage,
+            editRelease,
+            previewRelease,
+            savedDraft,
+            allowDeparture,
+            departureAllowed,
+        }),
+        [
+            route,
+            setTitle,
+            changePage,
+            editRelease,
+            previewRelease,
+            savedDraft,
+            allowDeparture,
+            departureAllowed,
+        ],
+    );
     if (!parsed && location.pathname.startsWith(`${contentCollections[kind]}/`))
         return (
             <section>
@@ -592,18 +657,7 @@ export function StaffContentLibrary({
                     }}
                 />
             </section>
-            <StaffContentNavigationContext.Provider
-                value={{
-                    route,
-                    setTitle,
-                    changePage,
-                    editRelease,
-                    previewRelease,
-                    savedDraft,
-                    allowDeparture,
-                    departureAllowed,
-                }}
-            >
+            <StaffContentNavigationContext.Provider value={navigation}>
                 <DetailBreadcrumbContext.Provider value={undefined}>
                     <ContentAuthoringCapability.Provider value={canAuthor}>
                         <div key={sessionKey}>{editor}</div>
