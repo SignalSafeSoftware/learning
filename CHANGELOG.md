@@ -1,3 +1,7 @@
+## TypeScript 0.4.3 — 2026-12-03
+
+Adopt content editor 0.1.18 so empty and rejected media embeds stay fully sandboxed without Chromium warnings. Preserve validated external-player behavior and all editor and preview contracts.
+
 ## TypeScript 0.4.2 — 2026-12-03
 
 Resolve editor contrast, panel scrolling, asynchronous test warnings and Sonar findings while preserving navigation and draft behavior. Enforce unexpected console failures and bounded CI execution. Adopt the verified core, platform, content, slide, graph, canvas and theme quality releases, including the content 0.1.17 card typography correction.

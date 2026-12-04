@@ -1,6 +1,6 @@
 {
     "name": "@signalsafe/learning-react",
-    "version": "0.4.2",
+    "version": "0.4.3",
     "license": "MIT",
     "repository": {
         "type": "git",
@@ -508,7 +508,7 @@
     "dependencies": {
         "@puckeditor/core": "0.24.2",
         "@signalsafe/api-philosophy": "0.3.7",
-        "@signalsafe/content-editor-react": "0.1.17",
+        "@signalsafe/content-editor-react": "0.1.18",
         "@signalsafe/data-table": "^0.1.9",
         "@signalsafe/learning-core": "0.2.3",
         "@signalsafe/platform-core": "^0.1.3",
