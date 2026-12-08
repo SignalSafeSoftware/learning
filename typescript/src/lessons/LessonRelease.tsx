@@ -12,14 +12,14 @@ import type {
     StaffLessonPreview,
     EmptyContentRequest,
     StaffLessonPublicationReceipt,
-    LessonTopicSnapshotWire,
+    CategorySnapshotWire,
 } from '@signalsafe/learning-core/contracts/authoring/types';
 import { type ContentClient, ContentHttpError } from '../authoring/client.js';
 import { StaffDraftRecovery } from '../authoring/authoringRecovery.js';
 import { lessonDraft, MAX_LESSON_VERSION } from './lessonDraft.js';
 import { contentCategories } from '@signalsafe/learning-core/content/categories';
 import MarkdownPreview from './editor/LegacyLessonMarkdown.js';
-import { matchesLessonSnapshot } from '@signalsafe/learning-core/content/topicSnapshots';
+import { matchesLessonSnapshot } from '@signalsafe/learning-core/content/categorySnapshots';
 import { LessonContent } from './LessonContent.js';
 
 import { isAbortedRequest, isStaffConflict } from '../authoring/requestErrors.js';
@@ -30,7 +30,7 @@ type LessonReleaseProps = Readonly<{
     notice: string;
     expected?: StaffLessonPublicationReceipt;
     onBack: () => void;
-    onNewVersion: (source: StaffLessonPreview, topics: LessonTopicSnapshotWire[]) => void;
+    onNewVersion: (source: StaffLessonPreview, category_snapshots: CategorySnapshotWire[]) => void;
     onFailure: (error: unknown) => void;
 }>;
 
@@ -157,7 +157,7 @@ function LessonReleaseSession({
                     kind: 'lesson',
                     version: String(data.version),
                     source_release_id: releaseId,
-                    topics: [],
+                    category_snapshots: [],
                 },
                 { kind: 'lesson_withdraw', release_id: releaseId, body: command },
                 signal,
@@ -193,10 +193,10 @@ function LessonReleaseSession({
         setBusy(true);
         setMessage('');
         try {
-            const manifest = await api.lessonTopics(releaseId, signal);
+            const manifest = await api.lessonCategories(releaseId, signal);
             if (!matchesLessonSnapshot(data, manifest))
                 throw new ContentHttpError(200, 'invalid_response', 'Invalid content response.');
-            if (!signal.aborted) onNewVersion(data, manifest.topics);
+            if (!signal.aborted) onNewVersion(data, manifest.category_snapshots);
         } catch (error) {
             if (!signal.aborted && !isAbortedRequest(error)) {
                 setMessage(

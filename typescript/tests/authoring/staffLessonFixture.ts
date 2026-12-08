@@ -1,7 +1,4 @@
-import type {
-    StaffLessonPublicationEntry,
-    StaffLessonPreview,
-} from '@signalsafe/learning-core/contracts/authoring/types';
+import type { StaffLessonPreview } from '@signalsafe/learning-core/contracts/authoring/types';
 export const GROUP = '00000000-0000-0000-0000-000000000001';
 export const OP = '00000000-0000-0000-0000-000000000004';
 export const entry = {
@@ -15,7 +12,19 @@ export const entry = {
     published_at: '2026-01-01T00:00:00Z',
     withdrawn_at: null,
     digest: 'a'.repeat(64),
-} satisfies StaffLessonPublicationEntry;
+} satisfies Pick<
+    StaffLessonPreview,
+    | 'release_id'
+    | 'lesson_id'
+    | 'version'
+    | 'key'
+    | 'title'
+    | 'category'
+    | 'estimated_minutes'
+    | 'published_at'
+    | 'withdrawn_at'
+    | 'digest'
+>;
 export const preview = {
     release_id: entry.release_id,
     lesson_id: entry.lesson_id,

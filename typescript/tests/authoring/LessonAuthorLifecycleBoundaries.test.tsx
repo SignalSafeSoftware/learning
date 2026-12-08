@@ -18,7 +18,7 @@ import { manifest, receipt } from './staffLessonTopicFixture.js';
 vi.mock('../../src/lessons/LessonPublicationForm.js', () => ({
     LessonPublicationForm: ({
         source,
-        sourceTopics,
+        sourceCategorySnapshots,
         onBack,
         onPublished,
     }: ComponentProps<
@@ -26,7 +26,9 @@ vi.mock('../../src/lessons/LessonPublicationForm.js', () => ({
     >) => (
         <section aria-label="Lesson publication port">
             <output aria-label="Source release">{source?.release_id ?? 'new'}</output>
-            <output aria-label="Source topics">{JSON.stringify(sourceTopics ?? [])}</output>
+            <output aria-label="Source category_snapshots">
+                {JSON.stringify(sourceCategorySnapshots ?? [])}
+            </output>
             <button onClick={onBack}>Leave publication</button>
             <button onClick={() => onPublished(zStaffLessonPublicationReceipt.parse(receipt))}>
                 Complete publication
@@ -47,7 +49,7 @@ vi.mock('../../src/lessons/LessonRelease.js', () => ({
             <output aria-label="Release notice">{notice}</output>
             <output aria-label="Expected receipt">{JSON.stringify(expected ?? null)}</output>
             <button onClick={onBack}>Leave release</button>
-            <button onClick={() => onNewVersion(preview, manifest.topics)}>
+            <button onClick={() => onNewVersion(preview, manifest.category_snapshots)}>
                 Create next version
             </button>
         </section>
@@ -58,7 +60,7 @@ it('returns a new lesson draft through its host callback', () => {
     const back = vi.fn();
     render(<LessonAuthor api={contentClientFixture()} onBack={back} onFailure={vi.fn()} />);
     expect(screen.getByLabelText('Source release')).toHaveTextContent('new');
-    expect(screen.getByLabelText('Source topics')).toHaveTextContent('[]');
+    expect(screen.getByLabelText('Source category_snapshots')).toHaveTextContent('[]');
     fireEvent.click(screen.getByRole('button', { name: 'Leave publication' }));
     expect(back).toHaveBeenCalledOnce();
 });
@@ -78,8 +80,8 @@ it('retains publication receipt and notice when leaving a new-version draft for 
     ).toEqual(receipt);
     fireEvent.click(screen.getByRole('button', { name: 'Create next version' }));
     expect(screen.getByLabelText('Source release')).toHaveTextContent(preview.release_id);
-    expect(screen.getByLabelText('Source topics').textContent).toBe(
-        JSON.stringify(manifest.topics),
+    expect(screen.getByLabelText('Source category_snapshots').textContent).toBe(
+        JSON.stringify(manifest.category_snapshots),
     );
     fireEvent.click(screen.getByRole('button', { name: 'Leave publication' }));
     expect(
@@ -123,17 +125,22 @@ it('opens an existing release without fetching edit inputs and delegates routed 
         screen.queryByRole('region', { name: 'Lesson publication port' }),
     ).not.toBeInTheDocument();
     expect(api.lessonPreview).not.toHaveBeenCalled();
-    expect(api.lessonTopics).not.toHaveBeenCalled();
+    expect(api.lessonCategories).not.toHaveBeenCalled();
 });
 
 it('hands matching immutable lesson and topic snapshots to an edit and returns to its host', async () => {
     const read = vi.fn<ContentClient['lessonPreview']>().mockResolvedValue(preview);
-    const topics = vi.fn<ContentClient['lessonTopics']>().mockResolvedValue(manifest);
+    const category_snapshots = vi
+        .fn<ContentClient['lessonCategories']>()
+        .mockResolvedValue(manifest);
     const back = vi.fn(),
         failure = vi.fn();
     render(
         <LessonAuthor
-            api={contentClientFixture({ lessonPreview: read, lessonTopics: topics })}
+            api={contentClientFixture({
+                lessonPreview: read,
+                lessonCategories: category_snapshots,
+            })}
             releaseId={preview.release_id}
             editing
             onBack={back}
@@ -141,11 +148,11 @@ it('hands matching immutable lesson and topic snapshots to an edit and returns t
         />,
     );
     expect(await screen.findByLabelText('Source release')).toHaveTextContent(preview.release_id);
-    expect(screen.getByLabelText('Source topics').textContent).toBe(
-        JSON.stringify(manifest.topics),
+    expect(screen.getByLabelText('Source category_snapshots').textContent).toBe(
+        JSON.stringify(manifest.category_snapshots),
     );
     expect(read).toHaveBeenCalledWith(preview.release_id, expect.any(AbortSignal));
-    expect(topics).toHaveBeenCalledWith(preview.release_id, expect.any(AbortSignal));
+    expect(category_snapshots).toHaveBeenCalledWith(preview.release_id, expect.any(AbortSignal));
     expect(failure).not.toHaveBeenCalled();
     fireEvent.click(screen.getByRole('button', { name: 'Leave publication' }));
     expect(back).toHaveBeenCalledOnce();
@@ -158,14 +165,16 @@ it.each(['preview', 'manifest'] as const)(
             back = vi.fn(),
             failure = vi.fn();
         const read = vi.fn<ContentClient['lessonPreview']>().mockResolvedValue(preview);
-        const topics = vi.fn<ContentClient['lessonTopics']>().mockResolvedValue(manifest);
+        const category_snapshots = vi
+            .fn<ContentClient['lessonCategories']>()
+            .mockResolvedValue(manifest);
         if (rejected === 'preview') read.mockRejectedValue(error);
-        else topics.mockRejectedValue(error);
+        else category_snapshots.mockRejectedValue(error);
         render(
             <LessonAuthor
                 api={contentClientFixture({
                     lessonPreview: read,
-                    lessonTopics: topics,
+                    lessonCategories: category_snapshots,
                 })}
                 releaseId={preview.release_id}
                 editing
@@ -188,8 +197,8 @@ it('rejects a valid topic manifest belonging to a different immutable snapshot',
         <LessonAuthor
             api={contentClientFixture({
                 lessonPreview: vi.fn<ContentClient['lessonPreview']>().mockResolvedValue(preview),
-                lessonTopics: vi
-                    .fn<ContentClient['lessonTopics']>()
+                lessonCategories: vi
+                    .fn<ContentClient['lessonCategories']>()
                     .mockResolvedValue({ ...manifest, digest: 'b'.repeat(64) }),
             })}
             releaseId={preview.release_id}
@@ -225,8 +234,8 @@ it.each(['resolve', 'reject'] as const)(
             <LessonAuthor
                 api={contentClientFixture({
                     lessonPreview: read,
-                    lessonTopics: vi
-                        .fn<ContentClient['lessonTopics']>()
+                    lessonCategories: vi
+                        .fn<ContentClient['lessonCategories']>()
                         .mockResolvedValue(manifest),
                 })}
                 releaseId={preview.release_id}
@@ -253,5 +262,5 @@ it('keeps a new draft available when edit mode has no release identity', () => {
     render(<LessonAuthor api={api} editing onBack={vi.fn()} onFailure={vi.fn()} />);
     expect(screen.getByRole('region', { name: 'Lesson publication port' })).toBeInTheDocument();
     expect(api.lessonPreview).not.toHaveBeenCalled();
-    expect(api.lessonTopics).not.toHaveBeenCalled();
+    expect(api.lessonCategories).not.toHaveBeenCalled();
 });

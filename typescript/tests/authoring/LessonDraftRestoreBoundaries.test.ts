@@ -17,7 +17,7 @@ function saved(overrides: Partial<StaffLessonDraftInput> = {}) {
         version: '4',
         minutes: '0',
         source_release_id: null,
-        topics: [],
+        category_snapshots: [],
         ...overrides,
     });
 }
@@ -39,7 +39,7 @@ it('restores a minimal validated draft with empty optional categories and JSON',
         minutes: '0',
     });
     expect(result).not.toHaveProperty('source_release_id');
-    expect(result).not.toHaveProperty('topics');
+    expect(result).not.toHaveProperty('category_snapshots');
 });
 
 it('regenerates absent saved JSON text from validated structured content', () => {

@@ -6,10 +6,7 @@ import { Nav, Tab, ThemeProvider } from 'react-bootstrap';
 import { ScenarioGraphTabs } from '@signalsafe/learning-react/scenarios/ScenarioGraphTabs';
 import { CategoriesSelect } from '@signalsafe/learning-react/authoring/CategoriesSelect';
 import { CourseScenarioSelect } from '@signalsafe/learning-react/courses/CourseScenarioSelect';
-import {
-    zCategoryPage,
-    zStaffContentPage,
-} from '@signalsafe/learning-core/contracts/authoring/zod';
+import { zCategoryRecord } from '@signalsafe/learning-core/contracts/authoring/zod';
 
 const panels = { properties: <p>Properties</p>, canvas: <p>Canvas</p>, json: <p>JSON</p> };
 document.body.innerHTML = renderToStaticMarkup(
@@ -41,30 +38,21 @@ const selection = document.createElement('section');
 selection.id = 'select2-consumer';
 document.body.append(selection);
 const selectionRoot = createRoot(selection);
-function categoryPage(query) {
-    const link = `https://fixture.invalid/categories?page=${query.page}&pageSize=${query.pageSize}`;
-    return zCategoryPage.parse({
-        items: [{ id: '9', key: 'report', name: 'Reporting', description: '' }],
-        page: query.page,
-        pageSize: query.pageSize,
+function categoryPage() {
+    return {
+        items: [zCategoryRecord.parse({ id: '9', key: 'report', name: 'Reporting', description: '' })],
         total: 1,
-        links: { first: link, self: link, last: link, next: null, previous: null },
-    });
+    };
 }
-function contentPage(query) {
-    return zStaffContentPage.parse({
-        items: [],
-        page: query.page,
-        pageSize: query.pageSize,
-        total: 0,
-    });
+function contentPage() {
+    return { items: [], total: 0 };
 }
-// Preflight both strict producers even when a closed scenario selector needs no search.
-categoryPage({ page: 0, pageSize: 100 });
-contentPage({ page: 0, pageSize: 20 });
+// Validate fixture records before supplying normalized counted rows to portable views.
+categoryPage();
+contentPage();
 const api = {
-    categories: async (query) => categoryPage(query),
-    contentPage: async (_kind, query) => contentPage(query),
+    categories: async () => categoryPage(),
+    contentPage: async () => contentPage(),
 };
 flushSync(() =>
     selectionRoot.render(

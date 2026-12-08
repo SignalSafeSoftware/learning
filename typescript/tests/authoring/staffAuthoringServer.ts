@@ -57,16 +57,10 @@ export function withAuthoring(native: typeof fetch, actor = '43001'): typeof fet
             if (command.kind === 'course_publish') target = '/api/courses/';
             else if (command.kind === 'scenario_publish') target = '/api/scenarios/';
             else if (command.kind === 'template_publish') target = '/api/simulators/';
-            else if (command.kind === 'lesson_publish')
-                target = '/api/lessons/' + (command.body.topics.length ? 'with-topics/' : '');
+            else if (command.kind === 'lesson_publish') target = '/api/lessons/';
             else
                 target = `/api/${command.kind === 'lesson_withdraw' ? 'lessons' : command.kind === 'template_withdraw' ? 'simulators' : command.kind === 'scenario_withdraw' ? 'scenarios' : 'courses'}/${command.release_id}/withdraw/`;
-            const body =
-                command.kind === 'lesson_publish' && command.body.topics.length === 0
-                    ? Object.fromEntries(
-                          Object.entries(command.body).filter(([key]) => key !== 'topics'),
-                      )
-                    : command.body;
+            const body = command.body;
             const response = await native(target, { ...options, body: JSON.stringify(body) });
             if (!response.ok) return response;
             const receipt: unknown = await response.json();

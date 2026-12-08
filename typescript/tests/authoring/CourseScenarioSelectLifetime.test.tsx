@@ -9,13 +9,11 @@ it.each(['unmount', 'replace'] as const)(
         vi.useFakeTimers({ toFake: ['setTimeout', 'clearTimeout'] });
         try {
             const api = new ContentFixtureClient(vi.fn<typeof fetch>());
-            const read = vi
-                .spyOn(api, 'contentPage')
-                .mockResolvedValue({ items: [], page: 0, pageSize: 20, total: 0 });
+            const read = vi.spyOn(api, 'contentPage').mockResolvedValue({ items: [], total: 0 });
             const next = new ContentFixtureClient(vi.fn<typeof fetch>());
             const nextRead = vi
                 .spyOn(next, 'contentPage')
-                .mockResolvedValue({ items: [], page: 0, pageSize: 20, total: 0 });
+                .mockResolvedValue({ items: [], total: 0 });
             const onChange = vi.fn(),
                 onFailure = vi.fn();
             const props = {

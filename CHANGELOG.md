@@ -1,3 +1,7 @@
+## TypeScript 0.5.0 — 2026-12-08
+
+Adopt learning-core 0.3.0 and the sealed category snapshot authoring/delivery migration. Catalogue ports use counted collection pages; lesson forms and release readers use category snapshots. Preserve navigation, recovery, accessibility and provider boundaries. Hosts must supply the corresponding migrated contracts.
+
 ## TypeScript 0.4.3 — 2026-12-03
 
 Adopt content editor 0.1.18 so empty and rejected media embeds stay fully sandboxed without Chromium warnings. Preserve validated external-player behavior and all editor and preview contracts.

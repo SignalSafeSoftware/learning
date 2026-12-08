@@ -1,3 +1,9 @@
+## Authorized TypeScript 0.5.0 release — 2026-12-08
+
+Adopt learning-core 0.3.0 and the sealed category snapshot authoring/delivery migration. Catalogue ports use counted collection pages; lesson forms and release readers use category snapshots. Preserve navigation, recovery, accessibility and provider boundaries. Hosts must supply the corresponding migrated contracts.
+
+The user explicitly authorized publication and DeliveryPlus registry adoption on 2026-12-08. Publish only through the existing CI trusted-publisher workflow using immutable tag `ts-v0.5.0` after the migration PR and unchanged required checks pass. Python releases, application deployment and gallery deployment are excluded. The previous release instructions below are historical; the current manifests and workflows define required checks.
+
 # Releases
 
 The current npm candidate is `@signalsafe/learning-react@0.4.3`, the editor quality, outcome catalog and scenario preview release over the immutable extraction baseline. This release continues the authorized npm and GitHub Pages gallery correction; application-host deployment is excluded.

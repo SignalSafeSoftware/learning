@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
 import { isRecord } from '@signalsafe/tree-spec';
-import { zScenarioSimulatorSnapshot } from '@signalsafe/learning-core/contracts/authoring/zod';
+import { zScenarioSimulatorSnapshot } from '@signalsafe/learning-core/contracts/delivery/zod';
 import { type ContentClient } from '../authoring/client.js';
 import { scenarioDraftJson } from '@signalsafe/learning-core/content/scenarioDraft';
 import { MAX_SCENARIO_EXECUTION_ID_LENGTH } from '@signalsafe/learning-core/content/scenarioSnapshot';

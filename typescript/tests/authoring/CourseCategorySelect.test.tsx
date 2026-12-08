@@ -11,10 +11,8 @@ describe('Select2 course categories', () => {
                 { id: '1', key: 'security', name: 'Security awareness', description: '' },
                 { id: '2', key: 'verification', name: 'Verification', description: '' },
             ],
-            page: 0,
-            pageSize: 100,
+
             total: 2,
-            links: { first: '', self: '', last: '', next: null, previous: null },
         });
         const changed = vi.fn();
         render(

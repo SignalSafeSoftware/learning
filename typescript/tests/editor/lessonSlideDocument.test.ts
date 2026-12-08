@@ -55,7 +55,7 @@ describe('lesson slide JSON', () => {
             vi.unstubAllGlobals();
         }
     });
-    it('supports all 100 legacy topics alongside the full legacy Markdown bound', () => {
+    it('supports all 100 legacy category_snapshots alongside the full legacy Markdown bound', () => {
         const document = createSlideDocument(
             'x'.repeat(1000000),
             'Lesson',

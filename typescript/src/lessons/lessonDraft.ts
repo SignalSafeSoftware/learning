@@ -4,9 +4,9 @@ import { authoringUuid } from '@signalsafe/content-editor-react/authoringUuid';
 import type {
     StaffLessonPreview,
     StaffLessonDraftInput,
-    StaffLessonPublish,
+    StaffLessonPublishWithCategoriesInput,
 } from '@signalsafe/learning-core/contracts/authoring/types';
-import { zStaffLessonPublish } from '@signalsafe/learning-core/contracts/authoring/zod';
+import { zStaffLessonPublishWithCategoriesInput } from '@signalsafe/learning-core/contracts/authoring/zod';
 
 type TextField =
     | 'key'
@@ -17,7 +17,7 @@ type TextField =
     | 'summary'
     | 'content_markdown'
     | 'content_json';
-export type LessonDraft = Pick<StaffLessonPublish, TextField> & {
+export type LessonDraft = Pick<StaffLessonPublishWithCategoriesInput, TextField> & {
     categories: string[];
     content_json_text: string;
     version: string;
@@ -46,7 +46,10 @@ function integer(value: string, nullable: boolean): number | null {
         throw new Error('Enter whole numbers without leading zeros.');
     return Number(value);
 }
-export function lessonCommand(draft: LessonDraft, source?: StaffLessonPreview): StaffLessonPublish {
+export function lessonCommand(
+    draft: LessonDraft,
+    source?: StaffLessonPreview,
+): StaffLessonPublishWithCategoriesInput {
     if ([draft.key, draft.title].some((value) => !value.trim()))
         throw new Error('Lesson key and title must contain text.');
     const { minutes, version, content_json_text, ...content } = draft;
@@ -56,8 +59,9 @@ export function lessonCommand(draft: LessonDraft, source?: StaffLessonPreview): 
     if (content_json) content.content_markdown = slideMarkdown(content_json);
 
     const now = new Date().toISOString();
-    return zStaffLessonPublish.parse({
+    return zStaffLessonPublishWithCategoriesInput.parse({
         ...content,
+        category_snapshots: [],
         category: '',
         content_json,
         version: integer(version, false),

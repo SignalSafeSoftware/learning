@@ -12,7 +12,7 @@ import { preview, OP, json } from './staffLessonFixture.js';
 import { topic } from './staffLessonTopicFixture.js';
 import {
     zStaffLessonPreview,
-    zStaffLessonPublishWithTopicsInput,
+    zStaffLessonPublishWithCategoriesInput,
 } from '@signalsafe/learning-core/contracts/authoring/zod';
 import {
     StaffContentNavigationContext,
@@ -92,7 +92,10 @@ function fixture() {
     const native = vi.fn<typeof fetch>().mockImplementation(async (_path, options) => {
         const raw: unknown = JSON.parse(String(options?.body));
         if (typeof raw !== 'object' || raw === null) throw new Error('Expected publication object');
-        const body = zStaffLessonPublishWithTopicsInput.parse({ topics: [], ...raw });
+        const body = zStaffLessonPublishWithCategoriesInput.parse({
+            category_snapshots: [],
+            ...raw,
+        });
         return json({
             operation_id: OP,
             actor_id: '43001',
@@ -301,7 +304,7 @@ it('blocks reviewing a server snapshot that differs from the current editable do
 it('retains topic identity and the reviewed command across a lost publication reply and remount', async () => {
     const p = fixture();
     p.native.mockRejectedValueOnce(new TypeError('lost reply'));
-    const first = render(<LessonPublicationForm {...p.props} sourceTopics={[topic]} />);
+    const first = render(<LessonPublicationForm {...p.props} sourceCategorySnapshots={[topic]} />);
     await review();
     fireEvent.submit(screen.getByRole('form', { name: 'Confirm lesson publication' }));
     await screen.findByRole('alert');

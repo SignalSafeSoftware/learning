@@ -47,8 +47,7 @@ function draft(overrides: Partial<StaffDraftRecord> = {}): StaffDraftRecord {
 function fixture(rows = [entry()]) {
     const page = vi.fn<LibraryApi['contentPage']>().mockResolvedValue({
         items: rows,
-        page: 0,
-        pageSize: 100,
+
         total: rows.length,
     });
     const readDraft = vi.fn<LibraryApi['authoringDraft']>().mockResolvedValue(draft());
@@ -83,8 +82,7 @@ it('lists only reusable saved drafts/releases, exact source identities and stabl
     ]);
     f.page.mockResolvedValueOnce({
         items: [entry({ title: '' })],
-        page: 0,
-        pageSize: 100,
+
         total: 101,
     });
     const signal = new AbortController().signal;
@@ -114,15 +112,14 @@ it('clears stale source identities on page zero while retaining previous pages d
     const first = await selected(f);
     f.page.mockResolvedValueOnce({
         items: [entry({ record_id: OTHER })],
-        page: 1,
-        pageSize: 100,
+
         total: 101,
     });
     await f.library.list(1, new AbortController().signal);
     await expect(f.library.load(first, new AbortController().signal)).resolves.toMatchObject({
         simulator_source: { kind: 'staff-draft', draft_id: DRAFT },
     });
-    f.page.mockResolvedValueOnce({ items: [], page: 0, pageSize: 100, total: 0 });
+    f.page.mockResolvedValueOnce({ items: [], total: 0 });
     await f.library.list(0, new AbortController().signal);
     await expect(f.library.load(first, new AbortController().signal)).rejects.toThrow(
         'Reload the simulator list',
@@ -273,7 +270,7 @@ it.each(['list', 'draft', 'release'] as const)(
         if (operation === 'list') {
             f.page.mockImplementationOnce(async () => {
                 control.abort();
-                return { items: [], page: 0, pageSize: 100, total: 0 };
+                return { items: [], total: 0 };
             });
             await expect(f.library.list(0, control.signal)).rejects.toThrow();
         } else {

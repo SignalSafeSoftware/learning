@@ -76,7 +76,7 @@ function lessonView(
 ) {
     const api = contentClientFixture({
         lessonPreview: vi.fn<ContentClient['lessonPreview']>().mockResolvedValue(lesson),
-        lessonTopics: vi.fn<ContentClient['lessonTopics']>().mockResolvedValue(manifest),
+        lessonCategories: vi.fn<ContentClient['lessonCategories']>().mockResolvedValue(manifest),
         ...overrides,
     });
     const back = vi.fn(),
@@ -238,12 +238,14 @@ it('retains a conflict until an explicit lesson reload and permits a new exact t
     expect(publish).toHaveBeenCalledOnce();
     fireEvent.click(screen.getByRole('button', { name: 'Reload release' }));
     fireEvent.click(await screen.findByRole('button', { name: 'Create next version' }));
-    await waitFor(() => expect(p.version).toHaveBeenCalledWith(lesson, manifest.topics));
+    await waitFor(() =>
+        expect(p.version).toHaveBeenCalledWith(lesson, manifest.category_snapshots),
+    );
 });
 it('refuses changed topic provenance for a new lesson version and ignores aborted topic failures', async () => {
     let reject: ((error: Error) => void) | undefined;
-    const topics = vi
-        .fn<ContentClient['lessonTopics']>()
+    const category_snapshots = vi
+        .fn<ContentClient['lessonCategories']>()
         .mockResolvedValueOnce({ ...manifest, version: 2 })
         .mockImplementationOnce(
             () =>
@@ -251,31 +253,31 @@ it('refuses changed topic provenance for a new lesson version and ignores aborte
                     reject = fail;
                 }),
         );
-    const p = lessonView({ lessonTopics: topics });
+    const p = lessonView({ lessonCategories: category_snapshots });
     fireEvent.click(await screen.findByRole('button', { name: 'Create next version' }));
     await screen.findByText(/Could not load the exact topic snapshots/);
     expect(p.version).not.toHaveBeenCalled();
     fireEvent.click(screen.getByRole('button', { name: 'Create next version' }));
-    await waitFor(() => expect(topics).toHaveBeenCalledTimes(2));
+    await waitFor(() => expect(category_snapshots).toHaveBeenCalledTimes(2));
     p.unmount();
     await act(async () => reject?.(new Error('late failure')));
     expect(p.failure).toHaveBeenCalledOnce();
 });
 it('does not dispatch duplicate same-tick new-version topic reads', async () => {
     let finish: ((value: typeof manifest) => void) | undefined;
-    const topics = vi.fn<ContentClient['lessonTopics']>().mockImplementation(
+    const category_snapshots = vi.fn<ContentClient['lessonCategories']>().mockImplementation(
         () =>
             new Promise((resolve) => {
                 finish = resolve;
             }),
     );
-    const p = lessonView({ lessonTopics: topics });
+    const p = lessonView({ lessonCategories: category_snapshots });
     const button = await screen.findByRole('button', { name: 'Create next version' });
     act(() => {
         button.dispatchEvent(new MouseEvent('click', { bubbles: true }));
         button.dispatchEvent(new MouseEvent('click', { bubbles: true }));
     });
-    expect(topics).toHaveBeenCalledOnce();
+    expect(category_snapshots).toHaveBeenCalledOnce();
     await act(async () => finish?.(manifest));
     expect(p.version).toHaveBeenCalledOnce();
 });
@@ -473,7 +475,7 @@ it('keeps the lesson breadcrumb guarded during pending topic loading and resumes
     };
     const p = lessonView(
         {
-            lessonTopics: vi.fn<ContentClient['lessonTopics']>().mockImplementation(
+            lessonCategories: vi.fn<ContentClient['lessonCategories']>().mockImplementation(
                 () =>
                     new Promise((resolve) => {
                         finish = resolve;
@@ -576,7 +578,7 @@ it('ignores a lesson read rejection after unmount and an aborted topic response'
     expect(p.failure).not.toHaveBeenCalled();
     let finish: ((value: typeof manifest) => void) | undefined;
     const q = lessonView({
-        lessonTopics: vi.fn<ContentClient['lessonTopics']>().mockImplementation(
+        lessonCategories: vi.fn<ContentClient['lessonCategories']>().mockImplementation(
             () =>
                 new Promise((resolve) => {
                     finish = resolve;
@@ -665,7 +667,7 @@ it('shows a pending lesson operation as loading while its same-release snapshot 
         );
     const p = lessonView({
         lessonPreview: read,
-        lessonTopics: vi.fn<ContentClient['lessonTopics']>().mockImplementation(
+        lessonCategories: vi.fn<ContentClient['lessonCategories']>().mockImplementation(
             () =>
                 new Promise((resolve) => {
                     finishTopics = resolve;

@@ -63,17 +63,19 @@ describe('standalone staff lesson publications', () => {
             screen.queryByRole('button', { name: 'Back from lesson release' }),
         ).not.toBeInTheDocument();
         expect(screen.queryByRole('button', { name: /topic snapshots/i })).not.toBeInTheDocument();
-        expect(fetcher.mock.calls.some(([url]) => String(url).endsWith('/topics/'))).toBe(false);
+        expect(fetcher.mock.calls.some(([url]) => String(url).endsWith('/categories/'))).toBe(
+            false,
+        );
     });
     it('edits a lesson from its row without selection or relationship controls', async () => {
         const fetcher = vi.fn<typeof fetch>().mockImplementation(async (url) => {
-            if (String(url).endsWith('/topics/'))
+            if (String(url).endsWith('/categories/'))
                 return json({
                     release_id: entry.release_id,
                     lesson_id: entry.lesson_id,
                     version: entry.version,
                     digest: entry.digest,
-                    topics: [],
+                    category_snapshots: [],
                 });
             return json(String(url).includes('/content/lesson/?') ? page : preview);
         });

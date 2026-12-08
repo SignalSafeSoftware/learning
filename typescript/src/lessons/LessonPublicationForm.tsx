@@ -17,9 +17,9 @@ import { PropertyTable, PropertyRow } from '@signalsafe/platform-react/PropertyT
 import { useContext, useEffect, useMemo, useRef, useState, type SyntheticEvent } from 'react';
 import {
     type StaffLessonPreview,
-    type StaffLessonPublish,
+    type StaffLessonPublishWithCategoriesInput,
     type StaffLessonPublicationReceipt,
-    type LessonTopicSnapshotWire,
+    type CategorySnapshotWire,
     type StaffDraftRecord,
     type StaffLessonDraftInput,
 } from '@signalsafe/learning-core/contracts/authoring/types';
@@ -28,7 +28,10 @@ import { LessonReviewActions } from './editor/LessonReviewActions.js';
 import { LessonEditor } from './editor/LessonEditor.js';
 import { LessonMetadataFields } from './editor/LessonMetadataFields.js';
 import { createSlideDocument, slideDocumentSchema } from './editor/slideDocument.js';
-import { topicDrafts, topicCommand } from '@signalsafe/learning-core/content/lessonTopicDraft';
+import {
+    categorySnapshotDrafts,
+    categorySnapshotCommand,
+} from '@signalsafe/learning-core/content/lessonCategorySnapshotDraft';
 import { type ContentClient } from '../authoring/client.js';
 
 import { StaffDraftRecovery } from '../authoring/authoringRecovery.js';
@@ -37,7 +40,7 @@ import { lessonCommand, lessonDraft, restoreLessonDraft, type LessonDraft } from
 import { isAbortedRequest, isStaffConflict } from '../authoring/requestErrors.js';
 
 const editorDraftSchema = zStaffLessonDraftInput
-    .omit({ kind: true, topics: true, source_release_id: true })
+    .omit({ kind: true, category_snapshots: true, source_release_id: true })
     .required({ category: true, categories: true })
     .extend({
         content_json_text: z.string(),
@@ -58,7 +61,7 @@ export function LessonPublicationForm({
     api,
     source,
     recovery,
-    sourceTopics = [],
+    sourceCategorySnapshots = [],
     onPublished,
     onBack,
     onFailure,
@@ -66,7 +69,7 @@ export function LessonPublicationForm({
     api: ContentClient;
     source?: StaffLessonPreview;
     recovery?: StaffDraftRecord;
-    sourceTopics?: readonly LessonTopicSnapshotWire[];
+    sourceCategorySnapshots?: readonly CategorySnapshotWire[];
     onPublished: (value: StaffLessonPublicationReceipt) => void;
     onBack: () => void;
     onFailure: (error: unknown) => void;
@@ -81,14 +84,20 @@ export function LessonPublicationForm({
         return {
             ...draft,
             categories: [
-                ...new Set([...draft.categories, ...sourceTopics.map((item) => item.key)]),
+                ...new Set([
+                    ...draft.categories,
+                    ...sourceCategorySnapshots.map((item) => item.key),
+                ]),
             ],
         };
     });
-    const [topics] = useState(() =>
+    const [category_snapshots] = useState(() =>
         recovery?.document.kind === 'lesson'
-            ? recovery.document.topics.map((topic) => ({ ...topic, editorId: topic.editor_id }))
-            : topicDrafts(sourceTopics),
+            ? recovery.document.category_snapshots.map((topic) => ({
+                  ...topic,
+                  editorId: topic.editor_id,
+              }))
+            : categorySnapshotDrafts(sourceCategorySnapshots),
     );
     const [initialText] = useState(() =>
         recovery?.document.kind === 'lesson' && recovery.document.content_json_text != null
@@ -99,7 +108,7 @@ export function LessonPublicationForm({
                       createSlideDocument(
                           initialDraft.content_markdown,
                           initialDraft.title || 'Slide 1',
-                          topics,
+                          category_snapshots,
                       ),
                   null,
                   2,
@@ -126,20 +135,22 @@ export function LessonPublicationForm({
             content_json_text: slideText,
             kind: 'lesson',
             source_release_id: recovery?.document.source_release_id ?? source?.release_id ?? null,
-            topics: topics.map(({ editorId, identity, key, name, description }) => ({
-                editor_id: editorId,
-                identity,
-                key,
-                name,
-                description,
-            })),
+            category_snapshots: category_snapshots.map(
+                ({ editorId, identity, key, name, description }) => ({
+                    editor_id: editorId,
+                    identity,
+                    key,
+                    name,
+                    description,
+                }),
+            ),
         };
     }
     useContentTitle(draft.title);
-    const [commandTopics, setCommandTopics] = useState<LessonTopicSnapshotWire[]>(
-        recovery?.command?.kind === 'lesson_publish' ? recovery.command.body.topics : [],
-    );
-    const [command, setCommand] = useState<StaffLessonPublish | undefined>(
+    const [commandCategorySnapshots, setCommandCategorySnapshots] = useState<
+        CategorySnapshotWire[]
+    >(recovery?.command?.kind === 'lesson_publish' ? recovery.command.body.category_snapshots : []);
+    const [command, setCommand] = useState<StaffLessonPublishWithCategoriesInput | undefined>(
         recovery?.command?.kind === 'lesson_publish' ? recovery.command.body : undefined,
     );
     const [attempted, setAttempted] = useState(recovery?.state === 'pending');
@@ -174,7 +185,7 @@ export function LessonPublicationForm({
         if (busy || preparing || draftSave.saving || draftSave.failed) return;
         setValidationMessages([]);
         try {
-            const snapshots = topicCommand(topics);
+            const snapshots = categorySnapshotCommand(category_snapshots);
             const nextCommand = lessonCommand({ ...draft, content_json_text: slideText }, source);
             const snapshot = document();
             setPreparing(true);
@@ -188,7 +199,7 @@ export function LessonPublicationForm({
                 return;
             }
             setCommand(nextCommand);
-            setCommandTopics(snapshots);
+            setCommandCategorySnapshots(snapshots);
         } catch (error) {
             setValidationMessages(publicationErrors(error));
             requestValidationFocus();
@@ -199,7 +210,10 @@ export function LessonPublicationForm({
             setPreparing(false);
         }
     }
-    async function publish(event: SyntheticEvent<HTMLFormElement>, command: StaffLessonPublish) {
+    async function publish(
+        event: SyntheticEvent<HTMLFormElement>,
+        command: StaffLessonPublishWithCategoriesInput,
+    ) {
         event.preventDefault();
         if (publishing.current || blocked) return;
         publishing.current = true;
@@ -210,7 +224,10 @@ export function LessonPublicationForm({
         try {
             const result = await retained.publish(
                 document(),
-                { kind: 'lesson_publish', body: { ...command, topics: commandTopics } },
+                {
+                    kind: 'lesson_publish',
+                    body: { ...command, category_snapshots: commandCategorySnapshots },
+                },
                 signal,
             );
             const receipt = result.receipt;

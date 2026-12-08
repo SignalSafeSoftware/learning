@@ -87,7 +87,7 @@ const docs = {
         version: '2',
         steps: course.steps,
     },
-    lesson: { ...lessonDraft(), kind: 'lesson', source_release_id: null, topics: [] },
+    lesson: { ...lessonDraft(), kind: 'lesson', source_release_id: null, category_snapshots: [] },
     scenario: scenarioDraft(),
     template: newTemplateDraft(templateBody().device_contract),
 } satisfies Record<string, StaffDraftRecord['document']>;

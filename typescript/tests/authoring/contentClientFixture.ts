@@ -22,7 +22,7 @@ export function contentClientFixture(overrides: Partial<ContentClient> = {}): Co
         courseDependency: vi.fn<ContentClient['courseDependency']>(unexpected),
         coursePreview: vi.fn<ContentClient['coursePreview']>(unexpected),
         lessonPreview: vi.fn<ContentClient['lessonPreview']>(unexpected),
-        lessonTopics: vi.fn<ContentClient['lessonTopics']>(unexpected),
+        lessonCategories: vi.fn<ContentClient['lessonCategories']>(unexpected),
         ...overrides,
     };
 }

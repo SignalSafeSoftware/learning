@@ -37,7 +37,10 @@ export interface CourseLearningPort {
         enrollment: CourseEnrollmentBody,
         stepId: string,
         attemptId: string,
-        command: LearnerDecisionRequest,
+        command: Omit<
+            LearnerDecisionRequest,
+            'attempt_id' | 'enrollment_id' | 'run_id' | 'step_id'
+        >,
         signal?: AbortSignal,
     ): Promise<LearnerDecisionResponse>;
     startSimulator(
@@ -54,7 +57,7 @@ export interface CourseLearningPort {
         enrollment: CourseEnrollmentBody,
         stepId: string,
         attemptId: string,
-        command: RunEventBody,
+        command: Omit<RunEventBody, 'attempt_id' | 'enrollment_id' | 'run_id' | 'step_id'>,
         signal?: AbortSignal,
     ): Promise<unknown>;
 }
@@ -73,7 +76,7 @@ export interface LearningDeliveryClient {
         progress(target: LessonStudyTarget, signal?: AbortSignal): Promise<LessonStudyProgressBody>;
         checkpoint(
             target: LessonStudyTarget,
-            command: Omit<LessonSelfCheckRequest, 'source_revision'>,
+            command: Omit<LessonSelfCheckRequest, 'lesson_id' | 'source_revision'>,
             signal?: AbortSignal,
         ): Promise<unknown>;
     };

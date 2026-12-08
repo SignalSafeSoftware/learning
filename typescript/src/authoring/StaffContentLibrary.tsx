@@ -652,7 +652,7 @@ export function StaffContentLibrary({
                     onFailure={onFailure}
                     read={async (query, signal) => {
                         const page = await api.contentPage(kind, query, signal);
-                        if (!signal.aborted) setRows(page.items);
+                        if (!signal.aborted) setRows([...page.items]);
                         return page;
                     }}
                 />

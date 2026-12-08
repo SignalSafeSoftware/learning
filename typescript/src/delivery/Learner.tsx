@@ -14,7 +14,6 @@ import TreeSpecDecisionView, {
 } from '@signalsafe/tree-spec-assessment/react/learner';
 import type {
     LearnerAttemptResponse,
-    LearnerDecisionRequest,
     LearnerFeedback,
 } from '@signalsafe/learning-core/contracts/delivery/types';
 import './learner.css';
@@ -110,7 +109,10 @@ function LearnerSession({ api, source, profileId, onFailure, onBack }: Props) {
             });
         return () => controller.abort();
     }, [api, source, profileId, reload, onFailure, host.errors]);
-    async function submit(attemptId: string, body: LearnerDecisionRequest) {
+    async function submit(
+        attemptId: string,
+        body: Parameters<LearningDeliveryClient['courseLearning']['decide']>[3],
+    ) {
         const controller = new AbortController();
         request.current = controller;
         setBusy(true);

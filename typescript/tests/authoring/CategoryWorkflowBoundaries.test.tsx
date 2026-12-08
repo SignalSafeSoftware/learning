@@ -1,10 +1,8 @@
+import type { CollectionPage } from '@signalsafe/learning-core/content/collectionPage';
 import { StrictMode } from 'react';
 import { act, fireEvent, render, renderHook, screen, waitFor } from '@testing-library/react';
 import { afterEach, expect, it, vi } from 'vitest';
-import type {
-    CategoryPage,
-    CategoryRecord,
-} from '@signalsafe/learning-core/contracts/authoring/types';
+import type { CategoryRecord } from '@signalsafe/learning-core/contracts/authoring/types';
 import { CategoriesPage, type CategoriesClient } from '../../src/authoring/CategoriesPage.js';
 import { CategoriesSelect } from '../../src/authoring/CategoriesSelect.js';
 import { useCategoryOptions } from '../../src/authoring/useCategoryOptions.js';
@@ -32,13 +30,11 @@ const category: CategoryRecord = {
     name: 'Reporting',
     description: '# Safely report',
 };
-function page(): CategoryPage {
+function page(): CollectionPage<CategoryRecord> {
     return {
         items: [category],
-        page: 0,
-        pageSize: 50,
+
         total: 1,
-        links: { first: '', self: '', last: '', next: null, previous: null },
     };
 }
 function fixture() {
@@ -148,7 +144,7 @@ it('aborts category-option reads and ignores a rejection after unmount', async (
     };
     p.read.mockImplementationOnce(
         () =>
-            new Promise<CategoryPage>((_resolve, fail) => {
+            new Promise<CollectionPage<CategoryRecord>>((_resolve, fail) => {
                 reject = fail;
             }),
     );

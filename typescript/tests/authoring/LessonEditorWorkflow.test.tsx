@@ -86,7 +86,7 @@ function savedDocument(): StaffLessonDraftInput {
     return {
         ...lessonDraft(),
         kind: 'lesson',
-        topics: [],
+        category_snapshots: [],
         source_release_id: null,
         content_json: createSlideDocument(),
         content_json_text: '{}',

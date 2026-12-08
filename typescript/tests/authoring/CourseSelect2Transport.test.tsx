@@ -1,3 +1,4 @@
+import type { CollectionPage } from '@signalsafe/learning-core/content/collectionPage';
 import { StrictMode } from 'react';
 import $ from 'jquery';
 import type { AjaxOptions, DataFormat, Options, ProcessedResult } from 'select2';
@@ -8,7 +9,6 @@ import type { ContentClient } from '../../src/authoring/client.js';
 import type {
     StaffCourseStep,
     StaffContentEntry,
-    StaffContentPage,
 } from '@signalsafe/learning-core/contracts/authoring/types';
 import { contentClientFixture } from './contentClientFixture.js';
 import { dependency, LESSON_RELEASE } from './staffCourseFixture.js';
@@ -53,14 +53,13 @@ const row: StaffContentEntry = {
     updated_at: '2026-01-01T00:00:00Z',
 };
 function fixture() {
-    const read = vi.fn<ContentClient['contentPage']>().mockImplementation(async (_kind, q) => ({
+    const read = vi.fn<ContentClient['contentPage']>().mockImplementation(async (_kind, _q) => ({
         items: [
             row,
             { ...row, record_type: 'draft', status: 'Draft' },
             { ...row, status: 'Withdrawn' },
         ],
-        page: q.page,
-        pageSize: q.pageSize,
+
         total: 21,
     }));
     const choose = vi
@@ -139,12 +138,12 @@ it('keeps SDK query defaults and result identity intact', () => {
 });
 it('reports current search failure and aborts a superseded request before accepting its result', async () => {
     const p = fixture();
-    let resolve: (page: StaffContentPage) => void = () => {
+    let resolve: (page: CollectionPage<StaffContentEntry>) => void = () => {
         throw new Error('missing request');
     };
     p.read.mockImplementationOnce(
         () =>
-            new Promise<StaffContentPage>((done) => {
+            new Promise<CollectionPage<StaffContentEntry>>((done) => {
                 resolve = done;
             }),
     );
@@ -160,7 +159,7 @@ it('reports current search failure and aborts a superseded request before accept
     expect(signal?.aborted).toBe(true);
     await waitFor(() => expect(p.failed).toHaveBeenCalledWith(error));
     expect(failure).toHaveBeenCalledOnce();
-    await act(async () => resolve({ items: [row], total: 1, page: 0, pageSize: 20 }));
+    await act(async () => resolve({ items: [row], total: 1 }));
     expect(first).not.toHaveBeenCalled();
     expect(second).not.toHaveBeenCalled();
 });
@@ -171,7 +170,7 @@ it('provides the SDK abort handle and ignores a rejection from an aborted search
     };
     p.read.mockImplementationOnce(
         () =>
-            new Promise<StaffContentPage>((_done, fail) => {
+            new Promise<CollectionPage<StaffContentEntry>>((_done, fail) => {
                 reject = fail;
             }),
     );

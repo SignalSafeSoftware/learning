@@ -1,8 +1,8 @@
 import { expect, it } from 'vitest';
-import { runEventBodySchema } from '@signalsafe/learning-core/delivery/runPlaybackValidation';
+import { simulationEventBodySchema } from '@signalsafe/learning-core/delivery/simulationValidation';
 it('refuses portable metadata violations and raw text events', () => {
     expect(
-        runEventBodySchema.safeParse({
+        simulationEventBodySchema.safeParse({
             kind: 'open',
             time_from_start_ms: 0,
             metadata: { email: 'secret' },

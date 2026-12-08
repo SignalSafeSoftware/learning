@@ -1,10 +1,8 @@
+import type { CollectionPage } from '@signalsafe/learning-core/content/collectionPage';
 import { StrictMode } from 'react';
 import { act, fireEvent, render, renderHook, screen, waitFor } from '@testing-library/react';
 import { afterEach, expect, it, vi } from 'vitest';
-import type {
-    OutcomePage,
-    OutcomeRecord,
-} from '@signalsafe/learning-core/contracts/authoring/types';
+import type { OutcomeRecord } from '@signalsafe/learning-core/contracts/authoring/types';
 import { OutcomesPage, type OutcomesClient } from '../../src/authoring/OutcomesPage.js';
 import { useOutcomeOptions } from '../../src/authoring/useOutcomeOptions.js';
 afterEach(() => vi.restoreAllMocks());
@@ -16,13 +14,11 @@ const outcome: OutcomeRecord = {
     text_color: null,
     position: 0,
 };
-function page(): OutcomePage {
+function page(): CollectionPage<OutcomeRecord> {
     return {
         items: [outcome],
-        page: 0,
-        pageSize: 50,
+
         total: 1,
-        links: { first: '', self: '', last: '', next: null, previous: null },
     };
 }
 function fixture() {
@@ -113,7 +109,7 @@ it('aborts outcome-option reads and ignores a rejection after unmount', async ()
     };
     p.read.mockImplementationOnce(
         () =>
-            new Promise<OutcomePage>((_resolve, fail) => {
+            new Promise<CollectionPage<OutcomeRecord>>((_resolve, fail) => {
                 reject = fail;
             }),
     );
@@ -214,7 +210,7 @@ it('loads every outcome page and retries failed catalog reads', async () => {
     const view = renderHook(() => useOutcomeOptions(p.api));
     await waitFor(() => expect(view.result.current.failed).toBe(true));
     p.read.mockResolvedValueOnce({ ...page(), total: 2 });
-    p.read.mockResolvedValueOnce({ ...page(), items: [], total: 2, page: 1 });
+    p.read.mockResolvedValueOnce({ ...page(), items: [], total: 2 });
     act(() => view.result.current.setRetry((value) => value + 1));
     await waitFor(() => expect(view.result.current.loading).toBe(false));
     expect(view.result.current.failed).toBe(false);
@@ -224,7 +220,7 @@ it('loads every outcome page and retries failed catalog reads', async () => {
 
 it('ignores an outcome catalog response after its request was aborted', async () => {
     const p = fixture();
-    let resolve: (value: OutcomePage) => void = () => {
+    let resolve: (value: CollectionPage<OutcomeRecord>) => void = () => {
         throw new Error('Missing read');
     };
     p.read.mockImplementationOnce(

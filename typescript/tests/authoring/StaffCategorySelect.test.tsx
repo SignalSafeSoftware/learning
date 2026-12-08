@@ -10,13 +10,6 @@ function page(items = [category]) {
         page: 0,
         pageSize: 100,
         total: items.length,
-        links: {
-            self: '/api/categories/',
-            first: '/api/categories/',
-            last: '/api/categories/',
-            previous: null,
-            next: null,
-        },
     };
 }
 it('loads managed category names and stable keys for the current selector', async () => {

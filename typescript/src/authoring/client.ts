@@ -1,10 +1,10 @@
+import type { CollectionPage } from '@signalsafe/learning-core/content/collectionPage';
 import type { TableQuery } from '@signalsafe/data-table/configuration';
 import type { LessonImageLibrary } from '../lessons/editor/ImageAssetPicker.js';
 import type { OutcomesClient } from './OutcomesPage.js';
 import type { CategoriesClient } from './CategoriesPage.js';
 import type {
     StaffContentEntry,
-    StaffContentPage,
     StaffCourseDependency,
     StaffCoursePreview,
     StaffDraftRecord,
@@ -12,7 +12,7 @@ import type {
     StaffDraftFreeze,
     EmptyContentRequest,
     StaffLessonPreview,
-    StaffLessonTopics,
+    StaffLessonCategories,
     StaffScenarioPreview,
     StaffSimulatorPreview,
     StaffSimulatorConfiguration,
@@ -30,7 +30,7 @@ export interface ContentClient extends CategoriesClient, OutcomesClient {
         kind: StaffContentEntry['kind'],
         query: TableQuery,
         signal?: AbortSignal,
-    ): Promise<StaffContentPage>;
+    ): Promise<CollectionPage<StaffContentEntry>>;
     authoringDraft(id: string, signal?: AbortSignal): Promise<StaffDraftRecord>;
     saveAuthoringDraft(
         id: string,
@@ -54,7 +54,7 @@ export interface ContentClient extends CategoriesClient, OutcomesClient {
     ): Promise<StaffCourseDependency>;
     coursePreview(id: string, signal?: AbortSignal): Promise<StaffCoursePreview>;
     lessonPreview(id: string, signal?: AbortSignal): Promise<StaffLessonPreview>;
-    lessonTopics(id: string, signal?: AbortSignal): Promise<StaffLessonTopics>;
+    lessonCategories(id: string, signal?: AbortSignal): Promise<StaffLessonCategories>;
 }
 
 export class ContentHttpError extends Error {

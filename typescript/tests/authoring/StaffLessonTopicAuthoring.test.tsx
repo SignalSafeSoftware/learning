@@ -42,7 +42,7 @@ import { advanceEditorWizard } from './editorWizardTest.js';
 import { withAuthoring } from './staffAuthoringServer.js';
 import { act, fireEvent, screen } from '@testing-library/react';
 import { afterEach, describe, expect, it, vi } from 'vitest';
-import { zStaffLessonPublishWithTopicsInput } from '@signalsafe/learning-core/contracts/authoring/zod';
+import { zStaffLessonPublishWithCategoriesInput } from '@signalsafe/learning-core/contracts/authoring/zod';
 import { ContentFixtureClient as StaffClient } from './ContentFixtureClient.js';
 import { LessonPublicationForm } from '../../src/lessons/LessonPublicationForm.js';
 import { LessonAuthor } from '../../src/lessons/LessonAuthor.js';
@@ -66,7 +66,7 @@ function withTopics(fetcher: typeof fetch): typeof fetch {
     return authoring;
 }
 function publishResponse(_path: RequestInfo | URL, options?: RequestInit) {
-    const body = zStaffLessonPublishWithTopicsInput.parse(JSON.parse(String(options?.body)));
+    const body = zStaffLessonPublishWithCategoriesInput.parse(JSON.parse(String(options?.body)));
     return Promise.resolve(
         json({
             operation_id: '00000000-0000-0000-0000-000000000099',
@@ -86,7 +86,7 @@ describe('staff topic-aware lesson authoring', () => {
         const onPublished = vi.fn();
         render(
             <LessonPublicationForm
-                sourceTopics={[topic]}
+                sourceCategorySnapshots={[topic]}
                 api={new StaffClient(withTopics(fetcher))}
                 onPublished={onPublished}
                 onFailure={vi.fn()}
@@ -104,11 +104,11 @@ describe('staff topic-aware lesson authoring', () => {
         expect(fetcher).not.toHaveBeenCalled();
         fireEvent.click(screen.getByRole('button', { name: 'Publish lesson' }));
         await screen.findByText(/submitted text and identities are frozen/);
-        expect(fetcher.mock.calls[0]?.[0]).toBe('/api/lessons/with-topics/');
+        expect(fetcher.mock.calls[0]?.[0]).toBe('/api/lessons/');
         expect(
-            zStaffLessonPublishWithTopicsInput.parse(
+            zStaffLessonPublishWithCategoriesInput.parse(
                 JSON.parse(String(fetcher.mock.calls[0]?.[1]?.body)),
-            ).topics,
+            ).category_snapshots,
         ).toEqual([topic]);
         expect(onPublished).toHaveBeenCalledOnce();
     });
@@ -120,7 +120,7 @@ describe('staff topic-aware lesson authoring', () => {
             .mockImplementationOnce(publishResponse);
         render(
             <LessonPublicationForm
-                sourceTopics={[topic]}
+                sourceCategorySnapshots={[topic]}
                 api={new StaffClient(withTopics(fetcher))}
                 onPublished={vi.fn()}
                 onFailure={vi.fn()}
@@ -141,7 +141,7 @@ describe('staff topic-aware lesson authoring', () => {
         expect(fetcher.mock.calls[0]?.[1]?.body).toBe(fetcher.mock.calls[1]?.[1]?.body);
         expect(errors).not.toHaveBeenCalled();
     });
-    it('copies the selected immutable manifest into a new version without losing topics', async () => {
+    it('copies the selected immutable manifest into a new version without losing category_snapshots', async () => {
         const fetcher = vi
             .fn<typeof fetch>()
             .mockResolvedValueOnce(json(preview))
@@ -162,7 +162,7 @@ describe('staff topic-aware lesson authoring', () => {
             await screen.findByText(topic.name, { selector: '[aria-label="Slide canvas"] h2' }),
         ).toBeInTheDocument();
         expect(screen.queryByLabelText('Version')).not.toBeInTheDocument();
-        expect(fetcher.mock.calls[1]?.[0]).toBe(`/api/lessons/${preview.release_id}/topics/`);
+        expect(fetcher.mock.calls[1]?.[0]).toBe(`/api/lessons/${preview.release_id}/categories/`);
     });
     it('blocks new-version drafts if their snapshot read fails', async () => {
         const fetcher = vi

@@ -1,3 +1,4 @@
+import type { CollectionPage } from '@signalsafe/learning-core/content/collectionPage';
 import { useCallback, useEffect, useId, useMemo, useRef, useState } from 'react';
 import type { Dispatch, ReactNode, SetStateAction, SyntheticEvent } from 'react';
 import type { TableConfig, TableQuery } from '@signalsafe/data-table/configuration';
@@ -30,14 +31,7 @@ type Props<Row extends CatalogRecord, Values extends Identity> = Readonly<{
     parseValues: (values: Values) => Values | null;
     invalidNotice: string;
     parseRow: (value: unknown) => Row;
-    read: (
-        query: TableQuery,
-        signal: AbortSignal,
-    ) => Promise<{
-        items: readonly Row[];
-        total?: number;
-        hasNext?: boolean;
-    }>;
+    read: (query: TableQuery, signal: AbortSignal) => Promise<CollectionPage<Row>>;
     create: (values: Values) => Promise<Row>;
     update: (id: string, values: Values) => Promise<Row>;
     columns: TableConfig<Row>['columns'];

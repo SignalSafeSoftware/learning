@@ -127,12 +127,13 @@ vi.mock('../../src/courses/StaffCourseRelease.js', () => ({
     ),
 }));
 function ports(rows: StaffContentEntry[] = []) {
-    const read = vi.fn<ContentClient['contentPage']>().mockImplementation(async (_kind, query) => ({
-        items: rows,
-        page: query.page,
-        pageSize: query.pageSize,
-        total: rows.length,
-    }));
+    const read = vi
+        .fn<ContentClient['contentPage']>()
+        .mockImplementation(async (_kind, _query) => ({
+            items: rows,
+
+            total: rows.length,
+        }));
     const course = vi.fn<ContentClient['coursePreview']>().mockResolvedValue(preview);
     return {
         read,
@@ -464,7 +465,7 @@ it('passes only selected published identities to host attachments and refreshes 
     await waitFor(() => expect(action).toBeEnabled());
     fireEvent.click(action);
     const count = p.read.mock.calls.length;
-    p.read.mockImplementationOnce(async (_kind, q) => ({
+    p.read.mockImplementationOnce(async (_kind, _q) => ({
         items: [
             row('course', { title: 'Changed after assignment' }),
             row('course', {
@@ -476,8 +477,6 @@ it('passes only selected published identities to host attachments and refreshes 
             }),
         ],
         total: 2,
-        page: q.page,
-        pageSize: q.pageSize,
     }));
     fireEvent.click(screen.getByRole('button', { name: 'Save assignment' }));
     expect(
@@ -505,7 +504,7 @@ it('ignores a late table result after its request has been aborted', async () =>
     const signal = p.read.mock.calls[0]?.[2];
     view.unmount();
     expect(signal?.aborted).toBe(true);
-    await act(async () => done({ items: [row('course')], total: 1, page: 0, pageSize: 20 }));
+    await act(async () => done({ items: [row('course')], total: 1 }));
     expect(view.failed).not.toHaveBeenCalled();
 });
 it.each(['Draft', 'Publication pending', 'Publication recorded'] as const)(

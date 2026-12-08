@@ -1,8 +1,9 @@
+import type { TableQuery } from '@signalsafe/data-table/configuration';
+import type { CollectionPage } from '@signalsafe/learning-core/content/collectionPage';
 import type {
     StaffCoursePublish,
     StaffCoursePreview,
     StaffCourseEntry,
-    StaffCourseCollection,
     StaffCourseReceipt,
     StaffCourseDependency,
     StaffCourseStep,
@@ -61,7 +62,7 @@ export const page = {
     total: 1,
     page: 0,
     pageSize: 20,
-} satisfies Omit<StaffCourseCollection, 'links'>;
+} satisfies CollectionPage<StaffCourseEntry> & Pick<TableQuery, 'page' | 'pageSize'>;
 export const receipt = {
     operation_id: OP,
     actor_id: '9223372036854775807',
@@ -88,11 +89,4 @@ export const collection = {
     total: 1,
     page: 0,
     pageSize: 20,
-    links: {
-        self: '/api/courses/?page=0&pageSize=20&order%5Bid%5D=asc',
-        first: '/api/courses/?page=0&pageSize=20&order%5Bid%5D=asc',
-        previous: null,
-        next: null,
-        last: '/api/courses/?page=0&pageSize=20&order%5Bid%5D=asc',
-    },
-} satisfies StaffCourseCollection;
+} satisfies CollectionPage<StaffCourseEntry> & Pick<TableQuery, 'page' | 'pageSize'>;

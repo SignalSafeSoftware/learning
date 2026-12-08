@@ -52,21 +52,12 @@ function courseApi(fetcher: typeof fetch) {
     const api = new StaffClient(withAuthoring(fetcher, receipt.actor_id));
     vi.spyOn(api, 'categories').mockResolvedValue({
         items: [{ id: '1', key: 'security', name: 'Security awareness', description: '' }],
-        page: 0,
-        pageSize: 100,
+
         total: 1,
-        links: {
-            first: '/api/categories/',
-            self: '/api/categories/',
-            last: '/api/categories/',
-            next: null,
-            previous: null,
-        },
     });
     vi.spyOn(api, 'contentPage').mockResolvedValue({
         items: [],
-        page: 0,
-        pageSize: 100,
+
         total: 0,
     });
     return api;

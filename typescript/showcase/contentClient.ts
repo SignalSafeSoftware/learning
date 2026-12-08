@@ -5,18 +5,19 @@ import type {
     StaffDraftRecord,
     StaffCoursePreview,
     StaffLessonPreview,
+    StaffLessonCategories,
     StaffScenarioPreview,
 } from '@signalsafe/learning-core/contracts/authoring/types';
 import {
     zStaffDraftSave,
     zStaffDraftFreeze,
     zStaffDraftRecord,
-    zStaffContentPage,
+    zStaffContentEntry,
     zStaffCoursePreview,
     zStaffLessonPreview,
     zStaffScenarioPreview,
     zStaffCourseDependency,
-    zStaffLessonTopics,
+    zStaffLessonCategories,
     zEmptyContentRequest,
 } from '@signalsafe/learning-core/contracts/authoring/zod';
 import { scenarioDraft } from '@signalsafe/learning-core/content/scenarioDraft';
@@ -41,7 +42,7 @@ export function createContentClient(): ContentClient & { dispose: () => void } {
     const courses = new Map<string, StaffCoursePreview>();
     const lessons = new Map<string, StaffLessonPreview>();
     const scenarios = new Map<string, StaffScenarioPreview>();
-    const topics = new Map<string, unknown>();
+    const categorySnapshots = new Map<string, StaffLessonCategories['category_snapshots']>();
     const images: StaffImageAsset[] = [];
     let disposed = false;
     const categories = createCategoryClient();
@@ -156,7 +157,7 @@ export function createContentClient(): ContentClient & { dispose: () => void } {
         content_markdown: lesson.content_markdown,
         content_json: lesson.content_json,
         content_json_text: JSON.stringify(lesson.content_json),
-        topics: [],
+        category_snapshots: [],
     });
     function checked(signal?: AbortSignal) {
         signal?.throwIfAborted();
@@ -401,15 +402,12 @@ export function createContentClient(): ContentClient & { dispose: () => void } {
                 }
                 return a.record_id.localeCompare(b.record_id);
             });
-            return zStaffContentPage.parse({
-                items: matching.slice(
-                    query.page * query.pageSize,
-                    (query.page + 1) * query.pageSize,
-                ),
+            return {
+                items: matching
+                    .slice(query.page * query.pageSize, (query.page + 1) * query.pageSize)
+                    .map((entry) => zStaffContentEntry.parse(entry)),
                 total: matching.length,
-                page: query.page,
-                pageSize: query.pageSize,
-            });
+            };
         },
         authoringDraft: async (key, signal) => {
             checked(signal);
@@ -484,14 +482,15 @@ export function createContentClient(): ContentClient & { dispose: () => void } {
                     break;
                 }
                 case 'lesson_publish': {
-                    const { topics: publishedTopics, ...publication } = command.body;
+                    const { category_snapshots: publishedCategories, ...publication } =
+                        command.body;
                     const value = zStaffLessonPreview.parse({
                         ...publication,
                         digest: DIGEST,
                         withdrawn_at: null,
                     });
                     lessons.set(value.release_id, value);
-                    topics.set(value.release_id, publishedTopics);
+                    categorySnapshots.set(value.release_id, publishedCategories);
                     receipt = {
                         ...common,
                         release_id: value.release_id,
@@ -594,15 +593,15 @@ export function createContentClient(): ContentClient & { dispose: () => void } {
             checked(signal);
             return required(lessons, key);
         },
-        lessonTopics: async (key, signal) => {
+        lessonCategories: async (key, signal) => {
             checked(signal);
             const value = required(lessons, key);
-            return zStaffLessonTopics.parse({
+            return zStaffLessonCategories.parse({
                 release_id: key,
                 lesson_id: value.lesson_id,
                 version: value.version,
                 digest: value.digest,
-                topics: topics.get(key) ?? [],
+                category_snapshots: categorySnapshots.get(key) ?? [],
             });
         },
     };

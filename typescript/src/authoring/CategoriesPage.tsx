@@ -1,7 +1,7 @@
+import type { CollectionPage } from '@signalsafe/learning-core/content/collectionPage';
 import type {
     CategoryRecord,
     CategoryValues,
-    CategoryPage,
 } from '@signalsafe/learning-core/contracts/authoring/types';
 import {
     zCategoryRecord,
@@ -14,7 +14,10 @@ import { CatalogPage } from './CatalogPage.js';
 import type { CatalogFields } from './CatalogPage.js';
 
 export type CategoriesClient = Readonly<{
-    categories: (query: TableQuery, signal?: AbortSignal) => Promise<CategoryPage>;
+    categories: (
+        query: TableQuery,
+        signal?: AbortSignal,
+    ) => Promise<CollectionPage<CategoryRecord>>;
     createCategory: (values: CategoryValues) => Promise<CategoryRecord>;
     updateCategory: (id: string, values: CategoryValues) => Promise<CategoryRecord>;
 }>;

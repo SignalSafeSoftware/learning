@@ -1,8 +1,8 @@
+import type { CollectionPage } from '@signalsafe/learning-core/content/collectionPage';
 import { BOOTSTRAP_OUTCOME_COLORS } from '@signalsafe/learning-core/content/outcomes';
 import type {
     OutcomeRecord,
     OutcomeValues,
-    OutcomePage,
 } from '@signalsafe/learning-core/contracts/authoring/types';
 import { zOutcomeRecord, zOutcomeValues } from '@signalsafe/learning-core/contracts/authoring/zod';
 import { textColumn } from '@signalsafe/platform-react/tableColumns';
@@ -11,7 +11,7 @@ import { CatalogPage } from './CatalogPage.js';
 import type { CatalogFields } from './CatalogPage.js';
 
 export type OutcomesClient = Readonly<{
-    outcomes: (query: TableQuery, signal?: AbortSignal) => Promise<OutcomePage>;
+    outcomes: (query: TableQuery, signal?: AbortSignal) => Promise<CollectionPage<OutcomeRecord>>;
     createOutcome: (values: OutcomeValues) => Promise<OutcomeRecord>;
     updateOutcome: (id: string, values: OutcomeValues) => Promise<OutcomeRecord>;
 }>;

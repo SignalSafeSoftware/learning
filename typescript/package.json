@@ -1,6 +1,6 @@
 {
     "name": "@signalsafe/learning-react",
-    "version": "0.4.3",
+    "version": "0.5.0",
     "license": "MIT",
     "repository": {
         "type": "git",
@@ -510,7 +510,7 @@
         "@signalsafe/api-philosophy": "0.3.7",
         "@signalsafe/content-editor-react": "0.1.18",
         "@signalsafe/data-table": "^0.1.9",
-        "@signalsafe/learning-core": "0.2.3",
+        "@signalsafe/learning-core": "0.3.0",
         "@signalsafe/platform-core": "^0.1.3",
         "@signalsafe/platform-react": "^0.4.2",
         "@signalsafe/simulator-core": "0.7.4",

@@ -25,7 +25,7 @@ import { advanceEditorWizard } from './editorWizardTest.js';
 import { withAuthoring } from './staffAuthoringServer.js';
 import { fireEvent, screen, waitFor } from '@testing-library/react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import { zStaffLessonPublish } from '@signalsafe/learning-core/contracts/authoring/zod';
+import { zStaffLessonPublishWithCategoriesInput } from '@signalsafe/learning-core/contracts/authoring/zod';
 import { ContentFixtureClient as StaffClient } from './ContentFixtureClient.js';
 import { LessonAuthor } from '../../src/lessons/LessonAuthor.js';
 import { LessonPublicationForm } from '../../src/lessons/LessonPublicationForm.js';
@@ -55,7 +55,7 @@ vi.mock('@signalsafe/content-editor-react/MarkdownEditor', () => ({
 
 const PREFIX = '/api/lessons/';
 function published(body: unknown) {
-    const command = zStaffLessonPublish.parse(body);
+    const command = zStaffLessonPublishWithCategoriesInput.parse(body);
     return {
         operation_id: '00000000-0000-0000-0000-000000000099',
         actor_id: '43001',
@@ -105,13 +105,14 @@ async function review() {
 }
 function withdrawn() {
     return {
-        ...published(
-            Object.fromEntries(
+        ...published({
+            category_snapshots: [],
+            ...Object.fromEntries(
                 Object.entries(preview).filter(
                     ([key]) => key !== 'digest' && key !== 'withdrawn_at',
                 ),
             ),
-        ),
+        }),
         action: 'withdraw',
     };
 }
@@ -189,7 +190,7 @@ describe('staff immutable lesson authoring', () => {
         expect(await screen.findByText(/Publication recorded by user 43001/)).toBeInTheDocument();
         await screen.findByRole('button', { name: 'Withdraw release' });
         expect(fetcher.mock.calls[1]?.[0]).toBe(PREFIX + releaseId + '/');
-        const body = zStaffLessonPublish.parse(
+        const body = zStaffLessonPublishWithCategoriesInput.parse(
             JSON.parse(String(fetcher.mock.calls[0]?.[1]?.body)),
         );
         expect(body.content_json?.lesson.slides).toHaveLength(1);
@@ -252,7 +253,7 @@ describe('staff immutable lesson authoring', () => {
                     lesson_id: preview.lesson_id,
                     version: preview.version,
                     digest: preview.digest,
-                    topics: [],
+                    category_snapshots: [],
                 }),
             )
             .mockImplementationOnce(publicationResponse)
@@ -269,7 +270,7 @@ describe('staff immutable lesson authoring', () => {
         expect(fetcher).toHaveBeenCalledTimes(2);
         fireEvent.click(screen.getByRole('button', { name: 'Publish lesson' }));
         await screen.findByText(/Publication recorded/);
-        const body = zStaffLessonPublish.parse(
+        const body = zStaffLessonPublishWithCategoriesInput.parse(
             JSON.parse(String(fetcher.mock.calls[2]?.[1]?.body)),
         );
         expect(body.lesson_id).toBe(preview.lesson_id);
@@ -296,7 +297,7 @@ describe('staff immutable lesson authoring', () => {
                     lesson_id: preview.lesson_id,
                     version: preview.version,
                     digest: preview.digest,
-                    topics: [],
+                    category_snapshots: [],
                 }),
             )
             .mockResolvedValueOnce(json(preview));

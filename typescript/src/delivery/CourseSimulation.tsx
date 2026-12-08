@@ -5,7 +5,7 @@ import type {
     RunPlaybackBody,
 } from '@signalsafe/learning-core/contracts/delivery/types';
 import { SimulationPlayer, type SimulationSession } from './SimulationPlayer.js';
-import { runEventBodySchema } from '@signalsafe/learning-core/delivery/runPlaybackValidation';
+import { simulationEventBodySchema } from '@signalsafe/learning-core/delivery/simulationValidation';
 import type { CourseLearningPort } from './ports.js';
 export function CourseSimulation({
     api,
@@ -43,7 +43,7 @@ export function CourseSimulation({
                     enrollment,
                     stepId,
                     current.attempt_id,
-                    runEventBodySchema.parse(body),
+                    simulationEventBodySchema.parse(body),
                     signal,
                 );
                 signal.throwIfAborted();

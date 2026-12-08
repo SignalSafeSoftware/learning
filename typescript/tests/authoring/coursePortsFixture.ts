@@ -54,19 +54,10 @@ export function coursePorts() {
         categories: vi.fn<ContentClient['categories']>().mockResolvedValue({
             items: [],
             total: 0,
-            page: 0,
-            pageSize: 100,
-            links: {
-                first: '/categories',
-                self: '/categories',
-                last: '/categories',
-                next: null,
-                previous: null,
-            },
         }),
         contentPage: vi
             .fn<ContentClient['contentPage']>()
-            .mockResolvedValue({ items: [], total: 0, page: 0, pageSize: 100 }),
+            .mockResolvedValue({ items: [], total: 0 }),
     });
     return { api, save, freeze, execute, read };
 }

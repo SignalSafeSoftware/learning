@@ -19,8 +19,7 @@ function setup() {
                 updated_at: '2026-10-16T00:00:00Z',
             },
         ],
-        page: 0,
-        pageSize: 100,
+
         total: 1,
     });
     vi.spyOn(api, 'courseDependency').mockResolvedValue({

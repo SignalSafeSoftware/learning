@@ -24,18 +24,16 @@ vi.mock('@signalsafe/content-editor-react/MarkdownEditor', () => ({
 const category = { id: '9', key: 'report', name: 'Reporting', description: '# Report safely' };
 function server() {
     let current = category;
-    return vi.fn<typeof fetch>().mockImplementation(async (path, options) => {
+    return vi.fn<typeof fetch>().mockImplementation(async (_path, options) => {
         if (options?.method === 'PUT' || options?.method === 'POST') {
             current = { ...JSON.parse(String(options.body)), id: '9' };
             return json(current, options.method === 'POST' ? 201 : 200);
         }
-        const url = String(path);
         return json({
             items: [current],
             page: 0,
             pageSize: 50,
             total: 1,
-            links: { first: url, self: url, last: url, next: null, previous: null },
         });
     });
 }

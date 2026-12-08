@@ -1,10 +1,10 @@
 import { StaffContentNavigationContext } from '../authoring/StaffContentNavigation.js';
-import { matchesLessonSnapshot } from '@signalsafe/learning-core/content/topicSnapshots';
+import { matchesLessonSnapshot } from '@signalsafe/learning-core/content/categorySnapshots';
 import { useContext, useEffect, useState } from 'react';
 import type {
     StaffLessonPreview,
     StaffLessonPublicationReceipt,
-    LessonTopicSnapshotWire,
+    CategorySnapshotWire,
 } from '@signalsafe/learning-core/contracts/authoring/types';
 import { type ContentClient, ContentHttpError } from '../authoring/client.js';
 import { LessonPublicationForm } from './LessonPublicationForm.js';
@@ -22,7 +22,7 @@ type AuthorView =
     | {
           kind: 'draft';
           source?: StaffLessonPreview;
-          topics?: LessonTopicSnapshotWire[];
+          category_snapshots?: CategorySnapshotWire[];
           previous?: ReleaseView;
       };
 
@@ -50,7 +50,7 @@ export function LessonAuthor({
         const controller = new AbortController();
         void Promise.all([
             api.lessonPreview(releaseId, controller.signal),
-            api.lessonTopics(releaseId, controller.signal),
+            api.lessonCategories(releaseId, controller.signal),
         ])
             .then(([source, manifest]) => {
                 if (!matchesLessonSnapshot(source, manifest))
@@ -60,7 +60,11 @@ export function LessonAuthor({
                         'Invalid content response.',
                     );
                 if (!controller.signal.aborted)
-                    setView({ kind: 'draft', source, topics: manifest.topics });
+                    setView({
+                        kind: 'draft',
+                        source,
+                        category_snapshots: manifest.category_snapshots,
+                    });
             })
             .catch((error: unknown) => {
                 if (!controller.signal.aborted) {
@@ -86,7 +90,9 @@ export function LessonAuthor({
             <LessonPublicationForm
                 api={api}
                 {...(view.source === undefined ? {} : { source: view.source })}
-                {...(view.topics === undefined ? {} : { sourceTopics: view.topics })}
+                {...(view.category_snapshots === undefined
+                    ? {}
+                    : { sourceCategorySnapshots: view.category_snapshots })}
                 onFailure={onFailure}
                 onBack={() => {
                     if (view.previous) setView(view.previous);
@@ -111,10 +117,10 @@ export function LessonAuthor({
             {...(view.receipt === undefined ? {} : { expected: view.receipt })}
             onBack={onBack}
             onFailure={onFailure}
-            onNewVersion={(source, topics) =>
+            onNewVersion={(source, category_snapshots) =>
                 navigation
                     ? navigation.editRelease(source.release_id)
-                    : setView({ kind: 'draft', source, topics, previous: view })
+                    : setView({ kind: 'draft', source, category_snapshots, previous: view })
             }
         />
     );

@@ -4,28 +4,39 @@ import type { TableQuery } from '@signalsafe/data-table/configuration';
 import { validCourseContent } from '@signalsafe/learning-core/content/courseSnapshot';
 import { validScenarioSpec } from '@signalsafe/learning-core/content/scenarioSnapshot';
 import { validTemplateContent } from '@signalsafe/learning-core/content/templateSnapshot';
-import { validTopicSnapshots } from '@signalsafe/learning-core/content/topicSnapshots';
+import { validCategorySnapshots } from '@signalsafe/learning-core/content/categorySnapshots';
 import { portableTemplateJson } from '@signalsafe/learning-core/content/portableJson';
 import { ContentHttpError, type ContentClient } from '../../src/authoring/client.js';
 import {
-    zCategoryPage,
-    zOutcomePage,
     zOutcomeRecord,
     zOutcomeValues,
     zCategoryRecord,
     zCategoryValues,
-    zStaffContentPage,
+    zStaffContentEntry,
     zStaffCourseDependency,
     zStaffCoursePreview,
     zStaffDraftRecord,
     zStaffDraftSave,
     zStaffDraftFreeze,
     zStaffLessonPreview,
-    zStaffLessonTopics,
+    zStaffLessonCategories,
     zStaffScenarioPreview,
     zStaffSimulatorPreview,
     zStaffSimulatorConfiguration,
 } from '@signalsafe/learning-core/contracts/authoring/zod';
+
+/** Normalized view fixtures are not HTTP response DTOs. Validate their rows
+ * with the published authority without recreating retired endpoint envelopes. */
+function fixturePage<Row>(items: z.ZodType<Row[]>) {
+    return z
+        .object({
+            items,
+            total: z.number().int().nonnegative().max(Number.MAX_SAFE_INTEGER),
+            page: z.number().int().nonnegative(),
+            pageSize: z.number().int().min(1).max(100),
+        })
+        .strict();
+}
 
 function queryParameters(query: TableQuery): string {
     const values = new URLSearchParams({
@@ -83,7 +94,7 @@ export class ContentFixtureClient implements ContentClient {
     };
     readonly categories: ContentClient['categories'] = (query, signal) =>
         this.decoded(
-            zCategoryPage,
+            fixturePage(z.array(zCategoryRecord)),
             '/categories/?' + queryParameters(query),
             'GET',
             undefined,
@@ -95,7 +106,7 @@ export class ContentFixtureClient implements ContentClient {
         this.decoded(zCategoryRecord, `/categories/${id}/`, 'PUT', zCategoryValues.parse(body));
     readonly outcomes: ContentClient['outcomes'] = (query, signal) =>
         this.decoded(
-            zOutcomePage,
+            fixturePage(z.array(zOutcomeRecord)),
             '/outcomes/?' + queryParameters(query),
             'GET',
             undefined,
@@ -107,7 +118,7 @@ export class ContentFixtureClient implements ContentClient {
         this.decoded(zOutcomeRecord, `/outcomes/${id}/`, 'PUT', zOutcomeValues.parse(body));
     readonly contentPage: ContentClient['contentPage'] = (kind, query, signal) =>
         this.decoded(
-            zStaffContentPage,
+            fixturePage(z.array(zStaffContentEntry).max(100)),
             `/content/${kind}/?${queryParameters(query)}`,
             'GET',
             undefined,
@@ -182,15 +193,16 @@ export class ContentFixtureClient implements ContentClient {
         if (value.release_id !== id) return this.invalid();
         return value;
     };
-    readonly lessonTopics: ContentClient['lessonTopics'] = async (id, signal) => {
+    readonly lessonCategories: ContentClient['lessonCategories'] = async (id, signal) => {
         const value = await this.decoded(
-            zStaffLessonTopics,
-            `/lessons/${id}/topics/`,
+            zStaffLessonCategories,
+            `/lessons/${id}/categories/`,
             'GET',
             undefined,
             signal,
         );
-        if (value.release_id !== id || !validTopicSnapshots(value.topics)) return this.invalid();
+        if (value.release_id !== id || !validCategorySnapshots(value.category_snapshots))
+            return this.invalid();
         return value;
     };
     readonly scenarios: ContentClient['scenarios'] = {
