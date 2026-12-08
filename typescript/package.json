@@ -1,6 +1,6 @@
 {
     "name": "@signalsafe/learning-core",
-    "version": "0.2.3",
+    "version": "0.3.0",
     "license": "MIT",
     "repository": {
         "type": "git",
@@ -23,9 +23,9 @@
             "types": "./dist/content/deviceContract.d.ts",
             "import": "./dist/content/deviceContract.js"
         },
-        "./content/topicSnapshots": {
-            "types": "./dist/content/topicSnapshots.d.ts",
-            "import": "./dist/content/topicSnapshots.js"
+        "./content/categorySnapshots": {
+            "types": "./dist/content/categorySnapshots.d.ts",
+            "import": "./dist/content/categorySnapshots.js"
         },
         "./content/categories": {
             "types": "./dist/content/categories.d.ts",
@@ -103,9 +103,9 @@
             "types": "./dist/content/courseSnapshot.d.ts",
             "import": "./dist/content/courseSnapshot.js"
         },
-        "./content/lessonTopicDraft": {
-            "types": "./dist/content/lessonTopicDraft.d.ts",
-            "import": "./dist/content/lessonTopicDraft.js"
+        "./content/lessonCategorySnapshotDraft": {
+            "types": "./dist/content/lessonCategorySnapshotDraft.d.ts",
+            "import": "./dist/content/lessonCategorySnapshotDraft.js"
         },
         "./content/scenarioGraph": {
             "types": "./dist/content/scenarioGraph.d.ts",
@@ -130,6 +130,10 @@
         "./content/outcomes": {
             "types": "./dist/content/outcomes.d.ts",
             "import": "./dist/content/outcomes.js"
+        },
+        "./content/collectionPage": {
+            "types": "./dist/content/collectionPage.d.ts",
+            "import": "./dist/content/collectionPage.js"
         }
     },
     "publishConfig": {

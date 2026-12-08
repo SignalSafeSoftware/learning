@@ -1,16 +1,7 @@
 /** Shared strict validators for course simulator events and playback. */
 import { timestampMicros } from '@signalsafe/platform-core/timestampMicros';
 import { validateDeviceJson } from '@signalsafe/simulator-core/validateDeviceJson';
-import { zRunEventBody, zRunPlaybackBody } from '../contracts/delivery/zod.gen.js';
-import { simulationEventBodySchema } from './simulationValidation.js';
-export const runEventBodySchema = zRunEventBody.refine(
-    (value) =>
-        simulationEventBodySchema.safeParse({
-            kind: value.kind,
-            time_from_start_ms: value.time_from_start_ms,
-            metadata: value.metadata,
-        }).success,
-);
+import { zRunPlaybackBody } from '../contracts/delivery/zod.gen.js';
 export const playbackSchema = zRunPlaybackBody.refine((value) => {
     try {
         validateDeviceJson(value.payload);

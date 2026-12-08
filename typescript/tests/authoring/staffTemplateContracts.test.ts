@@ -47,8 +47,8 @@ describe('generated transport plus actual owner device rules', () => {
 it('keeps exact finite values, extension fields and full-width topic identities', () => {
     const body = templateBody();
     body.content_json = { nested: [false, 0, null, { future: 'preserved' }] };
-    body.topics = [
-        { topic_id: '9223372036854775000', key: 'requests', name: 'Requests', description: '' },
+    body.category_snapshots = [
+        { source_id: '9223372036854775000', key: 'requests', name: 'Requests', description: '' },
     ];
     expect(zStaffSimulatorPublishInput.parse(body)).toEqual(body);
     expect(validTemplateContent(body)).toBe(true);

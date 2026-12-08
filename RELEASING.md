@@ -1,3 +1,9 @@
+## Authorized TypeScript 0.3.0 release — 2026-12-08
+
+Replace public topic snapshot and draft exports with category snapshot equivalents and add the counted collection helper. Adopt the sealed category authoring/delivery contracts and preserve immutable historical evidence readers. This intentional 0.x minor release changes portable contracts; hosts migrate together.
+
+The user explicitly authorized publication and DeliveryPlus registry adoption on 2026-12-08. Publish only through the existing CI trusted-publisher workflow using immutable tag `ts-v0.3.0` after the migration PR and unchanged required checks pass. Python releases, application deployment and gallery deployment are excluded. The previous release instructions below are historical; the current manifests and workflows define required checks.
+
 # Releases
 
 The planned package releases, commits, tags and pushes were authorized on 2026-11-29; deployment remains excluded. Python and npm versions are independent. Keep verified candidate archives and receipts immutable; select a new private output directory for each final build.

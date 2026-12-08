@@ -2,7 +2,7 @@ import { portableTemplateJson } from './portableJson.js';
 /** Owner executable refinements supplement the generated transport contract. */
 import { validateDeviceJson } from '@signalsafe/simulator-core/validateDeviceJson';
 import type { StaffSimulatorPublishInput } from '../contracts/authoring/types.gen.js';
-import { validTopicSnapshots } from './topicSnapshots.js';
+import { validCategorySnapshots } from './categorySnapshots.js';
 
 type TemplateContent = StaffSimulatorPublishInput;
 const MAX_JSON_NODES = 100_000;
@@ -26,7 +26,7 @@ const CONTENT_FIELDS = [
     'messages',
     'browser',
     'variants',
-    'topics',
+    'category_snapshots',
     'variant_group',
     'variant_weight',
     'group_members',
@@ -53,7 +53,11 @@ export function validTemplateContent(content: TemplateContent): boolean {
         if (!portableTemplateJson(content)) return false;
         validateDeviceJson(content.simulator_json);
         for (const variant of content.variants) validateDeviceJson(variant.simulator_json);
-        if (!validTopicSnapshots(content.topics) || !content.name.trim() || !content.key.trim())
+        if (
+            !validCategorySnapshots(content.category_snapshots) ||
+            !content.name.trim() ||
+            !content.key.trim()
+        )
             return false;
         if (content.thread_id !== null && !content.thread_id.trim()) return false;
         if (content.variant_group !== null && !content.variant_group.trim()) return false;

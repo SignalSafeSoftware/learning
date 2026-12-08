@@ -1,11 +1,14 @@
 /** UI/domain refinements after generated transport validation; identifiers remain exact strings. */
-export function validTopicSnapshots(
-    topics: readonly { topic_id: string; key: string; name: string }[],
+export function validCategorySnapshots(
+    category_snapshots: readonly { source_id: string; key: string; name: string }[],
 ): boolean {
     return (
-        new Set(topics.map((topic) => topic.topic_id)).size === topics.length &&
-        new Set(topics.map((topic) => topic.key)).size === topics.length &&
-        topics.every((topic) => topic.key.trim().length > 0 && topic.name.trim().length > 0)
+        new Set(category_snapshots.map((topic) => topic.source_id)).size ===
+            category_snapshots.length &&
+        new Set(category_snapshots.map((topic) => topic.key)).size === category_snapshots.length &&
+        category_snapshots.every(
+            (topic) => topic.key.trim().length > 0 && topic.name.trim().length > 0,
+        )
     );
 }
 export function matchesLessonSnapshot(

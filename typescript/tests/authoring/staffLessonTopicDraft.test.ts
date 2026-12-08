@@ -1,17 +1,23 @@
 import { describe, expect, it } from 'vitest';
-import { topicDrafts, topicCommand } from '../../src/content/lessonTopicDraft.js';
+import {
+    categorySnapshotDrafts,
+    categorySnapshotCommand,
+} from '../../src/content/lessonCategorySnapshotDraft.js';
 import { topic } from './staffLessonTopicFixture.js';
 describe('local topic snapshot draft adapter', () => {
     it('copies exact read snapshots and preserves large identity strings', () => {
-        const drafts = topicDrafts([topic]);
-        expect(drafts[0]?.identity).toBe(topic.topic_id);
-        expect(topicCommand(drafts)).toEqual([topic]);
-        expect(drafts[0]?.editorId).not.toBe(topic.topic_id);
+        const drafts = categorySnapshotDrafts([topic]);
+        expect(drafts[0]?.identity).toBe(topic.source_id);
+        expect(categorySnapshotCommand(drafts)).toEqual([topic]);
+        expect(drafts[0]?.editorId).not.toBe(topic.source_id);
     });
     it('retains authored order and uses distinct editor keys', () => {
-        const drafts = topicDrafts([topic, { ...topic, topic_id: '2', key: 'other' }]);
+        const drafts = categorySnapshotDrafts([topic, { ...topic, source_id: '2', key: 'other' }]);
         expect(new Set(drafts.map((item) => item.editorId)).size).toBe(2);
-        expect(topicCommand(drafts).map((item) => item.topic_id)).toEqual([topic.topic_id, '2']);
+        expect(categorySnapshotCommand(drafts).map((item) => item.source_id)).toEqual([
+            topic.source_id,
+            '2',
+        ]);
     });
     it.each([
         { identity: '01' },
@@ -28,25 +34,27 @@ describe('local topic snapshot draft adapter', () => {
         { description: 'x'.repeat(16001) },
     ])('rejects invalid local topic values: %j', (patch) => {
         expect(() =>
-            topicCommand(topicDrafts([topic]).map((item) => ({ ...item, ...patch }))),
+            categorySnapshotCommand(
+                categorySnapshotDrafts([topic]).map((item) => ({ ...item, ...patch })),
+            ),
         ).toThrow();
     });
     it('requires unique identities and keys without trimming or merging', () => {
         for (const items of [
             [topic, topic],
-            [topic, { ...topic, topic_id: '2' }],
+            [topic, { ...topic, source_id: '2' }],
             [topic, { ...topic, key: 'other' }],
         ])
-            expect(() => topicCommand(topicDrafts(items))).toThrow();
+            expect(() => categorySnapshotCommand(categorySnapshotDrafts(items))).toThrow();
     });
     it('keeps an explicit empty array and refuses more than 100 snapshots', () => {
-        expect(topicCommand([])).toEqual([]);
+        expect(categorySnapshotCommand([])).toEqual([]);
         expect(() =>
-            topicCommand(
-                topicDrafts(
+            categorySnapshotCommand(
+                categorySnapshotDrafts(
                     Array.from({ length: 101 }, (_, index) => ({
                         ...topic,
-                        topic_id: String(index + 1),
+                        source_id: String(index + 1),
                         key: 'topic-' + index,
                     })),
                 ),

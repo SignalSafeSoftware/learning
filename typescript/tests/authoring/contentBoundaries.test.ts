@@ -1,6 +1,9 @@
 import { describe, expect, it } from 'vitest';
 import { portableTemplateJson } from '../../src/content/portableJson.js';
-import { validTopicSnapshots, matchesLessonSnapshot } from '../../src/content/topicSnapshots.js';
+import {
+    validCategorySnapshots,
+    matchesLessonSnapshot,
+} from '../../src/content/categorySnapshots.js';
 import { contentCategories } from '../../src/content/categories.js';
 import { scenarioDraft, scenarioDraftJson } from '../../src/content/scenarioDraft.js';
 import { parseScenarioGraph, parseScenarioDraftGraph } from '../../src/content/scenarioGraph.js';
@@ -64,15 +67,15 @@ describe('portable content envelopes', () => {
         expect(contentCategories({ categories })).not.toBe(categories);
         expect(contentCategories({ category: 'legacy' })).toEqual(['legacy']);
         expect(contentCategories({})).toEqual([]);
-        const topic = { topic_id: '9223372036854775807', key: 'verify', name: 'Verify' };
-        expect(validTopicSnapshots([topic])).toBe(true);
+        const topic = { source_id: '9223372036854775807', key: 'verify', name: 'Verify' };
+        expect(validCategorySnapshots([topic])).toBe(true);
         for (const rows of [
             [topic, topic],
-            [topic, { ...topic, topic_id: '2' }],
+            [topic, { ...topic, source_id: '2' }],
             [{ ...topic, key: ' ' }],
             [{ ...topic, name: ' ' }],
         ])
-            expect(validTopicSnapshots(rows)).toBe(false);
+            expect(validCategorySnapshots(rows)).toBe(false);
         const snapshot = {
             release_id: 'release',
             lesson_id: 'lesson',

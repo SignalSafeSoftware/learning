@@ -49,7 +49,7 @@ export function nodeDecision(
     attempt: LearnerAttemptResponse,
     choiceId: string,
     enteredAt: number,
-): LearnerDecisionRequest {
+): Omit<LearnerDecisionRequest, 'attempt_id' | 'enrollment_id' | 'run_id' | 'step_id'> {
     if (
         attempt.state.status !== 'running' ||
         !canPresentNode(attempt) ||

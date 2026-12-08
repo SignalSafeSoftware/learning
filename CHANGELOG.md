@@ -1,3 +1,7 @@
+## TypeScript 0.3.0 — 2026-12-08
+
+Replace public topic snapshot and draft exports with category snapshot equivalents and add the counted collection helper. Adopt the sealed category authoring/delivery contracts and preserve immutable historical evidence readers. This intentional 0.x minor release changes portable contracts; hosts migrate together.
+
 ## TypeScript 0.2.3 / Python 0.6.3 — 2026-12-03
 
 Preserve validation and projection semantics while simplifying model validators, regenerate portable contracts with api-philosophy 0.3.7, and enforce strict console diagnostics and bounded CI.

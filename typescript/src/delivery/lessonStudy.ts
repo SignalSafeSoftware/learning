@@ -16,9 +16,9 @@ export const lessonStudyTarget = z
         (value) => value.source.kind === 'lesson' && value.source.lesson_id === value.lesson_id,
     );
 export type LessonStudyTarget = z.infer<typeof lessonStudyTarget>;
-export const lessonSelfCheckRequest = zLessonSelfCheckRequest.refine(
-    (value) => nativeText(value.checkpoint_id) && nativeText(value.selected_answer),
-);
+export const lessonSelfCheckRequest = zLessonSelfCheckRequest
+    .omit({ lesson_id: true })
+    .refine((value) => nativeText(value.checkpoint_id) && nativeText(value.selected_answer));
 export function sameLessonStudy(left: LessonStudyTarget, right: LessonStudyTarget): boolean {
     if (left.lesson_id !== right.lesson_id || left.source.kind !== right.source.kind) return false;
     return (

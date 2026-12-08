@@ -46,14 +46,14 @@ it('retains exact variant, reply and frozen group dependencies', () => {
     ).toBe(false);
     expect(validTemplateContent({ ...body, variants: [{ ...variant, key: ' ' }] })).toBe(false);
 });
-it('refuses blank names and keys, malformed topics, self references and duplicate groups', () => {
+it('refuses blank names and keys, malformed category_snapshots, self references and duplicate groups', () => {
     const body = templateBody();
     expect(validTemplateContent({ ...body, name: ' ' })).toBe(false);
     expect(validTemplateContent({ ...body, key: ' ' })).toBe(false);
     expect(
         validTemplateContent({
             ...body,
-            topics: [{ topic_id: '1', key: ' ', name: 'Name', description: '' }],
+            category_snapshots: [{ source_id: '1', key: ' ', name: 'Name', description: '' }],
         }),
     ).toBe(false);
     expect(validTemplateContent({ ...body, thread_id: ' ' })).toBe(false);

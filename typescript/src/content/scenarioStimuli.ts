@@ -1,6 +1,6 @@
 import { isRecord } from '@signalsafe/tree-spec';
 import { validateDeviceJson } from '@signalsafe/simulator-core/validateDeviceJson';
-import { zScenarioSimulatorSnapshot } from '../contracts/authoring/zod.gen.js';
+import { zScenarioSimulatorSnapshot } from '../contracts/delivery/zod.gen.js';
 import { portableTemplateJson } from './portableJson.js';
 
 /** New publications require exact released snapshots. Retained old key hints may still be edited. */

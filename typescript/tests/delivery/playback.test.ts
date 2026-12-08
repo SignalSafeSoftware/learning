@@ -1,5 +1,5 @@
 import { expect, it } from 'vitest';
-import { runEventBodySchema, playbackSchema } from '../../src/delivery/runPlaybackValidation.js';
+import { playbackSchema } from '../../src/delivery/runPlaybackValidation.js';
 import { simulationEventBodySchema } from '../../src/delivery/simulationValidation.js';
 import type { RunPlaybackBody } from '../../src/contracts/delivery/types.gen.js';
 const active = {
@@ -22,7 +22,6 @@ const active = {
 it('keeps portable event metadata and rejects entered text, nonfinite values and excessive bytes', () => {
     const body = { kind: 'open', time_from_start_ms: 0, metadata: { link_index: 0 } };
     expect(simulationEventBodySchema.safeParse(body).success).toBe(true);
-    expect(runEventBodySchema.safeParse(body).success).toBe(true);
     for (const metadata of [
         { email: 'secret' },
         { x: Number.NaN },
@@ -31,9 +30,10 @@ it('keeps portable event metadata and rejects entered text, nonfinite values and
         Object.fromEntries(Array.from({ length: 1000 }, (_, i) => ['field_' + i, true])),
     ]) {
         expect(simulationEventBodySchema.safeParse({ ...body, metadata }).success).toBe(false);
-        expect(runEventBodySchema.safeParse({ ...body, metadata }).success).toBe(false);
     }
-    expect(runEventBodySchema.safeParse({ ...body, kind: 'typed_text' }).success).toBe(false);
+    expect(simulationEventBodySchema.safeParse({ ...body, kind: 'typed_text' }).success).toBe(
+        false,
+    );
 });
 it('requires exact owner payloads and coherent completed playback clocks', () => {
     expect(playbackSchema.safeParse(active).success).toBe(true);
