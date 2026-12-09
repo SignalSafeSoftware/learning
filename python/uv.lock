@@ -1,5 +1,5 @@
 version = 1
-revision = 3
+revision = 5
 requires-python = ">=3.12, <4"
 resolution-markers = [
     "python_full_version >= '3.15'",
@@ -948,14 +948,14 @@ dev = [
 
 [[package]]
 name = "signalsafe-tree-spec"
-version = "0.4.6"
+version = "0.4.7"
 source = { registry = "https://pypi.org/simple" }
 dependencies = [
     { name = "pydantic" },
 ]
-sdist = { url = "https://files.pythonhosted.org/packages/66/27/88e3da16c3be58f27d986d74c6dd96849323b09319c8d610addedcf78090/signalsafe_tree_spec-0.4.6.tar.gz", hash = "sha256:dec8519661a4d426f0d6ca2c4b0287738a09dfab0dfef98263375a808ea13c4e", size = 14943, upload-time = "2026-12-02T22:52:30.567Z" }
+sdist = { url = "https://files.pythonhosted.org/packages/c6/4c/bf73f397e54ec0c960ec45d6a908e2fa19c66c45d61023a7005e719ea790/signalsafe_tree_spec-0.4.7.tar.gz", hash = "sha256:09f30584cc8cc518d64f62d24c0a1d6c226266aad1a4fad056ab82d836e19f45", size = 14965, upload-time = "2026-12-04T01:28:25.835Z" }
 wheels = [
-    { url = "https://files.pythonhosted.org/packages/ec/d4/0da102aacf306fcf9651e45d38a5e7f32d3a43f8549a5d79323147ce3c69/signalsafe_tree_spec-0.4.6-py3-none-any.whl", hash = "sha256:2011b973746e89efb7201cfbd96057a2ac60868d991711c921a693b2189d51a2", size = 17615, upload-time = "2026-12-02T22:52:29.837Z" },
+    { url = "https://files.pythonhosted.org/packages/5b/8f/fa13a28c8c9cbb6b1a7189747fcf870b6495e7b0e03df40c66fe9ff9d4ac/signalsafe_tree_spec-0.4.7-py3-none-any.whl", hash = "sha256:59e85e96dc9587d8f463eace118e54c8ada8c82d1075dd0524b5c529fb50916a", size = 17654, upload-time = "2026-12-04T01:28:24.981Z" },
 ]
 
 [[package]]
