@@ -241,36 +241,36 @@ for (const width of canvasWidths) {
     }
 }
 
-test('lesson sidebars collapse independently at every canvas size without losing source or keyboard focus', async ({
-    page,
-}) => {
-    await page.setViewportSize({ width: 1600, height: 1000 });
-    await openLesson(page);
-    const original = await readLesson(page);
-    const layout = page.getByRole('button', { name: 'Layout', exact: true });
-    const left = page.getByRole('complementary', { name: 'Slides tree', exact: true });
-    const right = page.locator('.content-editor-inspector');
-    async function toggle(name: string, key?: string) {
-        await layout.click();
-        await page.getByRole('menuitem', { name: 'Panels', exact: true }).click();
-        const item = page.getByRole('menuitemcheckbox', { name, exact: true });
-        const checked = await item.getAttribute('aria-checked');
-        if (key) await item.press(key);
-        else await item.click();
-        if (key) await expect(layout).toBeFocused();
-        await layout.click();
-        await page.getByRole('menuitem', { name: 'Panels', exact: true }).click();
-        const updated = page.getByRole('menuitemcheckbox', { name, exact: true });
-        await expect(updated).toHaveAttribute(
-            'aria-checked',
-            checked === 'true' ? 'false' : 'true',
-        );
-        await expect(updated.locator('.editor-menu-check svg')).toHaveCount(
-            checked === 'true' ? 0 : 1,
-        );
-        await layout.press('Escape');
-    }
-    for (const width of canvasWidths) {
+for (const width of canvasWidths)
+    test(`lesson sidebars collapse independently at ${width}px without losing source or keyboard focus`, async ({
+        page,
+    }) => {
+        await page.setViewportSize({ width: 1600, height: 1000 });
+        await openLesson(page);
+        const original = await readLesson(page);
+        const layout = page.getByRole('button', { name: 'Layout', exact: true });
+        const left = page.getByRole('complementary', { name: 'Slides tree', exact: true });
+        const right = page.locator('.content-editor-inspector');
+        async function toggle(name: string, key?: string) {
+            await layout.click();
+            await page.getByRole('menuitem', { name: 'Panels', exact: true }).click();
+            const item = page.getByRole('menuitemcheckbox', { name, exact: true });
+            const checked = await item.getAttribute('aria-checked');
+            if (key) await item.press(key);
+            else await item.click();
+            if (key) await expect(layout).toBeFocused();
+            await layout.click();
+            await page.getByRole('menuitem', { name: 'Panels', exact: true }).click();
+            const updated = page.getByRole('menuitemcheckbox', { name, exact: true });
+            await expect(updated).toHaveAttribute(
+                'aria-checked',
+                checked === 'true' ? 'false' : 'true',
+            );
+            await expect(updated.locator('.editor-menu-check svg')).toHaveCount(
+                checked === 'true' ? 0 : 1,
+            );
+            await layout.press('Escape');
+        }
         await canvasChoice(page, 'width', String(width));
         const before = await page.locator('.editor-canvas-viewport').boundingBox();
         await toggle('Left sidebar', 'Enter');
@@ -285,9 +285,8 @@ test('lesson sidebars collapse independently at every canvas size without losing
         await expect(right).toBeHidden();
         await toggle('Right sidebar');
         await expect(right).toBeVisible();
-    }
-    expect(await readLesson(page)).toEqual(original);
-});
+        expect(await readLesson(page)).toEqual(original);
+    });
 
 test('lesson canvas preset changes reset the origin without scrolling the toolbar or document', async ({
     page,

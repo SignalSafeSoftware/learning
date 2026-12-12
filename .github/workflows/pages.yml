@@ -30,22 +30,53 @@ jobs:
       - run: npm run showcase:lint --workspace @signalsafe/learning-react
       - run: npm run format:check --workspace @signalsafe/learning-react
       - run: npm run showcase:build --workspace @signalsafe/learning-react
-      - name: Install Chromium
-        run: node node_modules/@playwright/test/cli.js install --with-deps chromium
-      - name: Verify real components and responsive navigation
-        run: npm run showcase:test --workspace @signalsafe/learning-react
-      - uses: actions/upload-artifact@v7
-        if: failure()
+      - name: Upload compiled browser-test inputs
+        uses: actions/upload-artifact@v7
         with:
-          name: learning-playground-browser-failures
-          path: typescript/test-results
+          name: learning-playground-browser-build
+          path: |
+            typescript/dist
+            typescript/showcase/dist
       - uses: actions/upload-pages-artifact@v4
         with:
           path: typescript/showcase/dist
 
+  browser:
+    name: Browser shard ${{ matrix.shard }} of 4
+    needs: build
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    strategy:
+      fail-fast: false
+      matrix:
+        shard: [1, 2, 3, 4]
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: '24'
+          cache: npm
+      - name: Use the owning npm version
+        run: npm install --global --ignore-scripts npm@11.21.2
+      - run: npm ci --ignore-scripts
+      - name: Download compiled browser-test inputs
+        uses: actions/download-artifact@v8
+        with:
+          name: learning-playground-browser-build
+          path: typescript
+      - name: Install Chromium
+        run: node node_modules/@playwright/test/cli.js install --with-deps chromium
+      - name: Verify real components and responsive navigation
+        run: npm run showcase:test --workspace @signalsafe/learning-react -- --shard=${{ matrix.shard }}/4 --reporter=line
+      - uses: actions/upload-artifact@v7
+        if: failure()
+        with:
+          name: learning-playground-browser-failures-${{ matrix.shard }}
+          path: typescript/test-results
+
   deploy:
     if: github.ref == 'refs/heads/main' && github.event_name != 'pull_request'
-    needs: build
+    needs: [build, browser]
     runs-on: ubuntu-latest
     timeout-minutes: 20
     permissions:

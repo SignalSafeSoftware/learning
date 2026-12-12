@@ -3,6 +3,7 @@ import { defineConfig } from '@playwright/test';
 export default defineConfig({
     testDir: '.',
     testMatch: '*.spec.ts',
+    fullyParallel: true,
     forbidOnly: Boolean(process.env.CI),
     workers: 1,
     retries: 0,

@@ -23,7 +23,7 @@ describe('authoring plain text', () => {
         let inputs = [''];
         for (let length = 0; length < 6; length += 1) {
             for (const value of inputs) {
-                expect(stripHtmlTags(value)).toBe(value.replace(/<[^>]*>/g, ''));
+                expect(stripHtmlTags(value)).toBe(value.split(/<[^>]*>/g).join(''));
                 expect(stripMarkdownLinks(value)).toBe(
                     value.replace(/!?\[([^\]]*)\]\([^)]*\)/g, '$1'),
                 );
