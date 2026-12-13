@@ -38,7 +38,10 @@ export function buildPackage(root = process.cwd(), args = process.argv) {
     }
     const fingerprint = Object.fromEntries(
         [...files('src'), ...files('scripts'), 'package.json', 'tsconfig.json']
-            .sort()
+            .sort((left, right) => {
+                if (left < right) return -1;
+                return Number(left > right);
+            })
             .map((file) => [
                 file,
                 createHash('sha256')
