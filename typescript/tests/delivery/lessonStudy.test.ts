@@ -42,7 +42,10 @@ it('keeps checkpoint feedback local while rejecting non-native text', () => {
     expect(lessonSelfCheckRequest.safeParse({ ...body, checkpoint_id: 'bad\u0000' }).success).toBe(
         false,
     );
+    const invalidAnswer = `bad${String.fromCharCode(0xd800)}`;
+    expect(invalidAnswer).toHaveLength(4);
+    expect(invalidAnswer.charCodeAt(3)).toBe(0xd800);
     expect(
-        lessonSelfCheckRequest.safeParse({ ...body, selected_answer: 'bad\ud800' }).success,
+        lessonSelfCheckRequest.safeParse({ ...body, selected_answer: invalidAnswer }).success,
     ).toBe(false);
 });
