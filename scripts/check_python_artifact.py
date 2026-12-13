@@ -19,6 +19,7 @@ def check_python_artifact(root: Path = ROOT) -> None:
     project = tomllib.loads((root / "python/pyproject.toml").read_text())["project"]
     version = project["version"]
     distribution = project["name"].replace("-", "_")
+    source_root = root / "python/src"
     wheel = root / "python/dist" / f"{distribution}-{version}-py3-none-any.whl"
     with zipfile.ZipFile(wheel) as package:
         assert "learning_core/py.typed" in package.namelist()
@@ -29,16 +30,16 @@ def check_python_artifact(root: Path = ROOT) -> None:
             if name.startswith(module + "/") and name.endswith(".py")
         }
         expected = {
-            str(path.relative_to(root / "python/src"))
-            for path in (root / "python/src" / module).rglob("*.py")
+            str(path.relative_to(source_root))
+            for path in (source_root / module).rglob("*.py")
         }
         assert shipped == expected, "Wheel contains stale or missing Python modules"
         shipped_runtime = {
             name for name in package.namelist() if name.startswith(module + "/")
         }
         expected_runtime = {
-            str(path.relative_to(root / "python/src"))
-            for path in (root / "python/src" / module).rglob("*")
+            str(path.relative_to(source_root))
+            for path in (source_root / module).rglob("*")
             if path.is_file()
             and (path.suffix in {".py", ".json"} or path.name == "py.typed")
         }
@@ -49,7 +50,7 @@ def check_python_artifact(root: Path = ROOT) -> None:
         runtime_hashes = {}
         for name in shipped_runtime:
             data = package.read(name)
-            assert data == (root / "python/src" / name).read_bytes(), name
+            assert data == (source_root / name).read_bytes(), name
             runtime_hashes[name] = hashlib.sha256(data).hexdigest()
 
         metadata_name = next(

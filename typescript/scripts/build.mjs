@@ -15,7 +15,7 @@ const compilerManifestPath = require.resolve('typescript/package.json');
 const compilerManifest = JSON.parse(readFileSync(compilerManifestPath, 'utf8'));
 const compilerEntry = compilerManifest.bin?.tsc;
 if (typeof compilerEntry !== 'string') {
-    throw new Error('The installed TypeScript package does not declare its tsc executable.');
+    throw new TypeError('The installed TypeScript package does not declare its tsc executable.');
 }
 const compilerBinary = resolve(dirname(compilerManifestPath), compilerEntry);
 execFileSync(process.execPath, [compilerBinary, '-p', resolve(project)], {
@@ -36,7 +36,7 @@ for (const source of files('src')) {
 }
 const fingerprint = Object.fromEntries(
     [...files('src'), ...files('scripts'), 'package.json', 'tsconfig.json']
-        .sort()
+        .sort((left, right) => Number(left > right) - Number(left < right))
         .map((file) => [file, createHash('sha256').update(readFileSync(file)).digest('hex')]),
 );
 writeFileSync('dist/source-manifest.json', JSON.stringify(fingerprint, null, 2) + '\n');

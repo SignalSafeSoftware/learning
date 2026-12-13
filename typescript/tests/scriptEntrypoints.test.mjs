@@ -96,13 +96,34 @@ it('passes an explicitly selected compiler project to the installed TypeScript e
     ]);
 });
 
+it('fingerprints Unicode filenames in stable UTF-16 order', async () => {
+    boundary.readdirSync.mockImplementation((directory) =>
+        directory === 'src'
+            ? ['é.ts', '😀.ts', 'z.ts', 'a.ts', 'Z.ts', '𝄞.ts', 'ä.ts'].map((name) => file(name))
+            : [],
+    );
+    await import('../scripts/build.mjs');
+    const [, contents] = boundary.writeFileSync.mock.calls[0];
+    expect(Object.keys(JSON.parse(contents))).toEqual([
+        'package.json',
+        'src/Z.ts',
+        'src/a.ts',
+        'src/z.ts',
+        'src/ä.ts',
+        'src/é.ts',
+        'src/𝄞.ts',
+        'src/😀.ts',
+        'tsconfig.json',
+    ]);
+});
+
 it.each([{}, { bin: { tsc: false } }])(
     'rejects a compiler manifest without an executable: %j',
     async (manifest) => {
         boundary.readFileSync.mockReturnValue(JSON.stringify(manifest));
-        await expect(import('../scripts/build.mjs')).rejects.toThrow(
-            'does not declare its tsc executable',
-        );
+        const build = import('../scripts/build.mjs');
+        await expect(build).rejects.toThrow(TypeError);
+        await expect(build).rejects.toThrow('does not declare its tsc executable');
         expect(boundary.writeFileSync).not.toHaveBeenCalled();
     },
 );
