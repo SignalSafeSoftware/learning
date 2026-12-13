@@ -545,7 +545,7 @@
         "bootswatch": "5.3.8",
         "jsdom": "31.0.1",
         "oxfmt": "0.81.0",
-        "oxlint": "1.76.0",
+        "oxlint": "1.97.0",
         "react": "19.3.1",
         "react-bootstrap": "2.10.10",
         "react-dom": "19.3.1",
