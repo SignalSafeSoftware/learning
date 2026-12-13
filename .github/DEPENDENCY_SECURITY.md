@@ -61,17 +61,17 @@ separate Sonar records, and fresh final-revision analysis is required.
 The owning jsdom dependency moves from 31.0.1 to 31.2.0, whose supported dependency
 range selects Undici 8.14.1. The [Undici 8.14.1 release](https://github.com/nodejs/undici/releases/tag/v8.14.1)
 fixes the thirteen reported vulnerabilities. Installed-peer verification uses the
-same jsdom version. The generated lock changes only this declared parent closure
-and the workspace manifest; no forced transitive override is used.
+same jsdom version. The jsdom security update retains its declared parent closure without a forced
+transitive override. Concurrent main tool updates are retained separately.
 
 The unused direct MDXEditor development declaration is removed. No source,
 fixture, build or test imports it directly; Content Editor owns the actual
-Markdown editor dependency. This removal does not fix or conceal that remaining
-runtime dependency, described below.
+Markdown editor dependency. The direct declaration removal alone does not fix
+the runtime dependency; the owning release adoption is recorded below.
 
 ### diff: CVE-2026-147505
 
-The current Content Editor 0.1.18 dependency selects diff 5.2.2 through its
+The current Content Editor 0.1.19 dependency selects diff 5.2.2 through its
 Markdown editor. The [CVE record](https://www.cve.org/CVERecord?id=CVE-2026-147505)
 affects patch application through `applyPatches`, including the latest diff 9.0.0;
 no released fixed version was found. A major override is not a supported fix.
@@ -90,7 +90,7 @@ describes unbounded numeric paths in `unflatten`; the latest flat 6.0.1 remains
 affected, so a forced major override would not fix the advisory.
 
 Learning React's own Puck imports are type-only. Its interactive canvas uses
-Content Editor's guarded `ContentEditor` boundary; the installed 0.1.18 package
+Content Editor's guarded `ContentEditor` boundary; the installed 0.1.19 package
 calls `assertContentEditorInput` before mounting Puck and before controlled
 updates enter its walker. That guard rejects dotted paths, nested numeric object
 keys, sparse arrays and named array properties. The actual browser graph still
@@ -116,18 +116,25 @@ withdrawn advisory. Its status must be reviewed as withdrawn rather than claimin
 that an upgrade patched it. Neither this document nor the npm result changes a
 Sonar risk status; consequential contextual decisions require independent review.
 
-### Remaining runtime MDXEditor prerequisite
+### Registry Content Editor and MDXEditor adoption
 
-The published Content Editor latest version is currently 0.1.18 and pins
-MDXEditor 4.5.0. The [MDXEditor 4.6.3 security release](https://github.com/mdx-editor/editor/releases/tag/v4.6.3)
-fixes live-editor HTML handling. The prepared Content Editor 0.1.19 artifact
-contains that fix, but it has not yet been published to the registry. Learning
-React is a reusable published library: a local `file:` dependency or root-only
-consumer override would not establish a portable runtime fix. Its normal
-manifest therefore retains the supported published dependency until the owning
-Content Editor release is available, followed by generated-lock and installed
-consumer verification. The old runtime MDXEditor closure remains unresolved;
-removing the redundant direct development declaration does not change that fact.
+The owning Content Editor 0.1.19 release is now available from the registry. Its
+verified archive SHA-256 is
+`b340f2d4aa06515a68f6c2a9d73aa1ab4835e1cae32c8599f12a49ffaf989a17`.
+Learning React declares the exact `0.1.19` dependency and its generated registry
+lock selects MDXEditor 4.6.3. The
+[MDXEditor 4.6.3 security release](https://github.com/mdx-editor/editor/releases/tag/v4.6.3)
+fixes live-editor HTML handling. No local `file:` dependency, consumer-only override
+or forced transitive override is used.
+
+The adoption retains all compatible lock records after the concurrent main
+updates; only the Content Editor, MDXEditor and workspace declaration records
+change for this adoption. A fresh strict-peer install verifies every installed
+Content Editor archive member against the released bytes. Owning tests, builds
+and normal packed consumers qualify the actual registry dependency graph.
+This resolves the prior unpublished-upstream prerequisite; removing the redundant
+development declaration alone was not a runtime fix. It does not publish Learning
+React or establish adoption by external hosts.
 
 ### Scope and evidence limits
 

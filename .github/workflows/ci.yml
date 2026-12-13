@@ -251,7 +251,7 @@ jobs:
                   scope["pullRequest"] = pull_request
               result = {
                   **scope,
-                  "branch": "default" if pull_request is None else None,
+                  "branch": None,
                   "scope": "default-branch" if pull_request is None else "pull-request",
                   "queriedAt": timestamp(),
                   "analyzedRevision": None,
@@ -260,8 +260,7 @@ jobs:
                   "issues": None,
                   "hotspots": None,
               }
-              if pull_request is not None:
-                  result["qualityGate"] = None
+              result["qualityGate"] = None
               if project not in visible:
                   result["inventoryError"] = {
                       "state": "unknown",
@@ -269,18 +268,69 @@ jobs:
                   }
                   failures.append({**scope, "field": "inventory", "state": "unknown"})
               else:
-                  for endpoint, parameter, field in [
-                      ("issues/search", "componentKeys", "issues"),
-                      ("hotspots/search", "projectKey", "hotspots"),
-                  ]:
+                  filters_scope = (
+                      {"pullRequest": pull_request} if pull_request is not None else {}
+                  )
+                  if pull_request is None:
+                      try:
+                          branches = read_object("project_branches/list", {"project": project})
+                          result["branchMetadata"] = branches
+                          entries = branches.get("branches")
+                          if not isinstance(entries, list) or not all(
+                              isinstance(item, dict) for item in entries
+                          ):
+                              raise ValueError("Incomplete Sonar branch metadata")
+                          mains = [item for item in entries if item.get("isMain") is True]
+                          if len(mains) != 1:
+                              raise ValueError("Sonar main branch is not uniquely identified")
+                          main = mains[0]
+                          name = main.get("name")
+                          if not isinstance(name, str) or not name.strip():
+                              raise ValueError("Sonar main branch name is unavailable")
+                          if sum(item.get("name") == name for item in entries) != 1:
+                              raise ValueError("Sonar main branch metadata is ambiguous")
+                          if (
+                              not isinstance(main.get("analysisDate"), str)
+                              or not main["analysisDate"]
+                          ):
+                              raise ValueError("Sonar main branch analysis is unavailable")
+                          result["branch"] = name
+                          result["branchResolution"] = {
+                              "state": "provider-reported",
+                              "source": "project_branches/list.branches.isMain",
+                              "selectedBranch": main,
+                              "githubDefaultBranchMatch": "not-checked",
+                              "note": (
+                                  "Scope follows the Sonar main branch; "
+                                  "GitHub alignment is not inferred"
+                              ),
+                          }
+                          filters_scope = {"branch": name}
+                      except (
+                          urllib.error.HTTPError,
+                          urllib.error.URLError,
+                          TimeoutError,
+                          ValueError,
+                      ) as error:
+                          result["branchError"] = unavailable(error)
+                          failures.append({**scope, "field": "branch", **unavailable(error)})
+                  # Never fall back to an implicit branch when the provider scope is unknown.
+                  endpoints = (
+                      []
+                      if pull_request is None and not filters_scope
+                      else [
+                          ("issues/search", "componentKeys", "issues"),
+                          ("hotspots/search", "projectKey", "hotspots"),
+                      ]
+                  )
+                  for endpoint, parameter, field in endpoints:
                       try:
                           filters = (
                               {"issueStatuses": "OPEN,CONFIRMED,ACCEPTED"}
                               if field == "issues"
                               else {}
                           )
-                          if pull_request is not None:
-                              filters["pullRequest"] = pull_request
+                          filters.update(filters_scope)
                           result[field] = read_pages(endpoint, parameter, field, project, filters)
                       except (
                           urllib.error.HTTPError,
@@ -290,11 +340,11 @@ jobs:
                       ) as error:
                           result[field + "Error"] = unavailable(error)
                           failures.append({**scope, "field": field, **unavailable(error)})
-                  if pull_request is not None:
+                  if filters_scope:
                       try:
                           gate = read_object(
                               "qualitygates/project_status",
-                              {"projectKey": project, "pullRequest": pull_request},
+                              {"projectKey": project, **filters_scope},
                           )
                           status = gate.get("projectStatus")
                           if not isinstance(status, dict) or status.get("status") not in {
