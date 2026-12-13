@@ -10,6 +10,13 @@ when workflows, package managers, default branches or publishing methods change.
   manifests and workflows. Keep documented compatibility ignores; a major upgrade
   requires its normal coordinated migration.
 - Every pull request runs `Dependency review`: GitHub dependency review (new high/critical vulnerabilities in runtime, development and unknown scopes).
+- Every CI run also audits the complete committed npm lock at every advisory
+  severity, including development, optional and peer dependencies, and every
+  registry package/version in `python/uv.lock`, including platform-specific
+  dependencies. The required `SonarCloud coverage analysis` check explicitly
+  fails when either language check or the full advisory audit fails. These checks
+  cover newly disclosed advisories against unchanged dependencies; Sonar's
+  separate dependency-risk inventory remains a required review.
 - The default branch (`main`) uses the `Dependency protection`
   repository ruleset: pull requests, resolved conversations and required checks;
   deletion and force pushes are blocked. No routine bypass is configured.
@@ -40,6 +47,31 @@ compatibility exceptions require review and relevant integration verification;
 no blanket Dependabot auto-merge is configured. Vulnerability alerts can exist
 before a patch is available; enabling protection does not resolve that backlog.
 Do not dismiss an alert merely to obtain a passing check.
+
+## Picomatch review — 2026-12-13
+
+The locked development graph selects Picomatch 4.0.7 through Vitest/Vite and
+tinyglobby/fdir. [CVE-2026-138148](https://github.com/advisories/GHSA-xf29-59h2-f9gj)
+concerns glob-filter exclusion bypass. The advisory does not identify a released
+fix; the public registry's latest Picomatch release remains 4.0.7. Installing the
+same release or forcing a different major is not a remediation.
+The active GitHub advisory has no machine-readable affected package/range, so a
+zero npm audit or Dependabot count does not close the separate Sonar finding.
+
+In this package those tools discover checked-in source and tests. Repository
+configuration is trusted executable code; imported learning content does not
+become a file name, glob pattern, file-serving exclusion or authorization rule.
+The normal npm package has no development tooling, and an isolated production
+consumer is checked to ensure Picomatch is absent from the resolved runtime
+installation. This supports the existing version-specific Sonar Safe decision,
+subject to independent review; development-only classification alone does not.
+Re-review if untrusted file discovery, glob-based access control, or a runtime
+glob API is introduced.
+
+The separate [CVE-2026-112366 advisory](https://github.com/advisories/GHSA-fc5q-39xc-vjpf)
+was withdrawn as not a security issue. Its existing Sonar Safe decision reflects
+that withdrawal, not an upstream patch. No prohibited-license policy is changed,
+and advisory audits do not establish legal clearance.
 
 ## npm publishing
 
