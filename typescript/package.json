@@ -540,7 +540,7 @@
         "@types/react": "19.3.0",
         "@types/react-dom": "19.3.0",
         "@types/select2": "^4.0.63",
-        "@vitejs/plugin-react": "6.3.0",
+        "@vitejs/plugin-react": "6.3.1",
         "bootstrap-icons": "1.13.1",
         "bootswatch": "5.3.8",
         "jsdom": "31.0.1",
