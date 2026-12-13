@@ -22,6 +22,8 @@ jobs:
           node-version: ${{ matrix.node }}
       - run: npm install --global --ignore-scripts npm@11.21.2
       - run: npm ci --ignore-scripts --engine-strict
+      - name: Audit every locked dependency at every severity
+        run: npm audit --package-lock-only --audit-level=info --include=dev --include=optional --include=peer
       - name: Check strict types
         timeout-minutes: 5
         working-directory: typescript

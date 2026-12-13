@@ -12,7 +12,7 @@ export default defineConfig({
             provider: 'v8',
             reportOnFailure: true,
             allowExternal: true,
-            include: ['src/**/*.ts', 'src/**/*.tsx', '../scripts/*.mjs'],
+            include: ['src/**/*.ts', 'src/**/*.tsx', 'scripts/*.mjs', '../scripts/*.mjs'],
             reporter: ['text', 'json', 'lcov'],
             thresholds: {
                 perFile: true,

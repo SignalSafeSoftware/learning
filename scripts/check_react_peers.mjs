@@ -64,7 +64,7 @@ export function checkReactPeers(
             "@types/node": "24.13.3",
             typescript: "5.9.3",
             "@testing-library/react": "16.3.3",
-            jsdom: "31.0.1",
+            jsdom: "31.2.0",
             vitest: "5.1.0",
           },
         }),
