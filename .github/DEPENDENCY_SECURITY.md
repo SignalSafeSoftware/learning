@@ -80,3 +80,9 @@ OIDC credentials. A successful tagged OIDC publication was verified during the
 November 2026 migration. npm publishing jobs do not read `NPM_TOKEN` or
 `NODE_AUTH_TOKEN` secrets. Keep registry-install credentials separate from
 publishing and never restore a permanent publish token as a fallback.
+
+## SQLAlchemy security patch — 2026-12-13
+
+The maintainer advisory [GHSA-r8f3-r58r-x62g](https://github.com/sqlalchemy/sqlalchemy/security/advisories/GHSA-r8f3-r58r-x62g) affects releases before 2.0.59 and the 2.1 prerelease/release series before 2.1.10. The lock and existing 2.1 verification cohorts now select 2.1.10. SQL Philosophy 0.4 already requires SQLAlchemy 2.1.9 or later in the 2.1 line, so the owning declaration now states the patched 2.1.10 minimum rather than implying that an unsatisfiable 2.0 cohort is supported. Advisory-tool zero counts do not supersede the maintainer report.
+
+The build-system Wheel minimum is 0.46.2, excluding the versions affected by [CVE-2026-24049](https://github.com/pypa/wheel/security/advisories/GHSA-8rrh-rw8j-w5fx). The current normal build uses an already fixed tool version; this also makes the declared minimum safe.
