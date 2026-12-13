@@ -931,7 +931,7 @@ requires-dist = [
     { name = "servicephilosophy", specifier = ">=0.1.2,<0.2" },
     { name = "signalsafe-tree-spec", specifier = ">=0.4.6,<0.5" },
     { name = "signalsafe-tree-spec-assessment", specifier = ">=0.5.4,<0.6" },
-    { name = "sqlalchemy", specifier = ">=2,<3" },
+    { name = "sqlalchemy", specifier = ">=2.1.10,<3" },
     { name = "sqlphilosophy", specifier = ">=0.4,<0.5" },
 ]
 
