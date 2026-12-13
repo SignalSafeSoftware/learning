@@ -11,6 +11,10 @@ on:
         description: Read package Sonar findings without publishing or scanning
         type: boolean
         default: false
+      audit_pull_requests:
+        description: Optional JSON project-key to PR number or list (max 5 per project, 50 total)
+        type: string
+        default: '{}'
 permissions:
   contents: read
 concurrency:
@@ -72,32 +76,121 @@ jobs:
     env:
       SONAR_TOKEN: ${{ secrets.SONAR_READ_TOKEN || secrets.PACKAGES_SONAR_TOKEN }}
       SONAR_PROJECT_KEYS: '["SignalSafeSoftware_api-philosophy", "SignalSafeSoftware_content-editor-react", "SignalSafeSoftware_data-graph", "SignalSafeSoftware_data-table", "SignalSafeSoftware_learning-core", "SignalSafeSoftware_learning-react", "SignalSafeSoftware_lesson-editor-react", "SignalSafeSoftware_platform-core", "SignalSafeSoftware_platform-react", "SignalSafeSoftware_ruleatlas-packages", "SignalSafeSoftware_servicephilosophy", "SignalSafeSoftware_simulator-device", "SignalSafeSoftware_simulator-editor-react", "SignalSafeSoftware_simulator-theme-bootstrap", "SignalSafeSoftware_sqlphilosophy", "SignalSafeSoftware_tree-spec-assessment", "SignalSafeSoftware_tree-spec-editor-theme-bootstrap", "SignalSafeSoftware_tree-spec-ts", "signalsafe-package-simulator-core", "signalsafe-package-simulator-react", "signalsafe-package-tree-spec-editor", "signalsafe-package-tree-spec-editor-core", "signalsafe-package-tree-spec-editor-react"]'
+      SONAR_PULL_REQUESTS: ${{ inputs.audit_pull_requests || '{}' }}
     steps:
       - name: Read open findings using the existing Actions secret
         shell: bash
         run: |
           python3 - <<'PYTHON'
-          import base64, json, os, pathlib, urllib.error, urllib.parse, urllib.request
+          import base64
+          import datetime
+          import json
+          import os
+          import pathlib
+          import urllib.error
+          import urllib.parse
+          import urllib.request
+
           root = pathlib.Path("sonar-findings")
           root.mkdir()
-          auth = "Basic " + base64.b64encode((os.environ["SONAR_TOKEN"] + ":").encode()).decode()
           projects = json.loads(os.environ["SONAR_PROJECT_KEYS"])
           failures = []
+
+
+          def timestamp():
+              return datetime.datetime.now(datetime.timezone.utc).isoformat()
+
+
+          def unique_mapping(pairs):
+              mapping = {}
+              for key, value in pairs:
+                  if key in mapping:
+                      raise ValueError("Duplicate project key")
+                  mapping[key] = value
+              return mapping
+
+
+          def requested_pull_requests(raw):
+              if len(raw) > 16384:
+                  raise ValueError("Input exceeds the size limit")
+              mapping = json.loads(raw, object_pairs_hook=unique_mapping)
+              if not isinstance(mapping, dict) or not set(mapping).issubset(projects):
+                  raise ValueError("Expected a mapping of configured project keys")
+              requested = {}
+              total = 0
+              for project, value in mapping.items():
+                  numbers = value if isinstance(value, list) else [value]
+                  if not 1 <= len(numbers) <= 5:
+                      raise ValueError("Expected one to five pull requests per project")
+                  if any(
+                      type(number) is not int or not 1 <= number <= 2147483647
+                      for number in numbers
+                  ):
+                      raise ValueError("Expected positive bounded pull request integers")
+                  if len(set(numbers)) != len(numbers):
+                      raise ValueError("Duplicate pull request number")
+                  requested[project] = sorted(numbers)
+                  total += len(numbers)
+              if total > 50:
+                  raise ValueError("Expected at most fifty pull requests")
+              return requested
+
+
+          try:
+              pull_requests = requested_pull_requests(os.environ.get("SONAR_PULL_REQUESTS", "{}"))
+          except ValueError:
+              (root / "errors.json").write_text(
+                  json.dumps(
+                      [
+                          {
+                              "scope": "input-validation",
+                              "state": "invalid",
+                              "queriedAt": timestamp(),
+                          }
+                      ],
+                      indent=2,
+                  )
+                  + "\n"
+              )
+              raise SystemExit("Invalid audit_pull_requests mapping; no Sonar requests were made")
+
+          auth = "Basic " + base64.b64encode((os.environ["SONAR_TOKEN"] + ":").encode()).decode()
+
+
+          def read_object(endpoint, query):
+              request = urllib.request.Request(
+                  "https://sonarcloud.io/api/" + endpoint + "?" + urllib.parse.urlencode(query),
+                  headers={"Authorization": auth},
+              )
+              with urllib.request.urlopen(request, timeout=30) as response:
+                  data = json.load(response)
+              if not isinstance(data, dict):
+                  raise ValueError("Invalid Sonar response object")
+              return data
+
 
           def read_pages(endpoint, parameter, field, value, filters=None):
               items = []
               page = 1
               while True:
-                  query = {parameter: value, "organization": "signalsafesoftware", "ps": 500, "p": page}
+                  query = {
+                      parameter: value,
+                      "organization": "signalsafesoftware",
+                      "ps": 500,
+                      "p": page,
+                  }
                   query.update(filters or {})
-                  request = urllib.request.Request("https://sonarcloud.io/api/" + endpoint + "?" + urllib.parse.urlencode(query), headers={"Authorization": auth})
-                  with urllib.request.urlopen(request, timeout=30) as response:
-                      data = json.load(response)
-                  if not isinstance(data, dict):
-                      raise ValueError("Invalid Sonar response object")
+                  data = read_object(endpoint, query)
                   batch = data.get(field)
-                  total = data.get("paging", {}).get("total", data.get("total"))
-                  if not isinstance(batch, list) or type(total) is not int or total < 0:
+                  paging = data.get("paging", {})
+                  if not isinstance(paging, dict):
+                      raise ValueError("Invalid Sonar pagination metadata")
+                  total = paging.get("total", data.get("total"))
+                  if not isinstance(batch, list) or not all(
+                      isinstance(item, dict) for item in batch
+                  ):
+                      raise ValueError("Invalid Sonar result list")
+                  if type(total) is not int or total < 0:
                       raise ValueError("Incomplete Sonar pagination metadata")
                   items.extend(batch)
                   if len(items) >= total:
@@ -106,42 +199,149 @@ jobs:
                       raise ValueError("Incomplete Sonar result page")
                   page += 1
 
+
           def unavailable(error):
-              # Error payloads are deliberately omitted: a remote response may echo credentials.
-              return {"state": "unknown", "errorType": type(error).__name__, "status": getattr(error, "code", None)}
+              # Remote error bodies and messages may echo credentials; never persist them.
+              return {
+                  "state": "unknown",
+                  "errorType": type(error).__name__,
+                  "status": getattr(error, "code", None),
+              }
+
 
           try:
-              available = read_pages("projects/search", "organization", "components", "signalsafesoftware")
+              available = read_pages(
+                  "projects/search", "organization", "components", "signalsafesoftware"
+              )
               authorized = [item for item in available if item.get("key") in projects]
-              inventory = {"state": "available", "components": authorized, "requestedProjectKeys": projects}
+              inventory = {
+                  "state": "available",
+                  "components": authorized,
+                  "requestedProjectKeys": projects,
+              }
               visible = {item["key"] for item in authorized}
-          except (urllib.error.HTTPError, urllib.error.URLError, TimeoutError, ValueError) as error:
-              inventory = {**unavailable(error), "components": None, "requestedProjectKeys": projects}
+          except (
+              urllib.error.HTTPError,
+              urllib.error.URLError,
+              TimeoutError,
+              ValueError,
+          ) as error:
+              inventory = {
+                  **unavailable(error),
+                  "components": None,
+                  "requestedProjectKeys": projects,
+              }
               visible = set()
               failures.append({"scope": "project-inventory", **unavailable(error)})
+          inventory["queriedAt"] = timestamp()
           (root / "project-inventory.json").write_text(json.dumps(inventory, indent=2) + "\n")
-          # RuleAtlas UI has no configured Sonar project in the current repository inventory.
-          # Keep the missing project explicit instead of presenting it as an empty issue list.
-          (root / "scope-gaps.json").write_text(json.dumps({"ruleatlas-ui": "No configured project key; not verified by this bridge"}, indent=2) + "\n")
-          for project in projects:
-              result = {"project": project, "branch": "default", "issues": None, "hotspots": None}
+          # RuleAtlas UI remains explicitly deferred; there is no configured project key.
+          (root / "scope-gaps.json").write_text(
+              json.dumps(
+                  {"ruleatlas-ui": "No configured project key; not verified by this bridge"},
+                  indent=2,
+              )
+              + "\n"
+          )
+
+
+          def collect(project, pull_request=None):
+              scope = {"project": project}
+              if pull_request is not None:
+                  scope["pullRequest"] = pull_request
+              result = {
+                  **scope,
+                  "branch": "default" if pull_request is None else None,
+                  "scope": "default-branch" if pull_request is None else "pull-request",
+                  "queriedAt": timestamp(),
+                  "analyzedRevision": None,
+                  "analyzedRevisionState": "unknown",
+                  "analyzedRevisionSource": None,
+                  "issues": None,
+                  "hotspots": None,
+              }
+              if pull_request is not None:
+                  result["qualityGate"] = None
               if project not in visible:
-                  result["inventoryError"] = {"state": "unknown", "message": "Project is unavailable in the authorized inventory"}
-                  failures.append({"project": project, "field": "inventory", "state": "unknown"})
+                  result["inventoryError"] = {
+                      "state": "unknown",
+                      "message": "Project is unavailable in the authorized inventory",
+                  }
+                  failures.append({**scope, "field": "inventory", "state": "unknown"})
               else:
-                  for endpoint, parameter, field in [("issues/search", "componentKeys", "issues"), ("hotspots/search", "projectKey", "hotspots")]:
+                  for endpoint, parameter, field in [
+                      ("issues/search", "componentKeys", "issues"),
+                      ("hotspots/search", "projectKey", "hotspots"),
+                  ]:
                       try:
-                          filters = {"issueStatuses": "OPEN,CONFIRMED,ACCEPTED"} if field == "issues" else {}
+                          filters = (
+                              {"issueStatuses": "OPEN,CONFIRMED,ACCEPTED"}
+                              if field == "issues"
+                              else {}
+                          )
+                          if pull_request is not None:
+                              filters["pullRequest"] = pull_request
                           result[field] = read_pages(endpoint, parameter, field, project, filters)
-                      except (urllib.error.HTTPError, urllib.error.URLError, TimeoutError, ValueError) as error:
+                      except (
+                          urllib.error.HTTPError,
+                          urllib.error.URLError,
+                          TimeoutError,
+                          ValueError,
+                      ) as error:
                           result[field + "Error"] = unavailable(error)
-                          failures.append({"project": project, "field": field, **unavailable(error)})
-              (root / (project + ".json")).write_text(json.dumps(result, indent=2) + "\n")
-              counts = {field: len(result[field]) if result[field] is not None else "unknown" for field in ["issues", "hotspots"]}
-              print(project, counts)
+                          failures.append({**scope, "field": field, **unavailable(error)})
+                  if pull_request is not None:
+                      try:
+                          gate = read_object(
+                              "qualitygates/project_status",
+                              {"projectKey": project, "pullRequest": pull_request},
+                          )
+                          status = gate.get("projectStatus")
+                          if not isinstance(status, dict) or status.get("status") not in {
+                              "OK",
+                              "WARN",
+                              "ERROR",
+                              "NONE",
+                          }:
+                              raise ValueError("Incomplete Sonar quality gate response")
+                          result["qualityGate"] = gate
+                          revision = status.get("analysisRevision")
+                          if isinstance(revision, str) and revision:
+                              result["analyzedRevision"] = revision
+                              result["analyzedRevisionState"] = "provider-reported"
+                              result["analyzedRevisionSource"] = (
+                                  "qualitygates/project_status.projectStatus.analysisRevision"
+                              )
+                      except (
+                          urllib.error.HTTPError,
+                          urllib.error.URLError,
+                          TimeoutError,
+                          ValueError,
+                      ) as error:
+                          result["qualityGateError"] = unavailable(error)
+                          failures.append({**scope, "field": "qualityGate", **unavailable(error)})
+              suffix = "" if pull_request is None else "-pr-" + str(pull_request)
+              (root / (project + suffix + ".json")).write_text(
+                  json.dumps(result, indent=2) + "\n"
+              )
+              counts = {
+                  field: len(result[field]) if result[field] is not None else "unknown"
+                  for field in ["issues", "hotspots"]
+              }
+              print(project + suffix, counts)
+
+
+          for project in projects:
+              collect(project)
+          for project, numbers in pull_requests.items():
+              for number in numbers:
+                  collect(project, number)
           (root / "errors.json").write_text(json.dumps(failures, indent=2) + "\n")
           if failures:
-              raise SystemExit("Sonar findings retrieval incomplete; unknown results are recorded in the artifact")
+              raise SystemExit(
+                  "Sonar findings retrieval incomplete; "
+                  "unknown results are recorded in the artifact"
+              )
           PYTHON
       - uses: actions/upload-artifact@v7
         if: always()
