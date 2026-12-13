@@ -11,71 +11,80 @@ import zipfile
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
-PROJECT = tomllib.loads((ROOT / "python/pyproject.toml").read_text())["project"]
-VERSION = PROJECT["version"]
-DISTRIBUTION = PROJECT["name"].replace("-", "_")
 EXPECTED_RUNTIME_FILE_COUNT = 71
-wheel = ROOT / "python/dist" / f"{DISTRIBUTION}-{VERSION}-py3-none-any.whl"
-with zipfile.ZipFile(wheel) as package:
-    assert "learning_core/py.typed" in package.namelist()
-    module = "learning_core"
-    shipped = {
-        name
-        for name in package.namelist()
-        if name.startswith(module + "/") and name.endswith(".py")
-    }
-    expected = {
-        str(path.relative_to(ROOT / "python/src"))
-        for path in (ROOT / "python/src" / module).rglob("*.py")
-    }
-    assert shipped == expected, "Wheel contains stale or missing Python modules"
-    shipped_runtime = {
-        name for name in package.namelist() if name.startswith(module + "/")
-    }
-    expected_runtime = {
-        str(path.relative_to(ROOT / "python/src"))
-        for path in (ROOT / "python/src" / module).rglob("*")
-        if path.is_file() and (path.suffix in {".py", ".json"} or path.name == "py.typed")
-    }
-    assert shipped_runtime == expected_runtime, (
-        "Wheel runtime/resources differ from source"
-    )
-    assert len(shipped_runtime) == EXPECTED_RUNTIME_FILE_COUNT
-    runtime_hashes = {}
-    for name in shipped_runtime:
-        data = package.read(name)
-        assert data == (ROOT / "python/src" / name).read_bytes(), name
-        runtime_hashes[name] = hashlib.sha256(data).hexdigest()
 
-    metadata_name = next(
-        name for name in package.namelist() if name.endswith(".dist-info/METADATA")
-    )
-    assert "signalsafe-platform-core" not in package.read(metadata_name).decode()
-    assert not any(name.endswith((".js", ".ts", ".tsx")) for name in package.namelist())
-with tarfile.open(ROOT / "python/dist" / f"{DISTRIBUTION}-{VERSION}.tar.gz") as package:
-    assert any("/docs/" in name for name in package.getnames())
-with tempfile.TemporaryDirectory(prefix="learning-core-wheel-") as directory:
-    env = Path(directory) / "venv"
-    subprocess.run(["uv", "venv", "--python", sys.executable, str(env)], check=True)
-    python = env / "bin/python"
-    subprocess.run(
-        [
-            "uv",
-            "pip",
-            "install",
-            "--python",
-            str(python),
-            str(wheel),
-        ],
-        check=True,
-    )
-    subprocess.run(["uv", "pip", "check", "--python", str(python)], check=True)
-    subprocess.run(
-        [
-            str(python),
-            "-I",
-            "-c",
-            """from learning_core.services.progress import CourseProgressService
+
+def check_python_artifact(root: Path = ROOT) -> None:
+    """Verify complete wheel contents and installed package boundaries."""
+    project = tomllib.loads((root / "python/pyproject.toml").read_text())["project"]
+    version = project["version"]
+    distribution = project["name"].replace("-", "_")
+    wheel = root / "python/dist" / f"{distribution}-{version}-py3-none-any.whl"
+    with zipfile.ZipFile(wheel) as package:
+        assert "learning_core/py.typed" in package.namelist()
+        module = "learning_core"
+        shipped = {
+            name
+            for name in package.namelist()
+            if name.startswith(module + "/") and name.endswith(".py")
+        }
+        expected = {
+            str(path.relative_to(root / "python/src"))
+            for path in (root / "python/src" / module).rglob("*.py")
+        }
+        assert shipped == expected, "Wheel contains stale or missing Python modules"
+        shipped_runtime = {
+            name for name in package.namelist() if name.startswith(module + "/")
+        }
+        expected_runtime = {
+            str(path.relative_to(root / "python/src"))
+            for path in (root / "python/src" / module).rglob("*")
+            if path.is_file()
+            and (path.suffix in {".py", ".json"} or path.name == "py.typed")
+        }
+        assert shipped_runtime == expected_runtime, (
+            "Wheel runtime/resources differ from source"
+        )
+        assert len(shipped_runtime) == EXPECTED_RUNTIME_FILE_COUNT
+        runtime_hashes = {}
+        for name in shipped_runtime:
+            data = package.read(name)
+            assert data == (root / "python/src" / name).read_bytes(), name
+            runtime_hashes[name] = hashlib.sha256(data).hexdigest()
+
+        metadata_name = next(
+            name for name in package.namelist() if name.endswith(".dist-info/METADATA")
+        )
+        assert "signalsafe-platform-core" not in package.read(metadata_name).decode()
+        assert not any(
+            name.endswith((".js", ".ts", ".tsx")) for name in package.namelist()
+        )
+    with tarfile.open(
+        root / "python/dist" / f"{distribution}-{version}.tar.gz"
+    ) as package:
+        assert any("/docs/" in name for name in package.getnames())
+    with tempfile.TemporaryDirectory(prefix="learning-core-wheel-") as directory:
+        env = Path(directory) / "venv"
+        subprocess.run(["uv", "venv", "--python", sys.executable, str(env)], check=True)
+        python = env / "bin/python"
+        subprocess.run(
+            [
+                "uv",
+                "pip",
+                "install",
+                "--python",
+                str(python),
+                str(wheel),
+            ],
+            check=True,
+        )
+        subprocess.run(["uv", "pip", "check", "--python", str(python)], check=True)
+        subprocess.run(
+            [
+                str(python),
+                "-I",
+                "-c",
+                """from learning_core.services.progress import CourseProgressService
 from learning_core.services.progress import EnrollmentCompletionService
 from learning_core.services.lifecycle import CourseLifecycleService
 from learning_core.validation import validate_course_steps_order
@@ -129,9 +138,15 @@ installed = {
 }
 assert installed == json.loads(sys.argv[1])
 """,
-            json.dumps(runtime_hashes),
-        ],
-        cwd=directory,
-        check=True,
+                json.dumps(runtime_hashes),
+            ],
+            cwd=directory,
+            check=True,
+        )
+    print(
+        "Installed Python service/repository imports and distribution boundaries passed"
     )
-print("Installed Python service/repository imports and distribution boundaries passed")
+
+
+if __name__ == "__main__":
+    check_python_artifact()

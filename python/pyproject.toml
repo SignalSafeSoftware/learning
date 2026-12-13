@@ -34,11 +34,12 @@ line-length = 90
 select = ["E", "F", "I", "ANN", "ARG", "B", "C4", "PIE", "RET", "RUF", "SIM", "UP"]
 [tool.pytest.ini_options]
 testpaths = ["tests"]
+pythonpath = ["src", "../scripts"]
 addopts = "--cov --cov-branch --cov-report=term-missing"
 
 [tool.coverage.run]
 branch = true
-source = ["learning_core"]
+source = ["learning_core", "../scripts"]
 
 [tool.coverage.report]
 fail_under = 100

@@ -6,7 +6,8 @@ export default defineConfig({
         maxWorkers: 2,
         coverage: {
             provider: 'v8',
-            include: ['src/**/*.ts'],
+            allowExternal: true,
+            include: ['src/**/*.ts', 'scripts/**/*.mjs', '../scripts/**/*.mjs'],
             exclude: ['src/**/*.gen.ts'],
             reporter: ['text', 'json-summary', 'json', 'lcov'],
             thresholds: {
