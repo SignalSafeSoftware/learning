@@ -2,6 +2,7 @@ import { nativeText } from '@signalsafe/platform-core/nativeText';
 /** Bound full-device JSON before generated parsers can discard unsupported keys. */
 const MAX_JSON_NODES = 100_000;
 const MAX_JSON_DEPTH = 32;
+const FORBIDDEN_PROTOTYPE_KEY: string = '__proto__';
 /** Run before generated record parsers so no prototype-named key can disappear. */
 export function portableTemplateJson(value: unknown): boolean {
     const pending: { iterator: Iterator<unknown>; depth: number }[] = [
@@ -35,7 +36,7 @@ function portableObject(item: object): boolean {
     )
         return false;
     return (
-        !Object.hasOwn(item, '__proto__') &&
+        !Object.hasOwn(item, FORBIDDEN_PROTOTYPE_KEY) &&
         !Object.keys(item).some((key) => !nativeText(key)) &&
         Object.getOwnPropertySymbols(item).length === 0
     );
