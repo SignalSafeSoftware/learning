@@ -1,153 +1,226 @@
 name: CI
 on:
-  push:
-    branches: [main]
-    tags: ["ts-v*", "py-v*"]
-  pull_request:
-    branches: [main]
-  workflow_dispatch:
-    inputs:
-      audit_packages:
-        description: Read package Sonar findings without publishing or scanning
-        type: boolean
-        default: false
-      audit_pull_requests:
-        description: Optional JSON project-key to PR number or list (max 5 per project, 50 total)
-        type: string
-        default: '{}'
+    push:
+        branches: [main]
+        tags: ['ts-v*', 'py-v*']
+    pull_request:
+        branches: [main]
+    workflow_dispatch:
+        inputs:
+            audit_packages:
+                description: Read package Sonar findings without publishing or scanning
+                type: boolean
+                default: false
+            audit_pull_requests:
+                description: Optional JSON project-key to PR number or list (max 5 per project, 50 total)
+                type: string
+                default: '{}'
 permissions:
-  contents: read
+    contents: read
 concurrency:
-  group: learning-ci-${{ github.event.pull_request.number || github.ref }}-${{ inputs.audit_packages || false }}
-  cancel-in-progress: true
+    group: learning-ci-${{ github.event.pull_request.number || github.ref }}-${{ inputs.audit_packages || false }}
+    cancel-in-progress: true
 jobs:
-  typescript:
-    if: github.event_name != 'workflow_dispatch' || !inputs.audit_packages
-    uses: ./.github/workflows/typescript.yml
-    with:
-      publish: ${{ github.event_name == 'push' && startsWith(github.ref, 'refs/tags/ts-v') }}
-    permissions:
-      contents: read
-      id-token: write
+    typescript:
+        if: github.event_name != 'workflow_dispatch' || !inputs.audit_packages
+        uses: ./.github/workflows/typescript.yml
+        with:
+            publish: false
+        permissions:
+            contents: read
+            id-token: write
+    sonar:
+        name: >-
+            ${{ github.event_name == 'workflow_dispatch' && inputs.audit_packages && 'Read-only audit Sonar scope' || github.ref_type == 'tag' && 'Tag verification Sonar scope' || 'SonarCloud coverage analysis' }}
+        timeout-minutes: 10
+        needs: typescript
+        if: >-
+            github.ref_type != 'tag' &&
+            (github.event_name != 'pull_request' || github.event.pull_request.head.repo.full_name == github.repository)
+        runs-on: ubuntu-latest
+        permissions:
+            contents: read
+            pull-requests: read
+        env:
+            SONAR_TOKEN: ${{ secrets.PACKAGES_SONAR_TOKEN }}
+        steps:
+            - uses: actions/checkout@v7
+              with:
+                  fetch-depth: 0
+            - uses: actions/setup-node@v7
+              with:
+                  node-version: '24'
+            - uses: actions/download-artifact@v8
+              with:
+                  name: coverage-typescript-${{ github.sha }}
+                  path: .
+            - name: Verify exact source revision and coverage reports
+              run: |
+                  test "$(git rev-parse HEAD)" = "$GITHUB_SHA"
+                  test -n "$SONAR_TOKEN"
+                  test "$(cat coverage/typescript-revision.txt)" = "$GITHUB_SHA"
+            - name: Use the owning npm version
+              run: npm install --global --ignore-scripts npm@11.21.2
+            - name: Install locked dependencies for imported TypeScript analysis
+              run: npm ci --ignore-scripts --engine-strict
+            - name: Verify shared completion policy and maintained audit tooling
+              env:
+                  COVERAGE_FILE: ${{ runner.temp }}/sonar-policy.coverage
+                  PYTHONPATH: .codex/skills/sonar-code-audit/scripts:scripts
+              run: |
+                  python3 -m venv "$RUNNER_TEMP/sonar-policy"
+                  "$RUNNER_TEMP/sonar-policy/bin/python" -m pip install --only-binary :all: --require-hashes -r .codex/skills/sonar-code-audit/requirements.txt
+                  "$RUNNER_TEMP/sonar-policy/bin/python" -m coverage run --rcfile=/dev/null --branch --source=.codex/skills/sonar-code-audit/scripts --omit='*/test_verify_*.py' -m unittest discover -s .codex/skills/sonar-code-audit/scripts -p 'test_verify_*.py'
+                  "$RUNNER_TEMP/sonar-policy/bin/python" -m coverage report --rcfile=/dev/null --fail-under=100
+                  "$RUNNER_TEMP/sonar-policy/bin/python" -m coverage xml --rcfile=/dev/null -o coverage/sonar-policy.xml
+                  export COVERAGE_FILE="$RUNNER_TEMP/sonar-inventory.coverage"
+                  "$RUNNER_TEMP/sonar-policy/bin/python" -m coverage run --rcfile=/dev/null --branch --source=read_sonar_inventory -m unittest discover -s scripts/tests -p test_sonar_inventory.py
+                  "$RUNNER_TEMP/sonar-policy/bin/python" -m coverage report --rcfile=/dev/null --fail-under=100
+                  "$RUNNER_TEMP/sonar-policy/bin/python" -m coverage xml --rcfile=/dev/null -o coverage/sonar-inventory.xml
+            - name: SonarCloud scan
+              uses: SonarSource/sonarqube-scan-action@70bad232163b09d998ea0707ee80c0ec80798c16 # v8.5.1
+              with:
+                  args: -Dsonar.qualitygate.wait=true -Dsonar.scm.revision=${{ github.sha }}
+            - name: Enforce complete native and Sonar inventories
+              env:
+                  SONAR_PR: ${{ github.event.pull_request.number }}
+                  SONAR_BRANCH: ${{ github.ref_name }}
+                  SONAR_DEFAULT_BRANCH: ${{ github.event.repository.default_branch }}
+              run: |
+                  if [ -n "$SONAR_PR" ]; then
+                    python3 .codex/skills/sonar-code-audit/scripts/verify_sonar.py --project SignalSafeSoftware_learning-react --pull-request "$SONAR_PR" --default-branch "$SONAR_DEFAULT_BRANCH" --revision "$GITHUB_SHA"
+                  else
+                    python3 .codex/skills/sonar-code-audit/scripts/verify_sonar.py --project SignalSafeSoftware_learning-react --branch "$SONAR_BRANCH" --default-branch "$SONAR_DEFAULT_BRANCH" --revision "$GITHUB_SHA"
+                  fi
+            - uses: actions/upload-artifact@v7
+              if: always()
+              with:
+                  name: sonar-verification-${{ github.sha }}
+                  path: |
+                      sonar-verification.json
+                      coverage/sonar-policy.xml
+                      coverage/sonar-inventory.xml
+                  if-no-files-found: error
+                  retention-days: 7
 
-  sonar:
-    name: >-
-      ${{ github.event_name == 'workflow_dispatch' && inputs.audit_packages && 'Read-only audit Sonar scope' || github.ref_type == 'tag' && 'Tag verification Sonar scope' || 'SonarCloud coverage analysis' }}
-    timeout-minutes: 10
-    needs: typescript
-    if: >-
-      github.ref_type != 'tag' &&
-      (github.event_name != 'pull_request' || github.event.pull_request.head.repo.full_name == github.repository)
-    runs-on: ubuntu-latest
-    permissions:
-      contents: read
-      pull-requests: read
-    env:
-      SONAR_TOKEN: ${{ secrets.PACKAGES_SONAR_TOKEN }}
-    steps:
-      - uses: actions/checkout@v7
-        with:
-          fetch-depth: 0
-      - uses: actions/setup-node@v7
-        with:
-          node-version: '24'
-      - uses: actions/download-artifact@v8
-        with:
-          name: coverage-typescript-${{ github.sha }}
-          path: .
-      - name: Verify exact source revision and coverage reports
-        run: |
-          test "$(git rev-parse HEAD)" = "$GITHUB_SHA"
-          test -n "$SONAR_TOKEN"
-          test "$(cat coverage/typescript-revision.txt)" = "$GITHUB_SHA"
-      - name: Use the owning npm version
-        run: npm install --global --ignore-scripts npm@11.21.2
-      - name: Install locked dependencies for imported TypeScript analysis
-        run: npm ci --ignore-scripts --engine-strict
-      - name: Verify shared completion policy and maintained audit tooling
-        env:
-          COVERAGE_FILE: ${{ runner.temp }}/sonar-policy.coverage
-          PYTHONPATH: .codex/skills/sonar-code-audit/scripts:scripts
-        run: |
-          python3 -m venv "$RUNNER_TEMP/sonar-policy"
-          "$RUNNER_TEMP/sonar-policy/bin/python" -m pip install --require-hashes -r .codex/skills/sonar-code-audit/requirements.txt
-          "$RUNNER_TEMP/sonar-policy/bin/python" -m coverage run --rcfile=/dev/null --branch --source=.codex/skills/sonar-code-audit/scripts --omit='*/test_verify_sonar.py' -m unittest discover -s .codex/skills/sonar-code-audit/scripts -p test_verify_sonar.py
-          "$RUNNER_TEMP/sonar-policy/bin/python" -m coverage report --rcfile=/dev/null --fail-under=100
-          "$RUNNER_TEMP/sonar-policy/bin/python" -m coverage xml --rcfile=/dev/null -o coverage/sonar-policy.xml
-          export COVERAGE_FILE="$RUNNER_TEMP/sonar-inventory.coverage"
-          "$RUNNER_TEMP/sonar-policy/bin/python" -m coverage run --rcfile=/dev/null --branch --source=read_sonar_inventory -m unittest discover -s scripts/tests -p test_sonar_inventory.py
-          "$RUNNER_TEMP/sonar-policy/bin/python" -m coverage report --rcfile=/dev/null --fail-under=100
-          "$RUNNER_TEMP/sonar-policy/bin/python" -m coverage xml --rcfile=/dev/null -o coverage/sonar-inventory.xml
-      - name: SonarCloud scan
-        uses: SonarSource/sonarqube-scan-action@70bad232163b09d998ea0707ee80c0ec80798c16 # v8.5.1
-        with:
-          args: -Dsonar.qualitygate.wait=true -Dsonar.scm.revision=${{ github.sha }}
-      - name: Enforce complete native and Sonar inventories
-        env:
-          SONAR_PR: ${{ github.event.pull_request.number }}
-          SONAR_BRANCH: ${{ github.ref_name }}
-          SONAR_DEFAULT_BRANCH: ${{ github.event.repository.default_branch }}
-        run: |
-          if [ -n "$SONAR_PR" ]; then
-            python3 .codex/skills/sonar-code-audit/scripts/verify_sonar.py --project SignalSafeSoftware_learning-react --pull-request "$SONAR_PR" --default-branch "$SONAR_DEFAULT_BRANCH" --revision "$GITHUB_SHA"
-          else
-            python3 .codex/skills/sonar-code-audit/scripts/verify_sonar.py --project SignalSafeSoftware_learning-react --branch "$SONAR_BRANCH" --default-branch "$SONAR_DEFAULT_BRANCH" --revision "$GITHUB_SHA"
-          fi
-      - uses: actions/upload-artifact@v7
-        if: always()
-        with:
-          name: sonar-verification-${{ github.sha }}
-          path: |
-            sonar-verification.json
-            coverage/sonar-policy.xml
-            coverage/sonar-inventory.xml
-          if-no-files-found: error
-          retention-days: 7
+    verify:
+        name: >-
+            ${{ github.event_name == 'workflow_dispatch' && inputs.audit_packages && 'Read-only audit package scope' || github.ref_type == 'tag' && 'Tag verification package scope' || 'Required package completion' }}
+        if: >-
+            always() && github.ref_type != 'tag' &&
+            (github.event_name != 'workflow_dispatch' || !inputs.audit_packages)
+        needs: [typescript, sonar]
+        runs-on: ubuntu-latest
+        steps:
+            - name: Require source checks and trusted exact-revision Sonar evidence
+              env:
+                  TYPESCRIPT_RESULT: ${{ needs.typescript.result }}
+                  SONAR_RESULT: ${{ needs.sonar.result }}
+              run: |
+                  test "$TYPESCRIPT_RESULT" = success
+                  test "$SONAR_RESULT" = success
 
-  verify:
-    name: >-
-      ${{ github.event_name == 'workflow_dispatch' && inputs.audit_packages && 'Read-only audit package scope' || github.ref_type == 'tag' && 'Tag verification package scope' || 'Required package completion' }}
-    if: >-
-      always() && github.ref_type != 'tag' &&
-      (github.event_name != 'workflow_dispatch' || !inputs.audit_packages)
-    needs: [typescript, sonar]
-    runs-on: ubuntu-latest
-    steps:
-      - name: Require source checks and trusted exact-revision Sonar evidence
+    sonar-findings:
+        name: Read package SonarCloud findings
+        if: github.event_name == 'workflow_dispatch' && inputs.audit_packages
+        runs-on: ubuntu-latest
+        timeout-minutes: 10
         env:
-          TYPESCRIPT_RESULT: ${{ needs.typescript.result }}
-          SONAR_RESULT: ${{ needs.sonar.result }}
-        run: |
-          test "$TYPESCRIPT_RESULT" = success
-          test "$SONAR_RESULT" = success
+            SONAR_TOKEN: ${{ secrets.SONAR_READ_TOKEN || secrets.PACKAGES_SONAR_TOKEN }}
+            SONAR_PULL_REQUESTS: ${{ inputs.audit_pull_requests || '{}' }}
+        steps:
+            - uses: actions/checkout@v7
+            - name: Verify maintained audit tooling before using credentials
+              env:
+                  PYTHONPATH: .codex/skills/sonar-code-audit/scripts:scripts
+                  COVERAGE_FILE: ${{ runner.temp }}/sonar-inventory.coverage
+              run: |
+                  python3 -m venv "$RUNNER_TEMP/sonar-policy"
+                  "$RUNNER_TEMP/sonar-policy/bin/python" -m pip install --only-binary :all: --require-hashes -r .codex/skills/sonar-code-audit/requirements.txt
+                  "$RUNNER_TEMP/sonar-policy/bin/python" -m coverage run --rcfile=/dev/null --branch --source=read_sonar_inventory -m unittest discover -s scripts/tests -p test_sonar_inventory.py
+                  "$RUNNER_TEMP/sonar-policy/bin/python" -m coverage report --rcfile=/dev/null --fail-under=100
+            - name: Read the reconciled project and pull-request inventories
+              env:
+                  PYTHONPATH: .codex/skills/sonar-code-audit/scripts:scripts
+              run: python3 scripts/read_sonar_inventory.py --pull-requests "$SONAR_PULL_REQUESTS"
+            - uses: actions/upload-artifact@v7
+              if: always()
+              with:
+                  name: sonar-package-findings-${{ github.sha }}
+                  path: sonar-findings
+                  if-no-files-found: error
+                  retention-days: 7
 
-  sonar-findings:
-    name: Read package SonarCloud findings
-    if: github.event_name == 'workflow_dispatch' && inputs.audit_packages
-    runs-on: ubuntu-latest
-    timeout-minutes: 10
-    env:
-      SONAR_TOKEN: ${{ secrets.SONAR_READ_TOKEN || secrets.PACKAGES_SONAR_TOKEN }}
-      SONAR_PULL_REQUESTS: ${{ inputs.audit_pull_requests || '{}' }}
-    steps:
-      - uses: actions/checkout@v7
-      - name: Verify maintained audit tooling before using credentials
-        env:
-          PYTHONPATH: .codex/skills/sonar-code-audit/scripts:scripts
-          COVERAGE_FILE: ${{ runner.temp }}/sonar-inventory.coverage
-        run: |
-          python3 -m venv "$RUNNER_TEMP/sonar-policy"
-          "$RUNNER_TEMP/sonar-policy/bin/python" -m pip install --require-hashes -r .codex/skills/sonar-code-audit/requirements.txt
-          "$RUNNER_TEMP/sonar-policy/bin/python" -m coverage run --rcfile=/dev/null --branch --source=read_sonar_inventory -m unittest discover -s scripts/tests -p test_sonar_inventory.py
-          "$RUNNER_TEMP/sonar-policy/bin/python" -m coverage report --rcfile=/dev/null --fail-under=100
-      - name: Read the reconciled project and pull-request inventories
-        env:
-          PYTHONPATH: .codex/skills/sonar-code-audit/scripts:scripts
-        run: python3 scripts/read_sonar_inventory.py --pull-requests "$SONAR_PULL_REQUESTS"
-      - uses: actions/upload-artifact@v7
-        if: always()
+    publish-typescript:
+        if:
+            (github.event_name == 'push' && startsWith(github.ref, 'refs/tags/ts-v')) && needs.publishing-policy.result
+            == 'success' && needs.publishing-inventory.result == 'success'
+        uses: ./.github/workflows/typescript.yml
         with:
-          name: sonar-package-findings-${{ github.sha }}
-          path: sonar-findings
-          if-no-files-found: error
-          retention-days: 7
+            publish: true
+        permissions:
+            contents: read
+            id-token: write
+        needs:
+            - typescript
+            - publishing-policy
+            - publishing-inventory
+
+    publishing-policy:
+        name: OIDC publishing source policy
+        runs-on: ubuntu-latest
+        timeout-minutes: 10
+        permissions:
+            contents: read
+        defaults:
+            run:
+                working-directory: ${{ github.workspace }}
+                shell: bash
+        steps:
+            - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+            - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0
+              with:
+                  python-version: '3.13'
+            - name: Install hash-pinned publication policy dependencies
+              working-directory: ${{ github.workspace }}
+              run: >-
+                  python -m pip install --only-binary :all: --require-hashes -r .codex/skills/sonar-code-audit/requirements.txt
+            - name: Enforce OIDC publication source policy
+              working-directory: ${{ github.workspace }}
+              run:
+                  python .codex/skills/sonar-code-audit/scripts/verify_publishing.py --root . --policy .github/publishing-policy.json
+                  --repository '${{ github.repository }}'
+            - name: Validate observed publisher configuration (snapshot only)
+              working-directory: ${{ github.workspace }}
+              run:
+                  python .codex/skills/sonar-code-audit/scripts/verify_publishers.py --policy .github/publishing-policy.json
+                  --inventory .github/trusted-publishers.json --repository '${{ github.repository }}' --configuration-only
+    publishing-inventory:
+        name: Fresh reviewed publisher inventory
+        runs-on: ubuntu-latest
+        timeout-minutes: 10
+        permissions:
+            contents: read
+        defaults:
+            run:
+                working-directory: ${{ github.workspace }}
+                shell: bash
+        steps:
+            - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+            - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0
+              with:
+                  python-version: '3.13'
+            - name: Install hash-pinned publication policy dependencies
+              working-directory: ${{ github.workspace }}
+              run: >-
+                  python -m pip install --only-binary :all: --require-hashes -r .codex/skills/sonar-code-audit/requirements.txt
+            - name: Require fresh complete publisher inventory
+              working-directory: ${{ github.workspace }}
+              run:
+                  python .codex/skills/sonar-code-audit/scripts/verify_publishers.py --policy .github/publishing-policy.json
+                  --inventory .github/trusted-publishers.json --repository '${{ github.repository }}'
+        needs:
+            - publishing-policy
+        if:
+            "!cancelled() && needs.publishing-policy.result == 'success' && ((github.event_name == 'push' && startsWith(github.ref,
+            'refs/tags/ts-v')))"
