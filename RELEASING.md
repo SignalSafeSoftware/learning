@@ -39,6 +39,31 @@ Use each language's current manifests and release-preparation documents for the 
 
 The Python 0.5.0 Company-free candidate requires servicePhilosophy 0.1.2 and SQLPhilosophy 0.3.4 in the coordinated release set. The preserved canonical pilot used a vendored SQLPhilosophy override. The candidate manifest removes that override; its registry lock is intentionally not finalized against unpublished sibling versions. Regenerate the lock after those releases exist, then rerun frozen checks before publication. TypeScript and Python versions are independent. See [current release preparation](docs/release-candidate-2026-10-21.md).
 
+## Current Python publishing: GitHub Actions OIDC
+
+The Python distribution `signalsafe-learning-core` publishes from the top-level
+`ci.yml` workflow in `SignalSafeSoftware/learning-core`, using the GitHub
+`pypi` environment. Register that exact owner, repository, workflow filename and
+environment as the PyPI trusted publisher. The root `ci.yml` owns the publishing
+job because PyPI does not support a reusable workflow as the trusted-publisher
+entry point; `python.yml` continues to own the complete Python check matrix.
+
+A matching immutable `py-v<python/pyproject.toml version>` tag is required.
+Publication depends on `Required package completion`, which requires both
+languages, the full dependency audit and fresh exact-revision Sonar evidence.
+The publishing job rechecks the tag/version against the fetched current default
+branch, then uses the existing frozen Python build and distribution directory.
+The Python publishing job receives `id-token: write`; Python check jobs do not.
+It has no `PYPI_API_TOKEN` password or long-lived token fallback. The maintained
+PyPA action also produces its default publishing attestations.
+
+Registry connection configuration and successful OIDC publication are separate
+verification steps. Confirm the PyPI owner/repository/`ci.yml`/`pypi` connection,
+then retain the actual publish-job and registry artifact receipts for the next
+separately authorized Python release. A skipped publishing job does not verify
+authentication. This authentication migration does not authorize a new version,
+release tag, package upload, deployment, token revocation or host adoption.
+
 ## Current npm publishing: GitHub Actions OIDC
 
 The npm package `@signalsafe/learning-core` uses trusted publishing from
