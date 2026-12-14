@@ -75,7 +75,7 @@ jobs:
           path: typescript/test-results
 
   deploy:
-    if: github.ref == 'refs/heads/main' && github.event_name != 'pull_request'
+    if: github.ref == 'refs/heads/main' && github.event_name != 'pull_request' && !contains(github.event.head_commit.message, '[skip deploy]')
     needs: [build, browser]
     runs-on: ubuntu-latest
     timeout-minutes: 20

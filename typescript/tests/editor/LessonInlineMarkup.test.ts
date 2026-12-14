@@ -46,7 +46,13 @@ describe('strict imported inline markup', () => {
         for (let codePoint = 0; codePoint < 32; codePoint += 1)
             expect(validContentUrl(`/before${String.fromCodePoint(codePoint)}after`)).toBe(false);
         expect(validContentUrl(`/before${String.fromCodePoint(127)}after`)).toBe(false);
-        for (const character of ['é', '中', '😀', '\ud800', '\udfff'])
+        for (const character of [
+            'é',
+            '中',
+            '😀',
+            String.fromCharCode(0xd800),
+            String.fromCharCode(0xdfff),
+        ])
             expect(validContentUrl(`/before${character}after`)).toBe(true);
     });
     it.each(['https://example.com/path', '/local/path', '#fragment'])(
