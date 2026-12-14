@@ -26,6 +26,8 @@ The required CI job runs the shared completion verifier and the maintained `scri
 
 The showcase keeps the current hash route as the authority for its navigation chrome, so leaving a scenario editor restores the status and project footer even when the collection has not changed. Theme asset resolution is tested through the owning resolver and hook, including failed loads and resource cleanup.
 
+The volatile content adapter keeps the same Promise rejection contract and immediate in-memory operations without declaring synchronous requests `async`. Requests captured before disposal complete from that captured snapshot; subsequent requests reject. Gallery notices use native status outputs, its appearance context value is memoized, and the theme hook restores the host's prior Bootstrap dataset value during cleanup.
+
 See [TypeScript boundaries](../typescript/docs/README.md), [candidate migration](../typescript/docs/current-release-candidate.md) and [release policy](../RELEASING.md). Future naming or unrelated persistence migrations are separate work and must not be inferred from old tenant/company notes.
 
 ## Historical trusted-publishing release: @signalsafe/learning-react 0.2.1
@@ -38,5 +40,3 @@ unchanged by this patch. Host adoption and Python releases remain independent.
 
 The release workflow is the source of publication evidence. This documentation
 follow-up does not reseal or republish an immutable package archive or move a tag.
-
-The volatile content adapter keeps the same Promise rejection contract and immediate in-memory operations without declaring synchronous requests `async`. Requests captured before disposal complete from that captured snapshot; subsequent requests reject. Gallery notices use native status outputs, its appearance context value is memoized, and the theme hook restores the host's prior Bootstrap dataset value during cleanup.
