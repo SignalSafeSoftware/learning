@@ -26,9 +26,13 @@ jobs:
           - name: "minimum"
             repository: "sqlphilosophy==0.4.0"
             orm: "sqlalchemy==2.1.10"
+            builder: "setuptools==84.2.1"
+            wheel: "wheel==0.46.2"
           - name: "latest"
             repository: "sqlphilosophy>=0.4,<0.5"
-            orm: "sqlalchemy>=2.1.10,<2.2"
+            orm: "sqlalchemy>=2.1.10,<3"
+            builder: "setuptools>=84.2.1,<85"
+            wheel: "wheel>=0.46.2,<1"
     services:
       postgres:
         image: postgres:17
@@ -53,13 +57,17 @@ jobs:
       - run: uv sync --frozen --group dev --no-build --no-install-project
       - name: Verify the supported repository and ORM cohort
         run: |
-          uv pip install --upgrade --python .venv/bin/python --only-binary=:all: "${{ matrix.cohort.repository }}" "${{ matrix.cohort.orm }}"
+          uv pip install --upgrade --python .venv/bin/python --only-binary=:all: "${{ matrix.cohort.repository }}" "${{ matrix.cohort.orm }}" "${{ matrix.cohort.builder }}" "${{ matrix.cohort.wheel }}"
           uv pip check --python .venv/bin/python
+      - name: Audit the actual supported runtime and builder cohort
+        run: |
+          site_packages="$(.venv/bin/python -c 'import sysconfig; print(sysconfig.get_path("purelib"))')"
+          uv tool run --no-build --from pip-audit==2.10.1 pip-audit --strict --progress-spinner off --path "$site_packages"
       - run: .venv/bin/ruff check src tests ../scripts
       - run: .venv/bin/ruff format --check src tests ../scripts
       - run: .venv/bin/mypy src tests ../scripts
       - run: .venv/bin/python -m pytest --cov --cov-branch --cov-report=xml --cov-report=term-missing
-      - run: .venv/bin/python -m build
+      - run: .venv/bin/python -m build --no-isolation
       - run: .venv/bin/python ../scripts/check_python_artifact.py
       - run: git diff --check
       - name: Normalize Cobertura source paths without changing hits
@@ -93,7 +101,7 @@ jobs:
         run: |
           git fetch --no-tags origin main
           python ../scripts/ci_quality.py python-release
-      - run: uv sync --frozen --group dev --no-build --no-install-project && .venv/bin/python -m build
+      - run: uv sync --frozen --group dev --no-build --no-install-project && .venv/bin/python -m build --no-isolation
       - uses: pypa/gh-action-pypi-publish@7245906fb61fa33a13554f9d5fb856fe61758086
         with:
           packages-dir: python/dist/

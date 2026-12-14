@@ -80,6 +80,29 @@ def check_python_artifact(root: Path = ROOT) -> None:
             check=True,
         )
         subprocess.run(["uv", "pip", "check", "--python", str(python)], check=True)
+        site_packages = (
+            env
+            / "lib"
+            / f"python{sys.version_info.major}.{sys.version_info.minor}"
+            / "site-packages"
+        )
+        subprocess.run(
+            [
+                "uv",
+                "tool",
+                "run",
+                "--no-build",
+                "--from",
+                "pip-audit==2.10.1",
+                "pip-audit",
+                "--strict",
+                "--progress-spinner",
+                "off",
+                "--path",
+                str(site_packages),
+            ],
+            check=True,
+        )
         subprocess.run(
             [
                 str(python),

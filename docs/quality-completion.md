@@ -24,7 +24,7 @@ checks:
 .venv/bin/ruff format --check src tests ../scripts
 .venv/bin/mypy src tests ../scripts
 PYTHONPATH=src .venv/bin/python -m pytest --cov --cov-branch --cov-report=xml
-.venv/bin/python -m build
+.venv/bin/python -m build --no-isolation
 .venv/bin/python ../scripts/check_python_artifact.py
 ```
 
@@ -34,6 +34,14 @@ revision. It also exports every registry version in the complete Python lock,
 including development and other-platform entries, with all recorded artifact
 hashes. CI audits that export, the complete npm lock at every advisory severity,
 and the shared verifier's pinned tool dependency.
+
+Setuptools and wheel are locked development dependencies. Check and release
+builds use those installed tools with `--no-isolation`; they cannot resolve a
+second, unaudited build environment. Minimum/latest Python cohorts exercise and
+audit their actual runtime and builder graphs. The latest ORM cohort follows the
+declared SQLAlchemy `<3` bound. The normal isolated wheel consumer retains fresh
+dependency resolution and must audit its actual installed graph before its
+runtime checks can qualify the archive.
 
 `sonar-coverage.json` reconciles tracked executable files against the native
 reports. Its exact non-executable records cover docstring-only Python namespace

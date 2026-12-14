@@ -74,15 +74,43 @@ def test_checks_installed_artifact_commands_and_cleans_temporary_environment(
 
     monkeypatch.setattr(subprocess, "run", run)
     check_python_artifact(root)
-    assert len(calls) == 4
+    assert len(calls) == 5
     assert calls[0][0][:2] == ["uv", "venv"]
     assert calls[1][0][-1] == str(wheel)
     assert calls[2][0][:3] == ["uv", "pip", "check"]
-    assert calls[3][0][1:3] == ["-I", "-c"]
-    compile(calls[3][0][3], "<installed-artifact-check>", "exec")
-    environment_parent = calls[3][1]
+    assert calls[3][0][:6] == [
+        "uv",
+        "tool",
+        "run",
+        "--no-build",
+        "--from",
+        "pip-audit==2.10.1",
+    ]
+    assert calls[3][0][-2] == "--path"
+    assert calls[3][0][-1].endswith("/site-packages")
+    assert calls[4][0][1:3] == ["-I", "-c"]
+    compile(calls[4][0][3], "<installed-artifact-check>", "exec")
+    environment_parent = calls[4][1]
     assert environment_parent is not None
     assert not Path(environment_parent).exists()
+
+
+def test_failed_consumer_advisory_audit_cannot_qualify_artifact(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    root, _, _ = artifact_project(tmp_path)
+    calls: list[list[str]] = []
+
+    def run(arguments: list[str], **_kwargs: object) -> None:
+        calls.append(arguments)
+        if "pip-audit" in arguments:
+            raise subprocess.CalledProcessError(1, arguments)
+
+    monkeypatch.setattr(subprocess, "run", run)
+    with pytest.raises(subprocess.CalledProcessError):
+        check_python_artifact(root)
+    assert len(calls) == 4
+    assert not Path(calls[0][-1]).parent.exists()
 
 
 @pytest.mark.parametrize(
