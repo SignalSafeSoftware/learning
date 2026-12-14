@@ -1,0 +1,23 @@
+{
+  "reports": [
+    "typescript/coverage/lcov.info",
+    "typescript/coverage/contracts/lcov.info",
+    "typescript/coverage/config.lcov",
+    "python/coverage.xml",
+    "coverage/sonar-policy.xml"
+  ],
+  "nonExecutable": {
+    "python/src/learning_core/__init__.py": "Namespace package initializer contains only its module docstring; no imports or executable runtime statements.",
+    "python/src/learning_core/common/__init__.py": "Namespace package initializer contains only its module docstring; no imports or executable runtime statements.",
+    "python/src/learning_core/content/__init__.py": "Namespace package initializer contains only its module docstring; no imports or executable runtime statements.",
+    "python/src/learning_core/content/contracts/__init__.py": "Namespace package initializer contains only its module docstring; no imports or executable runtime statements.",
+    "python/src/learning_core/content/models/__init__.py": "Namespace package initializer contains only its module docstring; no imports or executable runtime statements.",
+    "python/src/learning_core/models/__init__.py": "Namespace package initializer contains only its module docstring; no imports or executable runtime statements.",
+    "python/src/learning_core/repositories/__init__.py": "Namespace package initializer contains only its module docstring; no imports or executable runtime statements.",
+    "python/src/learning_core/services/__init__.py": "Namespace package initializer contains only its module docstring; no imports or executable runtime statements.",
+    "typescript/src/content/collectionPage.ts": "Type-only CollectionPage alias; TypeScript erases its declaration and it has no runtime imports or values.",
+    "typescript/src/content/lessonContracts/types.gen.ts": "Generated TypeScript type declarations only; no executable validators or values. Adjacent generated Zod/semantics runtime remains fully source-indexed and covered.",
+    "typescript/src/contracts/authoring/types.gen.ts": "Generated TypeScript type declarations only; no executable validators or values. Adjacent generated Zod/semantics runtime remains fully source-indexed and covered.",
+    "typescript/src/contracts/delivery/types.gen.ts": "Generated TypeScript type declarations only; no executable validators or values. Adjacent generated Zod/semantics runtime remains fully source-indexed and covered."
+  }
+}

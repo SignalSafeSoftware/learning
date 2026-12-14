@@ -1,3 +1,9 @@
+# Required quality qualification
+
+Release jobs now require the complete two-language, dependency and exact-revision
+Sonar qualification described in [complete package verification](docs/quality-completion.md).
+Existing release tag names and version declarations remain authoritative.
+
 ## Authorized TypeScript 0.3.0 release — 2026-12-08
 
 Replace public topic snapshot and draft exports with category snapshot equivalents and add the counted collection helper. Adopt the sealed category authoring/delivery contracts and preserve immutable historical evidence readers. This intentional 0.x minor release changes portable contracts; hosts migrate together.
