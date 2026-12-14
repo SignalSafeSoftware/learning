@@ -75,9 +75,78 @@ jobs:
     timeout-minutes: 10
     env:
       SONAR_TOKEN: ${{ secrets.SONAR_READ_TOKEN || secrets.PACKAGES_SONAR_TOKEN }}
-      SONAR_PROJECT_KEYS: '["SignalSafeSoftware_api-philosophy", "SignalSafeSoftware_content-editor-react", "SignalSafeSoftware_data-graph", "SignalSafeSoftware_data-table", "SignalSafeSoftware_learning-core", "SignalSafeSoftware_learning-react", "SignalSafeSoftware_lesson-editor-react", "SignalSafeSoftware_platform-core", "SignalSafeSoftware_platform-react", "SignalSafeSoftware_ruleatlas-packages", "SignalSafeSoftware_servicephilosophy", "SignalSafeSoftware_simulator-device", "SignalSafeSoftware_simulator-editor-react", "SignalSafeSoftware_simulator-theme-bootstrap", "SignalSafeSoftware_sqlphilosophy", "SignalSafeSoftware_tree-spec-assessment", "SignalSafeSoftware_tree-spec-editor-theme-bootstrap", "SignalSafeSoftware_tree-spec-ts", "signalsafe-package-simulator-core", "signalsafe-package-simulator-react", "signalsafe-package-tree-spec-editor", "signalsafe-package-tree-spec-editor-core", "signalsafe-package-tree-spec-editor-react"]'
+      SONAR_PROJECT_KEYS: '["SignalSafeSoftware_api-philosophy", "SignalSafeSoftware_content-editor-react", "SignalSafeSoftware_data-graph", "SignalSafeSoftware_data-table", "SignalSafeSoftware_learning-core", "SignalSafeSoftware_learning-react", "SignalSafeSoftware_lesson-editor-react", "SignalSafeSoftware_platform-core", "SignalSafeSoftware_platform-react", "SignalSafeSoftware_servicephilosophy", "SignalSafeSoftware_simulator-device", "SignalSafeSoftware_simulator-editor-react", "SignalSafeSoftware_simulator-theme-bootstrap", "SignalSafeSoftware_sqlphilosophy", "SignalSafeSoftware_tree-spec-assessment", "SignalSafeSoftware_tree-spec-editor-theme-bootstrap", "SignalSafeSoftware_tree-spec-ts", "signalsafe-package-simulator-core", "signalsafe-package-simulator-react", "signalsafe-package-tree-spec-editor", "signalsafe-package-tree-spec-editor-core", "signalsafe-package-tree-spec-editor-react", "signalsafe-package-tree-spec-learner-react"]'
       SONAR_PULL_REQUESTS: ${{ inputs.audit_pull_requests || '{}' }}
     steps:
+      - name: Diagnose existing private inventory access without changing credentials
+        env:
+          SONAR_EXISTING_READER: ${{ secrets.SONAR_READ_TOKEN }}
+          SONAR_EXISTING_ANALYSIS: ${{ secrets.PACKAGES_SONAR_TOKEN }}
+        run: |
+          python3 - <<'PYTHON'
+          import base64
+          import datetime
+          import json
+          import os
+          import pathlib
+          import urllib.error
+          import urllib.parse
+          import urllib.request
+
+          root = pathlib.Path("sonar-access-diagnostics")
+          root.mkdir()
+          results = []
+          credentials = {"reader": os.environ.get("SONAR_EXISTING_READER", ""), "analysis": os.environ.get("SONAR_EXISTING_ANALYSIS", "")}
+          def token_class(value):
+              if not value:
+                  return "unavailable"
+              if value.startswith("sqco_"):
+                  return "scoped-organization"
+              if value.startswith("squ_"):
+                  return "personal-access"
+              return "unclassified"
+          presence = {name: {"available": bool(value), "class": token_class(value)} for name, value in credentials.items()}
+          scopes = [
+              {"component": "SignalSafeSoftware_simulator-editor-react", "pullRequest": "40"},
+              {"component": "SignalSafeSoftware_simulator-editor-react", "branch": "main"},
+              {"component": "SignalSafeSoftware_api-philosophy", "branch": "main"},
+          ]
+          metrics = {"coverage": "coverage,new_coverage,lines_to_cover,uncovered_lines,conditions_to_cover,uncovered_conditions,security_hotspots,security_hotspots_reviewed,security_hotspots_to_review_status", "dependencies": "sca_count_any_issue,new_sca_count_any_issue"}
+          for name, token in credentials.items():
+              if not token:
+                  continue
+              for scheme in ("Basic", "Bearer"):
+                  authorization = scheme + " " + (base64.b64encode((token + ":").encode()).decode() if scheme == "Basic" else token)
+                  for scope in scopes:
+                      for category, keys in metrics.items():
+                          query = {**scope, "metricKeys": keys}
+                          url = "https://sonarcloud.io/api/measures/component?" + urllib.parse.urlencode(query)
+                          request = urllib.request.Request(url, headers={"Authorization": authorization})
+                          record = {"credential": name, "scheme": scheme, "scope": scope, "category": category}
+                          try:
+                              with urllib.request.urlopen(request, timeout=30) as response:
+                                  data = json.load(response)
+                              component = data.get("component") if isinstance(data, dict) else None
+                              rows = component.get("measures") if isinstance(component, dict) else None
+                              if not isinstance(rows, list) or not all(isinstance(row, dict) for row in rows):
+                                  raise ValueError("Missing numeric inventory")
+                              record.update({"state": "available", "measures": rows})
+                          except urllib.error.HTTPError as error:
+                              record.update({"state": "unknown", "httpStatus": error.code})
+                          except (urllib.error.URLError, TimeoutError, ValueError):
+                              record.update({"state": "unknown", "reason": "unavailable-or-invalid"})
+                          results.append(record)
+          result = {"queriedAt": datetime.datetime.now(datetime.timezone.utc).isoformat(), "credentials": presence, "results": results, "permissions": "Token prefix and successful reads do not establish least-privilege identity; permissions were not changed or inferred."}
+          (root / "access.json").write_text(json.dumps(result, indent=2) + "\n")
+          print(json.dumps({"credentials": presence, "results": [{key: row[key] for key in ("credential", "scheme", "scope", "category", "state") } | ({"httpStatus": row["httpStatus"]} if "httpStatus" in row else {}) for row in results]}, indent=2))
+          PYTHON
+      - uses: actions/upload-artifact@v7
+        if: always()
+        with:
+          name: sonar-access-diagnostics-${{ github.sha }}
+          path: sonar-access-diagnostics
+          if-no-files-found: error
+          retention-days: 3
       - name: Read open findings using the existing Actions secret
         shell: bash
         run: |
@@ -238,7 +307,7 @@ jobs:
           # RuleAtlas UI remains explicitly deferred; there is no configured project key.
           (root / "scope-gaps.json").write_text(
               json.dumps(
-                  {"ruleatlas-ui": "No configured project key; not verified by this bridge"},
+                  {"ruleatlas-ui": "Explicitly excluded; no configured project key", "ruleatlas-packages": "Explicitly excluded from this remediation and audit"},
                   indent=2,
               )
               + "\n"
