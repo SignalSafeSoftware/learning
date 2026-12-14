@@ -31,7 +31,8 @@ jobs:
       id-token: write
 
   sonar:
-    name: SonarCloud coverage analysis
+    name: >-
+      ${{ github.event_name == 'workflow_dispatch' && inputs.audit_packages && 'Read-only audit Sonar scope' || github.ref_type == 'tag' && 'Tag verification Sonar scope' || 'SonarCloud coverage analysis' }}
     timeout-minutes: 10
     needs: typescript
     if: >-
@@ -104,7 +105,8 @@ jobs:
           retention-days: 7
 
   verify:
-    name: Required package completion
+    name: >-
+      ${{ github.event_name == 'workflow_dispatch' && inputs.audit_packages && 'Read-only audit package scope' || github.ref_type == 'tag' && 'Tag verification package scope' || 'Required package completion' }}
     if: >-
       always() && github.ref_type != 'tag' &&
       (github.event_name != 'workflow_dispatch' || !inputs.audit_packages)
