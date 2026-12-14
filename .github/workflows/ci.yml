@@ -111,6 +111,8 @@ jobs:
               {"component": "SignalSafeSoftware_simulator-editor-react", "branch": "main"},
               {"component": "SignalSafeSoftware_api-philosophy", "branch": "main"},
           ]
+          scopes += [{**scope, "organization": "signalsafesoftware"} for scope in scopes]
+          scopes += [{"component": project, "organization": "signalsafesoftware"} for project in ("SignalSafeSoftware_simulator-editor-react", "SignalSafeSoftware_api-philosophy")]
           metrics = {"coverage": "coverage,new_coverage,lines_to_cover,uncovered_lines,conditions_to_cover,uncovered_conditions,security_hotspots,security_hotspots_reviewed,security_hotspots_to_review_status", "dependencies": "sca_count_any_issue,new_sca_count_any_issue"}
           for name, token in credentials.items():
               if not token:
