@@ -1,3 +1,16 @@
+# Required quality qualification
+
+Release jobs now require the complete two-language, dependency and exact-revision
+Sonar qualification described in [complete package verification](docs/quality-completion.md).
+Existing release tag names and version declarations remain authoritative.
+
+Current Python qualification explicitly exercises each declared direct runtime
+minimum and latest bounded cohort. ServicePhilosophy now declares `>=0.1.3,<0.2`,
+matching Assessment 0.5.4's existing effective minimum; TreeSpec remains
+`>=0.4.6,<0.5`. The same supported cohort constrains fresh installed-wheel
+verification and is audited before archive qualification. Historical release
+notes below retain their original dependency descriptions.
+
 ## Authorized TypeScript 0.3.0 release — 2026-12-08
 
 Replace public topic snapshot and draft exports with category snapshot equivalents and add the counted collection helper. Adopt the sealed category authoring/delivery contracts and preserve immutable historical evidence readers. This intentional 0.x minor release changes portable contracts; hosts migrate together.
