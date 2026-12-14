@@ -471,3 +471,74 @@ jobs:
           path: sonar-findings
           if-no-files-found: error
           retention-days: 7
+
+  sonar-access:
+    name: Verify existing project-scoped Sonar access
+    if: github.event_name == 'workflow_dispatch' && inputs.audit_packages
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: read
+      id-token: write
+    steps:
+      - name: Use the organization's existing project-scoped secretless analysis binding
+        id: sonar-auth
+        continue-on-error: true
+        uses: SonarSource/sonarqube-auth-action@b372e2c2930aadfcc4f4399446da1e12772709ad # v1
+        with:
+          project-key: SignalSafeSoftware_learning-react
+          export-env: false
+      - name: Read only this bound project's numeric analysis evidence
+        if: always()
+        env:
+          SONAR_TOKEN: ${{ steps.sonar-auth.outputs.sonar-token }}
+          AUTH_OUTCOME: ${{ steps.sonar-auth.outcome }}
+        run: |
+          python3 - <<'PYTHON'
+          import json
+          import os
+          import pathlib
+          import urllib.error
+          import urllib.parse
+          import urllib.request
+
+          root = pathlib.Path('sonar-oidc-access')
+          root.mkdir()
+          token = os.environ.get('SONAR_TOKEN', '')
+          results = []
+          project = 'SignalSafeSoftware_learning-react'
+          metrics = {'coverage': 'coverage,new_coverage,lines_to_cover,uncovered_lines,conditions_to_cover,uncovered_conditions,security_hotspots,security_hotspots_reviewed,security_hotspots_to_review_status', 'dependencies': 'sca_count_any_issue,new_sca_count_any_issue'}
+          for endpoint, component_field in [('measures/component', 'component'), ('measures/component_tree', 'baseComponent')]:
+              for scope in [{'pullRequest': '59'}, {'branch': 'main'}, {}]:
+                  for category, keys in metrics.items():
+                      record = {'endpoint': endpoint, 'project': project, 'scope': scope, 'category': category, 'state': 'unknown'}
+                      if token:
+                          query = {'component': project, 'metricKeys': keys, 'organization': 'signalsafesoftware', **scope}
+                          if endpoint.endswith('_tree'):
+                              query.update({'qualifiers': 'FIL', 'ps': '1'})
+                          request = urllib.request.Request('https://sonarcloud.io/api/' + endpoint + '?' + urllib.parse.urlencode(query), headers={'Authorization': 'Bearer ' + token})
+                          try:
+                              with urllib.request.urlopen(request, timeout=30) as response:
+                                  data = json.load(response)
+                              component = data.get(component_field) if isinstance(data, dict) else None
+                              rows = component.get('measures') if isinstance(component, dict) else None
+                              if not isinstance(rows, list):
+                                  raise ValueError('Incomplete numeric inventory')
+                              record.update({'state': 'available', 'measures': rows})
+                          except urllib.error.HTTPError as error:
+                              record['httpStatus'] = error.code
+                          except (urllib.error.URLError, TimeoutError, ValueError):
+                              record['reason'] = 'unavailable-or-invalid'
+                      results.append(record)
+          data = {'authenticationOutcome': os.environ.get('AUTH_OUTCOME'), 'credentialAvailable': bool(token), 'credentialScope': 'Ephemeral token requested only for the existing Learning React project/repository binding; no foreign project queries or account changes.', 'results': results}
+          (root / 'access.json').write_text(json.dumps(data, indent=2) + '\n')
+          print(json.dumps({'authenticationOutcome': data['authenticationOutcome'], 'credentialAvailable': data['credentialAvailable'], 'results': [{key: value for key, value in record.items() if key != 'measures'} for record in results]}, indent=2))
+          raise SystemExit(int(not token or any(record['state'] != 'available' for record in results)))
+          PYTHON
+      - uses: actions/upload-artifact@v7
+        if: always()
+        with:
+          name: sonar-oidc-access-${{ github.sha }}
+          path: sonar-oidc-access
+          if-no-files-found: error
+          retention-days: 3
