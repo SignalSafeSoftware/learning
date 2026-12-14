@@ -38,7 +38,22 @@ and the shared verifier's pinned tool dependency.
 Setuptools and wheel are locked development dependencies. Check and release
 builds use those installed tools with `--no-isolation`; they cannot resolve a
 second, unaudited build environment. Minimum/latest Python cohorts exercise and
-audit their actual runtime and builder graphs. The latest ORM cohort follows the
+audit their actual runtime and builder graphs. Minimum runtime lanes explicitly
+install ServicePhilosophy 0.1.3 and TreeSpec 0.4.6 alongside SQL Philosophy 0.4.0
+and SQLAlchemy 2.1.10; latest lanes use their declared bounded ranges. This avoids
+letting the lock silently substitute newer versions for those advertised floors.
+The minimum lane also pins the declared Pydantic, JSON Schema and assessment
+floors; the latest lane uses their declared ranges. `UV_CONSTRAINT` carries the
+same cohort into fresh normal-wheel installation, so its isolated audit and
+runtime assertions verify the selected minimum or latest dependencies rather
+than silently reverting to a newer consumer graph.
+
+Assessment 0.5.4 already requires ServicePhilosophy `>=0.1.3`; the direct
+manifest now matches that effective minimum instead of advertising an
+unsatisfiable 0.1.2 combination. The installed dependency check and coherent
+fresh resolution remain mandatory.
+
+The latest ORM cohort follows the
 declared SQLAlchemy `<3` bound. The normal isolated wheel consumer retains fresh
 dependency resolution and must audit its actual installed graph before its
 runtime checks can qualify the archive.
