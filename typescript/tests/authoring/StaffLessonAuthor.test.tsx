@@ -23,7 +23,7 @@ vi.mock('../../src/authoring/CategoriesSelect.js', () => ({
 }));
 import { advanceEditorWizard } from './editorWizardTest.js';
 import { withAuthoring } from './staffAuthoringServer.js';
-import { fireEvent, screen, waitFor } from '@testing-library/react';
+import { act, fireEvent, screen, waitFor } from '@testing-library/react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { zStaffLessonPublishWithCategoriesInput } from '@signalsafe/learning-core/contracts/authoring/zod';
 import { ContentFixtureClient as StaffClient } from './ContentFixtureClient.js';
@@ -447,6 +447,12 @@ describe('staff immutable lesson authoring', () => {
         'rejects a published body that disagrees with its retained receipt: %s',
         async (field) => {
             let detail = { ...preview };
+            let finishRead: (response: Response) => void = () => {
+                throw new Error('Release read has not initialized');
+            };
+            const readResponse = new Promise<Response>((resolve) => {
+                finishRead = resolve;
+            });
             const fetcher = vi
                 .fn<typeof fetch>()
                 .mockImplementationOnce(async (_path, options) => {
@@ -463,11 +469,28 @@ describe('staff immutable lesson authoring', () => {
                     if (field === 'digest') detail.digest = 'b'.repeat(64);
                     return json(receipt);
                 })
-                .mockImplementationOnce(async () => json(detail));
-            author(fetcher);
+                .mockReturnValueOnce(readResponse);
+            const view = author(fetcher);
             await review();
             fireEvent.click(screen.getByRole('button', { name: 'Publish lesson' }));
+            await screen.findByText(/Publication recorded/);
+            await waitFor(() => expect(fetcher).toHaveBeenCalledTimes(2));
+            expect(screen.getByText('Loading release…')).toBeInTheDocument();
+            expect(screen.queryByRole('alert')).not.toBeInTheDocument();
+            await act(async () => {
+                finishRead(json(detail));
+                await readResponse;
+            });
             await screen.findByRole('alert');
+            expect(view.onFailure).toHaveBeenCalledTimes(1);
+            expect(view.onFailure).toHaveBeenCalledWith(
+                expect.objectContaining({
+                    status: 200,
+                    code: 'invalid_response',
+                    message: 'Invalid content response.',
+                }),
+            );
+            expect(screen.getByText('Not loaded')).toBeInTheDocument();
             expect(
                 screen.queryByRole('button', { name: 'Withdraw release' }),
             ).not.toBeInTheDocument();
