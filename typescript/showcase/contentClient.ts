@@ -29,21 +29,13 @@ import type { StaffImageAsset } from '@signalsafe/learning-core/content/lessonCo
 import { createOutcomeClient } from './outcomeClient.js';
 import { createCategoryClient } from './categoryClient.js';
 import { createLesson, createScenario } from './fixtures.js';
+import { sampleRequest } from './sampleRequest.js';
 
 const DATE = '2026-01-01T00:00:00Z';
 const MAX_SAMPLE_IMAGE_PIXELS = 16_000_000;
 const DIGEST = 'a'.repeat(64);
 const id = (suffix: number) => `00000000-0000-4000-8000-${String(suffix).padStart(12, '0')}`;
 export const sampleContentIds = { course: id(201), lesson: id(102), scenario: id(302) };
-
-/** Keep the asynchronous client contract while executing each in-memory request immediately. */
-function sampleRequest<T>(operation: () => T): Promise<T> {
-    try {
-        return Promise.resolve(operation());
-    } catch (error) {
-        return Promise.reject(error);
-    }
-}
 
 function conflict(message: string): never {
     throw new ContentHttpError(409, 'conflict', message);
