@@ -50,7 +50,7 @@ jobs:
           import path from 'node:path';
           const root = realpathSync(process.cwd());
           assert.equal(execFileSync('git', ['rev-parse', 'HEAD'], { encoding: 'utf8' }).trim(), process.env.GITHUB_SHA);
-          const reports = [["typescript/coverage/lcov.info", "typescript"]];
+          const reports = [["typescript/coverage/lcov.info", "typescript"], ["typescript/coverage/configuration.lcov", "typescript"]];
           for (const [filename, workspace] of reports) {
             // Declaration-only records have no executable lines and Sonar does not index them.
             const records = readFileSync(filename, 'utf8').split('end_of_record');
@@ -85,6 +85,7 @@ jobs:
           name: coverage-typescript-${{ github.sha }}
           path: |
             typescript/coverage/lcov.info
+            typescript/coverage/configuration.lcov
             coverage/typescript-revision.txt
           if-no-files-found: error
           retention-days: 3

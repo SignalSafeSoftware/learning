@@ -2,7 +2,11 @@
     "extends": "./tsconfig.json",
     "compilerOptions": {
         "rootDir": ".",
-        "noEmit": true
+        "noEmit": true,
+        "paths": {
+            "@signalsafe/learning-react/*": ["./src/*.ts", "./src/*.tsx"]
+        },
+        "types": ["node", "select2", "vite/client"]
     },
-    "include": ["src", "tests"]
+    "include": ["src", "tests", "showcase"]
 }

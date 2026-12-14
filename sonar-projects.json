@@ -1,0 +1,131 @@
+{
+  "included": [
+    {
+      "repository": "SignalSafeSoftware/api-philosophy",
+      "projectKey": "SignalSafeSoftware_api-philosophy",
+      "defaultBranch": "main"
+    },
+    {
+      "repository": "SignalSafeSoftware/content-editor-react",
+      "projectKey": "SignalSafeSoftware_content-editor-react",
+      "defaultBranch": "main"
+    },
+    {
+      "repository": "SignalSafeSoftware/data-graph",
+      "projectKey": "SignalSafeSoftware_data-graph",
+      "defaultBranch": "main"
+    },
+    {
+      "repository": "SignalSafeSoftware/data-table",
+      "projectKey": "SignalSafeSoftware_data-table",
+      "defaultBranch": "codex/data-table-foundation"
+    },
+    {
+      "repository": "SignalSafeSoftware/learning-core",
+      "projectKey": "SignalSafeSoftware_learning-core",
+      "defaultBranch": "main"
+    },
+    {
+      "repository": "SignalSafeSoftware/learning-react",
+      "projectKey": "SignalSafeSoftware_learning-react",
+      "defaultBranch": "main"
+    },
+    {
+      "repository": "SignalSafeSoftware/platform-core",
+      "projectKey": "SignalSafeSoftware_platform-core",
+      "defaultBranch": "main"
+    },
+    {
+      "repository": "SignalSafeSoftware/platform-react",
+      "projectKey": "SignalSafeSoftware_platform-react",
+      "defaultBranch": "main"
+    },
+    {
+      "repository": "SignalSafeSoftware/servicephilosophy",
+      "projectKey": "SignalSafeSoftware_servicephilosophy",
+      "defaultBranch": "main"
+    },
+    {
+      "repository": "SignalSafeSoftware/simulator-core",
+      "projectKey": "signalsafe-package-simulator-core",
+      "defaultBranch": "main"
+    },
+    {
+      "repository": "SignalSafeSoftware/simulator-device",
+      "projectKey": "SignalSafeSoftware_simulator-device",
+      "defaultBranch": "main"
+    },
+    {
+      "repository": "SignalSafeSoftware/simulator-editor-react",
+      "projectKey": "SignalSafeSoftware_simulator-editor-react",
+      "defaultBranch": "main"
+    },
+    {
+      "repository": "SignalSafeSoftware/simulator-react",
+      "projectKey": "signalsafe-package-simulator-react",
+      "defaultBranch": "main"
+    },
+    {
+      "repository": "SignalSafeSoftware/simulator-theme-bootstrap",
+      "projectKey": "SignalSafeSoftware_simulator-theme-bootstrap",
+      "defaultBranch": "main"
+    },
+    {
+      "repository": "SignalSafeSoftware/slide-editor-react",
+      "projectKey": "SignalSafeSoftware_lesson-editor-react",
+      "defaultBranch": "main"
+    },
+    {
+      "repository": "SignalSafeSoftware/sqlphilosophy",
+      "projectKey": "SignalSafeSoftware_sqlphilosophy",
+      "defaultBranch": "main"
+    },
+    {
+      "repository": "SignalSafeSoftware/tree-spec",
+      "projectKey": "SignalSafeSoftware_tree-spec-ts",
+      "defaultBranch": "main"
+    },
+    {
+      "repository": "SignalSafeSoftware/tree-spec-assessment",
+      "projectKey": "SignalSafeSoftware_tree-spec-assessment",
+      "defaultBranch": "main"
+    },
+    {
+      "repository": "SignalSafeSoftware/tree-spec-editor",
+      "projectKey": "signalsafe-package-tree-spec-editor",
+      "defaultBranch": "main"
+    },
+    {
+      "repository": "SignalSafeSoftware/tree-spec-editor-core",
+      "projectKey": "signalsafe-package-tree-spec-editor-core",
+      "defaultBranch": "main"
+    },
+    {
+      "repository": "SignalSafeSoftware/tree-spec-editor-theme-bootstrap",
+      "projectKey": "SignalSafeSoftware_tree-spec-editor-theme-bootstrap",
+      "defaultBranch": "main"
+    },
+    {
+      "repository": "SignalSafeSoftware/tree-spec-editor-react",
+      "projectKey": "signalsafe-package-tree-spec-editor-react",
+      "defaultBranch": "main"
+    }
+  ],
+  "excluded": [
+    {
+      "repository": "SignalSafeSoftware/ruleatlas-packages",
+      "projectKey": "SignalSafeSoftware_ruleatlas-packages",
+      "reason": "explicit user exclusion"
+    },
+    {
+      "repository": "SignalSafeSoftware/ruleatlas-ui",
+      "projectKey": null,
+      "reason": "prior user exclusion, no project imported"
+    },
+    {
+      "repository": "SignalSafeSoftware/tree-spec-learner-react",
+      "projectKey": "signalsafe-package-tree-spec-learner-react",
+      "reason": "Explicit user decision to keep archived; outside original 24 ecosystem checkouts. Local verified commit 3a6bd7a preserved; no remote changes or provider dispositions."
+    }
+  ]
+}

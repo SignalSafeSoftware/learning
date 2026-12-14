@@ -503,7 +503,8 @@
         "showcase:preview": "vite preview --config showcase/vite.config.ts --host 127.0.0.1 --port 4192 --strictPort",
         "showcase:lint": "oxlint --deny-warnings showcase",
         "showcase:test": "playwright test --config showcase/playwright.config.ts",
-        "test:coverage": "npm run test -- --coverage --testTimeout=30000"
+        "test:coverage": "npm run test -- --coverage --testTimeout=30000 && npm run test:configuration",
+        "test:configuration": "node --test --experimental-test-coverage --test-coverage-include=vitest.config.ts --test-coverage-include=showcase/vite.config.ts --test-coverage-lines=100 --test-coverage-branches=100 --test-coverage-functions=100 --test-reporter=spec --test-reporter-destination=stdout --test-reporter=lcov --test-reporter-destination=coverage/configuration.lcov tests/configuration.node.mjs"
     },
     "dependencies": {
         "@puckeditor/core": "0.24.2",
