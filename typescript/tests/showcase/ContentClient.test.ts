@@ -37,6 +37,15 @@ async function pending(
 }
 
 describe('volatile sample content host', () => {
+    it('captures an immediate request before reset and rejects later requests asynchronously', async () => {
+        const api = createContentClient();
+        const captured = api.lessonPreview(sampleContentIds.lesson);
+        api.dispose();
+        await expect(captured).resolves.toMatchObject({ release_id: sampleContentIds.lesson });
+        const afterReset = api.lessonPreview(sampleContentIds.lesson);
+        await expect(afterReset).rejects.toThrow('reset');
+    });
+
     it('returns independent validated seed releases and dependency/category views', async () => {
         const api = createContentClient();
         const course = await api.coursePreview(sampleContentIds.course);

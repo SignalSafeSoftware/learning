@@ -76,8 +76,8 @@ it('keeps the previous successful asset on load error, releases pending links an
     unmount();
     expect(links[0]).not.toBeInTheDocument();
     expect(links[1]).not.toBeInTheDocument();
-    expect(pending.onload).toBe(null);
-    expect(pending.onerror).toBe(null);
+    expect(pending.onload).toBeNull();
+    expect(pending.onerror).toBeNull();
     expect(document.documentElement).toHaveAttribute('data-bs-theme', 'host-theme');
     expect(document.documentElement.style.colorScheme).toBe('light dark');
 });
@@ -86,6 +86,6 @@ it('cleans a never-loaded asset without making it active', () => {
     const pending = link();
     unmount();
     expect(pending).not.toBeInTheDocument();
-    expect(pending.onload).toBe(null);
-    expect(pending.onerror).toBe(null);
+    expect(pending.onload).toBeNull();
+    expect(pending.onerror).toBeNull();
 });

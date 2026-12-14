@@ -45,7 +45,7 @@ class FixtureClient:
         self.prs = [{**ENTRY, "key": "5"}]
         self.gate = {"projectStatus": {"status": "OK", "conditions": []}}
         self.measures = {
-            "baseComponent": {"measures": [{"metric": "coverage", "value": "100"}]}
+            "component": {"measures": [{"metric": "coverage", "value": "100"}]}
         }
 
     def read(self, endpoint: str, query: dict[str, str]) -> dict[str, Any]:
@@ -56,7 +56,7 @@ class FixtureClient:
             "project_branches/list": {"branches": self.branches},
             "project_pull_requests/list": {"pullRequests": self.prs},
             "qualitygates/project_status": self.gate,
-            "measures/component_tree": self.measures,
+            "measures/component": self.measures,
         }[endpoint]
 
     def pages(
@@ -69,6 +69,10 @@ class FixtureClient:
 
 
 class InventoryTests(unittest.TestCase):
+    def setUp(self) -> None:
+        self.public = patch.object(reader, "public_reader", return_value=None).start()
+        self.addCleanup(patch.stopall)
+
     def manifest(self, directory: str, value: Any) -> Path:
         path = Path(directory) / "sonar-projects.json"
         path.write_text(json.dumps(value))
@@ -111,8 +115,9 @@ class InventoryTests(unittest.TestCase):
             )
             self.assertIsNone(ui[0]["projectKey"])
             for value in invalid:
+                path = self.manifest(directory, value)
                 with self.subTest(value=value), self.assertRaises(VerificationError):
-                    reader.read_manifest(self.manifest(directory, value))
+                    reader.read_manifest(path)
             path = Path(directory) / "duplicate.json"
             path.write_text('{"included":[],"included":[],"excluded":[]}')
             with self.assertRaises(VerificationError):
@@ -193,6 +198,15 @@ class InventoryTests(unittest.TestCase):
         self.assertEqual(issue_request["issueStatuses"], "OPEN,CONFIRMED,ACCEPTED")
         self.assertEqual(issue_request["organization"], "signalsafesoftware")
         self.assertEqual(failures, [])
+        measure_request = next(
+            query
+            for endpoint, query in client.calls
+            if endpoint == "measures/component"
+        )
+        self.assertEqual(measure_request["component"], PROJECT)
+        self.assertEqual(measure_request["branch"], "main")
+        self.assertNotIn("qualifiers", measure_request)
+        self.assertNotIn("ps", measure_request)
         pr = reader.collect(client, PROJECT, MAPPING, {PROJECT}, 5, [])
         self.assertEqual(pr["scope"], "pull-request")
         self.assertEqual(pr["pullRequest"], 5)
@@ -215,7 +229,7 @@ class InventoryTests(unittest.TestCase):
             "issues/search",
             "hotspots/search",
             "qualitygates/project_status",
-            "measures/component_tree",
+            "measures/component",
         }
         failures: list[dict[str, Any]] = []
         result = reader.collect(client, PROJECT, MAPPING, {PROJECT}, None, failures)
@@ -268,6 +282,37 @@ class InventoryTests(unittest.TestCase):
             self.assertEqual(
                 json.loads((output / "project-inventory.json").read_text())["state"],
                 "unknown",
+            )
+
+    def test_only_verified_public_project_identity_selects_anonymous_reads(
+        self,
+    ) -> None:
+        with tempfile.TemporaryDirectory() as directory:
+            private = FixtureClient()
+            public = FixtureClient()
+            self.public.return_value = public
+            failures = reader.inventory(
+                private, {PROJECT: MAPPING}, EXCLUDED, {}, Path(directory)
+            )
+            self.assertEqual(failures, [])
+            self.public.assert_called_once_with(PROJECT)
+            self.assertEqual(
+                private.calls,
+                [("projects/search", {"organization": "signalsafesoftware"})],
+            )
+            self.assertIn(
+                "measures/component", [endpoint for endpoint, _ in public.calls]
+            )
+            self.public.return_value = None
+            public.calls.clear()
+            private.calls.clear()
+            failures = reader.inventory(
+                private, {PROJECT: MAPPING}, EXCLUDED, {}, Path(directory)
+            )
+            self.assertEqual(failures, [])
+            self.assertEqual(public.calls, [])
+            self.assertIn(
+                "measures/component", [endpoint for endpoint, _ in private.calls]
             )
 
     def test_cli_fails_before_remote_requests_for_bad_input_or_missing_credential(

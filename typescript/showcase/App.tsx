@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import { TableThemeProvider } from '@signalsafe/data-table/TableThemeProvider';
 import { appearancePreferences } from '@signalsafe/data-table/theme';
 import { LearningAppearanceContext } from '@signalsafe/learning-react/authoring/LearningAppearance';
@@ -28,6 +28,16 @@ function currentSection(hash: string): Collection {
     const candidate = hash.slice(1).replace(/^\//, '').split('/')[0];
     return sections.find((section) => section.id === candidate)?.id ?? 'courses';
 }
+
+const projectLinks = (
+    <nav aria-label="Project links" className="d-flex flex-wrap gap-3">
+        <a href="https://github.com/SignalSafeSoftware/learning-react">Repository</a>
+        <a href="https://github.com/SignalSafeSoftware/learning-react/blob/main/docs/README.md">
+            Documentation
+        </a>
+        <a href="https://www.npmjs.com/package/@signalsafe/learning-react">npm</a>
+    </nav>
+);
 
 /** Workspace chrome is host-owned; lists, forms and editors stay in their packages. */
 export function App() {
@@ -70,14 +80,9 @@ export function App() {
         return () => observer.disconnect();
     }, [ready]);
     const scenarioEditing = section === 'scenarios' && /\/edit\/(?:graph|properties)$/.test(route);
-    const projectLinks = (
-        <nav aria-label="Project links" className="d-flex flex-wrap gap-3">
-            <a href="https://github.com/SignalSafeSoftware/learning-react">Repository</a>
-            <a href="https://github.com/SignalSafeSoftware/learning-react/blob/main/docs/README.md">
-                Documentation
-            </a>
-            <a href="https://www.npmjs.com/package/@signalsafe/learning-react">npm</a>
-        </nav>
+    const appearance = useMemo(
+        () => ({ colorScheme, editorTheme: site, editorStatus: projectLinks }),
+        [colorScheme, site],
     );
     const selected = sections.find((item) => item.id === section);
     function reset() {
@@ -86,12 +91,10 @@ export function App() {
         window.location.hash = '/' + section;
         setNotice('All sample data has been reset.');
     }
-    if (!ready) return <p role="status">Loading workspace theme…</p>;
+    if (!ready) return <output>Loading workspace theme…</output>;
     return (
         <TableThemeProvider theme={tableAppearance} filterMode="popup">
-            <LearningAppearanceContext.Provider
-                value={{ colorScheme, editorTheme: site, editorStatus: projectLinks }}
-            >
+            <LearningAppearanceContext.Provider value={appearance}>
                 <StaffDetailBreadcrumbContext.Provider value={setDetail}>
                     <div
                         ref={shell}
@@ -232,12 +235,8 @@ export function App() {
                                 <Collections key={resetKey} notice={setNotice} />
                             </div>
                             {!scenarioEditing && (
-                                <footer
-                                    className="small text-muted mt-3"
-                                    role="status"
-                                    aria-label="Sample workspace status"
-                                >
-                                    {notice}
+                                <footer className="small text-muted mt-3">
+                                    <output aria-label="Sample workspace status">{notice}</output>
                                 </footer>
                             )}
                         </main>

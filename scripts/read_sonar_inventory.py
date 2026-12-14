@@ -12,7 +12,7 @@ import sys
 from pathlib import Path
 from typing import Any, Protocol
 
-from verify_sonar import METRICS, Client, VerificationError
+from verify_sonar import METRICS, Client, VerificationError, public_reader
 
 
 class Reader(Protocol):
@@ -194,16 +194,14 @@ def fetch_fields(
         )
     try:
         measures = client.read(
-            "measures/component_tree",
+            "measures/component",
             {
                 "component": project,
                 "metricKeys": ",".join(METRICS),
-                "qualifiers": "FIL",
-                "ps": "1",
                 **filters,
             },
         )
-        component = measures.get("baseComponent")
+        component = measures.get("component")
         if not isinstance(component, dict) or not isinstance(
             component.get("measures"), list
         ):
@@ -314,8 +312,11 @@ def inventory(
     )
     (output / "scope-gaps.json").write_text(json.dumps(excluded, indent=2) + "\n")
     for project, mapping in projects.items():
+        # Only the shared verifier's proven public project identity permits an
+        # anonymous reader. Private projects retain the existing credential.
+        provider_client = public_reader(project) or client
         for pr in [None, *requested.get(project, [])]:
-            result = collect(client, project, mapping, keys, pr, failures)
+            result = collect(provider_client, project, mapping, keys, pr, failures)
             suffix = "" if pr is None else "-pr-" + str(pr)
             (output / (project + suffix + ".json")).write_text(
                 json.dumps(result, indent=2) + "\n"

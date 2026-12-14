@@ -36,6 +36,40 @@ const DIGEST = 'a'.repeat(64);
 const id = (suffix: number) => `00000000-0000-4000-8000-${String(suffix).padStart(12, '0')}`;
 export const sampleContentIds = { course: id(201), lesson: id(102), scenario: id(302) };
 
+/** Keep the asynchronous client contract while executing each in-memory request immediately. */
+function sampleRequest<T>(operation: () => T): Promise<T> {
+    try {
+        return Promise.resolve(operation());
+    } catch (error) {
+        return Promise.reject(error);
+    }
+}
+
+function conflict(message: string): never {
+    throw new ContentHttpError(409, 'conflict', message);
+}
+
+function entry(
+    kind: StaffContentEntry['kind'],
+    key: string,
+    title: string,
+    category: string,
+    version: number,
+    withdrawn: string | null,
+    updated: string,
+): StaffContentEntry {
+    return {
+        kind,
+        record_id: key,
+        record_type: 'release',
+        title,
+        category,
+        version,
+        status: withdrawn ? 'Withdrawn' : 'Published',
+        updated_at: updated,
+    };
+}
+
 /** Volatile sample host: the production components own every list and authoring workflow. */
 export function createContentClient(): ContentClient & { dispose: () => void } {
     const drafts = new Map<string, StaffDraftRecord>();
@@ -169,29 +203,6 @@ export function createContentClient(): ContentClient & { dispose: () => void } {
             throw new ContentHttpError(404, 'not_found', 'Sample content not found.');
         return structuredClone(value);
     }
-    function conflict(message: string): never {
-        throw new ContentHttpError(409, 'conflict', message);
-    }
-    function entry(
-        kind: StaffContentEntry['kind'],
-        key: string,
-        title: string,
-        category: string,
-        version: number,
-        withdrawn: string | null,
-        updated: string,
-    ): StaffContentEntry {
-        return {
-            kind,
-            record_id: key,
-            record_type: 'release',
-            title,
-            category,
-            version,
-            status: withdrawn ? 'Withdrawn' : 'Published',
-            updated_at: updated,
-        };
-    }
     function releaseRows(kind: StaffContentEntry['kind']): StaffContentEntry[] {
         if (kind === 'course')
             return [...courses.values()].map((value) =>
@@ -262,10 +273,11 @@ export function createContentClient(): ContentClient & { dispose: () => void } {
             for (const image of images) URL.revokeObjectURL(image.url);
         },
         lessonImages: {
-            list: async (_cursor, signal) => {
-                checked(signal);
-                return { items: structuredClone(images), next_cursor: null };
-            },
+            list: (_cursor, signal) =>
+                sampleRequest(() => {
+                    checked(signal);
+                    return { items: structuredClone(images), next_cursor: null };
+                }),
             upload: async (file, signal) => {
                 checked(signal);
                 if (
@@ -296,313 +308,330 @@ export function createContentClient(): ContentClient & { dispose: () => void } {
             },
         },
         scenarios: {
-            preview: async (key, signal) => {
-                checked(signal);
-                return required(scenarios, key);
-            },
+            preview: (key, signal) =>
+                sampleRequest(() => {
+                    checked(signal);
+                    return required(scenarios, key);
+                }),
         },
         simulators: {
-            preview: async () => {
-                throw new ContentHttpError(404, 'not_found', 'No simulator sample is configured.');
-            },
-            configuration: async () => {
-                throw new ContentHttpError(
-                    404,
-                    'not_found',
-                    'Simulator management is supplied by DeliveryPlus.',
-                );
-            },
+            preview: () =>
+                sampleRequest(() => {
+                    throw new ContentHttpError(
+                        404,
+                        'not_found',
+                        'No simulator sample is configured.',
+                    );
+                }),
+            configuration: () =>
+                sampleRequest(() => {
+                    throw new ContentHttpError(
+                        404,
+                        'not_found',
+                        'Simulator management is supplied by DeliveryPlus.',
+                    );
+                }),
         },
-        contentPage: async (kind, query, signal) => {
-            checked(signal);
-            const rows = releaseRows(kind);
-            for (const value of drafts.values()) {
-                const document = value.document;
-                if (document.kind !== kind) continue;
-                rows.push(draftEntry(value, kind));
-            }
-            const field = (row: StaffContentEntry, column: string): string => {
-                switch (column) {
-                    case 'title':
-                        return row.title;
-                    case 'category':
-                        return row.category;
-                    case 'state':
-                        return row.status;
-                    case 'version':
-                        return String(row.version ?? '');
-                    case 'created_on':
-                        return row.updated_at;
-                    default:
-                        throw new Error(`Unknown content column: ${column}`);
+        contentPage: (kind, query, signal) =>
+            sampleRequest(() => {
+                checked(signal);
+                const rows = releaseRows(kind);
+                for (const value of drafts.values()) {
+                    const document = value.document;
+                    if (document.kind !== kind) continue;
+                    rows.push(draftEntry(value, kind));
                 }
-            };
-            const matching = rows.filter((row) =>
-                query.filters.every((filter) => {
-                    const actual = field(row, filter.column).toLowerCase(),
-                        expected = String(filter.value ?? '').toLowerCase();
-                    if (filter.column === 'version' && row.version !== null) {
-                        const expectedNumber = Number(filter.value);
+                const field = (row: StaffContentEntry, column: string): string => {
+                    switch (column) {
+                        case 'title':
+                            return row.title;
+                        case 'category':
+                            return row.category;
+                        case 'state':
+                            return row.status;
+                        case 'version':
+                            return String(row.version ?? '');
+                        case 'created_on':
+                            return row.updated_at;
+                        default:
+                            throw new Error(`Unknown content column: ${column}`);
+                    }
+                };
+                const matching = rows.filter((row) =>
+                    query.filters.every((filter) => {
+                        const actual = field(row, filter.column).toLowerCase(),
+                            expected = String(filter.value ?? '').toLowerCase();
+                        if (filter.column === 'version' && row.version !== null) {
+                            const expectedNumber = Number(filter.value);
+                            switch (filter.operator) {
+                                case 'equals':
+                                    return row.version === expectedNumber;
+                                case 'notEqual':
+                                    return row.version !== expectedNumber;
+                                case 'greaterThan':
+                                    return row.version > expectedNumber;
+                                case 'lessThan':
+                                    return row.version < expectedNumber;
+                                case 'inRange':
+                                    return (
+                                        row.version >= expectedNumber &&
+                                        row.version <= Number(filter.to)
+                                    );
+                            }
+                        }
+                        if (
+                            filter.column === 'version' &&
+                            row.version === null &&
+                            ['lessThan', 'greaterThan', 'inRange'].includes(filter.operator)
+                        )
+                            return false;
                         switch (filter.operator) {
+                            case 'contains':
+                                return actual.includes(expected);
                             case 'equals':
-                                return row.version === expectedNumber;
+                                return actual === expected;
                             case 'notEqual':
-                                return row.version !== expectedNumber;
+                                return actual !== expected;
+                            case 'blank':
+                            case 'empty':
+                                return actual === '';
+                            case 'notBlank':
+                            case 'notEmpty':
+                                return actual !== '';
                             case 'greaterThan':
-                                return row.version > expectedNumber;
+                                return actual > expected;
                             case 'lessThan':
-                                return row.version < expectedNumber;
+                                return actual < expected;
                             case 'inRange':
                                 return (
-                                    row.version >= expectedNumber &&
-                                    row.version <= Number(filter.to)
+                                    actual >= expected &&
+                                    actual <= String(filter.to ?? '').toLowerCase()
                                 );
+                            default:
+                                throw new Error(`Unsupported content filter: ${filter.operator}`);
                         }
+                    }),
+                );
+                matching.sort((a, b) => {
+                    for (const rule of query.sort) {
+                        const order =
+                            rule.column === 'version'
+                                ? (a.version ?? 0) - (b.version ?? 0)
+                                : field(a, rule.column).localeCompare(field(b, rule.column));
+                        if (order) return rule.direction === 'desc' ? -order : order;
                     }
-                    if (
-                        filter.column === 'version' &&
-                        row.version === null &&
-                        ['lessThan', 'greaterThan', 'inRange'].includes(filter.operator)
-                    )
-                        return false;
-                    switch (filter.operator) {
-                        case 'contains':
-                            return actual.includes(expected);
-                        case 'equals':
-                            return actual === expected;
-                        case 'notEqual':
-                            return actual !== expected;
-                        case 'blank':
-                        case 'empty':
-                            return actual === '';
-                        case 'notBlank':
-                        case 'notEmpty':
-                            return actual !== '';
-                        case 'greaterThan':
-                            return actual > expected;
-                        case 'lessThan':
-                            return actual < expected;
-                        case 'inRange':
-                            return (
-                                actual >= expected &&
-                                actual <= String(filter.to ?? '').toLowerCase()
-                            );
-                        default:
-                            throw new Error(`Unsupported content filter: ${filter.operator}`);
+                    return a.record_id.localeCompare(b.record_id);
+                });
+                return {
+                    items: matching
+                        .slice(query.page * query.pageSize, (query.page + 1) * query.pageSize)
+                        .map((entry) => zStaffContentEntry.parse(entry)),
+                    total: matching.length,
+                };
+            }),
+        authoringDraft: (key, signal) =>
+            sampleRequest(() => {
+                checked(signal);
+                return required(drafts, key);
+            }),
+        saveAuthoringDraft: (key, body, signal) =>
+            sampleRequest(() => {
+                checked(signal);
+                const payload = zStaffDraftSave.parse(body),
+                    previous = drafts.get(key);
+                if (previous && previous.state !== 'editing')
+                    conflict('This draft is already frozen.');
+                const value = zStaffDraftRecord.parse({
+                    draft_id: key,
+                    actor_id: '1',
+                    state: 'editing',
+                    document: payload.document,
+                    command: null,
+                    receipt: null,
+                    created_at: previous?.created_at ?? new Date().toISOString(),
+                    updated_at: new Date().toISOString(),
+                });
+                drafts.set(key, value);
+                return structuredClone(value);
+            }),
+        freezeAuthoringDraft: (key, body, signal) =>
+            sampleRequest(() => {
+                checked(signal);
+                const previous = required(drafts, key),
+                    payload = zStaffDraftFreeze.parse(body);
+                if (previous.state !== 'editing') conflict('This draft is already frozen.');
+                if (!payload.command.kind.startsWith(previous.document.kind + '_'))
+                    conflict('The command must match the draft.');
+                const value = zStaffDraftRecord.parse({
+                    ...previous,
+                    command: payload.command,
+                    state: 'pending',
+                    updated_at: new Date().toISOString(),
+                });
+                drafts.set(key, value);
+                return structuredClone(value);
+            }),
+        executeAuthoringDraft: (key, body, signal) =>
+            sampleRequest(() => {
+                checked(signal);
+                zEmptyContentRequest.parse(body);
+                const previous = required(drafts, key);
+                if (previous.state === 'resolved') return previous;
+                const command = previous.command;
+                if (previous.state !== 'pending' || !command)
+                    conflict('Freeze this draft before executing it.');
+                const created_at = new Date().toISOString();
+                let receipt: unknown;
+                const common = {
+                    operation_id: crypto.randomUUID(),
+                    actor_id: previous.actor_id,
+                    digest: DIGEST,
+                    created_at,
+                };
+                switch (command.kind) {
+                    case 'course_publish': {
+                        const value = zStaffCoursePreview.parse({
+                            ...command.body,
+                            digest: DIGEST,
+                            withdrawn_at: null,
+                            dependencies_available: true,
+                        });
+                        courses.set(value.release_id, value);
+                        receipt = {
+                            ...common,
+                            release_id: value.release_id,
+                            course_id: value.course_id,
+                            version: value.version,
+                            action: 'publish',
+                        };
+                        break;
                     }
-                }),
-            );
-            matching.sort((a, b) => {
-                for (const rule of query.sort) {
-                    const order =
-                        rule.column === 'version'
-                            ? (a.version ?? 0) - (b.version ?? 0)
-                            : field(a, rule.column).localeCompare(field(b, rule.column));
-                    if (order) return rule.direction === 'desc' ? -order : order;
+                    case 'lesson_publish': {
+                        const { category_snapshots: publishedCategories, ...publication } =
+                            command.body;
+                        const value = zStaffLessonPreview.parse({
+                            ...publication,
+                            digest: DIGEST,
+                            withdrawn_at: null,
+                        });
+                        lessons.set(value.release_id, value);
+                        categorySnapshots.set(value.release_id, publishedCategories);
+                        receipt = {
+                            ...common,
+                            release_id: value.release_id,
+                            lesson_id: value.lesson_id,
+                            version: value.version,
+                            action: 'publish',
+                        };
+                        break;
+                    }
+                    case 'scenario_publish': {
+                        const value = zStaffScenarioPreview.parse({
+                            ...command.body,
+                            digest: DIGEST,
+                            withdrawn_at: null,
+                        });
+                        scenarios.set(value.release_id, value);
+                        receipt = {
+                            ...common,
+                            release_id: value.release_id,
+                            scenario_id: value.scenario_id,
+                            version: value.version,
+                            action: 'publish',
+                        };
+                        break;
+                    }
+                    case 'course_withdraw': {
+                        const value = required(courses, command.release_id);
+                        courses.set(value.release_id, { ...value, withdrawn_at: created_at });
+                        receipt = {
+                            ...common,
+                            release_id: value.release_id,
+                            course_id: value.course_id,
+                            version: value.version,
+                            action: 'withdraw',
+                        };
+                        break;
+                    }
+                    case 'lesson_withdraw': {
+                        const value = required(lessons, command.release_id);
+                        lessons.set(value.release_id, { ...value, withdrawn_at: created_at });
+                        receipt = {
+                            ...common,
+                            release_id: value.release_id,
+                            lesson_id: value.lesson_id,
+                            version: value.version,
+                            action: 'withdraw',
+                        };
+                        break;
+                    }
+                    case 'scenario_withdraw': {
+                        const value = required(scenarios, command.release_id);
+                        scenarios.set(value.release_id, { ...value, withdrawn_at: created_at });
+                        receipt = {
+                            ...common,
+                            release_id: value.release_id,
+                            scenario_id: value.scenario_id,
+                            version: value.version,
+                            action: 'withdraw',
+                        };
+                        break;
+                    }
+                    case 'template_publish':
+                    case 'template_withdraw':
+                        throw new ContentHttpError(
+                            422,
+                            'invalid_request',
+                            'Simulator samples are unavailable.',
+                        );
                 }
-                return a.record_id.localeCompare(b.record_id);
-            });
-            return {
-                items: matching
-                    .slice(query.page * query.pageSize, (query.page + 1) * query.pageSize)
-                    .map((entry) => zStaffContentEntry.parse(entry)),
-                total: matching.length,
-            };
-        },
-        authoringDraft: async (key, signal) => {
-            checked(signal);
-            return required(drafts, key);
-        },
-        saveAuthoringDraft: async (key, body, signal) => {
-            checked(signal);
-            const payload = zStaffDraftSave.parse(body),
-                previous = drafts.get(key);
-            if (previous && previous.state !== 'editing') conflict('This draft is already frozen.');
-            const value = zStaffDraftRecord.parse({
-                draft_id: key,
-                actor_id: '1',
-                state: 'editing',
-                document: payload.document,
-                command: null,
-                receipt: null,
-                created_at: previous?.created_at ?? new Date().toISOString(),
-                updated_at: new Date().toISOString(),
-            });
-            drafts.set(key, value);
-            return structuredClone(value);
-        },
-        freezeAuthoringDraft: async (key, body, signal) => {
-            checked(signal);
-            const previous = required(drafts, key),
-                payload = zStaffDraftFreeze.parse(body);
-            if (previous.state !== 'editing') conflict('This draft is already frozen.');
-            if (!payload.command.kind.startsWith(previous.document.kind + '_'))
-                conflict('The command must match the draft.');
-            const value = zStaffDraftRecord.parse({
-                ...previous,
-                command: payload.command,
-                state: 'pending',
-                updated_at: new Date().toISOString(),
-            });
-            drafts.set(key, value);
-            return structuredClone(value);
-        },
-        executeAuthoringDraft: async (key, body, signal) => {
-            checked(signal);
-            zEmptyContentRequest.parse(body);
-            const previous = required(drafts, key);
-            if (previous.state === 'resolved') return previous;
-            const command = previous.command;
-            if (previous.state !== 'pending' || !command)
-                conflict('Freeze this draft before executing it.');
-            const created_at = new Date().toISOString();
-            let receipt: unknown;
-            const common = {
-                operation_id: crypto.randomUUID(),
-                actor_id: previous.actor_id,
-                digest: DIGEST,
-                created_at,
-            };
-            switch (command.kind) {
-                case 'course_publish': {
-                    const value = zStaffCoursePreview.parse({
-                        ...command.body,
-                        digest: DIGEST,
-                        withdrawn_at: null,
-                        dependencies_available: true,
-                    });
-                    courses.set(value.release_id, value);
-                    receipt = {
-                        ...common,
-                        release_id: value.release_id,
-                        course_id: value.course_id,
+                const value = zStaffDraftRecord.parse({
+                    ...previous,
+                    state: 'resolved',
+                    receipt,
+                    updated_at: created_at,
+                });
+                drafts.set(key, value);
+                return structuredClone(value);
+            }),
+        courseDependency: (kind, key, signal) =>
+            sampleRequest(() => {
+                checked(signal);
+                const value = kind === 'lesson' ? required(lessons, key) : required(scenarios, key);
+                return zStaffCourseDependency.parse({
+                    step_type: kind,
+                    content: {
+                        content_id: 'lesson_id' in value ? value.lesson_id : value.scenario_id,
+                        release_id: key,
                         version: value.version,
-                        action: 'publish',
-                    };
-                    break;
-                }
-                case 'lesson_publish': {
-                    const { category_snapshots: publishedCategories, ...publication } =
-                        command.body;
-                    const value = zStaffLessonPreview.parse({
-                        ...publication,
-                        digest: DIGEST,
-                        withdrawn_at: null,
-                    });
-                    lessons.set(value.release_id, value);
-                    categorySnapshots.set(value.release_id, publishedCategories);
-                    receipt = {
-                        ...common,
-                        release_id: value.release_id,
-                        lesson_id: value.lesson_id,
-                        version: value.version,
-                        action: 'publish',
-                    };
-                    break;
-                }
-                case 'scenario_publish': {
-                    const value = zStaffScenarioPreview.parse({
-                        ...command.body,
-                        digest: DIGEST,
-                        withdrawn_at: null,
-                    });
-                    scenarios.set(value.release_id, value);
-                    receipt = {
-                        ...common,
-                        release_id: value.release_id,
-                        scenario_id: value.scenario_id,
-                        version: value.version,
-                        action: 'publish',
-                    };
-                    break;
-                }
-                case 'course_withdraw': {
-                    const value = required(courses, command.release_id);
-                    courses.set(value.release_id, { ...value, withdrawn_at: created_at });
-                    receipt = {
-                        ...common,
-                        release_id: value.release_id,
-                        course_id: value.course_id,
-                        version: value.version,
-                        action: 'withdraw',
-                    };
-                    break;
-                }
-                case 'lesson_withdraw': {
-                    const value = required(lessons, command.release_id);
-                    lessons.set(value.release_id, { ...value, withdrawn_at: created_at });
-                    receipt = {
-                        ...common,
-                        release_id: value.release_id,
-                        lesson_id: value.lesson_id,
-                        version: value.version,
-                        action: 'withdraw',
-                    };
-                    break;
-                }
-                case 'scenario_withdraw': {
-                    const value = required(scenarios, command.release_id);
-                    scenarios.set(value.release_id, { ...value, withdrawn_at: created_at });
-                    receipt = {
-                        ...common,
-                        release_id: value.release_id,
-                        scenario_id: value.scenario_id,
-                        version: value.version,
-                        action: 'withdraw',
-                    };
-                    break;
-                }
-                case 'template_publish':
-                case 'template_withdraw':
-                    throw new ContentHttpError(
-                        422,
-                        'invalid_request',
-                        'Simulator samples are unavailable.',
-                    );
-            }
-            const value = zStaffDraftRecord.parse({
-                ...previous,
-                state: 'resolved',
-                receipt,
-                updated_at: created_at,
-            });
-            drafts.set(key, value);
-            return structuredClone(value);
-        },
-        courseDependency: async (kind, key, signal) => {
-            checked(signal);
-            const value = kind === 'lesson' ? required(lessons, key) : required(scenarios, key);
-            return zStaffCourseDependency.parse({
-                step_type: kind,
-                content: {
-                    content_id: 'lesson_id' in value ? value.lesson_id : value.scenario_id,
+                        digest: value.digest,
+                    },
+                    name: value.title,
+                    published_at: value.published_at,
+                    withdrawn_at: value.withdrawn_at,
+                });
+            }),
+        coursePreview: (key, signal) =>
+            sampleRequest(() => {
+                checked(signal);
+                return required(courses, key);
+            }),
+        lessonPreview: (key, signal) =>
+            sampleRequest(() => {
+                checked(signal);
+                return required(lessons, key);
+            }),
+        lessonCategories: (key, signal) =>
+            sampleRequest(() => {
+                checked(signal);
+                const value = required(lessons, key);
+                return zStaffLessonCategories.parse({
                     release_id: key,
+                    lesson_id: value.lesson_id,
                     version: value.version,
                     digest: value.digest,
-                },
-                name: value.title,
-                published_at: value.published_at,
-                withdrawn_at: value.withdrawn_at,
-            });
-        },
-        coursePreview: async (key, signal) => {
-            checked(signal);
-            return required(courses, key);
-        },
-        lessonPreview: async (key, signal) => {
-            checked(signal);
-            return required(lessons, key);
-        },
-        lessonCategories: async (key, signal) => {
-            checked(signal);
-            const value = required(lessons, key);
-            return zStaffLessonCategories.parse({
-                release_id: key,
-                lesson_id: value.lesson_id,
-                version: value.version,
-                digest: value.digest,
-                category_snapshots: categorySnapshots.get(key) ?? [],
-            });
-        },
+                    category_snapshots: categorySnapshots.get(key) ?? [],
+                });
+            }),
     };
 }
