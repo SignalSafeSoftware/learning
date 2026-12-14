@@ -15,6 +15,43 @@ from check_python_artifact import check_python_artifact
 SOURCE_ROOT = Path(__file__).resolve().parents[2]
 
 
+def package_metadata(name: str, version: str, invalid: str) -> bytes:
+    """Keep archive identities realistic and model distinct metadata failures."""
+    fields = {"name": name, "version": version}
+    field, value = {
+        "name": ("name", "different-project"),
+        "version": ("version", "9.9.9"),
+    }.get(invalid, ("name", name))
+    fields[field] = value
+    value = (
+        f"Metadata-Version: 2.4\nName: {fields['name']}\nVersion: {fields['version']}\n"
+    )
+    if invalid in {"duplicate-name", "duplicate-version"}:
+        key = invalid.removeprefix("duplicate-")
+        value += f"{key.capitalize()}: {fields[key]}\n"
+    return value.encode()
+
+
+def source_archive(
+    sdist: Path, distribution: str, version: str, name: str, invalid: str
+) -> None:
+    """Build the source archive and its explicit metadata failure variants."""
+    with tarfile.open(sdist, "w:gz") as archive:
+        if invalid != "sdist-missing-metadata":
+            metadata_info = tarfile.TarInfo(f"{distribution}-{version}/PKG-INFO")
+            data = package_metadata(name, version, invalid.removeprefix("sdist-"))
+            metadata_info.size = len(data)
+            if invalid == "sdist-metadata-directory":
+                metadata_info.type = tarfile.DIRTYPE
+                metadata_info.size = 0
+            archive.addfile(metadata_info, io.BytesIO(data))
+        name = "README.md" if invalid == "docs" else "docs/README.md"
+        info = tarfile.TarInfo(f"{distribution}-{version}/{name}")
+        data = b"Owned package documentation\n"
+        info.size = len(data)
+        archive.addfile(info, io.BytesIO(data))
+
+
 def artifact_project(tmp_path: Path, *, invalid: str = "") -> tuple[Path, Path, Path]:
     """Build wheel/sdist fixtures from owned source without network access."""
     root = tmp_path / "project"
@@ -42,7 +79,10 @@ def artifact_project(tmp_path: Path, *, invalid: str = "") -> tuple[Path, Path, 
                     data += b"\n# unexpected output\n"
                 archive.writestr(name, data)
         metadata = (
-            "Requires-Dist: signalsafe-platform-core\n" if invalid == "host" else ""
+            package_metadata(project["name"], version, invalid.removeprefix("wheel-"))
+            + (
+                "Requires-Dist: signalsafe-platform-core\n" if invalid == "host" else ""
+            ).encode()
         )
         archive.writestr(f"{distribution}-{version}.dist-info/METADATA", metadata)
         if invalid == "stale":
@@ -50,12 +90,7 @@ def artifact_project(tmp_path: Path, *, invalid: str = "") -> tuple[Path, Path, 
         if invalid == "foreign":
             archive.writestr("dist/index.js", "")
     sdist = output / f"{distribution}-{version}.tar.gz"
-    with tarfile.open(sdist, "w:gz") as archive:
-        name = "README.md" if invalid == "docs" else "docs/README.md"
-        info = tarfile.TarInfo(f"{distribution}-{version}/{name}")
-        data = b"Owned package documentation\n"
-        info.size = len(data)
-        archive.addfile(info, io.BytesIO(data))
+    source_archive(sdist, distribution, version, project["name"], invalid)
     return root, wheel, sdist
 
 
@@ -114,7 +149,25 @@ def test_failed_consumer_advisory_audit_cannot_qualify_artifact(
 
 
 @pytest.mark.parametrize(
-    "invalid", ["typing", "bytes", "host", "stale", "foreign", "docs"]
+    "invalid",
+    [
+        "typing",
+        "bytes",
+        "host",
+        "stale",
+        "foreign",
+        "docs",
+        "wheel-name",
+        "wheel-version",
+        "wheel-duplicate-name",
+        "wheel-duplicate-version",
+        "sdist-name",
+        "sdist-version",
+        "sdist-duplicate-name",
+        "sdist-duplicate-version",
+        "sdist-missing-metadata",
+        "sdist-metadata-directory",
+    ],
 )
 def test_refuses_artifacts_that_differ_from_owned_source(
     tmp_path: Path, invalid: str
@@ -124,15 +177,53 @@ def test_refuses_artifacts_that_differ_from_owned_source(
         check_python_artifact(root)
 
 
+@pytest.mark.parametrize(
+    "invalid", ["missing-wheel", "missing-sdist", "extra", "directory", "symlink"]
+)
+def test_refuses_incomplete_extra_or_non_regular_distribution_files(
+    tmp_path: Path, invalid: str
+) -> None:
+    root, wheel, sdist = artifact_project(tmp_path)
+    if invalid.startswith("missing"):
+        (wheel if invalid == "missing-wheel" else sdist).unlink()
+    elif invalid == "extra":
+        (wheel.parent / "unexpected.whl").write_bytes(b"extra artifact")
+    elif invalid == "directory":
+        (wheel.parent / "nested").mkdir()
+    else:
+        saved = tmp_path / "outside.whl"
+        wheel.rename(saved)
+        wheel.symlink_to(saved)
+    with pytest.raises(AssertionError):
+        check_python_artifact(root)
+
+
 def test_script_entrypoint_uses_current_project_archives(
-    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch, capsys: pytest.CaptureFixture[str]
 ) -> None:
     _, wheel, sdist = artifact_project(tmp_path)
+    expected_output = SOURCE_ROOT / "python/dist"
+    expected_files = {expected_output / wheel.name, expected_output / sdist.name}
+    original_iterdir = Path.iterdir
+    original_is_file = Path.is_file
     original_zip = zipfile.ZipFile
     original_tar = tarfile.open
+    monkeypatch.setattr(
+        Path,
+        "iterdir",
+        lambda self: (
+            iter(expected_files) if self == expected_output else original_iterdir(self)
+        ),
+    )
+    monkeypatch.setattr(
+        Path,
+        "is_file",
+        lambda self: True if self in expected_files else original_is_file(self),
+    )
     monkeypatch.setattr(zipfile, "ZipFile", lambda _: original_zip(wheel))
     monkeypatch.setattr(tarfile, "open", lambda _: original_tar(sdist))
     monkeypatch.setattr(subprocess, "run", lambda *_args, **_kwargs: None)
     runpy.run_path(
         str(SOURCE_ROOT / "scripts/check_python_artifact.py"), run_name="__main__"
     )
+    assert "Installed Python service/repository imports" in capsys.readouterr().out

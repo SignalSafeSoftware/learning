@@ -39,6 +39,44 @@ Use each language's current manifests and release-preparation documents for the 
 
 The Python 0.5.0 Company-free candidate requires servicePhilosophy 0.1.2 and SQLPhilosophy 0.3.4 in the coordinated release set. The preserved canonical pilot used a vendored SQLPhilosophy override. The candidate manifest removes that override; its registry lock is intentionally not finalized against unpublished sibling versions. Regenerate the lock after those releases exist, then rerun frozen checks before publication. TypeScript and Python versions are independent. See [current release preparation](docs/release-candidate-2026-10-21.md).
 
+## Current Python publishing: GitHub Actions OIDC
+
+The Python distribution `signalsafe-learning-core` publishes from the top-level
+`ci.yml` workflow in `SignalSafeSoftware/learning-core`, using the GitHub
+`pypi` environment. Register that exact owner, repository, workflow filename and
+environment as the PyPI trusted publisher. The root `ci.yml` owns the publishing
+job because PyPI does not support a reusable workflow as the trusted-publisher
+entry point; `python.yml` continues to own the complete Python check matrix.
+
+A matching immutable `py-v<python/pyproject.toml version>` tag is required.
+Publication depends on `Required package completion`, which requires both
+languages, the full dependency audit and fresh exact-revision Sonar evidence.
+A read-only preparation job rechecks the tag/version against the fetched current
+default branch, builds with the existing frozen Python inputs, and verifies both
+archive identities, complete wheel runtime bytes and the installed consumer.
+It uploads only the checked wheel and source archive as one immutable Actions
+artifact named for the source revision and producing run attempt.
+
+The Python publishing job alone receives `id-token: write`; it runs no checkout,
+project script, build, dependency installation or package test. It downloads the
+exact artifact ID returned by the preparation job in the same workflow run,
+requires the artifact action's digest check to succeed, then invokes the pinned
+PyPA publisher with its default attestations. There is no `PYPI_API_TOKEN`
+password or long-lived token fallback.
+
+A failed-publisher retry reuses the successful preparation job's immutable
+artifact ID even though the retry has a later run-attempt number. Rerunning the
+whole workflow creates a separately named preparation artifact for that attempt;
+it never overwrites the original checked bytes. The same tag, current-default
+revision and complete qualification guards still apply.
+
+Registry connection configuration and successful OIDC publication are separate
+verification steps. Confirm the PyPI owner/repository/`ci.yml`/`pypi` connection,
+then retain the actual publish-job and registry artifact receipts for the next
+separately authorized Python release. A skipped publishing job does not verify
+authentication. This authentication migration does not authorize a new version,
+release tag, package upload, deployment, token revocation or host adoption.
+
 ## Current npm publishing: GitHub Actions OIDC
 
 The npm package `@signalsafe/learning-core` uses trusted publishing from

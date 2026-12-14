@@ -8,10 +8,18 @@ import tarfile
 import tempfile
 import tomllib
 import zipfile
+from email.parser import BytesParser
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
 EXPECTED_RUNTIME_FILE_COUNT = 71
+
+
+def _check_metadata(data: bytes, name: str, version: str) -> None:
+    """Bind a distribution's unique metadata identity to its owning manifest."""
+    metadata = BytesParser().parsebytes(data)
+    assert metadata.get_all("Name") == [name], "Distribution project name differs"
+    assert metadata.get_all("Version") == [version], "Distribution version differs"
 
 
 def check_python_artifact(root: Path = ROOT) -> None:
@@ -20,7 +28,14 @@ def check_python_artifact(root: Path = ROOT) -> None:
     version = project["version"]
     distribution = project["name"].replace("-", "_")
     source_root = root / "python/src"
-    wheel = root / "python/dist" / f"{distribution}-{version}-py3-none-any.whl"
+    output = root / "python/dist"
+    wheel = output / f"{distribution}-{version}-py3-none-any.whl"
+    sdist = output / f"{distribution}-{version}.tar.gz"
+    entries = tuple(output.iterdir())
+    assert all(path.is_file() and not path.is_symlink() for path in entries), (
+        "Distribution directory contains a non-regular file"
+    )
+    assert set(entries) == {wheel, sdist}, "Expected only the owning wheel and sdist"
     with zipfile.ZipFile(wheel) as package:
         assert "learning_core/py.typed" in package.namelist()
         module = "learning_core"
@@ -53,16 +68,20 @@ def check_python_artifact(root: Path = ROOT) -> None:
             assert data == (source_root / name).read_bytes(), name
             runtime_hashes[name] = hashlib.sha256(data).hexdigest()
 
-        metadata_name = next(
-            name for name in package.namelist() if name.endswith(".dist-info/METADATA")
-        )
+        metadata_name = f"{distribution}-{version}.dist-info/METADATA"
+        _check_metadata(package.read(metadata_name), project["name"], version)
         assert "signalsafe-platform-core" not in package.read(metadata_name).decode()
         assert not any(
             name.endswith((".js", ".ts", ".tsx")) for name in package.namelist()
         )
-    with tarfile.open(
-        root / "python/dist" / f"{distribution}-{version}.tar.gz"
-    ) as package:
+    with tarfile.open(sdist) as package:
+        metadata_name = f"{distribution}-{version}/PKG-INFO"
+        assert metadata_name in package.getnames(), "Source metadata is missing"
+        metadata_member = package.getmember(metadata_name)
+        assert metadata_member.isfile(), "Source metadata must be a regular file"
+        metadata = package.extractfile(metadata_member)
+        assert metadata is not None
+        _check_metadata(metadata.read(), project["name"], version)
         assert any("/docs/" in name for name in package.getnames())
     with tempfile.TemporaryDirectory(prefix="learning-core-wheel-") as directory:
         env = Path(directory) / "venv"
