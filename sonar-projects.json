@@ -73,7 +73,7 @@
     {
       "repository": "SignalSafeSoftware/slide-editor-react",
       "projectKey": "SignalSafeSoftware_lesson-editor-react",
-      "defaultBranch": "codex/sonar-open-findings-20261213"
+      "defaultBranch": "main"
     },
     {
       "repository": "SignalSafeSoftware/sqlphilosophy",
@@ -109,11 +109,6 @@
       "repository": "SignalSafeSoftware/tree-spec-editor-react",
       "projectKey": "signalsafe-package-tree-spec-editor-react",
       "defaultBranch": "main"
-    },
-    {
-      "repository": "SignalSafeSoftware/tree-spec-learner-react",
-      "projectKey": "signalsafe-package-tree-spec-learner-react",
-      "defaultBranch": "main"
     }
   ],
   "excluded": [
@@ -126,6 +121,11 @@
       "repository": "SignalSafeSoftware/ruleatlas-ui",
       "projectKey": null,
       "reason": "prior user exclusion, no project imported"
+    },
+    {
+      "repository": "SignalSafeSoftware/tree-spec-learner-react",
+      "projectKey": "signalsafe-package-tree-spec-learner-react",
+      "reason": "Explicit user decision to keep archived; outside original 24 ecosystem checkouts. Local verified commit 3a6bd7a preserved; no remote changes or provider dispositions."
     }
   ]
 }

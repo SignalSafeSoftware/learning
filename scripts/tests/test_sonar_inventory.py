@@ -12,7 +12,7 @@ from typing import Any
 from unittest.mock import patch
 
 import read_sonar_inventory as reader
-from verify_sonar import VerificationError
+from verify_sonar import SCA_ENDPOINT, VerificationError
 
 REVISION = "a" * 40
 PROJECT = "project"
@@ -78,7 +78,9 @@ class InventoryTests(unittest.TestCase):
         path.write_text(json.dumps(value))
         return path
 
-    def test_manifest_requires_complete_unique_nonoverlapping_ownership(self) -> None:
+    def test_manifest_requires_complete_unique_nonoverlapping_ownership(
+        self,
+    ) -> None:
         valid = {"included": [MAPPING], "excluded": EXCLUDED}
         invalid = [
             [],
@@ -86,11 +88,20 @@ class InventoryTests(unittest.TestCase):
             {"included": [], "excluded": []},
             {"included": [None], "excluded": []},
             {"included": [{"projectKey": PROJECT}], "excluded": []},
-            {"included": [{**MAPPING, "repository": "Other/repo"}], "excluded": []},
-            {"included": [{**MAPPING, "projectKey": "../escape"}], "excluded": []},
+            {
+                "included": [{**MAPPING, "repository": "Other/repo"}],
+                "excluded": [],
+            },
+            {
+                "included": [{**MAPPING, "projectKey": "../escape"}],
+                "excluded": [],
+            },
             {"included": [MAPPING, MAPPING], "excluded": []},
             {"included": [MAPPING], "excluded": [None]},
-            {"included": [MAPPING], "excluded": [{**EXCLUDED[0], "projectKey": []}]},
+            {
+                "included": [MAPPING],
+                "excluded": [{**EXCLUDED[0], "projectKey": []}],
+            },
             {
                 "included": [MAPPING],
                 "excluded": [{**EXCLUDED[0], "projectKey": "../escape"}],
@@ -116,21 +127,27 @@ class InventoryTests(unittest.TestCase):
             self.assertIsNone(ui[0]["projectKey"])
             for value in invalid:
                 path = self.manifest(directory, value)
-                with self.subTest(value=value), self.assertRaises(VerificationError):
+                with (
+                    self.subTest(value=value),
+                    self.assertRaises(VerificationError),
+                ):
                     reader.read_manifest(path)
             path = Path(directory) / "duplicate.json"
             path.write_text('{"included":[],"included":[],"excluded":[]}')
             with self.assertRaises(VerificationError):
                 reader.read_manifest(path)
 
-    def test_pr_input_is_bounded_validated_before_any_remote_operation(self) -> None:
+    def test_pr_input_is_bounded_validated_before_any_remote_operation(
+        self,
+    ) -> None:
         projects = {PROJECT: MAPPING}
         self.assertEqual(
             reader.requested_pull_requests('{"project":[6,5]}', projects),
             {PROJECT: [5, 6]},
         )
         self.assertEqual(
-            reader.requested_pull_requests('{"project":5}', projects), {PROJECT: [5]}
+            reader.requested_pull_requests('{"project":5}', projects),
+            {PROJECT: [5]},
         )
         self.assertEqual(reader.requested_pull_requests("{}", projects), {})
         invalid = [
@@ -167,7 +184,8 @@ class InventoryTests(unittest.TestCase):
             (ENTRY, {"branch": "main"}),
         )
         self.assertEqual(
-            reader.scope_record(client, PROJECT, "main", 5)[1], {"pullRequest": "5"}
+            reader.scope_record(client, PROJECT, "main", 5)[1],
+            {"pullRequest": "5"},
         )
         for branches in (
             None,
@@ -180,7 +198,10 @@ class InventoryTests(unittest.TestCase):
             [{**ENTRY, "name": "wrong"}],
         ):
             client.branches = branches
-            with self.subTest(branches=branches), self.assertRaises(VerificationError):
+            with (
+                self.subTest(branches=branches),
+                self.assertRaises(VerificationError),
+            ):
                 reader.scope_record(client, PROJECT, "main", None)
 
     def test_collection_keeps_accepted_issue_scope_separate_and_all_unknowns_explicit(
@@ -211,7 +232,8 @@ class InventoryTests(unittest.TestCase):
         self.assertEqual(pr["scope"], "pull-request")
         self.assertEqual(pr["pullRequest"], 5)
         self.assertEqual(
-            pr["analyzedRevisionSource"], "project_pull_requests/list.commit.sha"
+            pr["analyzedRevisionSource"],
+            "project_pull_requests/list.commit.sha",
         )
         absent = reader.collect(client, PROJECT, MAPPING, set(), None, failures)
         self.assertIsNone(absent["issues"])
@@ -230,6 +252,7 @@ class InventoryTests(unittest.TestCase):
             "hotspots/search",
             "qualitygates/project_status",
             "measures/component",
+            SCA_ENDPOINT,
         }
         failures: list[dict[str, Any]] = []
         result = reader.collect(client, PROJECT, MAPPING, {PROJECT}, None, failures)
@@ -237,9 +260,16 @@ class InventoryTests(unittest.TestCase):
         self.assertIsNone(result["hotspots"])
         self.assertIsNone(result["qualityGate"])
         self.assertIsNone(result["measures"])
+        self.assertIsNone(result["dependencyRisks"])
         self.assertEqual(
             {f["field"] for f in failures},
-            {"issues", "hotspots", "qualityGate", "measures"},
+            {
+                "issues",
+                "hotspots",
+                "qualityGate",
+                "measures",
+                "dependencyRisks",
+            },
         )
         client.fail = set()
         client.gate = {}
@@ -256,7 +286,11 @@ class InventoryTests(unittest.TestCase):
             client = FixtureClient()
             self.assertEqual(
                 reader.inventory(
-                    client, {PROJECT: MAPPING}, EXCLUDED, {PROJECT: [5]}, output
+                    client,
+                    {PROJECT: MAPPING},
+                    EXCLUDED,
+                    {PROJECT: [5]},
+                    output,
                 ),
                 [],
             )
@@ -298,11 +332,22 @@ class InventoryTests(unittest.TestCase):
             self.public.assert_called_once_with(PROJECT)
             self.assertEqual(
                 private.calls,
-                [("projects/search", {"organization": "signalsafesoftware"})],
+                [
+                    (
+                        "projects/search",
+                        {"organization": "signalsafesoftware"},
+                    ),
+                    (
+                        SCA_ENDPOINT,
+                        {"projectKey": PROJECT, "branchKey": "main"},
+                    ),
+                ],
             )
             self.assertIn(
-                "measures/component", [endpoint for endpoint, _ in public.calls]
+                "measures/component",
+                [endpoint for endpoint, _ in public.calls],
             )
+            self.assertNotIn(SCA_ENDPOINT, [endpoint for endpoint, _ in public.calls])
             self.public.return_value = None
             public.calls.clear()
             private.calls.clear()
@@ -312,8 +357,49 @@ class InventoryTests(unittest.TestCase):
             self.assertEqual(failures, [])
             self.assertEqual(public.calls, [])
             self.assertIn(
-                "measures/component", [endpoint for endpoint, _ in private.calls]
+                "measures/component",
+                [endpoint for endpoint, _ in private.calls],
             )
+
+    def test_detailed_accepted_risks_are_preserved_and_unknown_statuses_fail(
+        self,
+    ) -> None:
+        client = FixtureClient()
+        risk = {"key": "risk-1", "status": "ACCEPT"}
+        result: dict[str, Any] = {}
+        failures: list[dict[str, Any]] = []
+        with patch.object(client, "pages", return_value=[risk]) as pages:
+            reader.fetch_dependencies(
+                client, PROJECT, {"pullRequest": "5"}, result, failures
+            )
+        self.assertEqual(result["dependencyRisks"], [risk])
+        self.assertEqual(
+            result["dependencyRiskFailures"],
+            ["1 Open/Confirmed/Accepted dependency risks"],
+        )
+        self.assertEqual(
+            pages.call_args.args,
+            (
+                SCA_ENDPOINT,
+                "issuesReleases",
+                {"projectKey": PROJECT, "pullRequestKey": "5"},
+            ),
+        )
+        self.assertEqual(failures, [])
+        with patch.object(client, "pages", return_value=[{"status": "UNKNOWN"}]):
+            reader.fetch_dependencies(
+                client, PROJECT, {"branch": "main"}, result, failures
+            )
+        self.assertEqual(
+            failures,
+            [
+                {
+                    "project": PROJECT,
+                    "field": "dependencyRisks",
+                    "state": "unknown",
+                }
+            ],
+        )
 
     def test_cli_fails_before_remote_requests_for_bad_input_or_missing_credential(
         self,
@@ -348,7 +434,11 @@ class InventoryTests(unittest.TestCase):
             patch.dict(os.environ, {"SONAR_TOKEN": "fixture-token"}),
             patch(
                 "sys.argv",
-                ["read_sonar_inventory.py", "--pull-requests", '{"project":5}'],
+                [
+                    "read_sonar_inventory.py",
+                    "--pull-requests",
+                    '{"project":5}',
+                ],
             ),
         ):
             self.manifest(directory, {"included": [MAPPING], "excluded": EXCLUDED})
@@ -359,7 +449,9 @@ class InventoryTests(unittest.TestCase):
             with patch.object(reader, "Client", return_value=failing):
                 self.assertEqual(reader.main(), 1)
 
-    def test_script_entrypoint_retains_the_same_fail_closed_contract(self) -> None:
+    def test_script_entrypoint_retains_the_same_fail_closed_contract(
+        self,
+    ) -> None:
         path = Path(reader.__file__)
         with (
             tempfile.TemporaryDirectory() as directory,

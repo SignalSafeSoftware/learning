@@ -12,7 +12,14 @@ import sys
 from pathlib import Path
 from typing import Any, Protocol
 
-from verify_sonar import METRICS, Client, VerificationError, public_reader
+from verify_sonar import (
+    METRICS,
+    SCA_ENDPOINT,
+    Client,
+    VerificationError,
+    dependency_failures,
+    public_reader,
+)
 
 
 class Reader(Protocol):
@@ -48,7 +55,9 @@ def project_row(value: Any) -> dict[str, str]:
     return {key: value[key] for key in fields}
 
 
-def read_manifest(path: Path) -> tuple[dict[str, dict[str, str]], list[dict[str, Any]]]:
+def read_manifest(
+    path: Path,
+) -> tuple[dict[str, dict[str, str]], list[dict[str, Any]]]:
     manifest = json.loads(path.read_text(), object_pairs_hook=unique_mapping)
     if (
         not isinstance(manifest, dict)
@@ -172,7 +181,10 @@ def fetch_fields(
         try:
             result[field] = client.pages(endpoint, field, {**parameters, **filters})
         except VerificationError:
-            result[field + "Error"] = {"state": "unknown", "endpoint": endpoint}
+            result[field + "Error"] = {
+                "state": "unknown",
+                "endpoint": endpoint,
+            }
             failures.append({"project": project, "field": field, "state": "unknown"})
     try:
         gate = client.read(
@@ -219,6 +231,7 @@ def collect(
     visible: set[str],
     pull_request: int | None,
     failures: list[dict[str, Any]],
+    risk_reader: Reader | None = None,
 ) -> dict[str, Any]:
     result: dict[str, Any] = {
         "project": project,
@@ -231,6 +244,7 @@ def collect(
         "hotspots": None,
         "qualityGate": None,
         "measures": None,
+        "dependencyRisks": None,
         "analyzedRevision": None,
         "branch": None,
     }
@@ -263,7 +277,46 @@ def collect(
             "githubDefaultBranchMatch": "manifest-name-only; live Git revision comparison remains required",
         }
     fetch_fields(client, project, filters, result, failures)
+    fetch_dependencies(
+        client if risk_reader is None else risk_reader,
+        project,
+        filters,
+        result,
+        failures,
+    )
     return result
+
+
+def fetch_dependencies(
+    client: Reader,
+    project: str,
+    filters: dict[str, str],
+    result: dict[str, Any],
+    failures: list[dict[str, Any]],
+) -> None:
+    scope = {
+        "pullRequestKey" if "pullRequest" in filters else "branchKey": next(
+            iter(filters.values())
+        )
+    }
+    try:
+        risks = client.pages(
+            SCA_ENDPOINT, "issuesReleases", {"projectKey": project, **scope}
+        )
+        result["dependencyRiskFailures"] = dependency_failures(risks)
+        result["dependencyRisks"] = risks
+    except VerificationError:
+        result["dependencyRisksError"] = {
+            "state": "unknown",
+            "endpoint": SCA_ENDPOINT,
+        }
+        failures.append(
+            {
+                "project": project,
+                "field": "dependencyRisks",
+                "state": "unknown",
+            }
+        )
 
 
 def inventory(
@@ -278,7 +331,9 @@ def inventory(
     excluded_keys = {row.get("projectKey") for row in excluded}
     try:
         available = client.pages(
-            "projects/search", "components", {"organization": "signalsafesoftware"}
+            "projects/search",
+            "components",
+            {"organization": "signalsafesoftware"},
         )
         keys = {row["key"] for row in available}
         unknown = sorted(keys - set(projects) - excluded_keys)
@@ -316,7 +371,15 @@ def inventory(
         # anonymous reader. Private projects retain the existing credential.
         provider_client = public_reader(project) or client
         for pr in [None, *requested.get(project, [])]:
-            result = collect(provider_client, project, mapping, keys, pr, failures)
+            result = collect(
+                provider_client,
+                project,
+                mapping,
+                keys,
+                pr,
+                failures,
+                risk_reader=client,
+            )
             suffix = "" if pr is None else "-pr-" + str(pr)
             (output / (project + suffix + ".json")).write_text(
                 json.dumps(result, indent=2) + "\n"
@@ -327,7 +390,7 @@ def inventory(
                     field: len(result[field])
                     if isinstance(result[field], list)
                     else "unknown"
-                    for field in ("issues", "hotspots")
+                    for field in ("issues", "hotspots", "dependencyRisks")
                 },
             )
     (output / "errors.json").write_text(json.dumps(failures, indent=2) + "\n")
