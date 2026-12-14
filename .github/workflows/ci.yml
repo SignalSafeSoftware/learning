@@ -183,15 +183,15 @@ jobs:
       contents: read
       id-token: write
 
-  publish-python:
+  prepare-python-release:
     needs: completion
     if: github.event_name == 'push' && startsWith(github.ref, 'refs/tags/py-v')
     timeout-minutes: 20
     runs-on: ubuntu-latest
-    environment: pypi
     permissions:
       contents: read
-      id-token: write
+    outputs:
+      artifact-id: ${{ steps.upload.outputs.artifact-id }}
     defaults:
       run:
         working-directory: python
@@ -208,6 +208,33 @@ jobs:
           git fetch --no-tags origin main
           python ../scripts/ci_quality.py python-release
       - run: uv sync --frozen --group dev --no-build --no-install-project && .venv/bin/python -m build --no-isolation
+      - name: Verify the exact distributions and installed consumer
+        run: .venv/bin/python ../scripts/check_python_artifact.py
+      - name: Preserve the checked distribution bytes
+        id: upload
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: python-release-${{ github.sha }}-${{ github.run_attempt }}
+          path: python/dist/
+          if-no-files-found: error
+          retention-days: 7
+
+  publish-python:
+    needs: [completion, prepare-python-release]
+    if: github.event_name == 'push' && startsWith(github.ref, 'refs/tags/py-v')
+    timeout-minutes: 20
+    runs-on: ubuntu-latest
+    environment: pypi
+    permissions:
+      contents: read
+      id-token: write
+    steps:
+      - name: Download the checked distributions from this workflow run
+        uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          artifact-ids: ${{ needs.prepare-python-release.outputs.artifact-id || '0' }}
+          path: python/dist/
+          digest-mismatch: error
       - uses: pypa/gh-action-pypi-publish@7245906fb61fa33a13554f9d5fb856fe61758086
         with:
           packages-dir: python/dist/

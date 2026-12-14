@@ -51,11 +51,24 @@ entry point; `python.yml` continues to own the complete Python check matrix.
 A matching immutable `py-v<python/pyproject.toml version>` tag is required.
 Publication depends on `Required package completion`, which requires both
 languages, the full dependency audit and fresh exact-revision Sonar evidence.
-The publishing job rechecks the tag/version against the fetched current default
-branch, then uses the existing frozen Python build and distribution directory.
-The Python publishing job receives `id-token: write`; Python check jobs do not.
-It has no `PYPI_API_TOKEN` password or long-lived token fallback. The maintained
-PyPA action also produces its default publishing attestations.
+A read-only preparation job rechecks the tag/version against the fetched current
+default branch, builds with the existing frozen Python inputs, and verifies both
+archive identities, complete wheel runtime bytes and the installed consumer.
+It uploads only the checked wheel and source archive as one immutable Actions
+artifact named for the source revision and producing run attempt.
+
+The Python publishing job alone receives `id-token: write`; it runs no checkout,
+project script, build, dependency installation or package test. It downloads the
+exact artifact ID returned by the preparation job in the same workflow run,
+requires the artifact action's digest check to succeed, then invokes the pinned
+PyPA publisher with its default attestations. There is no `PYPI_API_TOKEN`
+password or long-lived token fallback.
+
+A failed-publisher retry reuses the successful preparation job's immutable
+artifact ID even though the retry has a later run-attempt number. Rerunning the
+whole workflow creates a separately named preparation artifact for that attempt;
+it never overwrites the original checked bytes. The same tag, current-default
+revision and complete qualification guards still apply.
 
 Registry connection configuration and successful OIDC publication are separate
 verification steps. Confirm the PyPI owner/repository/`ci.yml`/`pypi` connection,
