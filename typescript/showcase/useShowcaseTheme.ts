@@ -13,9 +13,12 @@ const themeAssets = import.meta.glob<string>(
     '../../node_modules/bootswatch/dist/*/bootstrap.min.css',
     { query: '?url', import: 'default', eager: true },
 );
-function stylesheet(theme: EditorTheme): string {
+export function stylesheet(
+    theme: EditorTheme,
+    assets: Readonly<Record<string, string>> = themeAssets,
+): string {
     if (theme === 'Bootstrap') return bootstrapCss;
-    const asset = Object.entries(themeAssets).find(([path]) =>
+    const asset = Object.entries(assets).find(([path]) =>
         path.endsWith(`/${theme.toLowerCase()}/bootstrap.min.css`),
     )?.[1];
     if (!asset) throw new Error(`Missing bundled workspace theme: ${theme}`);

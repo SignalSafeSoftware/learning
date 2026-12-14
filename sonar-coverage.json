@@ -1,0 +1,25 @@
+{
+  "reports": [
+    "typescript/coverage/lcov.info",
+    "typescript/coverage/configuration.lcov",
+    "coverage/sonar-policy.xml",
+    "coverage/sonar-inventory.xml"
+  ],
+  "nonExecutable": {
+    "typescript/src/delivery/ports.ts": "Type-only authored declarations: the normal TypeScript compiler emits only an empty module (export {}); no executable line/function/condition exists.",
+    "typescript/src/lessons/editor/slideCanvasTypes.ts": "Type-only authored declarations: the normal TypeScript compiler emits only an empty module (export {}); no executable line/function/condition exists.",
+    "typescript/showcase/public/jsoneditor/jsoneditor.min.js": "Licensed third-party JSONEditor 9.10.0 generated/minified distribution, not authored package implementation; preserved SHA256 66f6d2e34cce842cf44c60e19ba131f34b45bf516c92bd1c67ba9cc9f8d598f0 and upstream LICENSE/THIRD-PARTY-NOTICES."
+  },
+  "testHarnesses": {
+    "scripts/check_npm_artifact.mjs": "Installed-package assertion harness: packs the normal artifact and checks declared exports, file bytes and runtime consumers; it is test execution, not package implementation.",
+    "scripts/check_react_peers.mjs": "React peer compatibility assertion harness that installs actual supported consumers and runs their type/runtime checks; production modules remain covered source.",
+    "scripts/fixtures/bootstrap-provider-consumer.jsx": "React integration-test fixture rendered only by the installed-provider compatibility harness; no production package imports this test program.",
+    "scripts/fixtures/react-peer-consumer.tsx": "Strict TypeScript consumer fixture compiled by the supported React peer compatibility test, outside the published runtime implementation.",
+    "scripts/fixtures/check-bootstrap-provider.mjs": "Assertion-only installed-provider probe used by the React integration-test harness; it validates a fixture rather than implementing package behavior.",
+    "typescript/showcase/check-build.mjs": "Post-build assertion harness that verifies the compiled gallery title, relative asset URLs and icon-font presence; the authored build and gallery host are covered source.",
+    "typescript/showcase/lessonBrowser.ts": "Playwright assertion and editor-operation helpers used only by browser regression tests; not loaded by the authored gallery or package runtime.",
+    "typescript/showcase/lessonBrowserTest.ts": "Playwright fixture extension that attaches browser diagnostics and rejects unexpected warnings/errors for the browser test context.",
+    "typescript/showcase/lessonControlContrast.ts": "Playwright accessibility assertion helper for measuring painted control contrast in browser tests; no product or gallery runtime imports it.",
+    "typescript/showcase/playwright.config.ts": "Browser test-runner configuration owning loopback preview setup, Chromium selection and test matching; not application/build configuration."
+  }
+}

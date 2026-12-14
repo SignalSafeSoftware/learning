@@ -63,10 +63,61 @@ jobs:
         run: npm install --global --ignore-scripts npm@11.21.2
       - name: Install locked dependencies for imported TypeScript analysis
         run: npm ci --ignore-scripts --engine-strict
+      - name: Verify shared completion policy and maintained audit tooling
+        env:
+          COVERAGE_FILE: ${{ runner.temp }}/sonar-policy.coverage
+          PYTHONPATH: .codex/skills/sonar-code-audit/scripts:scripts
+        run: |
+          python3 -m venv "$RUNNER_TEMP/sonar-policy"
+          "$RUNNER_TEMP/sonar-policy/bin/python" -m pip install --require-hashes -r .codex/skills/sonar-code-audit/requirements.txt
+          "$RUNNER_TEMP/sonar-policy/bin/python" -m coverage run --rcfile=/dev/null --branch --source=.codex/skills/sonar-code-audit/scripts --omit='*/test_verify_sonar.py' -m unittest discover -s .codex/skills/sonar-code-audit/scripts -p test_verify_sonar.py
+          "$RUNNER_TEMP/sonar-policy/bin/python" -m coverage report --rcfile=/dev/null --fail-under=100
+          "$RUNNER_TEMP/sonar-policy/bin/python" -m coverage xml --rcfile=/dev/null -o coverage/sonar-policy.xml
+          export COVERAGE_FILE="$RUNNER_TEMP/sonar-inventory.coverage"
+          "$RUNNER_TEMP/sonar-policy/bin/python" -m coverage run --rcfile=/dev/null --branch --source=read_sonar_inventory -m unittest discover -s scripts/tests -p test_sonar_inventory.py
+          "$RUNNER_TEMP/sonar-policy/bin/python" -m coverage report --rcfile=/dev/null --fail-under=100
+          "$RUNNER_TEMP/sonar-policy/bin/python" -m coverage xml --rcfile=/dev/null -o coverage/sonar-inventory.xml
       - name: SonarCloud scan
         uses: SonarSource/sonarqube-scan-action@70bad232163b09d998ea0707ee80c0ec80798c16 # v8.5.1
         with:
-          args: -Dsonar.qualitygate.wait=true
+          args: -Dsonar.qualitygate.wait=true -Dsonar.scm.revision=${{ github.sha }}
+      - name: Enforce complete native and Sonar inventories
+        env:
+          SONAR_PR: ${{ github.event.pull_request.number }}
+          SONAR_BRANCH: ${{ github.ref_name }}
+          SONAR_DEFAULT_BRANCH: ${{ github.event.repository.default_branch }}
+        run: |
+          if [ -n "$SONAR_PR" ]; then
+            python3 .codex/skills/sonar-code-audit/scripts/verify_sonar.py --project SignalSafeSoftware_learning-react --pull-request "$SONAR_PR" --default-branch "$SONAR_DEFAULT_BRANCH" --revision "$GITHUB_SHA"
+          else
+            python3 .codex/skills/sonar-code-audit/scripts/verify_sonar.py --project SignalSafeSoftware_learning-react --branch "$SONAR_BRANCH" --default-branch "$SONAR_DEFAULT_BRANCH" --revision "$GITHUB_SHA"
+          fi
+      - uses: actions/upload-artifact@v7
+        if: always()
+        with:
+          name: sonar-verification-${{ github.sha }}
+          path: |
+            sonar-verification.json
+            coverage/sonar-policy.xml
+            coverage/sonar-inventory.xml
+          if-no-files-found: error
+          retention-days: 7
+
+  verify:
+    name: Required package completion
+    if: >-
+      always() && github.ref_type != 'tag' &&
+      (github.event_name != 'workflow_dispatch' || !inputs.audit_packages)
+    needs: [typescript, sonar]
+    runs-on: ubuntu-latest
+    steps:
+      - name: Require source checks and trusted exact-revision Sonar evidence
+        env:
+          TYPESCRIPT_RESULT: ${{ needs.typescript.result }}
+          SONAR_RESULT: ${{ needs.sonar.result }}
+        run: |
+          test "$TYPESCRIPT_RESULT" = success
+          test "$SONAR_RESULT" = success
 
   sonar-findings:
     name: Read package SonarCloud findings
@@ -75,395 +126,22 @@ jobs:
     timeout-minutes: 10
     env:
       SONAR_TOKEN: ${{ secrets.SONAR_READ_TOKEN || secrets.PACKAGES_SONAR_TOKEN }}
-      SONAR_PROJECT_KEYS: '["SignalSafeSoftware_api-philosophy", "SignalSafeSoftware_content-editor-react", "SignalSafeSoftware_data-graph", "SignalSafeSoftware_data-table", "SignalSafeSoftware_learning-core", "SignalSafeSoftware_learning-react", "SignalSafeSoftware_lesson-editor-react", "SignalSafeSoftware_platform-core", "SignalSafeSoftware_platform-react", "SignalSafeSoftware_servicephilosophy", "SignalSafeSoftware_simulator-device", "SignalSafeSoftware_simulator-editor-react", "SignalSafeSoftware_simulator-theme-bootstrap", "SignalSafeSoftware_sqlphilosophy", "SignalSafeSoftware_tree-spec-assessment", "SignalSafeSoftware_tree-spec-editor-theme-bootstrap", "SignalSafeSoftware_tree-spec-ts", "signalsafe-package-simulator-core", "signalsafe-package-simulator-react", "signalsafe-package-tree-spec-editor", "signalsafe-package-tree-spec-editor-core", "signalsafe-package-tree-spec-editor-react", "signalsafe-package-tree-spec-learner-react"]'
       SONAR_PULL_REQUESTS: ${{ inputs.audit_pull_requests || '{}' }}
     steps:
-      - name: Diagnose existing private inventory access without changing credentials
+      - uses: actions/checkout@v7
+      - name: Verify maintained audit tooling before using credentials
         env:
-          SONAR_EXISTING_READER: ${{ secrets.SONAR_READ_TOKEN }}
-          SONAR_EXISTING_ANALYSIS: ${{ secrets.PACKAGES_SONAR_TOKEN }}
+          PYTHONPATH: .codex/skills/sonar-code-audit/scripts:scripts
+          COVERAGE_FILE: ${{ runner.temp }}/sonar-inventory.coverage
         run: |
-          python3 - <<'PYTHON'
-          import base64
-          import datetime
-          import json
-          import os
-          import pathlib
-          import urllib.error
-          import urllib.parse
-          import urllib.request
-
-          root = pathlib.Path("sonar-access-diagnostics")
-          root.mkdir()
-          results = []
-          credentials = {"reader": os.environ.get("SONAR_EXISTING_READER", ""), "analysis": os.environ.get("SONAR_EXISTING_ANALYSIS", "")}
-          def token_class(value):
-              if not value:
-                  return "unavailable"
-              if value.startswith("sqco_"):
-                  return "scoped-organization"
-              if value.startswith("squ_"):
-                  return "personal-access"
-              return "unclassified"
-          presence = {name: {"available": bool(value), "class": token_class(value)} for name, value in credentials.items()}
-          scopes = [
-              {"component": "SignalSafeSoftware_simulator-editor-react", "pullRequest": "40"},
-              {"component": "SignalSafeSoftware_simulator-editor-react", "branch": "main"},
-              {"component": "SignalSafeSoftware_api-philosophy", "branch": "main"},
-          ]
-          scopes += [{**scope, "organization": "signalsafesoftware"} for scope in scopes]
-          scopes += [{"component": project, "organization": "signalsafesoftware"} for project in ("SignalSafeSoftware_simulator-editor-react", "SignalSafeSoftware_api-philosophy")]
-          metrics = {"coverage": "coverage,new_coverage,lines_to_cover,uncovered_lines,conditions_to_cover,uncovered_conditions,security_hotspots,security_hotspots_reviewed,security_hotspots_to_review_status", "dependencies": "sca_count_any_issue,new_sca_count_any_issue"}
-          for name, token in credentials.items():
-              if not token:
-                  continue
-              for scheme in ("Basic", "Bearer"):
-                  authorization = scheme + " " + (base64.b64encode((token + ":").encode()).decode() if scheme == "Basic" else token)
-                  for scope in scopes:
-                      for category, keys in metrics.items():
-                          query = {**scope, "metricKeys": keys, "qualifiers": "FIL", "ps": "1"}
-                          url = "https://sonarcloud.io/api/measures/component_tree?" + urllib.parse.urlencode(query)
-                          request = urllib.request.Request(url, headers={"Authorization": authorization})
-                          record = {"endpoint": "measures/component_tree", "credential": name, "scheme": scheme, "scope": scope, "category": category}
-                          try:
-                              with urllib.request.urlopen(request, timeout=30) as response:
-                                  data = json.load(response)
-                              component = data.get("baseComponent") if isinstance(data, dict) else None
-                              rows = component.get("measures") if isinstance(component, dict) else None
-                              if not isinstance(rows, list) or not all(isinstance(row, dict) for row in rows):
-                                  raise ValueError("Missing numeric inventory")
-                              record.update({"state": "available", "measures": rows})
-                          except urllib.error.HTTPError as error:
-                              record.update({"state": "unknown", "httpStatus": error.code})
-                          except (urllib.error.URLError, TimeoutError, ValueError):
-                              record.update({"state": "unknown", "reason": "unavailable-or-invalid"})
-                          results.append(record)
-          result = {"queriedAt": datetime.datetime.now(datetime.timezone.utc).isoformat(), "credentials": presence, "results": results, "permissions": "Token prefix and successful reads do not establish least-privilege identity; permissions were not changed or inferred."}
-          (root / "access.json").write_text(json.dumps(result, indent=2) + "\n")
-          print(json.dumps({"credentials": presence, "results": [{key: row[key] for key in ("credential", "scheme", "scope", "category", "state") } | ({"httpStatus": row["httpStatus"]} if "httpStatus" in row else {}) for row in results]}, indent=2))
-          PYTHON
-      - uses: actions/upload-artifact@v7
-        if: always()
-        with:
-          name: sonar-access-diagnostics-${{ github.sha }}
-          path: sonar-access-diagnostics
-          if-no-files-found: error
-          retention-days: 3
-      - name: Read open findings using the existing Actions secret
-        shell: bash
-        run: |
-          python3 - <<'PYTHON'
-          import base64
-          import datetime
-          import json
-          import os
-          import pathlib
-          import urllib.error
-          import urllib.parse
-          import urllib.request
-
-          root = pathlib.Path("sonar-findings")
-          root.mkdir()
-          projects = json.loads(os.environ["SONAR_PROJECT_KEYS"])
-          failures = []
-
-
-          def timestamp():
-              return datetime.datetime.now(datetime.timezone.utc).isoformat()
-
-
-          def unique_mapping(pairs):
-              mapping = {}
-              for key, value in pairs:
-                  if key in mapping:
-                      raise ValueError("Duplicate project key")
-                  mapping[key] = value
-              return mapping
-
-
-          def requested_pull_requests(raw):
-              if len(raw) > 16384:
-                  raise ValueError("Input exceeds the size limit")
-              mapping = json.loads(raw, object_pairs_hook=unique_mapping)
-              if not isinstance(mapping, dict) or not set(mapping).issubset(projects):
-                  raise ValueError("Expected a mapping of configured project keys")
-              requested = {}
-              total = 0
-              for project, value in mapping.items():
-                  numbers = value if isinstance(value, list) else [value]
-                  if not 1 <= len(numbers) <= 5:
-                      raise ValueError("Expected one to five pull requests per project")
-                  if any(
-                      type(number) is not int or not 1 <= number <= 2147483647
-                      for number in numbers
-                  ):
-                      raise ValueError("Expected positive bounded pull request integers")
-                  if len(set(numbers)) != len(numbers):
-                      raise ValueError("Duplicate pull request number")
-                  requested[project] = sorted(numbers)
-                  total += len(numbers)
-              if total > 50:
-                  raise ValueError("Expected at most fifty pull requests")
-              return requested
-
-
-          try:
-              pull_requests = requested_pull_requests(os.environ.get("SONAR_PULL_REQUESTS", "{}"))
-          except ValueError:
-              (root / "errors.json").write_text(
-                  json.dumps(
-                      [
-                          {
-                              "scope": "input-validation",
-                              "state": "invalid",
-                              "queriedAt": timestamp(),
-                          }
-                      ],
-                      indent=2,
-                  )
-                  + "\n"
-              )
-              raise SystemExit("Invalid audit_pull_requests mapping; no Sonar requests were made")
-
-          auth = "Basic " + base64.b64encode((os.environ["SONAR_TOKEN"] + ":").encode()).decode()
-
-
-          def read_object(endpoint, query):
-              request = urllib.request.Request(
-                  "https://sonarcloud.io/api/" + endpoint + "?" + urllib.parse.urlencode(query),
-                  headers={"Authorization": auth},
-              )
-              with urllib.request.urlopen(request, timeout=30) as response:
-                  data = json.load(response)
-              if not isinstance(data, dict):
-                  raise ValueError("Invalid Sonar response object")
-              return data
-
-
-          def read_pages(endpoint, parameter, field, value, filters=None):
-              items = []
-              page = 1
-              while True:
-                  query = {
-                      parameter: value,
-                      "organization": "signalsafesoftware",
-                      "ps": 500,
-                      "p": page,
-                  }
-                  query.update(filters or {})
-                  data = read_object(endpoint, query)
-                  batch = data.get(field)
-                  paging = data.get("paging", {})
-                  if not isinstance(paging, dict):
-                      raise ValueError("Invalid Sonar pagination metadata")
-                  total = paging.get("total", data.get("total"))
-                  if not isinstance(batch, list) or not all(
-                      isinstance(item, dict) for item in batch
-                  ):
-                      raise ValueError("Invalid Sonar result list")
-                  if type(total) is not int or total < 0:
-                      raise ValueError("Incomplete Sonar pagination metadata")
-                  items.extend(batch)
-                  if len(items) >= total:
-                      return items
-                  if not batch:
-                      raise ValueError("Incomplete Sonar result page")
-                  page += 1
-
-
-          def unavailable(error):
-              # Remote error bodies and messages may echo credentials; never persist them.
-              return {
-                  "state": "unknown",
-                  "errorType": type(error).__name__,
-                  "status": getattr(error, "code", None),
-              }
-
-
-          try:
-              available = read_pages(
-                  "projects/search", "organization", "components", "signalsafesoftware"
-              )
-              authorized = [item for item in available if item.get("key") in projects]
-              inventory = {
-                  "state": "available",
-                  "components": authorized,
-                  "requestedProjectKeys": projects,
-              }
-              visible = {item["key"] for item in authorized}
-          except (
-              urllib.error.HTTPError,
-              urllib.error.URLError,
-              TimeoutError,
-              ValueError,
-          ) as error:
-              inventory = {
-                  **unavailable(error),
-                  "components": None,
-                  "requestedProjectKeys": projects,
-              }
-              visible = set()
-              failures.append({"scope": "project-inventory", **unavailable(error)})
-          inventory["queriedAt"] = timestamp()
-          (root / "project-inventory.json").write_text(json.dumps(inventory, indent=2) + "\n")
-          # RuleAtlas UI remains explicitly deferred; there is no configured project key.
-          (root / "scope-gaps.json").write_text(
-              json.dumps(
-                  {"ruleatlas-ui": "Explicitly excluded; no configured project key", "ruleatlas-packages": "Explicitly excluded from this remediation and audit"},
-                  indent=2,
-              )
-              + "\n"
-          )
-
-
-          def collect(project, pull_request=None):
-              scope = {"project": project}
-              if pull_request is not None:
-                  scope["pullRequest"] = pull_request
-              result = {
-                  **scope,
-                  "branch": None,
-                  "scope": "default-branch" if pull_request is None else "pull-request",
-                  "queriedAt": timestamp(),
-                  "analyzedRevision": None,
-                  "analyzedRevisionState": "unknown",
-                  "analyzedRevisionSource": None,
-                  "issues": None,
-                  "hotspots": None,
-              }
-              result["qualityGate"] = None
-              if project not in visible:
-                  result["inventoryError"] = {
-                      "state": "unknown",
-                      "message": "Project is unavailable in the authorized inventory",
-                  }
-                  failures.append({**scope, "field": "inventory", "state": "unknown"})
-              else:
-                  filters_scope = (
-                      {"pullRequest": pull_request} if pull_request is not None else {}
-                  )
-                  if pull_request is None:
-                      try:
-                          branches = read_object("project_branches/list", {"project": project})
-                          result["branchMetadata"] = branches
-                          entries = branches.get("branches")
-                          if not isinstance(entries, list) or not all(
-                              isinstance(item, dict) for item in entries
-                          ):
-                              raise ValueError("Incomplete Sonar branch metadata")
-                          mains = [item for item in entries if item.get("isMain") is True]
-                          if len(mains) != 1:
-                              raise ValueError("Sonar main branch is not uniquely identified")
-                          main = mains[0]
-                          name = main.get("name")
-                          if not isinstance(name, str) or not name.strip():
-                              raise ValueError("Sonar main branch name is unavailable")
-                          if sum(item.get("name") == name for item in entries) != 1:
-                              raise ValueError("Sonar main branch metadata is ambiguous")
-                          if (
-                              not isinstance(main.get("analysisDate"), str)
-                              or not main["analysisDate"]
-                          ):
-                              raise ValueError("Sonar main branch analysis is unavailable")
-                          result["branch"] = name
-                          result["branchResolution"] = {
-                              "state": "provider-reported",
-                              "source": "project_branches/list.branches.isMain",
-                              "selectedBranch": main,
-                              "githubDefaultBranchMatch": "not-checked",
-                              "note": (
-                                  "Scope follows the Sonar main branch; "
-                                  "GitHub alignment is not inferred"
-                              ),
-                          }
-                          filters_scope = {"branch": name}
-                      except (
-                          urllib.error.HTTPError,
-                          urllib.error.URLError,
-                          TimeoutError,
-                          ValueError,
-                      ) as error:
-                          result["branchError"] = unavailable(error)
-                          failures.append({**scope, "field": "branch", **unavailable(error)})
-                  # Never fall back to an implicit branch when the provider scope is unknown.
-                  endpoints = (
-                      []
-                      if pull_request is None and not filters_scope
-                      else [
-                          ("issues/search", "componentKeys", "issues"),
-                          ("hotspots/search", "projectKey", "hotspots"),
-                      ]
-                  )
-                  for endpoint, parameter, field in endpoints:
-                      try:
-                          filters = (
-                              {"issueStatuses": "OPEN,CONFIRMED,ACCEPTED"}
-                              if field == "issues"
-                              else {}
-                          )
-                          filters.update(filters_scope)
-                          result[field] = read_pages(endpoint, parameter, field, project, filters)
-                      except (
-                          urllib.error.HTTPError,
-                          urllib.error.URLError,
-                          TimeoutError,
-                          ValueError,
-                      ) as error:
-                          result[field + "Error"] = unavailable(error)
-                          failures.append({**scope, "field": field, **unavailable(error)})
-                  if filters_scope:
-                      try:
-                          gate = read_object(
-                              "qualitygates/project_status",
-                              {"projectKey": project, **filters_scope},
-                          )
-                          status = gate.get("projectStatus")
-                          if not isinstance(status, dict) or status.get("status") not in {
-                              "OK",
-                              "WARN",
-                              "ERROR",
-                              "NONE",
-                          }:
-                              raise ValueError("Incomplete Sonar quality gate response")
-                          result["qualityGate"] = gate
-                          revision = status.get("analysisRevision")
-                          if isinstance(revision, str) and revision:
-                              result["analyzedRevision"] = revision
-                              result["analyzedRevisionState"] = "provider-reported"
-                              result["analyzedRevisionSource"] = (
-                                  "qualitygates/project_status.projectStatus.analysisRevision"
-                              )
-                      except (
-                          urllib.error.HTTPError,
-                          urllib.error.URLError,
-                          TimeoutError,
-                          ValueError,
-                      ) as error:
-                          result["qualityGateError"] = unavailable(error)
-                          failures.append({**scope, "field": "qualityGate", **unavailable(error)})
-              suffix = "" if pull_request is None else "-pr-" + str(pull_request)
-              (root / (project + suffix + ".json")).write_text(
-                  json.dumps(result, indent=2) + "\n"
-              )
-              counts = {
-                  field: len(result[field]) if result[field] is not None else "unknown"
-                  for field in ["issues", "hotspots"]
-              }
-              print(project + suffix, counts)
-
-
-          for project in projects:
-              collect(project)
-          for project, numbers in pull_requests.items():
-              for number in numbers:
-                  collect(project, number)
-          (root / "errors.json").write_text(json.dumps(failures, indent=2) + "\n")
-          if failures:
-              raise SystemExit(
-                  "Sonar findings retrieval incomplete; "
-                  "unknown results are recorded in the artifact"
-              )
-          PYTHON
+          python3 -m venv "$RUNNER_TEMP/sonar-policy"
+          "$RUNNER_TEMP/sonar-policy/bin/python" -m pip install --require-hashes -r .codex/skills/sonar-code-audit/requirements.txt
+          "$RUNNER_TEMP/sonar-policy/bin/python" -m coverage run --rcfile=/dev/null --branch --source=read_sonar_inventory -m unittest discover -s scripts/tests -p test_sonar_inventory.py
+          "$RUNNER_TEMP/sonar-policy/bin/python" -m coverage report --rcfile=/dev/null --fail-under=100
+      - name: Read the reconciled project and pull-request inventories
+        env:
+          PYTHONPATH: .codex/skills/sonar-code-audit/scripts:scripts
+        run: python3 scripts/read_sonar_inventory.py --pull-requests "$SONAR_PULL_REQUESTS"
       - uses: actions/upload-artifact@v7
         if: always()
         with:
@@ -471,74 +149,3 @@ jobs:
           path: sonar-findings
           if-no-files-found: error
           retention-days: 7
-
-  sonar-access:
-    name: Verify existing project-scoped Sonar access
-    if: github.event_name == 'workflow_dispatch' && inputs.audit_packages
-    runs-on: ubuntu-latest
-    timeout-minutes: 10
-    permissions:
-      contents: read
-      id-token: write
-    steps:
-      - name: Use the organization's existing project-scoped secretless analysis binding
-        id: sonar-auth
-        continue-on-error: true
-        uses: SonarSource/sonarqube-auth-action@b372e2c2930aadfcc4f4399446da1e12772709ad # v1
-        with:
-          project-key: SignalSafeSoftware_learning-react
-          export-env: false
-      - name: Read only this bound project's numeric analysis evidence
-        if: always()
-        env:
-          SONAR_TOKEN: ${{ steps.sonar-auth.outputs.sonar-token }}
-          AUTH_OUTCOME: ${{ steps.sonar-auth.outcome }}
-        run: |
-          python3 - <<'PYTHON'
-          import json
-          import os
-          import pathlib
-          import urllib.error
-          import urllib.parse
-          import urllib.request
-
-          root = pathlib.Path('sonar-oidc-access')
-          root.mkdir()
-          token = os.environ.get('SONAR_TOKEN', '')
-          results = []
-          project = 'SignalSafeSoftware_learning-react'
-          metrics = {'coverage': 'coverage,new_coverage,lines_to_cover,uncovered_lines,conditions_to_cover,uncovered_conditions,security_hotspots,security_hotspots_reviewed,security_hotspots_to_review_status', 'dependencies': 'sca_count_any_issue,new_sca_count_any_issue'}
-          for endpoint, component_field in [('measures/component', 'component'), ('measures/component_tree', 'baseComponent')]:
-              for scope in [{'pullRequest': '59'}, {'branch': 'main'}, {}]:
-                  for category, keys in metrics.items():
-                      record = {'endpoint': endpoint, 'project': project, 'scope': scope, 'category': category, 'state': 'unknown'}
-                      if token:
-                          query = {'component': project, 'metricKeys': keys, 'organization': 'signalsafesoftware', **scope}
-                          if endpoint.endswith('_tree'):
-                              query.update({'qualifiers': 'FIL', 'ps': '1'})
-                          request = urllib.request.Request('https://sonarcloud.io/api/' + endpoint + '?' + urllib.parse.urlencode(query), headers={'Authorization': 'Bearer ' + token})
-                          try:
-                              with urllib.request.urlopen(request, timeout=30) as response:
-                                  data = json.load(response)
-                              component = data.get(component_field) if isinstance(data, dict) else None
-                              rows = component.get('measures') if isinstance(component, dict) else None
-                              if not isinstance(rows, list):
-                                  raise ValueError('Incomplete numeric inventory')
-                              record.update({'state': 'available', 'measures': rows})
-                          except urllib.error.HTTPError as error:
-                              record['httpStatus'] = error.code
-                          except (urllib.error.URLError, TimeoutError, ValueError):
-                              record['reason'] = 'unavailable-or-invalid'
-                      results.append(record)
-          data = {'authenticationOutcome': os.environ.get('AUTH_OUTCOME'), 'credentialAvailable': bool(token), 'credentialScope': 'Ephemeral token requested only for the existing Learning React project/repository binding; no foreign project queries or account changes.', 'results': results}
-          (root / 'access.json').write_text(json.dumps(data, indent=2) + '\n')
-          print(json.dumps({'authenticationOutcome': data['authenticationOutcome'], 'credentialAvailable': data['credentialAvailable'], 'results': [{key: value for key, value in record.items() if key != 'measures'} for record in results]}, indent=2))
-          raise SystemExit(int(not token or any(record['state'] != 'available' for record in results)))
-          PYTHON
-      - uses: actions/upload-artifact@v7
-        if: always()
-        with:
-          name: sonar-oidc-access-${{ github.sha }}
-          path: sonar-oidc-access
-          if-no-files-found: error
-          retention-days: 3

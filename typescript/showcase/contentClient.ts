@@ -248,7 +248,7 @@ export function createContentClient(): ContentClient & { dispose: () => void } {
             record_id: value.draft_id,
             record_type: 'draft',
             title: 'name' in document ? document.name : document.title,
-            category: 'category' in document ? (document.category ?? '') : '',
+            category: document.kind === 'template' ? '' : (document.category ?? ''),
             version: null,
             status: draftStatus(value),
             updated_at: value.updated_at,

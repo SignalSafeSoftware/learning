@@ -18,7 +18,13 @@ The old LessonForm/LessonMetadataEditor exports and obsolete local definitions a
 
 ## Verification and release
 
-Strict owner source/declaration checks, unchanged 100% per-file handwritten coverage, exact artifact/React 18/19 consumer checks and real host lint/types/builds are required. Generated output is checked against canonical Python authority and current-backend drift. Local artifacts prove review/installability, not registry publication or deployment.
+Strict owner source/declaration checks, 100% per-file authored runtime, showcase and tooling coverage, exact artifact/React 18/19 consumer checks and real host lint/types/builds are required. Generated output is checked against canonical Python authority and current-backend drift. Local artifacts prove review/installability, not registry publication or deployment.
+
+The owning coverage command also measures the actual Vitest and Vite configuration through Node's native test coverage, because Vitest excludes its own configuration from instrumentation. `sonar-coverage.json` reconciles tracked eligible files with the real LCOV/XML records and Sonar source ownership. Exact type-only modules, the licensed fingerprinted third-party JSONEditor distribution and genuine browser/consumer assertion harnesses retain documented non-runtime ownership; authored host and build implementations remain covered source.
+
+The required CI job runs the shared completion verifier and the maintained `scripts/read_sonar_inventory.py` collector with complete Python branch coverage. The collector uses `sonar-projects.json` to reconcile repositories, provider keys, default branches and explicit exclusions, and rejects incomplete access instead of reporting zero findings. The audit-only workflow remains a read-only inventory path: it cannot scan, publish or deploy packages. Coverage, code issues, hotspot reviews and all-severity dependency risks require explicit final-revision evidence; a green gate alone does not qualify completion.
+
+The showcase keeps the current hash route as the authority for its navigation chrome, so leaving a scenario editor restores the status and project footer even when the collection has not changed. Theme asset resolution is tested through the owning resolver and hook, including failed loads and resource cleanup.
 
 See [TypeScript boundaries](../typescript/docs/README.md), [candidate migration](../typescript/docs/current-release-candidate.md) and [release policy](../RELEASING.md). Future naming or unrelated persistence migrations are separate work and must not be inferred from old tenant/company notes.
 

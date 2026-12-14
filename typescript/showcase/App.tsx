@@ -24,8 +24,8 @@ const icons: Readonly<Record<Collection, string>> = {
     outcomes: 'flag',
 };
 const sections = collections.map((id) => ({ id, name: labels[id] }));
-function currentSection(): Collection {
-    const candidate = window.location.hash.slice(1).replace(/^\//, '').split('/')[0];
+function currentSection(hash: string): Collection {
+    const candidate = hash.slice(1).replace(/^\//, '').split('/')[0];
     return sections.find((section) => section.id === candidate)?.id ?? 'courses';
 }
 
@@ -37,7 +37,8 @@ export function App() {
         colorScheme,
         iconSet: 'bootstrap',
     });
-    const [section, setSection] = useState(currentSection);
+    const [route, setRoute] = useState(() => window.location.hash);
+    const section = currentSection(route);
     const [resetKey, setResetKey] = useState(0);
     const [notice, setNotice] = useState(
         'Sample data only. Changes stay in this tab until reset or reload.',
@@ -49,7 +50,7 @@ export function App() {
     const header = useRef<HTMLElement>(null);
     useEffect(() => {
         const changed = () => {
-            setSection(currentSection());
+            setRoute(window.location.hash);
             setMenuOpen(false);
         };
         window.addEventListener('learning-route-change', changed);
@@ -68,8 +69,7 @@ export function App() {
         observer.observe(element);
         return () => observer.disconnect();
     }, [ready]);
-    const scenarioEditing =
-        section === 'scenarios' && /\/edit\/(?:graph|properties)$/.test(window.location.hash);
+    const scenarioEditing = section === 'scenarios' && /\/edit\/(?:graph|properties)$/.test(route);
     const projectLinks = (
         <nav aria-label="Project links" className="d-flex flex-wrap gap-3">
             <a href="https://github.com/SignalSafeSoftware/learning-react">Repository</a>
