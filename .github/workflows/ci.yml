@@ -121,14 +121,14 @@ jobs:
                   authorization = scheme + " " + (base64.b64encode((token + ":").encode()).decode() if scheme == "Basic" else token)
                   for scope in scopes:
                       for category, keys in metrics.items():
-                          query = {**scope, "metricKeys": keys}
-                          url = "https://sonarcloud.io/api/measures/component?" + urllib.parse.urlencode(query)
+                          query = {**scope, "metricKeys": keys, "qualifiers": "FIL", "ps": "1"}
+                          url = "https://sonarcloud.io/api/measures/component_tree?" + urllib.parse.urlencode(query)
                           request = urllib.request.Request(url, headers={"Authorization": authorization})
-                          record = {"credential": name, "scheme": scheme, "scope": scope, "category": category}
+                          record = {"endpoint": "measures/component_tree", "credential": name, "scheme": scheme, "scope": scope, "category": category}
                           try:
                               with urllib.request.urlopen(request, timeout=30) as response:
                                   data = json.load(response)
-                              component = data.get("component") if isinstance(data, dict) else None
+                              component = data.get("baseComponent") if isinstance(data, dict) else None
                               rows = component.get("measures") if isinstance(component, dict) else None
                               if not isinstance(rows, list) or not all(isinstance(row, dict) for row in rows):
                                   raise ValueError("Missing numeric inventory")
