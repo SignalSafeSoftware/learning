@@ -1,0 +1,39 @@
+{
+    "schemaVersion": 1,
+    "repository": "SignalSafeSoftware/learning-react",
+    "publishers": [
+        {
+            "registry": "npm",
+            "package": "@signalsafe/learning-react",
+            "owner": "SignalSafeSoftware",
+            "repository": "learning-react",
+            "workflow": "ci.yml",
+            "environment": null,
+            "permissions": ["createPackage", "createStagedPackage"]
+        }
+    ],
+    "workflowPolicy": {
+        "sourceGateJob": "publishing-policy",
+        "inventoryGateJob": "publishing-inventory",
+        "workflows": ["ci.yml", "typescript.yml"],
+        "publishers": [
+            {
+                "registry": "npm",
+                "package": "@signalsafe/learning-react",
+                "manifest": "typescript/package.json",
+                "workflow": "typescript.yml",
+                "job": "publish",
+                "caller": {
+                    "workflow": "ci.yml",
+                    "job": "publish-typescript"
+                }
+            }
+        ],
+        "completionJobs": {
+            "typescript.yml": ["checks"]
+        },
+        "nonPublishingOidcJobs": {
+            "pages.yml": ["deploy"]
+        }
+    }
+}
