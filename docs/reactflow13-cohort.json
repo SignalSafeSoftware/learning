@@ -1,0 +1,152 @@
+{
+  "schemaVersion": 1,
+  "learningCandidate": "0.6.0",
+  "published": false,
+  "registryPublicationAuthorized": false,
+  "reactFlowVersion": "13.1.0",
+  "packages": {
+    "@signalsafe/tree-spec-editor-react": {
+      "version": "0.4.0",
+      "path": "vendor/reactflow13/signalsafe-tree-spec-editor-react-0.4.0.tgz",
+      "sha256": "78aee2d67c3cd5881fb257dffeb528897b49cbfa4fd331f7be3ea35b15962736",
+      "source": {
+        "repository": "SignalSafeSoftware/tree-spec-editor-react",
+        "revision": "85cf83afd7177842c93401d683b8f69713e4ebd3",
+        "qualification": "default-qualified",
+        "defaultQualified": true,
+        "hostedSonarQualified": true,
+        "sourceUrl": "https://github.com/SignalSafeSoftware/tree-spec-editor-react/commit/85cf83afd7177842c93401d683b8f69713e4ebd3",
+        "pullRequest": "https://github.com/SignalSafeSoftware/tree-spec-editor-react/pull/77",
+        "qualifiedAt": "2026-12-15T05:26:37.795604+00:00",
+        "scope": "Normal immutable archive payload is equivalent to the qualified protected default source; the full source trees differ only by excluded build-script/test/seal changes. Registry publication and coordinated ecosystem adoption remain separate.",
+        "verified": {
+          "ownerNodes": [
+            "22.22.2",
+            "24.16.0"
+          ],
+          "sourceReactCohorts": [
+            "18.3.1",
+            "19.3.1"
+          ],
+          "consumerReact": [
+            "18.0.0",
+            "19.3.1"
+          ],
+          "consumerTypescript": [
+            "5.9.3",
+            "7.0.2"
+          ],
+          "strict": true,
+          "exactOptionalPropertyTypes": true,
+          "skipLibCheck": false,
+          "allActuallyShippedDeclarations": 5,
+          "publicExports": 14,
+          "publicDeclarationBytesUnchangedFrom89": true,
+          "nativeTests": 317,
+          "nativeCoverage": 100,
+          "nativeStatements": [
+            1614,
+            1614
+          ],
+          "nativeBranches": [
+            1020,
+            1020
+          ],
+          "frozenPeerInstallsAuditsRuntimeAndBrowser": "pass",
+          "unchangedLearningUndoRedoSaveReopenCases": 6,
+          "rawFlowTypesNotExposedOrClaimedCompatible": true,
+          "rootIndependentSourceArchiveReview": "pass"
+        },
+        "runtimeChanges": {
+          "unchangedJsFiles": 34,
+          "changedOwningFiles": [
+            "TreeSpecGraphEditor",
+            "useCanvasGraphState",
+            "useCanvasViewport"
+          ],
+          "newPrivateAuthority": "viewportSaveSuppression"
+        },
+        "libraryCandidateReviewHead": "a291f359caf301d7c34b77aa2962cafa0fb0a50a",
+        "defaultQualification": {
+          "revision": "1e6577cbd89f51063e68d7970e75c4c13dbaca46",
+          "workflow": "https://github.com/SignalSafeSoftware/tree-spec-editor-react/actions/runs/49474157806",
+          "analysisId": "66b4ab26-4f55-4606-83f1-0b9c668171e8",
+          "qualifiedAt": "2026-12-15T05:57:35.401363+00:00",
+          "archivePayloadCommit": "85cf83afd7177842c93401d683b8f69713e4ebd3",
+          "normalArchivePayloadEquivalent": true,
+          "fullSourceTreeIdentityNotClaimed": true,
+          "eligibleOwnedExecutableFiles": 47,
+          "rawCoverage": {
+            "coverage": "100.0",
+            "sca_count_any_issue": "0",
+            "new_coverage": "100.0",
+            "security_hotspots_reviewed": "100.0",
+            "new_uncovered_conditions": "0",
+            "security_hotspots": "0",
+            "new_sca_count_any_issue": "0",
+            "lines_to_cover": "2848",
+            "uncovered_conditions": "0",
+            "new_security_hotspots": "0",
+            "uncovered_lines": "0",
+            "security_hotspots_to_review_status": "0",
+            "new_conditions_to_cover": "679",
+            "new_uncovered_lines": "0",
+            "conditions_to_cover": "1483",
+            "new_security_hotspots_reviewed": "100.0",
+            "new_lines_to_cover": "1594",
+            "new_security_hotspots_to_review_status": "0"
+          },
+          "activeCodeIssues": 0,
+          "unreviewedHotspots": 0,
+          "activeDependencyRisks": 0,
+          "historicalRiskStatuses": {
+            "FIXED": 23,
+            "SAFE": 2
+          },
+          "registryPublished": false,
+          "releaseApprovalForThisArchive": false
+        }
+      }
+    },
+    "@signalsafe/tree-spec-editor": {
+      "version": "0.6.0",
+      "path": "vendor/reactflow13/signalsafe-tree-spec-editor-0.6.0.tgz",
+      "sha256": "56acecb771ecaf6186333d28fb1b428ddd80b680656f492c0c0e540b8512c3a5",
+      "source": {
+        "repository": "SignalSafeSoftware/tree-spec-editor",
+        "revision": "398d44cd889165115fca2d042175385ea9b813ec",
+        "qualification": "library-candidate",
+        "defaultQualified": false,
+        "hostedSonarQualified": false,
+        "sourceAvailability": "Locally qualified source candidate; normal hosted source and default qualification remain pending.",
+        "qualifiedAt": "2026-12-15T05:39:54.363554+00:00",
+        "scope": "Locally qualified owning library/public-contract and runtime candidate. Final owning gallery, hosted Sonar and default qualification remain required before completion or registry publication.",
+        "verified": {
+          "ownerReact18SourceNodes": [
+            "22.22.2",
+            "24.16.0"
+          ],
+          "consumerReact": [
+            "18.0.0",
+            "19.3.1"
+          ],
+          "consumerTypescript": [
+            "5.9.3",
+            "7.0.2"
+          ],
+          "strict": true,
+          "exactOptionalPropertyTypes": true,
+          "skipLibCheck": false,
+          "ownDeclarations": 35,
+          "withCanvasDeclarations": 40,
+          "allShippedDeclarationsChecked": true,
+          "normalStrictFrozenInstallsAuditsAndPublicRuntimeBrowsers": "pass",
+          "independentSourceArchiveReview": "no actionable findings",
+          "runtimeModulesByteIdenticalToPreviousLibraryCandidate": 35,
+          "declarationsByteIdenticalToPreviousLibraryCandidate": 35,
+          "published": false
+        }
+      }
+    }
+  }
+}

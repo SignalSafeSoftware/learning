@@ -5,6 +5,10 @@ import { tmpdir } from 'node:os';
 import { dirname, join, resolve } from 'node:path';
 import process from 'node:process';
 import console from 'node:console';
+import {
+    writeEditorCohortFixture,
+    writeInstalledEditorCohortFixture,
+} from './shared/editorCohortFixture.mjs';
 
 const state = vi.hoisted(() => ({ run: vi.fn(), duplicate: false }));
 vi.mock('node:child_process', () => ({ execFileSync: state.run }));
@@ -25,20 +29,23 @@ let files;
 let installedOverride;
 let failCommand;
 let importedSource;
+let compilerPrograms;
 
 function fixture(name = '@signalsafe/learning-react') {
     const root = mkdtempSync(join(tmpdir(), 'platform-tooling-test-'));
     roots.push(root);
     mkdirSync(join(root, 'typescript'));
     mkdirSync(join(root, 'scripts/fixtures'), { recursive: true });
+    const editorCohort = writeEditorCohortFixture(root);
     const manifest = {
         name,
         version: '1.2.3',
-        devDependencies: { typescript: '7.0.2' },
+        devDependencies: { typescript: '7.0.2', ...editorCohort.devDependencies },
         dependencies: {
             '@signalsafe/learning-core': '^0.2.0',
             '@signalsafe/platform-core': '^0.1.3',
             '@signalsafe/platform-react': '^0.4.0',
+            ...editorCohort.dependencies,
         },
         exports: {
             './scenarios/ScenarioGraphTabs': {
@@ -59,6 +66,8 @@ function fixture(name = '@signalsafe/learning-react') {
     return { root, manifest };
 }
 function command(_executable, args, options) {
+    if (args[0].endsWith('/fixture-compiler.cjs'))
+        compilerPrograms.push(JSON.parse(readFileSync(join(options.cwd, 'tsconfig.json'), 'utf8')));
     if (args[1] === 'pack') {
         const temporary = args[args.indexOf('--pack-destination') + 1];
         temporaryPaths.push(temporary);
@@ -73,6 +82,21 @@ function command(_executable, args, options) {
         );
         const rootManifest = command.rootManifest;
         const installedRoot = join(options.cwd, 'node_modules', name);
+        writeInstalledEditorCohortFixture(options.cwd);
+        const compiler = {
+            name: 'typescript',
+            version: consumer.devDependencies?.typescript,
+            bin: { tsc: 'fixture-compiler.cjs' },
+        };
+        if (failCommand === 'compiler-name') compiler.name = 'unrelated';
+        if (failCommand === 'compiler-version') compiler.version = '0.0.0';
+        if (failCommand === 'compiler-bin') compiler.bin.tsc = 1;
+        if (failCommand === 'compiler-escape') compiler.bin.tsc = '../outside';
+        mkdirSync(join(options.cwd, 'node_modules/typescript'));
+        writeFileSync(
+            join(options.cwd, 'node_modules/typescript/package.json'),
+            JSON.stringify(compiler),
+        );
         mkdirSync(join(installedRoot, 'dist'), { recursive: true });
         writeFileSync(
             join(installedRoot, 'package.json'),
@@ -91,7 +115,9 @@ function command(_executable, args, options) {
                 if (entry.import) writeInstalled(entry.import, importedSource);
             }
         }
-    } else if (failCommand === 'types' && args[0].endsWith('/tsc')) {
+    } else if (['ci', 'audit'].includes(args[1]) && failCommand === args[1]) {
+        throw new Error('Consumer dependency check failed');
+    } else if (failCommand === 'types' && args[0].endsWith('/fixture-compiler.cjs')) {
         throw new Error('Type check failed');
     } else if (failCommand === 'tests' && args[0].endsWith('/vitest.mjs')) {
         throw new Error('Consumer test failed');
@@ -103,6 +129,7 @@ beforeEach(() => {
     installedOverride = undefined;
     failCommand = undefined;
     importedSource = 'export function Form() {}';
+    compilerPrograms = [];
     state.duplicate = false;
     state.run.mockReset().mockImplementation(command);
     vi.spyOn(console, 'log').mockImplementation(() => {});
@@ -133,6 +160,14 @@ it('validates every packed module/style export and performs a strict clean insta
     await checkNpmArtifact(root);
     expect(state.run).toHaveBeenCalledTimes(2);
     expect(state.run.mock.calls[1][1]).toContain('--strict-peer-deps');
+});
+it('retains the explicit reviewed artifact input for a normal packed consumer', async () => {
+    const { root, manifest } = fixture();
+    command.rootManifest = manifest;
+    const { checkNpmArtifact, editorCohortArtifacts } =
+        await import('../../scripts/check_npm_artifact.mjs');
+    checkNpmArtifact(root, editorCohortArtifacts(root));
+    expect(state.run).toHaveBeenCalledTimes(2);
 });
 it.each([
     ['TypeScript source', [{ path: 'src/Form.ts' }], 'wrong-language'],
@@ -178,22 +213,72 @@ it.each(['@signalsafe/platform-react', '@signalsafe/learning-react'])(
         command.rootManifest = manifest;
         const { checkReactPeers } = await import('../../scripts/check_react_peers.mjs');
         checkReactPeers(root);
-        expect(state.run).toHaveBeenCalledTimes(9);
-        expect(state.run.mock.calls.filter((call) => call[1][1] === 'install')).toHaveLength(2);
-        expect(console.log).toHaveBeenCalledTimes(2);
+        expect(state.run).toHaveBeenCalledTimes(25);
+        expect(state.run.mock.calls.filter((call) => call[1][1] === 'install')).toHaveLength(4);
+        expect(state.run.mock.calls.filter((call) => call[1][1] === 'ci')).toHaveLength(4);
+        expect(state.run.mock.calls.filter((call) => call[1][1] === 'audit')).toHaveLength(4);
+        expect(console.log).toHaveBeenCalledTimes(4);
     },
 );
-it.each(['pack', 'install', 'types', 'tests', 'duplicate'])(
-    'fails closed and cleans React consumers: %s',
-    async (failure) => {
-        const { root, manifest } = fixture();
-        command.rootManifest = manifest;
-        failCommand = failure;
-        state.duplicate = failure === 'duplicate';
-        const { checkReactPeers } = await import('../../scripts/check_react_peers.mjs');
-        expect(() => checkReactPeers(root)).toThrow();
-    },
-);
+it.each([
+    'pack',
+    'install',
+    'ci',
+    'audit',
+    'types',
+    'tests',
+    'duplicate',
+    'compiler-name',
+    'compiler-version',
+    'compiler-bin',
+    'compiler-escape',
+])('fails closed and cleans React consumers: %s', async (failure) => {
+    const { root, manifest } = fixture();
+    command.rootManifest = manifest;
+    failCommand = failure;
+    state.duplicate = failure === 'duplicate';
+    const { checkReactPeers } = await import('../../scripts/check_react_peers.mjs');
+    expect(() => checkReactPeers(root)).toThrow();
+});
+it('explicitly compiles every shipped declaration with both compilers and supported React peers', async () => {
+    const { root, manifest } = fixture();
+    command.rootManifest = manifest;
+    files = [
+        { path: 'dist/public.d.ts' },
+        { path: 'dist/internal/private.d.ts' },
+        { path: 'dist/public.js' },
+    ];
+    const { checkReactPeers } = await import('../../scripts/check_react_peers.mjs');
+    checkReactPeers(root);
+    expect(compilerPrograms).toHaveLength(4);
+    for (const program of compilerPrograms) {
+        expect(program.compilerOptions.skipLibCheck).toBe(false);
+        expect(program.compilerOptions.strict).toBe(true);
+        expect(program.compilerOptions.exactOptionalPropertyTypes).toBe(true);
+        expect(program.compilerOptions.noUncheckedIndexedAccess).toBe(true);
+        expect(program.files).toEqual([
+            'consumer.test.tsx',
+            join('node_modules', manifest.name, 'dist/public.d.ts'),
+            join('node_modules', manifest.name, 'dist/internal/private.d.ts'),
+        ]);
+    }
+    expect(
+        state.run.mock.calls.filter((call) => call[1][1] === 'install').map((call) => call[2].cwd),
+    ).toEqual([
+        expect.stringContaining('react-18.3.1-typescript-5.9.3'),
+        expect.stringContaining('react-18.3.1-typescript-7.0.2'),
+        expect.stringContaining('react-19.3.1-typescript-5.9.3'),
+        expect.stringContaining('react-19.3.1-typescript-7.0.2'),
+    ]);
+});
+it('rejects a packed peer candidate without shipped declarations before installing it', async () => {
+    const { root, manifest } = fixture();
+    command.rootManifest = manifest;
+    files = [{ path: 'dist/public.js' }];
+    const { checkReactPeers } = await import('../../scripts/check_react_peers.mjs');
+    expect(() => checkReactPeers(root)).toThrow('must check shipped declarations');
+    expect(state.run).toHaveBeenCalledTimes(1);
+});
 it('can import both tooling modules without a process entry path', async () => {
     vi.resetModules();
     process.argv = [];

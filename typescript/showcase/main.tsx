@@ -1,7 +1,7 @@
 import { createRoot } from 'react-dom/client';
 import 'bootstrap-icons/font/bootstrap-icons.css';
 import 'select2/dist/css/select2.css';
-import 'reactflow/dist/style.css';
+import '@xyflow/react/style.css';
 import '@signalsafe/simulator-theme-bootstrap/styles.css';
 import '@signalsafe/tree-spec-editor-theme-bootstrap/styles.css';
 import '@signalsafe/content-editor-react/styles.css';

@@ -1,6 +1,7 @@
 import { useRef, type ComponentProps } from "react";
 import { afterAll, afterEach, beforeAll, expect, it, vi } from "vitest";
-import { cleanup, fireEvent, render, screen } from "@testing-library/react";
+import { cleanup, fireEvent, render, screen, waitFor } from "@testing-library/react";
+import { PortableScenarioGraph } from "@signalsafe/learning-react/scenarios/PortableScenarioGraph";
 import { ScenarioGraphTabs } from "@signalsafe/learning-react/scenarios/ScenarioGraphTabs";
 import {
   AuthoringHostContext,
@@ -73,6 +74,55 @@ it("preserves controlled scenario views, authored panels and JSON actions", () =
   expect(screen.getByRole("button", { name: "Validate definition" })).toBeDefined();
   view.rerender(<ScenarioGraphTabs {...props} view="canvas" />);
   expect(screen.queryByRole("button", { name: "Validate definition" })).toBeNull();
+});
+
+it("updates and unmounts the actual package-owned read-only graph across scenario changes", async () => {
+  const width = vi.spyOn(HTMLElement.prototype, "offsetWidth", "get").mockReturnValue(800);
+  const height = vi.spyOn(HTMLElement.prototype, "offsetHeight", "get").mockReturnValue(600);
+  const errors = vi.spyOn(console, "error");
+  const warnings = vi.spyOn(console, "warn");
+  try {
+    const first = {
+      start_node: "original",
+      nodes: {
+        original: {
+          prompt: "Review the original sender",
+          choices: [{ id: "verify", label: "Verify" }],
+        },
+      },
+      transitions: [{ from: ["original", "verify"], to: "END", outcome: "safe" }],
+    };
+    const replacement = {
+      start_node: "replacement",
+      nodes: {
+        replacement: {
+          prompt: "Review the replacement sender",
+          choices: [{ id: "verify", label: "Verify" }],
+        },
+      },
+      transitions: [{ from: ["replacement", "verify"], to: "END", outcome: "safe" }],
+    };
+    const view = render(<PortableScenarioGraph value={first} />);
+    await waitFor(() =>
+      expect(view.container.querySelector('.react-flow__node[data-id="original"]')).not.toBeNull(),
+    );
+    view.rerender(<PortableScenarioGraph value={replacement} />);
+    await waitFor(() => {
+      expect(
+        view.container.querySelector('.react-flow__node[data-id="replacement"]'),
+      ).not.toBeNull();
+      expect(view.container.querySelector('.react-flow__node[data-id="original"]')).toBeNull();
+    });
+    view.unmount();
+    expect(view.container.innerHTML).toBe("");
+    expect(errors).not.toHaveBeenCalled();
+    expect(warnings).not.toHaveBeenCalled();
+  } finally {
+    width.mockRestore();
+    height.mockRestore();
+    errors.mockRestore();
+    warnings.mockRestore();
+  }
 });
 
 // These uncalled consumer functions verify public JSX declarations without mounting
