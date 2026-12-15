@@ -1,4 +1,54 @@
-# Current quality release preparation: 0.4.2
+# ReactFlow 13 source candidate: 0.6.0, unpublished
+
+This candidate migrates the graph stylesheet and development cohort to
+`@xyflow/react` 13.1.0. Runtime dependencies retain their owning packages through
+Canvas `^0.4.0` and TreeSpec Editor `^0.6.0`. Source qualification consumes their
+actual normal npm archives, with repository-relative development pins and checked
+SHA256/source provenance. Installed consumers receive those same reviewed archives
+through the package's normal strict artifact helpers.
+
+The Canvas and Editor inputs are explicitly locally qualified library candidates.
+Their final gallery, hosted Sonar and default-branch qualification remain separate
+gates. The Canvas candidate contains the shared viewport-suppression authority fix
+verified by the unchanged Learning rename/Undo/Redo/save/reopen scenarios. Registry availability and publication are not established by
+this source cohort.
+
+The consumer gate explicitly compiles every shipped Learning declaration and the
+actual public graph JSX boundary with `skipLibCheck: false`, using React 18.3.1 and
+19.3.1 with TypeScript 5.9.3 and the owning compiler. Real graph mounting,
+controlled scenario replacement and unmounting join the retained provider checks.
+The installed dependency closure rejects legacy ReactFlow packages even when
+nested, scoped or aliased. Full native coverage and all source, gallery, Sonar,
+dependency and post-merge checks remain required.
+
+## Consumer boundary and verification scope
+
+The complete public Learning consumer compiles all 135 shipped declarations and
+retains every original public JSX/ref fixture under `exactOptionalPropertyTypes:
+true`, `skipLibCheck: false` and `noUncheckedIndexedAccess: true`. Its actual graph
+mount/replacement/unmount test runs the installed ReactFlow 13 renderer through
+the owning Canvas and Editor APIs. Normal strict installs, frozen installs and
+complete dependency audits are required for each React/compiler cohort.
+
+A separate scratch comparison also tested ReactFlow's raw `ReactFlow` component
+type. That external API triggers 19 declaration errors on both compilers, matching
+[upstream issue 6038](https://github.com/xyflow/xyflow/issues/6038). Learning does
+not expose that renderer API: removing only the added external probe leaves all
+135 Learning declarations, original public JSX/ref checks and actual runtime graph
+checks passing on all four cohorts. The package gate preserves its own complete
+public contract without claiming the upstream raw renderer declarations are fixed.
+
+Learning's Select2 attachment declaration names its imported jQuery type
+explicitly, and the manifest declares the required jQuery types as a production
+dependency. Standalone consumers do not need a preloaded `JQueryStatic` global.
+The gallery uses the canonical `@xyflow/react/style.css` export. ReactFlow 13.1.0
+also exports the longer `dist/style.css` alias to the identical target; the shorter
+specifier is a consistency choice, not a runtime compatibility repair.
+
+Final source and archive qualification still awaits the coordinated upstream
+artifact receipts and all required current checks. No registry release is implied.
+
+## Earlier quality release preparation: 0.4.2
 
 Compatible patch based on the immutable 0.4.1 source tag, which was not published. Restore no obsolete tags. Unexpected test console errors and warnings now fail, asynchronous editor updates are awaited, semantic grouping/render branches are simplified, and CI jobs and type checking are bounded. Test tooling uses one native-loader Vitest runner and current jsdom.
 

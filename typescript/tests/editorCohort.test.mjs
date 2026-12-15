@@ -1,0 +1,148 @@
+// @vitest-environment node
+import { afterEach, expect, it } from 'vitest';
+import { mkdirSync, mkdtempSync, readFileSync, rmSync, symlinkSync, writeFileSync } from 'node:fs';
+import { tmpdir } from 'node:os';
+import { join } from 'node:path';
+import {
+    assertInstalledEditorCohort,
+    assertNoLegacyReactFlow,
+    editorCohortArtifacts,
+} from '../../scripts/check_npm_artifact.mjs';
+import {
+    writeEditorCohortFixture,
+    writeInstalledEditorCohortFixture,
+} from './shared/editorCohortFixture.mjs';
+const roots = [];
+function fixture() {
+    const root = mkdtempSync(join(tmpdir(), 'learning-editor-cohort-'));
+    roots.push(root);
+    const { cohort, dependencies, devDependencies } = writeEditorCohortFixture(root);
+    mkdirSync(join(root, 'typescript'));
+    const manifest = { dependencies, devDependencies };
+    writeFileSync(join(root, 'typescript/package.json'), JSON.stringify(manifest));
+    return { root, cohort, manifest };
+}
+afterEach(() => {
+    for (const root of roots.splice(0)) rmSync(root, { recursive: true, force: true });
+});
+
+it('inspects scoped and nested installed packages while ignoring npm internal entries', () => {
+    const { root } = fixture();
+    writeInstalledEditorCohortFixture(root);
+    mkdirSync(join(root, 'node_modules/.bin'));
+    const nested = join(root, 'node_modules/@signalsafe/tree-spec-editor/node_modules/current');
+    mkdirSync(nested, { recursive: true });
+    writeFileSync(join(nested, 'package.json'), JSON.stringify({ name: 'current' }));
+    expect(() => assertNoLegacyReactFlow(root)).not.toThrow();
+});
+
+it.each([
+    'reactflow',
+    '@reactflow/core',
+    'alias-reactflow',
+    'alias-core',
+    'missing-name',
+    'malformed',
+    'symlink',
+    'unexpected-file',
+])('rejects an incorrect nested actual installed graph: %s', (failure) => {
+    const { root } = fixture();
+    writeInstalledEditorCohortFixture(root);
+    const modules = join(root, 'node_modules/@signalsafe/tree-spec-editor/node_modules');
+    mkdirSync(modules);
+    const name = failure === '@reactflow/core' ? '@reactflow/core' : 'nested-alias';
+    const target = join(modules, failure === 'reactflow' ? 'reactflow' : name);
+    if (failure === 'unexpected-file') writeFileSync(target, 'not a package');
+    else if (failure === 'symlink')
+        symlinkSync(join(root, 'node_modules/@xyflow/react'), target, 'dir');
+    else {
+        mkdirSync(target, { recursive: true });
+        const installed = { name: 'current' };
+        if (failure === 'alias-reactflow') installed.name = 'reactflow';
+        if (failure === 'alias-core') installed.name = '@reactflow/core';
+        if (failure === 'missing-name') delete installed.name;
+        writeFileSync(
+            join(target, 'package.json'),
+            failure === 'malformed' ? '{' : JSON.stringify(installed),
+        );
+    }
+    expect(() => assertNoLegacyReactFlow(root)).toThrow();
+});
+it('resolves portable editor archives only after checking the actual owned bytes and declarations', () => {
+    const { root, cohort } = fixture();
+    const actual = editorCohortArtifacts(root);
+    expect(actual['@xyflow/react']).toBe('13.1.0');
+    for (const [name, entry] of Object.entries(cohort.packages))
+        expect(actual[name]).toBe(`file:${join(root, entry.path)}`);
+    writeInstalledEditorCohortFixture(root);
+    expect(() => assertInstalledEditorCohort(root, root)).not.toThrow();
+});
+it.each([
+    'schema',
+    'extra-package',
+    'flow-version',
+    'flow-dev-pin',
+    'version',
+    'runtime-range',
+    'dev-pin',
+    'path',
+    'hash-shape',
+    'source-repository',
+    'source-revision',
+    'qualification',
+    'digest',
+    'missing',
+    'symlink',
+])('rejects an unqualified portable editor cohort: %s', (failure) => {
+    const { root, cohort, manifest } = fixture();
+    const name = '@signalsafe/tree-spec-editor';
+    const entry = cohort.packages[name];
+    if (failure === 'schema') cohort.schemaVersion = 2;
+    if (failure === 'extra-package') cohort.packages.unexpected = entry;
+    if (failure === 'flow-version') cohort.reactFlowVersion = '12.0.0';
+    if (failure === 'flow-dev-pin') manifest.devDependencies['@xyflow/react'] = '12.0.0';
+    if (failure === 'version') entry.version = '../outside';
+    if (failure === 'runtime-range') manifest.dependencies[name] = '^0.5.6';
+    if (failure === 'dev-pin') manifest.devDependencies[name] = '0.5.6';
+    if (failure === 'path') entry.path = '../outside.tgz';
+    if (failure === 'hash-shape') entry.sha256 = 'not a digest';
+    if (failure === 'source-repository') entry.source.repository = 'Unrelated/package';
+    if (failure === 'source-revision') entry.source.revision = 'main';
+    if (failure === 'qualification') entry.source.qualification = 'assumed-clean';
+    if (failure === 'digest') writeFileSync(join(root, entry.path), 'replaced bytes');
+    if (failure === 'missing' || failure === 'symlink') rmSync(join(root, entry.path));
+    if (failure === 'symlink')
+        symlinkSync(join(root, 'typescript/package.json'), join(root, entry.path));
+    writeFileSync(join(root, 'docs/reactflow13-cohort.json'), JSON.stringify(cohort));
+    writeFileSync(join(root, 'typescript/package.json'), JSON.stringify(manifest));
+    expect(() => editorCohortArtifacts(root)).toThrow();
+});
+it.each([
+    'name',
+    'version',
+    'flow-peer',
+    'legacy-peer',
+    'flow-name',
+    'flow-version',
+    'legacy-install',
+    'legacy-core',
+])('rejects incorrect installed editor identity or a legacy graph: %s', (failure) => {
+    const { root } = fixture();
+    writeInstalledEditorCohortFixture(root);
+    const editorPath = join(root, 'node_modules/@signalsafe/tree-spec-editor/package.json');
+    const editor = JSON.parse(readFileSync(editorPath, 'utf8'));
+    const flowPath = join(root, 'node_modules/@xyflow/react/package.json');
+    const flow = JSON.parse(readFileSync(flowPath, 'utf8'));
+    if (failure === 'name') editor.name = '@fixture/unrelated';
+    if (failure === 'version') editor.version = '0.5.6';
+    if (failure === 'flow-peer') editor.peerDependencies['@xyflow/react'] = '^12.0.0';
+    if (failure === 'legacy-peer') editor.peerDependencies.reactflow = '^11.0.0';
+    if (failure === 'flow-name') flow.name = 'reactflow';
+    if (failure === 'flow-version') flow.version = '12.0.0';
+    if (failure === 'legacy-install') mkdirSync(join(root, 'node_modules/reactflow'));
+    if (failure === 'legacy-core')
+        mkdirSync(join(root, 'node_modules/@reactflow/core'), { recursive: true });
+    writeFileSync(editorPath, JSON.stringify(editor));
+    writeFileSync(flowPath, JSON.stringify(flow));
+    expect(() => assertInstalledEditorCohort(root, root)).toThrow();
+});

@@ -5,13 +5,18 @@ import { execFileSync } from "node:child_process";
 import { createRequire } from "node:module";
 import { mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
-import { join, resolve } from "node:path";
+import { join, resolve, sep } from "node:path";
 import { fileURLToPath, pathToFileURL } from "node:url";
-import { npmCliPath, PUCK_PEER_DEPENDENCIES } from "./check_npm_artifact.mjs";
+import {
+  assertInstalledEditorCohort,
+  editorCohortArtifacts,
+  npmCliPath,
+  PUCK_PEER_DEPENDENCIES,
+} from "./check_npm_artifact.mjs";
 
 export function checkReactPeers(
   root = fileURLToPath(new URL("../", import.meta.url)),
-  dependencyArtifacts = {},
+  dependencyArtifacts = editorCohortArtifacts(root),
 ) {
   const npmCli = npmCliPath();
   const manifest = JSON.parse(readFileSync(join(root, "typescript/package.json"), "utf8"));
@@ -20,6 +25,7 @@ export function checkReactPeers(
     { react: "18.3.1", types: "18.3.3", domTypes: "18.3.7" },
     { react: "19.3.1", types: "19.3.0", domTypes: "19.3.0" },
   ];
+  const compilers = [...new Set(["5.9.3", manifest.devDependencies.typescript])];
   try {
     const [packed] = JSON.parse(
       execFileSync(
@@ -41,118 +47,157 @@ export function checkReactPeers(
         },
       ),
     );
+    const declarations = packed.files
+      .filter((file) => file.path.endsWith(".d.ts"))
+      .map((file) => join("node_modules", manifest.name, file.path));
+    assert.ok(declarations.length > 0, "The packed consumer must check shipped declarations");
     for (const peer of peers) {
-      const consumer = join(temporary, "react-" + peer.react);
-      mkdirSync(consumer);
-      const dependencies = {
-        [manifest.name]: "file:" + join(temporary, packed.filename),
-        react: peer.react,
-        "react-dom": peer.react,
-        "react-bootstrap": "2.10.10",
-        ...PUCK_PEER_DEPENDENCIES,
-        ...dependencyArtifacts,
-      };
-      writeFileSync(
-        join(consumer, "package.json"),
-        JSON.stringify({
-          private: true,
-          type: "module",
-          dependencies,
-          devDependencies: {
-            "@types/react": peer.types,
-            "@types/react-dom": peer.domTypes,
-            "@types/node": "24.13.3",
-            typescript: "5.9.3",
-            "@testing-library/react": "16.3.3",
-            jsdom: "31.2.0",
-            vitest: "5.1.0",
-          },
-        }),
-      );
-      execFileSync(
-        process.execPath,
-        [npmCli, "install", "--ignore-scripts", "--strict-peer-deps", "--no-audit", "--no-fund"],
-        {
-          cwd: consumer,
-          stdio: "pipe",
-          env: { ...process.env, npm_config_cache: join(temporary, "consumer-cache") },
-        },
-      );
-      const localRequire = createRequire(join(consumer, "package.json"));
-      const installedRequire = createRequire(
-        join(consumer, "node_modules", manifest.name, "package.json"),
-      );
-      assert.equal(
-        installedRequire.resolve("react"),
-        localRequire.resolve("react"),
-        "Duplicate React runtime",
-      );
-      assert.equal(
-        createRequire(localRequire.resolve("react-bootstrap")).resolve("react"),
-        localRequire.resolve("react"),
-      );
-      writeFileSync(
-        join(consumer, "consumer.test.tsx"),
-        readFileSync(join(root, "scripts/fixtures/react-peer-consumer.tsx")),
-      );
-      writeFileSync(
-        join(consumer, "tsconfig.json"),
-        JSON.stringify({
-          compilerOptions: {
-            target: "ES2022",
-            module: "NodeNext",
-            moduleResolution: "NodeNext",
-            strict: true,
-            noUncheckedIndexedAccess: true,
-            exactOptionalPropertyTypes: true,
-            skipLibCheck: false,
-            jsx: "react-jsx",
-            noEmit: true,
-            types: ["node", "react", "react-dom"],
-            lib: ["ES2022", "DOM", "DOM.Iterable", "ESNext.Disposable"],
-          },
-          include: ["consumer.test.tsx"],
-        }),
-      );
-      writeFileSync(
-        join(consumer, "vitest.config.mjs"),
-        `export default {
+      for (const compilerVersion of compilers) {
+        const consumer = join(temporary, `react-${peer.react}-typescript-${compilerVersion}`);
+        mkdirSync(consumer);
+        const dependencies = {
+          [manifest.name]: "file:" + join(temporary, packed.filename),
+          react: peer.react,
+          "react-dom": peer.react,
+          "react-bootstrap": "2.10.10",
+          ...PUCK_PEER_DEPENDENCIES,
+          ...dependencyArtifacts,
+        };
+        writeFileSync(
+          join(consumer, "package.json"),
+          JSON.stringify({
+            private: true,
+            type: "module",
+            dependencies,
+            devDependencies: {
+              "@types/react": peer.types,
+              "@types/react-dom": peer.domTypes,
+              "@types/node": "24.13.3",
+              typescript: compilerVersion,
+              "@testing-library/react": "16.3.3",
+              jsdom: "31.2.0",
+              vitest: "5.1.0",
+            },
+          }),
+        );
+        for (const command of [
+          [
+            "install",
+            "--ignore-scripts",
+            "--strict-peer-deps",
+            "--engine-strict",
+            "--no-audit",
+            "--no-fund",
+          ],
+          [
+            "ci",
+            "--ignore-scripts",
+            "--strict-peer-deps",
+            "--engine-strict",
+            "--no-audit",
+            "--no-fund",
+          ],
+          [
+            "audit",
+            "--package-lock-only",
+            "--audit-level=info",
+            "--include=dev",
+            "--include=optional",
+            "--include=peer",
+          ],
+        ]) {
+          execFileSync(process.execPath, [npmCli, ...command], {
+            cwd: consumer,
+            stdio: "pipe",
+            env: { ...process.env, npm_config_cache: join(temporary, "consumer-cache") },
+          });
+        }
+        const localRequire = createRequire(join(consumer, "package.json"));
+        assertInstalledEditorCohort(root, consumer);
+        const installedRequire = createRequire(
+          join(consumer, "node_modules", manifest.name, "package.json"),
+        );
+        assert.equal(
+          installedRequire.resolve("react"),
+          localRequire.resolve("react"),
+          "Duplicate React runtime",
+        );
+        assert.equal(
+          createRequire(localRequire.resolve("react-bootstrap")).resolve("react"),
+          localRequire.resolve("react"),
+        );
+        writeFileSync(
+          join(consumer, "consumer.test.tsx"),
+          readFileSync(join(root, "scripts/fixtures/react-peer-consumer.tsx")),
+        );
+        writeFileSync(
+          join(consumer, "tsconfig.json"),
+          JSON.stringify({
+            compilerOptions: {
+              target: "ES2022",
+              module: "NodeNext",
+              moduleResolution: "NodeNext",
+              strict: true,
+              noUncheckedIndexedAccess: true,
+              exactOptionalPropertyTypes: true,
+              skipLibCheck: false,
+              jsx: "react-jsx",
+              noEmit: true,
+              types: ["node", "react", "react-dom"],
+              lib: ["ES2022", "DOM", "DOM.Iterable", "ESNext.Disposable"],
+            },
+            files: ["consumer.test.tsx", ...declarations],
+          }),
+        );
+        writeFileSync(
+          join(consumer, "vitest.config.mjs"),
+          `export default {
             test: { environment: 'jsdom', include: ['consumer.test.tsx'],
-                server: { deps: { inline: ['${manifest.name}'] } } },
+                server: { deps: { inline: [/@signalsafe\\//, '@puckeditor/core', '@mdxeditor/editor'] } } },
         };`,
-      );
-      execFileSync(
-        process.execPath,
-        [join(consumer, "node_modules/typescript/bin/tsc"), "--noEmit"],
-        { cwd: consumer, stdio: "pipe" },
-      );
-      execFileSync(
-        process.execPath,
-        [
-          join(consumer, "node_modules/vitest/vitest.mjs"),
-          "run",
-          "--configLoader",
-          "bundle",
-          "--no-cache",
-          "--silent=false",
-        ],
-        { cwd: consumer, stdio: "inherit" },
-      );
-      writeFileSync(
-        join(consumer, "bootstrap-provider-consumer.jsx"),
-        readFileSync(join(root, "scripts/fixtures/bootstrap-provider-consumer.jsx")),
-      );
-      writeFileSync(
-        join(consumer, "check-bootstrap-provider.mjs"),
-        readFileSync(join(root, "scripts/fixtures/check-bootstrap-provider.mjs")),
-      );
-      execFileSync(process.execPath, [join(consumer, "check-bootstrap-provider.mjs")], {
-        cwd: consumer,
-        stdio: "inherit",
-      });
-      console.log(
-        `${manifest.name}: normal packed React ${peer.react} consumer types, UI and client-bundle provider context passed`,
-      );
+        );
+        const compilerRoot = join(consumer, "node_modules/typescript");
+        const compiler = JSON.parse(readFileSync(join(compilerRoot, "package.json"), "utf8"));
+        assert.equal(compiler.name, "typescript");
+        assert.equal(compiler.version, compilerVersion);
+        assert.equal(typeof compiler.bin.tsc, "string");
+        const compilerPath = resolve(compilerRoot, compiler.bin.tsc);
+        assert.ok(
+          compilerPath.startsWith(compilerRoot + sep),
+          "Compiler executable escapes its package",
+        );
+        execFileSync(process.execPath, [compilerPath, "--noEmit"], {
+          cwd: consumer,
+          stdio: "inherit",
+        });
+        execFileSync(
+          process.execPath,
+          [
+            join(consumer, "node_modules/vitest/vitest.mjs"),
+            "run",
+            "--configLoader",
+            "bundle",
+            "--no-cache",
+            "--silent=false",
+          ],
+          { cwd: consumer, stdio: "inherit" },
+        );
+        writeFileSync(
+          join(consumer, "bootstrap-provider-consumer.jsx"),
+          readFileSync(join(root, "scripts/fixtures/bootstrap-provider-consumer.jsx")),
+        );
+        writeFileSync(
+          join(consumer, "check-bootstrap-provider.mjs"),
+          readFileSync(join(root, "scripts/fixtures/check-bootstrap-provider.mjs")),
+        );
+        execFileSync(process.execPath, [join(consumer, "check-bootstrap-provider.mjs")], {
+          cwd: consumer,
+          stdio: "inherit",
+        });
+        console.log(
+          `${manifest.name}: normal packed React ${peer.react}/TypeScript ${compilerVersion} consumer types, UI and client-bundle provider context passed`,
+        );
+      }
     }
   } finally {
     rmSync(temporary, { recursive: true, force: true });
