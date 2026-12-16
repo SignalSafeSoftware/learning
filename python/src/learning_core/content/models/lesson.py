@@ -3,14 +3,17 @@
 import re
 from datetime import datetime
 from typing import Annotated, Literal
+from uuid import UUID
 
 from pydantic import AfterValidator, Field, StrictStr
 
+from learning_core.content.classification_snapshots import CategorySnapshot
 from learning_core.content.contracts.identities import WIRE_END, WireIntId
+from learning_core.content.lessons import LessonReleaseData
 from learning_core.content.models.categories import ContentCategories
+from learning_core.content.models.category_snapshots import CategorySnapshotWire
 from learning_core.content.models.common import ClosedModel, ContentDigest, WireUUID
 from learning_core.content.models.lesson_fields import PublishedLessonContentFields
-from learning_core.content.models.topics import LessonTopicSnapshotWire
 
 
 def _calendar_time(value: str) -> str:
@@ -92,13 +95,49 @@ class StaffLessonPublicationReceipt(ClosedModel):
     created_at: StaffLessonTime
 
 
-class StaffLessonPublishWithTopics(StaffLessonPublish):
-    topics: Annotated[list[LessonTopicSnapshotWire], Field(max_length=100)]
+class StaffLessonPublishWithCategories(StaffLessonPublish):
+    category_snapshots: Annotated[list[CategorySnapshotWire], Field(max_length=100)]
+
+    def to_data(self) -> LessonReleaseData:
+        return LessonReleaseData(
+            release_id=UUID(self.release_id),
+            lesson_id=UUID(self.lesson_id),
+            version=self.version,
+            key=self.key,
+            title=self.title,
+            short_takeaway=self.short_takeaway,
+            description=self.description,
+            category=self.category,
+            categories=tuple(self.categories),
+            summary=self.summary,
+            content_markdown=self.content_markdown,
+            content_json=(
+                None
+                if self.content_json is None
+                else self.content_json.model_dump(mode="json")
+            ),
+            estimated_minutes=self.estimated_minutes,
+            content_updated_at=(
+                None
+                if self.content_updated_at is None
+                else datetime.fromisoformat(self.content_updated_at)
+            ),
+            published_at=datetime.fromisoformat(self.published_at),
+            category_snapshots=tuple(
+                CategorySnapshot(
+                    int(snapshot.source_id),
+                    snapshot.key,
+                    snapshot.name,
+                    snapshot.description,
+                )
+                for snapshot in self.category_snapshots
+            ),
+        )
 
 
-class StaffLessonTopics(ClosedModel):
+class StaffLessonCategories(ClosedModel):
     release_id: WireUUID
     lesson_id: WireUUID
     version: Annotated[int, Field(ge=1, le=2**31 - 1)]
     digest: ContentDigest
-    topics: Annotated[list[LessonTopicSnapshotWire], Field(max_length=100)]
+    category_snapshots: Annotated[list[CategorySnapshotWire], Field(max_length=100)]

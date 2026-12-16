@@ -6,33 +6,31 @@ from dataclasses import replace
 import pytest
 from owned_template_fixtures import template
 
+from learning_core.content.classification_snapshots import CategorySnapshot
 from learning_core.content.template_snapshots import (
     stored_template_snapshot,
     template_snapshot_row,
 )
-from learning_core.content.topics import LessonTopicSnapshot
 
 FIELDS = tuple(template_snapshot_row(template()))
 
 
-def test_complete_roundtrip_is_detached_and_preserves_signed_64_bit_topic_ids() -> None:
+def test_complete_roundtrip_is_detached_and_preserves_signed_64_bit_source_ids() -> None:
     data = replace(
         template(),
-        topics=(
-            LessonTopicSnapshot(
-                9223372036854775807, "verify", "Verify", "Exact topic.  \n"
-            ),
+        category_snapshots=(
+            CategorySnapshot(9223372036854775807, "verify", "Verify", "Exact topic.  \n"),
         ),
     )
     row = template_snapshot_row(data)
     restored = stored_template_snapshot(row)
     assert restored == data
     assert restored.digest == data.digest
-    assert restored.topics[0].topic_id == 9223372036854775807
-    topics = row["topics"]
-    assert isinstance(topics, list)
-    assert isinstance(topics[0], dict)
-    assert topics[0]["topic_id"] == "9223372036854775807"
+    assert restored.category_snapshots[0].source_id == 9223372036854775807
+    category_snapshots = row["category_snapshots"]
+    assert isinstance(category_snapshots, list)
+    assert isinstance(category_snapshots[0], dict)
+    assert category_snapshots[0]["source_id"] == "9223372036854775807"
     payload = row["simulator_json"]
     assert isinstance(payload, dict)
     payload["schema_version"] = 2
@@ -77,7 +75,7 @@ def test_null_does_not_replace_a_required_value(field: str) -> None:
         {"digest": "a" * 64},
         {"channel": "SMS"},
         {"variants": {}},
-        {"topics": {}},
+        {"category_snapshots": {}},
         {"messages": {}},
         {"content_json": []},
     ],
@@ -142,10 +140,16 @@ def test_group_dependency_must_be_an_exact_non_null_reference() -> None:
         stored_template_snapshot(row)
 
 
-def test_stored_topic_identity_cannot_have_leading_zeroes() -> None:
+def test_stored_source_identity_cannot_have_leading_zeroes() -> None:
     row = template_snapshot_row(template())
-    row["topics"] = [
-        {"topic_id": "01", "key": "verify", "name": "Verify", "description": ""}
+    row["category_snapshots"] = [
+        {"source_id": "01", "key": "verify", "name": "Verify", "description": ""}
     ]
     with pytest.raises(ValueError, match="canonical decimal"):
         stored_template_snapshot(row)
+
+
+@pytest.mark.parametrize("value", [None, [], 0, "{}", True])
+def test_stored_template_requires_an_explicit_object(value: object) -> None:
+    with pytest.raises(ValueError, match="requires an object"):
+        stored_template_snapshot(value)

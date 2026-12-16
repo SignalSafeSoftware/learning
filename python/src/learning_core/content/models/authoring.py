@@ -20,7 +20,7 @@ from learning_core.content.models.course import (
 )
 from learning_core.content.models.lesson import (
     StaffLessonPublicationReceipt,
-    StaffLessonPublishWithTopics,
+    StaffLessonPublishWithCategories,
     StaffLessonTime,
 )
 from learning_core.content.models.lesson_fields import PublishedLessonContentFields
@@ -34,7 +34,7 @@ from learning_core.content.models.simulator import (
 )
 
 
-class StaffTopicDraft(ClosedModel):
+class StaffCategorySnapshotDraft(ClosedModel):
     editor_id: WireUUID
     identity: Annotated[StrictStr, Field(max_length=36)]
     key: Annotated[StrictStr, Field(max_length=64)]
@@ -50,7 +50,7 @@ class StaffLessonDraft(PublishedLessonContentFields, ClosedModel):
     )
     version: Annotated[StrictStr, Field(max_length=10, examples=["1"])]
     minutes: Annotated[StrictStr, Field(max_length=5, examples=[""])]
-    topics: Annotated[list[StaffTopicDraft], Field(max_length=100)]
+    category_snapshots: Annotated[list[StaffCategorySnapshotDraft], Field(max_length=100)]
 
 
 class StaffCourseDraft(ClosedModel):
@@ -107,7 +107,7 @@ StaffDraftDocument = Annotated[
 
 class StaffLessonPublishCommand(ClosedModel):
     kind: Literal["lesson_publish"]
-    body: StaffLessonPublishWithTopics
+    body: StaffLessonPublishWithCategories
 
 
 class StaffCoursePublishCommand(ClosedModel):

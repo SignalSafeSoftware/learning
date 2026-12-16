@@ -1,6 +1,6 @@
 # learning-core documentation
 
-Current versions are Python `0.7.0` and TypeScript `0.4.0`. The maintained learning packages own portable content and learning behavior; hosts retain HTTP, authorization, tenant/actor binding and transactions. Publication was authorized on 2026-11-29; matching release workflows and verified registry archives establish availability. No deployment is included.
+Current versions are Python `0.8.0` and TypeScript `0.4.0`. The maintained learning packages own portable content and learning behavior; hosts retain HTTP, authorization, tenant/actor binding and transactions. Publication was authorized on 2026-11-29; matching release workflows and verified registry archives establish availability. No deployment is included.
 
 - [Current ownership, APIs and adoption](current-state-summary.md)
 - [Python models, services and content](../python/docs/README.md)
@@ -9,3 +9,5 @@ Current versions are Python `0.7.0` and TypeScript `0.4.0`. The maintained learn
 - [Release procedure](../RELEASING.md)
 
 [The 2026-11-15 reconciliation](release-reconciliation-2026-11-15.md) and [earlier state archive](archive/current-state-before-content-extraction-2026-11-29.md) retain historical release evidence. They do not define the current candidate API.
+
+See [Python 0.8 category migration](../python/docs/0.8-category-migration.md) for category evidence, retired topic APIs and retained publication identity.

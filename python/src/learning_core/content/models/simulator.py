@@ -7,6 +7,7 @@ from uuid import UUID
 
 from pydantic import Field, StrictStr, model_validator
 
+from learning_core.content.classification_snapshots import CategorySnapshot
 from learning_core.content.contracts.device_contract import (
     device_contract_digest,
     supported_device_contracts,
@@ -15,9 +16,9 @@ from learning_core.content.contracts.device_contract import (
 from learning_core.content.contracts.identities import WIRE_END, WireIntId
 from learning_core.content.contracts.json_boundary import JsonObject
 from learning_core.content.contracts.simulator_device import DeviceJson
+from learning_core.content.models.category_snapshots import CategorySnapshotWire
 from learning_core.content.models.common import ClosedModel, ContentDigest, WireUUID
 from learning_core.content.models.lesson import StaffLessonTime
-from learning_core.content.models.topics import LessonTopicSnapshotWire
 from learning_core.content.template_json import require_portable_template_keys
 from learning_core.content.templates import (
     TemplateBrowserSnapshot,
@@ -25,7 +26,6 @@ from learning_core.content.templates import (
     TemplateReleaseReference,
     TemplateVariantSnapshot,
 )
-from learning_core.content.topics import LessonTopicSnapshot
 
 type TemplateText = Annotated[StrictStr, Field(min_length=1, max_length=64)]
 type TemplateWeight = Annotated[int, Field(ge=0, le=2**31 - 1)]
@@ -77,7 +77,7 @@ class StaffSimulatorContent(ClosedModel):
     messages: Annotated[list[JsonObject], Field(max_length=1000)]
     browser: StaffSimulatorBrowser | None
     variants: Annotated[list[StaffSimulatorVariant], Field(max_length=100)]
-    topics: Annotated[list[LessonTopicSnapshotWire], Field(max_length=100)]
+    category_snapshots: Annotated[list[CategorySnapshotWire], Field(max_length=100)]
     variant_group: TemplateText | None
     variant_weight: TemplateWeight
     group_members: Annotated[list[StaffSimulatorReference], Field(max_length=100)]
@@ -146,11 +146,11 @@ class StaffSimulatorContent(ClosedModel):
                 )
                 for item in self.variants
             ),
-            topics=tuple(
-                LessonTopicSnapshot(
-                    int(item.topic_id), item.key, item.name, item.description
+            category_snapshots=tuple(
+                CategorySnapshot(
+                    int(item.source_id), item.key, item.name, item.description
                 )
-                for item in self.topics
+                for item in self.category_snapshots
             ),
             variant_group=self.variant_group,
             variant_weight=self.variant_weight,

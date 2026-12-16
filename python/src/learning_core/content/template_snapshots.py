@@ -4,7 +4,9 @@ from copy import deepcopy
 from datetime import datetime
 from uuid import UUID
 
+from learning_core.content.classification_snapshots import CategorySnapshot
 from learning_core.content.contracts.json_boundary import require_json_object
+from learning_core.content.publication_integrity import stored_publication_integrity
 from learning_core.content.template_json import TemplatePublicationConflict
 from learning_core.content.templates import (
     TemplateBrowserSnapshot,
@@ -13,7 +15,6 @@ from learning_core.content.templates import (
     TemplateVariantSnapshot,
     template_snapshot_content,
 )
-from learning_core.content.topics import LessonTopicSnapshot
 
 CONTENT_FIELDS = {
     "format",
@@ -34,7 +35,7 @@ CONTENT_FIELDS = {
     "messages",
     "browser",
     "variants",
-    "topics",
+    "category_snapshots",
     "device_contract",
     "variant_group",
     "variant_weight",
@@ -45,7 +46,17 @@ CONTENT_FIELDS = {
 
 def template_snapshot_row(data: TemplateReleaseData) -> dict[str, object]:
     data.verify()
-    return deepcopy({**template_snapshot_content(data), "digest": data.digest})
+    return deepcopy(
+        {
+            **template_snapshot_content(data),
+            "digest": data.digest,
+            **(
+                {"snapshot_integrity": data.snapshot_integrity.to_row()}
+                if data.snapshot_integrity
+                else {}
+            ),
+        }
+    )
 
 
 def _row(value: object, fields: set[str]) -> dict[str, object]:
@@ -130,22 +141,25 @@ def _variant(value: object) -> TemplateVariantSnapshot:
     )
 
 
-def _topic(value: object) -> LessonTopicSnapshot:
-    row = _row(value, {"topic_id", "key", "name", "description"})
-    text = _text(row["topic_id"])
+def _category_snapshot(value: object, identity_key: str) -> CategorySnapshot:
+    row = _row(value, {identity_key, "key", "name", "description"})
+    text = _text(row[identity_key])
     identity = int(text)
     if str(identity) != text:
         raise TemplatePublicationConflict(
-            "Stored topic identities must be canonical decimal strings"
+            "Stored snapshot identities must be canonical decimal strings"
         )
-    return LessonTopicSnapshot(
+    return CategorySnapshot(
         identity, _text(row["key"]), _text(row["name"]), _text(row["description"])
     )
 
 
 def _decode_template_snapshot(value: object) -> TemplateReleaseData:
-    row = _row(value, CONTENT_FIELDS | {"digest"})
-    if row["format"] != "simulator-template-v1":
+    if not isinstance(value, dict):
+        raise TemplatePublicationConflict("Stored template requires an object")
+    extra = {"snapshot_integrity"} if "snapshot_integrity" in value else set()
+    row = _row(value, CONTENT_FIELDS | {"digest"} | extra)
+    if row["format"] != "simulator-template-v2":
         raise TemplatePublicationConflict("Unsupported stored template snapshot format")
     timestamp = _text(row["published_at"])
     thread = row["thread_id"]
@@ -167,12 +181,16 @@ def _decode_template_snapshot(value: object) -> TemplateReleaseData:
         tuple(require_json_object(item) for item in _array(row["messages"], 1000)),
         _browser(row["browser"]),
         tuple(_variant(item) for item in _array(row["variants"], 100)),
-        tuple(_topic(item) for item in _array(row["topics"], 100)),
+        tuple(
+            _category_snapshot(item, "source_id")
+            for item in _array(row["category_snapshots"], 100)
+        ),
         None if row["variant_group"] is None else _text(row["variant_group"]),
         _integer(row["variant_weight"]),
         tuple(_group_reference(item) for item in _array(row["group_members"], 100)),
         _text(row["device_contract"]),
         datetime.fromisoformat(timestamp),
+        snapshot_integrity=stored_publication_integrity(row.get("snapshot_integrity")),
     )
     if data.published_at.isoformat() != timestamp:
         raise TemplatePublicationConflict("Stored publication time must be canonical UTC")

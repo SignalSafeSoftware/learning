@@ -6,6 +6,10 @@ from dataclasses import dataclass, field
 from datetime import UTC, datetime
 from uuid import UUID
 
+from learning_core.content.classification_snapshots import (
+    CategorySnapshot,
+    validate_category_snapshots,
+)
 from learning_core.content.contracts.device_contract import (
     supported_device_contracts,
     validate_device_contract_payload,
@@ -16,12 +20,12 @@ from learning_core.content.contracts.template_payload import (
     validate_simulator_payload,
 )
 from learning_core.content.hashing import content_hash, require_timestamp
+from learning_core.content.publication_integrity import PublicationIntegrity
 from learning_core.content.template_json import (
     MAX_TEMPLATE_JSON_DEPTH,
     TemplatePublicationConflict,
     bounded_template_json,
 )
-from learning_core.content.topics import LessonTopicSnapshot, validate_topics
 
 MAX_TEMPLATE_VARIANTS = 100
 MAX_TEMPLATE_VERSION = 2**31 - 1
@@ -151,12 +155,13 @@ class TemplateReleaseData:
     messages: tuple[JsonObject, ...] = field(repr=False)
     browser: TemplateBrowserSnapshot | None
     variants: tuple[TemplateVariantSnapshot, ...]
-    topics: tuple[LessonTopicSnapshot, ...]
+    category_snapshots: tuple[CategorySnapshot, ...]
     variant_group: str | None
     variant_weight: int
     group_members: tuple[TemplateReleaseReference, ...]
     device_contract: str
     published_at: datetime
+    snapshot_integrity: PublicationIntegrity | None = field(default=None, kw_only=True)
     digest: str = field(init=False)
 
     def __post_init__(self) -> None:
@@ -177,9 +182,9 @@ class TemplateReleaseData:
         object.__setattr__(self, "published_at", self.published_at.astimezone(UTC))
         self._freeze_content()
         self._validate_variants()
-        validate_topics(self.topics)
+        validate_category_snapshots(self.category_snapshots)
         bounded_template_json(template_snapshot_content(self))
-        object.__setattr__(self, "digest", self._digest())
+        object.__setattr__(self, "digest", self._identity_digest())
 
     def _validate_text(self) -> None:
         for value, bound, required in (
@@ -284,6 +289,16 @@ class TemplateReleaseData:
                 "Template variant identities and keys must be unique"
             )
 
+    @property
+    def canonical_digest(self) -> str:
+        return self._digest()
+
+    def _identity_digest(self) -> str:
+        canonical = self._digest()
+        if self.snapshot_integrity is None:
+            return canonical
+        return self.snapshot_integrity.verify("template", self.release_id, canonical)
+
     def _digest(self) -> str:
         return content_hash(template_snapshot_content(self))
 
@@ -296,8 +311,8 @@ class TemplateReleaseData:
         validate_device_contract_payload(self.simulator_json, self.device_contract)
         for variant in self.variants:
             validate_device_contract_payload(variant.simulator_json, self.device_contract)
-        validate_topics(self.topics)
-        if self._digest() != self.digest:
+        validate_category_snapshots(self.category_snapshots)
+        if self._identity_digest() != self.digest:
             raise TemplatePublicationConflict(
                 "Template release changed after construction"
             )
@@ -306,7 +321,7 @@ class TemplateReleaseData:
 def template_snapshot_content(data: TemplateReleaseData) -> dict[str, object]:
     "Stable complete digest input for storage and transport owners."
     return {
-        "format": "simulator-template-v1",
+        "format": "simulator-template-v2",
         "release_id": str(data.release_id),
         "template_id": str(data.template_id),
         "version": data.version,
@@ -352,14 +367,14 @@ def template_snapshot_content(data: TemplateReleaseData) -> dict[str, object]:
             }
             for item in data.variants
         ],
-        "topics": [
+        "category_snapshots": [
             {
-                "topic_id": str(topic.topic_id),
-                "key": topic.key,
-                "name": topic.name,
-                "description": topic.description,
+                "source_id": str(snapshot.source_id),
+                "key": snapshot.key,
+                "name": snapshot.name,
+                "description": snapshot.description,
             }
-            for topic in data.topics
+            for snapshot in data.category_snapshots
         ],
         "variant_group": data.variant_group,
         "variant_weight": data.variant_weight,

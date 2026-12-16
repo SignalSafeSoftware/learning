@@ -13,6 +13,7 @@ from tree_spec import END_NODE_ID
 from tree_spec.builder import TreeSpecBuilder
 from tree_spec.models import Transition
 
+from learning_core.content.classification_snapshots import validate_category_snapshots
 from learning_core.content.contracts import (
     device_contract,
     json_boundary,
@@ -31,7 +32,6 @@ from learning_core.content.rubric import (
     scenario_rubric,
 )
 from learning_core.content.templates import _acyclic
-from learning_core.content.topics import validate_topics
 from learning_core.enums import CourseStepType
 
 
@@ -61,7 +61,7 @@ def test_scenario_content_metadata_retains_legacy_digest_shape() -> None:
     assert replace(first, categories=("security",)).digest != first.digest
     assert replace(first, description="Exact authored description").digest != first.digest
     with pytest.raises(ValueError):
-        invoke_untyped(validate_topics, (None,))
+        invoke_untyped(validate_category_snapshots, (None,))
     row = course_snapshot_row(course())
     row["categories"] = "security"
     with pytest.raises(ValueError, match="array"):

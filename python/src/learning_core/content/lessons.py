@@ -5,14 +5,15 @@ from datetime import UTC, datetime
 from uuid import UUID
 
 from learning_core.content.categories import validate_content_categories
+from learning_core.content.classification_snapshots import (
+    CategorySnapshot,
+    category_snapshot_rows,
+    validate_category_snapshots,
+)
 from learning_core.content.contracts.json_boundary import JsonObject
 from learning_core.content.contracts.lesson_slides import LessonSlideDocument
 from learning_core.content.hashing import content_hash, require_timestamp
-from learning_core.content.topics import (
-    LessonTopicSnapshot,
-    topic_rows,
-    validate_topics,
-)
+from learning_core.content.publication_integrity import PublicationIntegrity
 
 
 class LessonPublicationConflict(ValueError):
@@ -34,9 +35,10 @@ class LessonReleaseData:
     estimated_minutes: int | None
     content_updated_at: datetime | None
     published_at: datetime
-    topics: tuple[LessonTopicSnapshot, ...] = ()
+    category_snapshots: tuple[CategorySnapshot, ...] = ()
     content_json: JsonObject | None = field(default=None, repr=False)
     categories: tuple[str, ...] = ()
+    snapshot_integrity: PublicationIntegrity | None = field(default=None, kw_only=True)
     digest: str = field(init=False)
 
     def __post_init__(self) -> None:
@@ -66,8 +68,8 @@ class LessonReleaseData:
             )
         if self.content_json is not None:
             LessonSlideDocument.model_validate(self.content_json)
-        validate_topics(self.topics)
-        object.__setattr__(self, "digest", self._digest())
+        validate_category_snapshots(self.category_snapshots)
+        object.__setattr__(self, "digest", self._identity_digest())
 
     def _validate_text_bounds(self) -> None:
         for value, maximum, required in (
@@ -85,6 +87,12 @@ class LessonReleaseData:
                 or (required and not value.strip())
             ):
                 raise ValueError("Lesson text exceeds its explicit publication bounds")
+
+    def _identity_digest(self) -> str:
+        canonical = self._digest()
+        if self.snapshot_integrity is None:
+            return canonical
+        return self.snapshot_integrity.verify("lesson", self.release_id, canonical)
 
     def _digest(self) -> str:
         payload: list[object] = [
@@ -107,8 +115,13 @@ class LessonReleaseData:
             self.published_at.isoformat(),
         ]
         # Empty snapshots retain the original digest algorithm and old command receipts.
-        if self.topics:
-            payload.extend(["lesson-topics-v1", topic_rows(self.topics)])
+        if self.category_snapshots:
+            payload.extend(
+                [
+                    "lesson-category-snapshots-v2",
+                    category_snapshot_rows(self.category_snapshots),
+                ]
+            )
         if self.content_json is not None:
             payload.extend(["lesson-slides-v1", self.content_json])
         if self.categories:
@@ -117,6 +130,6 @@ class LessonReleaseData:
 
     def verify(self) -> None:
         validate_content_categories(self.categories)
-        validate_topics(self.topics)
-        if self._digest() != self.digest:
+        validate_category_snapshots(self.category_snapshots)
+        if self._identity_digest() != self.digest:
             raise LessonPublicationConflict("Lesson release changed after construction")

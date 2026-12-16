@@ -1,5 +1,13 @@
 ## TypeScript 0.4.0 / Python 0.7.0 — 2026-12-16
 
+## Python 0.8.0 — 2026-12-16
+
+Reconcile the complete retained category publication API into the owning package:
+strict snapshot values and wire DTOs, category authoring commands, v2 template
+storage and verified migrated representation identity. Retire topic APIs without
+aliases. Preserve Page/outcome APIs and the already published TypeScript 0.4
+contracts. See [migration and verification](python/docs/0.8-category-migration.md).
+
 - Move mocked Page values, column contracts, canonical identities and compact-reference parsing into their portable owner.
 - Add `content/pages` for matching browser/server SHA-256 identities without requiring a secure browser context.
 - Move authored outcome parsing and typed catalog overlay policy into learning-core; hosts retain immutable capture transactions and retention authorization.

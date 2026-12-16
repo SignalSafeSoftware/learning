@@ -1,10 +1,10 @@
 # Learning content, models and services
 
-Python `0.6.0` provides the breaking release. See the [breaking migration and history guarantees](0.6-content-extraction.md). TypeScript is independently versioned at `0.2.0`.
+Python `0.8.0` owns category publication and retained representation integrity, including the Page and outcome APIs added in `0.7.0`. See the [category migration](0.8-category-migration.md) and [earlier content extraction](0.6-content-extraction.md). TypeScript remains independently versioned at `0.4.0`.
 
 ## Portable content authority
 
-Import direct defining modules under `learning_core.content`: `courses`, `course_snapshots`, `lessons`, `scenarios`, `topics`, `categories`, `hashing`, `rubric`, `closure`, `templates`, `template_snapshots`, `template_closure`, `template_json` and `authoring`. `content.models` supplies strict publication/draft/receipt field models; `content.contracts` supplies JSON, slide, timeline, scenario and simulator projections. Simulator schema ownership remains with its generated source and immutable provenance receipts.
+Import direct defining modules under `learning_core.content`: `courses`, `course_snapshots`, `lessons`, `scenarios`, `classification_snapshots`, `publication_integrity`, `categories`, `hashing`, `rubric`, `closure`, `templates`, `template_snapshots`, `template_closure`, `template_json` and `authoring`. `content.models` supplies strict publication/draft/receipt field models; `content.contracts` supplies JSON, slide, timeline, scenario and simulator projections. Simulator schema ownership remains with its generated source and immutable provenance receipts.
 
 Hosts retain HTTP pages and relation metadata, signed image policy, authentication, authorization, tenant/database selection, native identity/actor fields, exact command frames and transaction boundaries. Portable content values do not grant access or create learning activity.
 
@@ -41,3 +41,5 @@ Existing immutable snapshots, digests, topic identities, baseline/post simulatio
 ## Verification and adoption
 
 Run Ruff, formatting, strict mypy and all tests with the unchanged100% coverage gate using an explicitly disposable `DOMAIN_DATABASE_URL`. Build wheel/sdist from clean sources and verify every runtime source/resource against the owning checkout. Install the sealed candidate normally into an isolated compatible consumer; then verify native host history, HTTP contracts and current-backend drift. No installed package is patched and no release authority is changed by local review.
+
+See [Python 0.8 category migration](0.8-category-migration.md) for category evidence, retired topic APIs and retained publication identity.

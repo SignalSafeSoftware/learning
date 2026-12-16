@@ -12,7 +12,7 @@ from email.parser import BytesParser
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
-EXPECTED_RUNTIME_FILE_COUNT = 74
+EXPECTED_RUNTIME_FILE_COUNT = 75
 
 
 def _check_metadata(data: bytes, name: str, version: str) -> None:

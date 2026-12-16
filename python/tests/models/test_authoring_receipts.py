@@ -10,7 +10,7 @@ from owned_template_fixtures import template
 from pydantic import ValidationError
 
 from learning_core.content.models.authoring import StaffDraftRecord
-from learning_core.content.models.lesson import StaffLessonPublishWithTopics
+from learning_core.content.models.lesson import StaffLessonPublishWithCategories
 from learning_core.content.models.scenario import StaffScenarioPublish
 from learning_core.content.models.simulator import StaffSimulatorPublish
 from models.test_course_contracts import body as course_body
@@ -38,7 +38,7 @@ def publication(kind: Kind) -> dict[str, object]:
     if kind == "course":
         return course_body()
     if kind == "lesson":
-        return StaffLessonPublishWithTopics.model_validate(
+        return StaffLessonPublishWithCategories.model_validate(
             {
                 "release_id": RELEASE,
                 "lesson_id": LOGICAL,
@@ -52,7 +52,7 @@ def publication(kind: Kind) -> dict[str, object]:
                 "estimated_minutes": 1,
                 "content_updated_at": None,
                 "published_at": STAMP,
-                "topics": [],
+                "category_snapshots": [],
             }
         ).model_dump(mode="json")
     if kind == "scenario":
@@ -76,7 +76,9 @@ def publication(kind: Kind) -> dict[str, object]:
             }
         ).model_dump(mode="json")
     row = {
-        key: wire(value) for key, value in asdict(template()).items() if key != "digest"
+        key: wire(value)
+        for key, value in asdict(template()).items()
+        if key not in {"digest", "snapshot_integrity"}
     }
     return StaffSimulatorPublish.model_validate(row).model_dump(mode="json")
 
@@ -118,7 +120,7 @@ def draft(kind: Kind, body: dict[str, object]) -> dict[str, object]:
         "content_markdown": "# Read",
         "version": "1",
         "minutes": "1",
-        "topics": [],
+        "category_snapshots": [],
     }
 
 
