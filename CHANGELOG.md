@@ -1,3 +1,11 @@
+## TypeScript 0.4.0 / Python 0.7.0 — 2026-12-16
+
+- Move mocked Page values, column contracts, canonical identities and compact-reference parsing into their portable owner.
+- Add `content/pages` for matching browser/server SHA-256 identities without requiring a secure browser context.
+- Move authored outcome parsing and typed catalog overlay policy into learning-core; hosts retain immutable capture transactions and retention authorization.
+- Regenerate current backend-derived Page and learner outcome contracts, including the previously missing `OutcomeValues` dependency.
+- Update locks and current ownership docs; preserve strict validation, stored history and active tests. See [the coordinated release changefile](docs/releases/2026-12-16-pages-outcomes.md).
+
 ## TypeScript 0.3.0 — 2026-12-08
 
 Replace public topic snapshot and draft exports with category snapshot equivalents and add the counted collection helper. Adopt the sealed category authoring/delivery contracts and preserve immutable historical evidence readers. This intentional 0.x minor release changes portable contracts; hosts migrate together.

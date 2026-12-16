@@ -207,7 +207,10 @@ def test_activity_completion_is_isolated_to_its_course_run(
     second = service.attempts.create_new(
         course_id=course_id, profile_id=profile, status="in_progress"
     )
-    service.activity = lambda member, _row, run: (member == profile and run == first, NOW)
+    service.activity = lambda member, _row, run: (
+        member == profile and run == first,
+        NOW,
+    )
     assert service.reconcile_progress(
         course_id=course_id, run_id=first, profile_id=profile
     )

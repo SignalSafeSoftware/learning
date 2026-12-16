@@ -129,7 +129,11 @@ def test_aggregate_http_text_bound_counts_codepoints_without_trimming() -> None:
 def test_preview_and_receipt_responses_are_closed_and_exact() -> None:
     result = body()
     result.update(
-        {"digest": course().digest, "withdrawn_at": None, "dependencies_available": True}
+        {
+            "digest": course().digest,
+            "withdrawn_at": None,
+            "dependencies_available": True,
+        }
     )
     assert StaffCoursePreview.model_validate(result).digest == course().digest
     result["company_id"] = 1

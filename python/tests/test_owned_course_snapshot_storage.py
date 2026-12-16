@@ -126,7 +126,8 @@ def test_required_flag_never_coerces(value: object) -> None:
 
 
 @pytest.mark.parametrize(
-    "value", ["2026-01-01T00:00:00", "2026-01-01T00:00:00Z", "2025-12-31T17:00:00-07:00"]
+    "value",
+    ["2026-01-01T00:00:00", "2026-01-01T00:00:00Z", "2025-12-31T17:00:00-07:00"],
 )
 def test_stored_timestamp_requires_canonical_utc_without_silent_normalization(
     value: str,
@@ -242,7 +243,10 @@ def test_paired_assessments_require_one_required_baseline_first_and_final_last(
 def test_new_assessment_fields_preserve_retained_read() -> None:
     from pydantic import ValidationError
 
-    from learning_core.content.models.course import StaffCourseContent, StaffCoursePublish
+    from learning_core.content.models.course import (
+        StaffCourseContent,
+        StaffCoursePublish,
+    )
 
     retained = course_snapshot_row(course())
     payload = {

@@ -103,7 +103,9 @@ def test_attempt_and_step_linking_is_idempotent_and_profile_scoped(
     assert progress.count() == 0
 
 
-def test_batch_reassignment_updates_due_date_and_scoped_summary(session: Session) -> None:
+def test_batch_reassignment_updates_due_date_and_scoped_summary(
+    session: Session,
+) -> None:
     courses = CourseRepository[Course](Course, session)
     course = courses.create_draft("Own")
     other = courses.create_draft("Other")

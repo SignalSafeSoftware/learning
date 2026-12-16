@@ -13,7 +13,10 @@ from learning_core.content.authoring import (
     resolve_command,
     save_document,
 )
-from learning_core.content.contracts.json_boundary import JsonObject, require_json_object
+from learning_core.content.contracts.json_boundary import (
+    JsonObject,
+    require_json_object,
+)
 from learning_core.content.models.authoring import (
     StaffCourseDraft,
     StaffDraftFreeze,

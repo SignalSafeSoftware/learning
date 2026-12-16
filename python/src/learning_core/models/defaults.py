@@ -30,7 +30,9 @@ class Course(LearnerBase, CourseModel):
     )
 
     attempts: Mapped[list["CourseAttempt"]] = relationship(
-        "CourseAttempt", back_populates="course", foreign_keys="[CourseAttempt.course_id]"
+        "CourseAttempt",
+        back_populates="course",
+        foreign_keys="[CourseAttempt.course_id]",
     )
 
     batches: Mapped[list["CourseBatch"]] = relationship(
@@ -50,7 +52,9 @@ class Course(LearnerBase, CourseModel):
     )
 
     metrics: Mapped[list["CourseMetrics"]] = relationship(
-        "CourseMetrics", back_populates="course", foreign_keys="[CourseMetrics.course_id]"
+        "CourseMetrics",
+        back_populates="course",
+        foreign_keys="[CourseMetrics.course_id]",
     )
 
     progress_records: Mapped[list["CourseProgress"]] = relationship(
@@ -178,7 +182,9 @@ class CourseStepRun(LearnerBase, CourseStepRunModel):
     __tablename__ = "content_coursesteprun"
 
     step: Mapped["CourseStep"] = relationship(
-        "CourseStep", back_populates="runs", foreign_keys="[CourseStepRun.course_step_id]"
+        "CourseStep",
+        back_populates="runs",
+        foreign_keys="[CourseStepRun.course_step_id]",
     )
 
 

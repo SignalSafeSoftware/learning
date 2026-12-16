@@ -102,7 +102,9 @@ class SlideCursorEvent(SlideTimedEvent):
     color: Annotated[
         str,
         Field(
-            min_length=7, max_length=7, pattern=re.compile(r"^#[0-9a-fA-F]{6}" + WIRE_END)
+            min_length=7,
+            max_length=7,
+            pattern=re.compile(r"^#[0-9a-fA-F]{6}" + WIRE_END),
         ),
     ]
     rotationDegrees: Annotated[int, Field(ge=-180, le=180)]

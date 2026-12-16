@@ -14,7 +14,9 @@ from pydantic import (
 
 from learning_core.content.contracts.device_contract import validate_device_json
 from learning_core.content.contracts.json_boundary import JsonObject
-from learning_core.content.contracts.lesson_simulator_sources import LessonSimulatorSource
+from learning_core.content.contracts.lesson_simulator_sources import (
+    LessonSimulatorSource,
+)
 from learning_core.content.contracts.lesson_slide_bootstrap import (
     BootstrapBackground,
     BootstrapBlock,

@@ -10,6 +10,7 @@ const TEXT_CANDIDATES = [
     '12345678-1234-4234-8234-123456789abc',
     '2026-01-02T03:04:05Z',
     '92f8edd6abf246f1e54d3200870b831efbbeffeb0476da888870a946c2c13424',
+    'https://example.test/page',
 ];
 
 /** Populate optional fields as well as required fields, so every published constraint executes. */

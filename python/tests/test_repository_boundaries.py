@@ -86,7 +86,9 @@ def test_running_course_projection_orders_and_filters(session: Session) -> None:
     second = courses.create_draft("Later")
     courses.create_draft("Unstarted draft")
     courses.update_partial(
-        first, {"state": "running", "started_at": NOW}, frozenset({"state", "started_at"})
+        first,
+        {"state": "running", "started_at": NOW},
+        frozenset({"state", "started_at"}),
     )
     from datetime import timedelta
 

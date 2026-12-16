@@ -103,7 +103,11 @@ def test_publication_snapshots_roundtrip_and_reject_invalid_graphs() -> None:
     scenario = StaffScenarioPublish.model_validate(publication("scenario"))
     data = scenario.to_data()
     preview = StaffScenarioPreview.model_validate(
-        {**scenario.model_dump(mode="json"), "digest": data.digest, "withdrawn_at": None}
+        {
+            **scenario.model_dump(mode="json"),
+            "digest": data.digest,
+            "withdrawn_at": None,
+        }
     )
     assert preview.digest == data.digest
     malformed = deepcopy(scenario.model_dump(mode="json"))

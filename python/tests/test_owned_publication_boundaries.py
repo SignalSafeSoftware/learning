@@ -24,7 +24,14 @@ from learning_core.repositories.lessons import LessonRepository
 
 @pytest.mark.parametrize(
     "values",
-    [[], ("same", "same"), ("",), (" ",), ("x" * 65,), tuple(str(i) for i in range(101))],
+    [
+        [],
+        ("same", "same"),
+        ("",),
+        (" ",),
+        ("x" * 65,),
+        tuple(str(i) for i in range(101)),
+    ],
 )
 def test_invalid_categories(values: object) -> None:
     with pytest.raises(ValueError):

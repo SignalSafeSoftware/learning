@@ -151,7 +151,10 @@ def test_embed_rejects_unapproved_sources(source: str) -> None:
 
 @pytest.mark.parametrize(
     "source",
-    ["https://www.youtube-nocookie.com/embed/123", "https://player.vimeo.com/video/123"],
+    [
+        "https://www.youtube-nocookie.com/embed/123",
+        "https://player.vimeo.com/video/123",
+    ],
 )
 def test_embed_accepts_privacy_preserving_players(source: str) -> None:
     assert content(block("Embed", "embed", src=source))

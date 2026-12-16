@@ -4,7 +4,10 @@ from datetime import UTC, datetime
 from typing import Protocol
 from uuid import UUID
 
-from learning_core.content.contracts.json_boundary import JsonObject, require_json_object
+from learning_core.content.contracts.json_boundary import (
+    JsonObject,
+    require_json_object,
+)
 from learning_core.content.hashing import content_hash
 from learning_core.content.models.authoring import (
     StaffDraftFreeze,

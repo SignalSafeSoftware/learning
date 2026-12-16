@@ -139,7 +139,9 @@ def test_pinned_digest_refuses_valid_rehashed_replacement_payload() -> None:
 def test_bundle_supports_one_dependency_kind_without_inventing_other_payloads() -> None:
     value = bundle()
     replace(
-        value, course=replace(value.course, steps=(value.course.steps[0],)), scenarios=()
+        value,
+        course=replace(value.course, steps=(value.course.steps[0],)),
+        scenarios=(),
     ).verify()
     replace(
         value, course=replace(value.course, steps=(value.course.steps[1],)), lessons=()

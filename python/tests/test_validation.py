@@ -35,7 +35,8 @@ def test_validate_course_steps_order_wrong_order_raises() -> None:
 def test_validate_course_steps_order_unknown_type_raises() -> None:
     with pytest.raises(ValueError, match="Unknown step type: bogus"):
         validate_course_steps_order(
-            [CourseStepType.BASELINE.value, "bogus"], step_order=CourseStepType.ordered()
+            [CourseStepType.BASELINE.value, "bogus"],
+            step_order=CourseStepType.ordered(),
         )
 
 

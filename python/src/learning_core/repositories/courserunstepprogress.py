@@ -24,7 +24,8 @@ class CourseRunStepProgressRepository[
             self.statement()
             .select_columns(self.model.course_step_id.label("step_id"))
             .where(
-                self.model.course_run_id == run_id, self.model.status == completed_status
+                self.model.course_run_id == run_id,
+                self.model.status == completed_status,
             )
             .mappings()
             .all()
@@ -40,7 +41,8 @@ class CourseRunStepProgressRepository[
                 self.model.course_step_id.label("step_id"), self.model.completed_at
             )
             .where(
-                self.model.course_run_id == run_id, self.model.status == completed_status
+                self.model.course_run_id == run_id,
+                self.model.status == completed_status,
             )
             .mappings()
             .all()

@@ -72,7 +72,9 @@ def mutate(case: Case) -> JsonValue:
 
 
 @pytest.mark.parametrize(
-    "case", CASES.cases, ids=lambda case: case.name + ":" + ".".join(map(str, case.path))
+    "case",
+    CASES.cases,
+    ids=lambda case: case.name + ":" + ".".join(map(str, case.path)),
 )
 def test_actual_package_decisions_are_preserved(case: Case) -> None:
     value = mutate(case)

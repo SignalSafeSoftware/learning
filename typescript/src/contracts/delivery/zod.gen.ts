@@ -5,7 +5,7 @@ import { schemas } from './semantics.gen.js';
 
 import * as z from 'zod';
 
-const createValidatorSchema34 = () =>
+const createValidatorSchema36 = () =>
     z
         .array(
             z
@@ -27,7 +27,7 @@ const createValidatorSchema20 = () =>
             )
         );
 
-const createValidatorSchema16 = () =>
+const createValidatorSchema17 = () =>
     z
         .string()
         .refine((value) => Array.from(value).length === 64)
@@ -46,7 +46,7 @@ const createValidatorSchema2 = () =>
             )
         );
 
-const createValidatorSchema1 = () =>
+const createValidatorSchema0 = () =>
     z
         .string()
         .regex(/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i)
@@ -57,7 +57,7 @@ const createValidatorSchema1 = () =>
             )
         );
 
-const createValidatorShape60 = () => ({
+const createValidatorShape61 = () => ({
     from: z.string(),
     from_addr: z.string().optional(),
     from_display_name: z.string().optional(),
@@ -81,7 +81,7 @@ const createValidatorShape60 = () => ({
     unread: z.boolean().optional(),
 });
 
-const createValidatorShape85 = () => ({
+const createValidatorShape86 = () => ({
     duration_seconds: z
         .number()
         .refine(Number.isInteger, { message: 'Expected integer' })
@@ -94,7 +94,7 @@ const createValidatorShape85 = () => ({
     timestamp: z.string().optional(),
 });
 
-const createValidatorShape93 = () => ({
+const createValidatorShape94 = () => ({
     attachment_behavior: z.string().optional(),
     attachment_name: z.string().optional(),
     attachment_type: z.string().optional(),
@@ -111,10 +111,10 @@ export const zDeviceJson = structuralInputSchema(componentSchema(schemas, 'Devic
                             .object({
                                 display_name: z.string(),
                                 email: z.string().optional(),
-                                email_addresses: createValidatorSchema34(),
+                                email_addresses: createValidatorSchema36(),
                                 id: z.string(),
                                 number: z.string().optional(),
-                                phone_numbers: createValidatorSchema34(),
+                                phone_numbers: createValidatorSchema36(),
                             })
                             .catchall(finiteJsonSchema)
                     )
@@ -171,11 +171,11 @@ export const zDeviceJson = structuralInputSchema(componentSchema(schemas, 'Devic
                     .object({
                         detail: z
                             .object({
-                                ...createValidatorShape93(),
+                                ...createValidatorShape94(),
                                 body: z.string(),
                                 cc: z.string().optional(),
                                 date_at: z.string().optional(),
-                                ...createValidatorShape60(),
+                                ...createValidatorShape61(),
                             })
                             .catchall(finiteJsonSchema)
                             .nullish(),
@@ -183,12 +183,12 @@ export const zDeviceJson = structuralInputSchema(componentSchema(schemas, 'Devic
                             .array(
                                 z
                                     .object({
-                                        ...createValidatorShape93(),
+                                        ...createValidatorShape94(),
                                         body: z.string().optional(),
                                         cc: z.string().optional(),
                                         date_at: z.string().optional(),
                                         folder_id: z.string(),
-                                        ...createValidatorShape60(),
+                                        ...createValidatorShape61(),
                                     })
                                     .catchall(finiteJsonSchema)
                             )
@@ -425,7 +425,7 @@ export const zDeviceJson = structuralInputSchema(componentSchema(schemas, 'Devic
                                     .object({
                                         avatar_url: z.string().optional(),
                                         caller_title: z.string().optional(),
-                                        ...createValidatorShape85(),
+                                        ...createValidatorShape86(),
                                         transcript: z.string().optional(),
                                         type: z.enum([
                                             'incoming',
@@ -457,7 +457,7 @@ export const zDeviceJson = structuralInputSchema(componentSchema(schemas, 'Devic
                                         direction: z
                                             .enum(['in', 'out', 'missed', 'voicemail'])
                                             .optional(),
-                                        ...createValidatorShape85(),
+                                        ...createValidatorShape86(),
                                     })
                                     .catchall(finiteJsonSchema)
                             )
@@ -498,15 +498,15 @@ export const zDeviceJson = structuralInputSchema(componentSchema(schemas, 'Devic
 export const zScenarioSimulatorSnapshot = z
     .object({
         channel: z.enum(['email', 'sms', 'phone', 'browser']),
-        device_contract: createValidatorSchema16(),
+        device_contract: createValidatorSchema17(),
         digest: z
             .string()
             .refine((value) => Array.from(value).length === 64)
             .check(patternCheck(String.raw`^[0-9a-f]{64}(?![\s\S])`)),
         payload: zDeviceJson,
         snapshot_format: z.literal('scenario-template-v1'),
-        template_id: createValidatorSchema1(),
-        template_release_id: createValidatorSchema1(),
+        template_id: createValidatorSchema0(),
+        template_release_id: createValidatorSchema0(),
         variant_key: z
             .string()
             .refine((value) => Array.from(value).length >= 1)
@@ -621,7 +621,7 @@ export const zRunPlaybackBody = z
     })
     .strict();
 
-export const zWireUuid = createValidatorSchema1();
+export const zWireUuid = createValidatorSchema0();
 
 export const zGrantedLessonStudySource = z
     .object({

@@ -8,7 +8,7 @@
 
 [Current ownership, verification and adoption](docs/current-state-summary.md) distinguishes the maintained package APIs from historical release pins.
 
-Python `0.6.0` provides the breaking release for portable learning content, models, repositories and services. TypeScript releases are independently versioned; its current authority is [typescript/package.json](typescript/package.json).
+Python `0.7.0` and TypeScript `0.4.0` add portable mocked Page values, integrity checks and outcome snapshot policy. The [Page ownership guide](python/docs/pages.md) and [TypeScript Page API](typescript/docs/pages.md) show the defining imports. Versions remain independently declared in each language manifest.
 
 See [documentation](docs/README.md) and [Python usage](python/docs/README.md). Maintained code and build outputs live under their language folders. Application permissions, HTTP contracts, providers and transaction commits stay in the host.
 

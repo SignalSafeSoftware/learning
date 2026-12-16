@@ -12,7 +12,7 @@ from email.parser import BytesParser
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
-EXPECTED_RUNTIME_FILE_COUNT = 71
+EXPECTED_RUNTIME_FILE_COUNT = 74
 
 
 def _check_metadata(data: bytes, name: str, version: str) -> None:
@@ -99,12 +99,28 @@ def check_python_artifact(root: Path = ROOT) -> None:
             check=True,
         )
         subprocess.run(["uv", "pip", "check", "--python", str(python)], check=True)
-        site_packages = (
-            env
-            / "lib"
-            / f"python{sys.version_info.major}.{sys.version_info.minor}"
-            / "site-packages"
+        # The owning candidate is source-verified above, and may not exist on PyPI yet.
+        # Freeze every actual installed external dependency; unknown registry versions
+        # remain strict audit failures rather than being excluded with the candidate.
+        frozen = subprocess.run(
+            [
+                "uv",
+                "pip",
+                "freeze",
+                "--python",
+                str(python),
+                "--exclude",
+                project["name"],
+            ],
+            check=True,
+            capture_output=True,
+            text=True,
         )
+        external_requirements = frozen.stdout.strip()
+        if not external_requirements:
+            raise ValueError("Installed external dependency inventory is empty")
+        requirements = Path(directory) / "external-requirements.txt"
+        requirements.write_text(external_requirements + "\n", encoding="utf-8")
         subprocess.run(
             [
                 "uv",
@@ -117,8 +133,10 @@ def check_python_artifact(root: Path = ROOT) -> None:
                 "--strict",
                 "--progress-spinner",
                 "off",
-                "--path",
-                str(site_packages),
+                "--no-deps",
+                "--disable-pip",
+                "--requirement",
+                str(requirements),
             ],
             check=True,
         )
@@ -185,6 +203,28 @@ assert installed == json.loads(sys.argv[1])
             ],
             cwd=directory,
             check=True,
+        )
+        evidence = root / "coverage" / "installed-consumer-audit.json"
+        evidence.parent.mkdir(parents=True, exist_ok=True)
+        evidence.write_text(
+            json.dumps(
+                {
+                    "owning_candidate": {
+                        "name": project["name"],
+                        "version": version,
+                        "runtime_manifest_sha256": hashlib.sha256(
+                            json.dumps(runtime_hashes, sort_keys=True).encode("utf-8")
+                        ).hexdigest(),
+                        "classification": "byte-verified owned source; not an external dependency",
+                    },
+                    "external_requirements": external_requirements.splitlines(),
+                    "strict_external_advisory_audit": "passed",
+                    "installed_import_probe": "passed",
+                },
+                indent=2,
+            )
+            + "\n",
+            encoding="utf-8",
         )
     print(
         "Installed Python service/repository imports and distribution boundaries passed"

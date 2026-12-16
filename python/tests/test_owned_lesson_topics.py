@@ -46,11 +46,20 @@ def test_topics_roundtrip_exactly_and_participate_in_the_release_digest() -> Non
 
 
 @pytest.mark.parametrize("identity", [True, 0, -1, 2**63, "1", 1.0, None])
-def test_topic_identity_requires_exact_positive_signed_64_bits(identity: object) -> None:
+def test_topic_identity_requires_exact_positive_signed_64_bits(
+    identity: object,
+) -> None:
     with pytest.raises(ValueError):
         # Exercise untrusted constructor values without weakening production annotations.
         stored_topics(
-            [{"topic_id": identity, "key": "verify", "name": "Verify", "description": ""}]
+            [
+                {
+                    "topic_id": identity,
+                    "key": "verify",
+                    "name": "Verify",
+                    "description": "",
+                }
+            ]
         )
 
 

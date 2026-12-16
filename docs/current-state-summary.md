@@ -1,6 +1,6 @@
 # Current learning-core source and adoption
 
-The current versions are Python `0.6.1` and TypeScript `0.2.1`. Hosts review sealed local artifacts through explicit dependency selection; existing release pins and registry publication remain separate from this extraction.
+The current versions are Python `0.7.0` and TypeScript `0.4.0`. Hosts review sealed local artifacts through explicit dependency selection; existing release pins and registry publication remain separate from this extraction.
 
 The current validators require TreeSpec Python 0.4.6 and TypeScript 0.4.7 for multiple-response and automatic-continuation scenario documents.
 
@@ -40,3 +40,9 @@ unchanged by this patch. Host adoption and Python releases remain independent.
 
 The release workflow is the source of publication evidence. This documentation
 follow-up does not reseal or republish an immutable package archive or move a tag.
+
+## Pages and retained outcome presentation
+
+Python owns Page value models and mapped column mixins in `learning_core.content.models.pages`, canonical digests/reference parsing in `learning_core.content.pages`, and pure catalog-overlay policy in `learning_core.content.outcome_snapshots`. TypeScript `content/pages` shares the canonical digest and verifies immutable Page bytes. Generated authoring contracts include Page values/records; generated delivery contracts include captured outcome presentation.
+
+Hosts retain realm-owned mapped subclasses, Hydra envelopes, omitted-category HTTP compatibility, authorization, retained-version reads, attempt-start transactions and immutable snapshot storage. The extraction changes no stored identifiers, active attempts or historical colors. See [Python examples](../python/docs/pages.md) and [TypeScript examples](../typescript/docs/pages.md).

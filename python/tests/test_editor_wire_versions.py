@@ -14,7 +14,10 @@ def test_current_editor_wire_versions() -> None:
                     "prompt": "Choose",
                     "response": {
                         "type": "multiple",
-                        "options": [{"id": "a", "label": "A"}, {"id": "b", "label": "B"}],
+                        "options": [
+                            {"id": "a", "label": "A"},
+                            {"id": "b", "label": "B"},
+                        ],
                     },
                     "choices": [
                         {"id": "pass", "label": "Pass", "match": {"selected": ["a"]}},

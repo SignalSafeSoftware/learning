@@ -6,7 +6,11 @@ from pydantic import Field, StrictStr, model_validator
 
 from learning_core.content.contracts.identities import WireIntId
 from learning_core.content.models.categories import ContentCategories
-from learning_core.content.models.common import ClosedModel, EmptyContentRequest, WireUUID
+from learning_core.content.models.common import (
+    ClosedModel,
+    EmptyContentRequest,
+    WireUUID,
+)
 from learning_core.content.models.course import (
     CourseCategories,
     CourseCategory,

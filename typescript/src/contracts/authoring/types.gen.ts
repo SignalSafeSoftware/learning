@@ -755,6 +755,20 @@ type ApiPhilosophySharedTypeShape43 = {
 };
 type ApiPhilosophySharedTypeShape44 = {
     /**
+     * Key
+     */
+    key: string;
+    /**
+     * Name
+     */
+    name: string;
+    /**
+     * Url
+     */
+    url: string;
+};
+type ApiPhilosophySharedTypeShape45 = {
+    /**
      * Max
      */
     max?: number | undefined;
@@ -779,7 +793,7 @@ type ApiPhilosophySharedTypeShape44 = {
      */
     minWidth?: string | null | undefined;
 };
-type ApiPhilosophySharedTypeShape45 = {
+type ApiPhilosophySharedTypeShape46 = {
     /**
      * Release Id
      */
@@ -793,7 +807,7 @@ type ApiPhilosophySharedTypeShape45 = {
      */
     version: number;
 };
-type ApiPhilosophySharedTypeShape46 = {
+type ApiPhilosophySharedTypeShape47 = {
     /**
      * Newwindow
      */
@@ -811,7 +825,7 @@ type ApiPhilosophySharedTypeShape46 = {
      */
     outline?: boolean | undefined;
 };
-type ApiPhilosophySharedTypeShape47 = {
+type ApiPhilosophySharedTypeShape48 = {
     /**
      * Triggertext
      */
@@ -825,7 +839,7 @@ type ApiPhilosophySharedTypeShape47 = {
      */
     widthValue?: 'auto' | '25' | '50' | '75' | '100' | null | undefined;
 };
-type ApiPhilosophySharedTypeShape48 = {
+type ApiPhilosophySharedTypeShape49 = {
     /**
      * Thumbnail
      */
@@ -839,7 +853,7 @@ type ApiPhilosophySharedTypeShape48 = {
      */
     widthValue?: 'auto' | '25' | '50' | '75' | '100' | null | undefined;
 };
-type ApiPhilosophySharedTypeShape49 = {
+type ApiPhilosophySharedTypeShape50 = {
     /**
      * Vertical
      */
@@ -853,7 +867,7 @@ type ApiPhilosophySharedTypeShape49 = {
      */
     widthValue?: 'auto' | '25' | '50' | '75' | '100' | null | undefined;
 };
-type ApiPhilosophySharedTypeShape50 = {
+type ApiPhilosophySharedTypeShape51 = {
     /**
      * Categories
      */
@@ -867,7 +881,7 @@ type ApiPhilosophySharedTypeShape50 = {
      */
     category_snapshots: Array<StaffCategorySnapshotDraft>;
 };
-type ApiPhilosophySharedTypeShape51 = {
+type ApiPhilosophySharedTypeShape52 = {
     /**
      * Categories
      */
@@ -881,7 +895,7 @@ type ApiPhilosophySharedTypeShape51 = {
      */
     category_snapshots: Array<CategorySnapshotWire>;
 };
-type ApiPhilosophySharedTypeShape52 = {
+type ApiPhilosophySharedTypeShape53 = {
     /**
      * Colormode
      */
@@ -895,7 +909,18 @@ type ApiPhilosophySharedTypeShape52 = {
      */
     direction?: 'horizontal' | 'vertical' | undefined;
 };
-type ApiPhilosophySharedTypeShape54 = {
+type ApiPhilosophySharedTypeShape55 = {
+    id: string;
+    /**
+     * Key
+     */
+    key: string;
+    /**
+     * Name
+     */
+    name: string;
+};
+type ApiPhilosophySharedTypeShape56 = {
     /**
      * Alt
      */
@@ -909,7 +934,7 @@ type ApiPhilosophySharedTypeShape54 = {
      */
     aspectRatio?: '1x1' | '4x3' | '16x9' | '21x9' | null | undefined;
 };
-type ApiPhilosophySharedTypeShape55 = {
+type ApiPhilosophySharedTypeShape57 = {
     /**
      * Difficulty
      */
@@ -922,7 +947,7 @@ type ApiPhilosophySharedTypeShape55 = {
     variant_id: string;
     weight: number;
 };
-type ApiPhilosophySharedTypeShape56 = {
+type ApiPhilosophySharedTypeShape58 = {
     /**
      * Dependencies Available
      */
@@ -936,7 +961,7 @@ type ApiPhilosophySharedTypeShape56 = {
      */
     digest: string;
 };
-type ApiPhilosophySharedTypeShape57 = {
+type ApiPhilosophySharedTypeShape59 = {
     /**
      * Group Members
      */
@@ -947,7 +972,7 @@ type ApiPhilosophySharedTypeShape57 = {
      */
     messages: Array<JsonObjectOutput>;
 };
-type ApiPhilosophySharedTypeShape58 = {
+type ApiPhilosophySharedTypeShape60 = {
     /**
      * Colspan
      */
@@ -961,25 +986,7 @@ type ApiPhilosophySharedTypeShape58 = {
      */
     cssClasses?: string | null | undefined;
 };
-type ApiPhilosophySharedTypeShape59 = {
-    /**
-     * Key
-     */
-    key: string;
-    /**
-     * Name
-     */
-    name: string;
-    /**
-     * Position
-     */
-    position: number;
-    /**
-     * Text Color
-     */
-    text_color?: string | null | undefined;
-};
-type ApiPhilosophySharedTypeShape60 = {
+type ApiPhilosophySharedTypeShape61 = {
     /**
      * Cssclasses
      */
@@ -993,7 +1000,7 @@ type ApiPhilosophySharedTypeShape60 = {
      */
     disabled?: boolean | undefined;
 };
-type ApiPhilosophySharedTypeShape61 = {
+type ApiPhilosophySharedTypeShape62 = {
     /**
      * Flexgrow
      */
@@ -1007,7 +1014,7 @@ type ApiPhilosophySharedTypeShape61 = {
      */
     flush?: boolean | undefined;
 };
-type ApiPhilosophySharedTypeShape62 = {
+type ApiPhilosophySharedTypeShape63 = {
     /**
      * Id
      */
@@ -1021,7 +1028,7 @@ type ApiPhilosophySharedTypeShape62 = {
      */
     loop?: boolean | undefined;
 };
-type ApiPhilosophySharedTypeShape63 = {
+type ApiPhilosophySharedTypeShape64 = {
     /**
      * Md
      */
@@ -1035,7 +1042,7 @@ type ApiPhilosophySharedTypeShape63 = {
      */
     minWidth?: string | null | undefined;
 };
-type ApiPhilosophySharedTypeShape64 = {
+type ApiPhilosophySharedTypeShape65 = {
     /**
      * Targetid
      */
@@ -1049,7 +1056,7 @@ type ApiPhilosophySharedTypeShape64 = {
      */
     text?: string | undefined;
 };
-type ApiPhilosophySharedTypeShape65 = {
+type ApiPhilosophySharedTypeShape66 = {
     /**
      * Description
      */
@@ -1063,7 +1070,7 @@ type ApiPhilosophySharedTypeShape65 = {
      */
     name: string;
 };
-type ApiPhilosophySharedTypeShape66 = {
+type ApiPhilosophySharedTypeShape67 = {
     /**
      * Xl
      */
@@ -1076,17 +1083,6 @@ type ApiPhilosophySharedTypeShape66 = {
      * Xxl
      */
     xxl?: number | null | undefined;
-};
-type ApiPhilosophySharedTypeShape67 = {
-    /**
-     * Description
-     */
-    description: string;
-    id: string;
-    /**
-     * Key
-     */
-    key: string;
 };
 export type AccordionItemProps = ApiPhilosophySharedTypeObject0<ApiPhilosophySharedTypeShape9 & {
     /**
@@ -1125,7 +1121,7 @@ export type AccordionProps = ApiPhilosophySharedTypeObject0<{
      * Arialabel
      */
     ariaLabel?: string | null | undefined;
-} & ApiPhilosophySharedTypeShape11 & ApiPhilosophySharedTypeShape30 & ApiPhilosophySharedTypeShape2 & ApiPhilosophySharedTypeShape61 & ApiPhilosophySharedTypeShape17 & {
+} & ApiPhilosophySharedTypeShape11 & ApiPhilosophySharedTypeShape30 & ApiPhilosophySharedTypeShape2 & ApiPhilosophySharedTypeShape62 & ApiPhilosophySharedTypeShape17 & {
     /**
      * Id
      */
@@ -1164,7 +1160,7 @@ export type AudioProps = ApiPhilosophySharedTypeObject0<ApiPhilosophySharedTypeS
      * Autoplay
      */
     autoPlay?: boolean | undefined;
-} & ApiPhilosophySharedTypeShape11 & ApiPhilosophySharedTypeShape40 & ApiPhilosophySharedTypeShape2 & ApiPhilosophySharedTypeShape14 & ApiPhilosophySharedTypeShape62 & ApiPhilosophySharedTypeShape6 & {
+} & ApiPhilosophySharedTypeShape11 & ApiPhilosophySharedTypeShape40 & ApiPhilosophySharedTypeShape2 & ApiPhilosophySharedTypeShape14 & ApiPhilosophySharedTypeShape63 & ApiPhilosophySharedTypeShape6 & {
     /**
      * Muted
      */
@@ -1315,7 +1311,7 @@ export type ButtonGroupProps = ApiPhilosophySharedTypeObject0<ApiPhilosophyShare
      * Id
      */
     id: string;
-} & ApiPhilosophySharedTypeShape0 & ApiPhilosophySharedTypeShape21 & ApiPhilosophySharedTypeShape12 & ApiPhilosophySharedTypeShape49>;
+} & ApiPhilosophySharedTypeShape0 & ApiPhilosophySharedTypeShape21 & ApiPhilosophySharedTypeShape12 & ApiPhilosophySharedTypeShape50>;
 export type ButtonProps = ApiPhilosophySharedTypeObject0<{
     /**
      * Action
@@ -1334,7 +1330,7 @@ export type ButtonProps = ApiPhilosophySharedTypeObject0<{
      * Id
      */
     id: string;
-} & ApiPhilosophySharedTypeShape5 & ApiPhilosophySharedTypeShape46 & ApiPhilosophySharedTypeShape3 & ApiPhilosophySharedTypeShape21 & ApiPhilosophySharedTypeShape64 & ApiPhilosophySharedTypeShape12 & ApiPhilosophySharedTypeShape39>;
+} & ApiPhilosophySharedTypeShape5 & ApiPhilosophySharedTypeShape47 & ApiPhilosophySharedTypeShape3 & ApiPhilosophySharedTypeShape21 & ApiPhilosophySharedTypeShape65 & ApiPhilosophySharedTypeShape12 & ApiPhilosophySharedTypeShape39>;
 export type CardImageProps = ApiPhilosophySharedTypeObject0<{
     /**
      * Alignself
@@ -1344,7 +1340,7 @@ export type CardImageProps = ApiPhilosophySharedTypeObject0<{
      * Alignment
      */
     alignment?: 'start' | 'center' | 'end' | null | undefined;
-} & ApiPhilosophySharedTypeShape54 & ApiPhilosophySharedTypeShape11 & {
+} & ApiPhilosophySharedTypeShape56 & ApiPhilosophySharedTypeShape11 & {
     /**
      * Colormode
      */
@@ -1373,7 +1369,7 @@ export type CardImageProps = ApiPhilosophySharedTypeObject0<{
      * Src
      */
     src: string;
-} & ApiPhilosophySharedTypeShape12 & ApiPhilosophySharedTypeShape48>;
+} & ApiPhilosophySharedTypeShape12 & ApiPhilosophySharedTypeShape49>;
 export type CardLinkProps = ApiPhilosophySharedTypeObject0<ApiPhilosophySharedTypeShape9 & {
     /**
      * Colormode
@@ -1534,19 +1530,19 @@ export type CarouselProps = ApiPhilosophySharedTypeObject0<ApiPhilosophySharedTy
      */
     widthValue?: 'auto' | '25' | '50' | '75' | '100' | null | undefined;
 }>;
-export type CategoryRecord = ApiPhilosophySharedTypeObject0<ApiPhilosophySharedTypeShape67 & {
+export type CategoryRecord = ApiPhilosophySharedTypeObject0<{
     /**
-     * Name
+     * Description
      */
-    name: string;
-}>;
-export type CategorySnapshotWire = ApiPhilosophySharedTypeObject0<ApiPhilosophySharedTypeShape65 & {
+    description: string;
+} & ApiPhilosophySharedTypeShape55>;
+export type CategorySnapshotWire = ApiPhilosophySharedTypeObject0<ApiPhilosophySharedTypeShape66 & {
     /**
      * Identity in the source publication, not a managed category ID.
      */
     source_id: string;
 }>;
-export type CategoryValues = ApiPhilosophySharedTypeObject0<ApiPhilosophySharedTypeShape65>;
+export type CategoryValues = ApiPhilosophySharedTypeObject0<ApiPhilosophySharedTypeShape66>;
 export type CloseButtonProps = ApiPhilosophySharedTypeObject0<ApiPhilosophySharedTypeShape9 & ApiPhilosophySharedTypeShape25 & ApiPhilosophySharedTypeShape2 & ApiPhilosophySharedTypeShape14 & {
     /**
      * Id
@@ -1927,7 +1923,7 @@ export type DeviceJson = {
     schema_version?: 1 | undefined;
     [key: string]: unknown;
 };
-export type DividerProps = ApiPhilosophySharedTypeObject0<ApiPhilosophySharedTypeShape9 & ApiPhilosophySharedTypeShape52 & ApiPhilosophySharedTypeShape2 & ApiPhilosophySharedTypeShape14 & {
+export type DividerProps = ApiPhilosophySharedTypeObject0<ApiPhilosophySharedTypeShape9 & ApiPhilosophySharedTypeShape53 & ApiPhilosophySharedTypeShape2 & ApiPhilosophySharedTypeShape14 & {
     /**
      * Id
      */
@@ -1965,7 +1961,7 @@ export type DropdownItemProps = ApiPhilosophySharedTypeObject0<{
      * Id
      */
     id: string;
-} & ApiPhilosophySharedTypeShape5 & ApiPhilosophySharedTypeShape46 & ApiPhilosophySharedTypeShape3 & ApiPhilosophySharedTypeShape21 & ApiPhilosophySharedTypeShape64 & ApiPhilosophySharedTypeShape12 & ApiPhilosophySharedTypeShape39>;
+} & ApiPhilosophySharedTypeShape5 & ApiPhilosophySharedTypeShape47 & ApiPhilosophySharedTypeShape3 & ApiPhilosophySharedTypeShape21 & ApiPhilosophySharedTypeShape65 & ApiPhilosophySharedTypeShape12 & ApiPhilosophySharedTypeShape39>;
 export type DropdownProps = ApiPhilosophySharedTypeObject0<ApiPhilosophySharedTypeShape9 & {
     /**
      * Colormode
@@ -2184,7 +2180,7 @@ export type LessonSimulatorStaffReleaseSource = ApiPhilosophySharedTypeObject0<{
      * Name
      */
     name: string;
-} & ApiPhilosophySharedTypeShape45>;
+} & ApiPhilosophySharedTypeShape46>;
 export type LessonSimulatorWorkspaceTemplateSource = {
     /**
      * Key
@@ -2292,7 +2288,7 @@ export type ListGroupProps = ApiPhilosophySharedTypeObject0<ApiPhilosophySharedT
      * Cssclasses
      */
     cssClasses?: string | null | undefined;
-} & ApiPhilosophySharedTypeShape2 & ApiPhilosophySharedTypeShape61 & ApiPhilosophySharedTypeShape17 & {
+} & ApiPhilosophySharedTypeShape2 & ApiPhilosophySharedTypeShape62 & ApiPhilosophySharedTypeShape17 & {
     /**
      * Horizontal
      */
@@ -2438,7 +2434,7 @@ export type NavigationProps = ApiPhilosophySharedTypeObject0<ApiPhilosophyShared
      * Variant
      */
     variant?: 'tabs' | 'pills' | 'underline' | null | undefined;
-} & ApiPhilosophySharedTypeShape49>;
+} & ApiPhilosophySharedTypeShape50>;
 export type OffcanvasProps = ApiPhilosophySharedTypeObject0<ApiPhilosophySharedTypeShape18 & {
     /**
      * Backdrop
@@ -2465,14 +2461,75 @@ export type OutcomeRecord = ApiPhilosophySharedTypeObject0<{
      * Color
      */
     color: string;
-    id: string;
-} & ApiPhilosophySharedTypeShape59>;
-export type OutcomeValues = ApiPhilosophySharedTypeObject0<{
+} & ApiPhilosophySharedTypeShape55 & {
+    /**
+     * Position
+     */
+    position: number;
+    /**
+     * Text Color
+     */
+    text_color?: string | null | undefined;
+}>;
+export type OutcomeValues = {
     /**
      * Color
      */
     color: string;
-} & ApiPhilosophySharedTypeShape59>;
+    /**
+     * Key
+     */
+    key: string;
+    /**
+     * Name
+     */
+    name: string;
+    /**
+     * Position
+     */
+    position: number;
+    /**
+     * Text Color
+     */
+    text_color?: string | null | undefined;
+};
+export type PageContentValues = ApiPhilosophySharedTypeObject0<{
+    /**
+     * Content
+     */
+    content: string;
+} & ApiPhilosophySharedTypeShape44>;
+export type PageRecord = ApiPhilosophySharedTypeObject0<{
+    /**
+     * Categories
+     */
+    categories: Array<string>;
+    /**
+     * Content
+     */
+    content: string;
+    id: string;
+} & ApiPhilosophySharedTypeShape44>;
+export type PageValues = ApiPhilosophySharedTypeObject0<{
+    /**
+     * Categories
+     */
+    categories?: Array<string> | undefined;
+    /**
+     * Content
+     */
+    content: string;
+} & ApiPhilosophySharedTypeShape44>;
+export type PageVersionRecord = ApiPhilosophySharedTypeObject0<{
+    /**
+     * Content
+     */
+    content: string;
+    /**
+     * Id
+     */
+    id: string;
+} & ApiPhilosophySharedTypeShape44>;
 export type PaginationItemProps = ApiPhilosophySharedTypeObject0<{
     /**
      * Active
@@ -2540,7 +2597,7 @@ export type PlaceholderButtonProps = ApiPhilosophySharedTypeObject0<ApiPhilosoph
      * Lg
      */
     lg?: number | null | undefined;
-} & ApiPhilosophySharedTypeShape7 & ApiPhilosophySharedTypeShape63 & ApiPhilosophySharedTypeShape1 & {
+} & ApiPhilosophySharedTypeShape7 & ApiPhilosophySharedTypeShape64 & ApiPhilosophySharedTypeShape1 & {
     /**
      * Rounded
      */
@@ -2561,7 +2618,7 @@ export type PlaceholderButtonProps = ApiPhilosophySharedTypeObject0<ApiPhilosoph
      * Spacing
      */
     spacing?: 'compact' | 'normal' | 'relaxed' | null | undefined;
-} & ApiPhilosophySharedTypeShape12 & ApiPhilosophySharedTypeShape20 & ApiPhilosophySharedTypeShape66>;
+} & ApiPhilosophySharedTypeShape12 & ApiPhilosophySharedTypeShape20 & ApiPhilosophySharedTypeShape67>;
 export type PlaceholderProps = ApiPhilosophySharedTypeObject0<ApiPhilosophySharedTypeShape43 & ApiPhilosophySharedTypeShape11 & {
     /**
      * Colormode
@@ -2580,7 +2637,7 @@ export type PlaceholderProps = ApiPhilosophySharedTypeObject0<ApiPhilosophyShare
      * Lg
      */
     lg?: number | null | undefined;
-} & ApiPhilosophySharedTypeShape7 & ApiPhilosophySharedTypeShape63 & ApiPhilosophySharedTypeShape1 & {
+} & ApiPhilosophySharedTypeShape7 & ApiPhilosophySharedTypeShape64 & ApiPhilosophySharedTypeShape1 & {
     /**
      * Rounded
      */
@@ -2601,7 +2658,7 @@ export type PlaceholderProps = ApiPhilosophySharedTypeObject0<ApiPhilosophyShare
      * Spacing
      */
     spacing?: 'compact' | 'normal' | 'relaxed' | null | undefined;
-} & ApiPhilosophySharedTypeShape12 & ApiPhilosophySharedTypeShape20 & ApiPhilosophySharedTypeShape66>;
+} & ApiPhilosophySharedTypeShape12 & ApiPhilosophySharedTypeShape20 & ApiPhilosophySharedTypeShape67>;
 export type PopoverProps = ApiPhilosophySharedTypeObject0<ApiPhilosophySharedTypeShape9 & {
     /**
      * Colormode
@@ -2631,7 +2688,7 @@ export type PopoverProps = ApiPhilosophySharedTypeObject0<ApiPhilosophySharedTyp
      * Title
      */
     title?: string | undefined;
-} & ApiPhilosophySharedTypeShape47>;
+} & ApiPhilosophySharedTypeShape48>;
 export type PracticeCheckProps = ApiPhilosophySharedTypeObject0<ApiPhilosophySharedTypeShape9 & {
     /**
      * Colormode
@@ -2686,7 +2743,7 @@ export type PracticeInputProps = ApiPhilosophySharedTypeObject0<ApiPhilosophySha
      * Controlonly
      */
     controlOnly?: boolean | null | undefined;
-} & ApiPhilosophySharedTypeShape60 & ApiPhilosophySharedTypeShape2 & {
+} & ApiPhilosophySharedTypeShape61 & ApiPhilosophySharedTypeShape2 & {
     /**
      * Feedback
      */
@@ -2811,7 +2868,7 @@ export type PracticeRangeProps = ApiPhilosophySharedTypeObject0<ApiPhilosophySha
      * Label
      */
     label?: string | undefined;
-} & ApiPhilosophySharedTypeShape8 & ApiPhilosophySharedTypeShape44 & ApiPhilosophySharedTypeShape1 & ApiPhilosophySharedTypeShape19 & {
+} & ApiPhilosophySharedTypeShape8 & ApiPhilosophySharedTypeShape45 & ApiPhilosophySharedTypeShape1 & ApiPhilosophySharedTypeShape19 & {
     /**
      * Step
      */
@@ -2831,7 +2888,7 @@ export type PracticeSelectProps = ApiPhilosophySharedTypeObject0<ApiPhilosophySh
      * Colormode
      */
     colorMode?: 'light' | 'dark' | null | undefined;
-} & ApiPhilosophySharedTypeShape60 & ApiPhilosophySharedTypeShape2 & ApiPhilosophySharedTypeShape14 & {
+} & ApiPhilosophySharedTypeShape61 & ApiPhilosophySharedTypeShape2 & ApiPhilosophySharedTypeShape14 & {
     /**
      * Id
      */
@@ -2907,7 +2964,7 @@ export type ProgressProps = ApiPhilosophySharedTypeObject0<{
      * Label
      */
     label?: string | undefined;
-} & ApiPhilosophySharedTypeShape8 & ApiPhilosophySharedTypeShape44 & ApiPhilosophySharedTypeShape1 & ApiPhilosophySharedTypeShape19 & {
+} & ApiPhilosophySharedTypeShape8 & ApiPhilosophySharedTypeShape45 & ApiPhilosophySharedTypeShape1 & ApiPhilosophySharedTypeShape19 & {
     /**
      * Striped
      */
@@ -3724,7 +3781,7 @@ export type SlideImageProps = ApiPhilosophySharedTypeObject0<{
      * Alignment
      */
     alignment: 'start' | 'center' | 'end';
-} & ApiPhilosophySharedTypeShape54 & ApiPhilosophySharedTypeShape11 & {
+} & ApiPhilosophySharedTypeShape56 & ApiPhilosophySharedTypeShape11 & {
     /**
      * Caption
      */
@@ -3760,7 +3817,7 @@ export type SlideImageProps = ApiPhilosophySharedTypeObject0<{
      * Src
      */
     src: string;
-} & ApiPhilosophySharedTypeShape12 & ApiPhilosophySharedTypeShape48>;
+} & ApiPhilosophySharedTypeShape12 & ApiPhilosophySharedTypeShape49>;
 export type SlideIndicator = {
     props: BadgeProps;
     /**
@@ -4426,7 +4483,7 @@ export type StackProps = ApiPhilosophySharedTypeObject0<{
      * Align
      */
     align?: 'start' | 'center' | 'end' | 'stretch' | undefined;
-} & ApiPhilosophySharedTypeShape9 & ApiPhilosophySharedTypeShape52 & {
+} & ApiPhilosophySharedTypeShape9 & ApiPhilosophySharedTypeShape53 & {
     /**
      * Directionlg
      */
@@ -4609,7 +4666,7 @@ export type StaffCourseEntry = ApiPhilosophySharedTypeObject0<{
      * Course Id
      */
     course_id: string;
-} & ApiPhilosophySharedTypeShape56 & {
+} & ApiPhilosophySharedTypeShape58 & {
     lessons_relation_status?: RelationStatus | null | undefined;
 } & ApiPhilosophySharedTypeShape29 & {
     /**
@@ -4622,7 +4679,7 @@ export type StaffCourseEntry = ApiPhilosophySharedTypeObject0<{
     version: number;
     withdrawn_at: string | null;
 }>;
-export type StaffCoursePreview = ApiPhilosophySharedTypeObject0<ApiPhilosophySharedTypeShape37 & ApiPhilosophySharedTypeShape56 & {
+export type StaffCoursePreview = ApiPhilosophySharedTypeObject0<ApiPhilosophySharedTypeShape37 & ApiPhilosophySharedTypeShape58 & {
     final_scenario?: StaffCourseStep | null | undefined;
 } & ApiPhilosophySharedTypeShape29 & {
     /**
@@ -4841,10 +4898,10 @@ export type StaffLessonCategories = {
      */
     version: number;
 };
-export type StaffLessonDraftInput = ApiPhilosophySharedTypeObject0<ApiPhilosophySharedTypeShape50 & {
+export type StaffLessonDraftInput = ApiPhilosophySharedTypeObject0<ApiPhilosophySharedTypeShape51 & {
     content_json?: LessonSlideDocumentInput | null | undefined;
 } & ApiPhilosophySharedTypeShape32>;
-export type StaffLessonDraftOutput = ApiPhilosophySharedTypeObject0<ApiPhilosophySharedTypeShape50 & {
+export type StaffLessonDraftOutput = ApiPhilosophySharedTypeObject0<ApiPhilosophySharedTypeShape51 & {
     content_json?: LessonSlideDocumentOutput | null | undefined;
 } & ApiPhilosophySharedTypeShape32>;
 export type StaffLessonPreview = ApiPhilosophySharedTypeObject0<{
@@ -4907,10 +4964,10 @@ export type StaffLessonPublishCommandOutput = {
      */
     kind: 'lesson_publish';
 };
-export type StaffLessonPublishWithCategoriesInput = ApiPhilosophySharedTypeObject0<ApiPhilosophySharedTypeShape51 & {
+export type StaffLessonPublishWithCategoriesInput = ApiPhilosophySharedTypeObject0<ApiPhilosophySharedTypeShape52 & {
     content_json?: LessonSlideDocumentInput | null | undefined;
 } & ApiPhilosophySharedTypeShape42 & ApiPhilosophySharedTypeShape26>;
-export type StaffLessonPublishWithCategoriesOutput = ApiPhilosophySharedTypeObject0<ApiPhilosophySharedTypeShape51 & {
+export type StaffLessonPublishWithCategoriesOutput = ApiPhilosophySharedTypeObject0<ApiPhilosophySharedTypeShape52 & {
     content_json?: LessonSlideDocumentOutput | null | undefined;
 } & ApiPhilosophySharedTypeShape42 & ApiPhilosophySharedTypeShape26>;
 export type StaffLessonWithdrawCommand = {
@@ -5120,7 +5177,7 @@ export type StaffSimulatorPreview = ApiPhilosophySharedTypeObject0<ApiPhilosophy
      * Digest
      */
     digest: string;
-} & ApiPhilosophySharedTypeShape57 & ApiPhilosophySharedTypeShape27 & {
+} & ApiPhilosophySharedTypeShape59 & ApiPhilosophySharedTypeShape27 & {
     /**
      * Variants
      */
@@ -5181,7 +5238,7 @@ export type StaffSimulatorPublishInput = ApiPhilosophySharedTypeObject0<{
      */
     version: number;
 }>;
-export type StaffSimulatorPublishOutput = ApiPhilosophySharedTypeObject0<ApiPhilosophySharedTypeShape31 & ApiPhilosophySharedTypeShape57 & ApiPhilosophySharedTypeShape27 & {
+export type StaffSimulatorPublishOutput = ApiPhilosophySharedTypeObject0<ApiPhilosophySharedTypeShape31 & ApiPhilosophySharedTypeShape59 & ApiPhilosophySharedTypeShape27 & {
     /**
      * Variants
      */
@@ -5226,13 +5283,13 @@ export type StaffSimulatorReference = ApiPhilosophySharedTypeObject0<{
      * Digest
      */
     digest: string;
-} & ApiPhilosophySharedTypeShape45>;
+} & ApiPhilosophySharedTypeShape46>;
 export type StaffSimulatorVariantInput = ApiPhilosophySharedTypeObject0<{
     content_json: JsonObjectInput;
-} & ApiPhilosophySharedTypeShape55>;
+} & ApiPhilosophySharedTypeShape57>;
 export type StaffSimulatorVariantOutput = ApiPhilosophySharedTypeObject0<{
     content_json: JsonObjectOutput;
-} & ApiPhilosophySharedTypeShape55>;
+} & ApiPhilosophySharedTypeShape57>;
 export type StaffSimulatorWithdrawCommand = {
     body: EmptyContentRequest;
     /**
@@ -5299,7 +5356,7 @@ export type TabProps = ApiPhilosophySharedTypeObject0<ApiPhilosophySharedTypeSha
      */
     id: string;
 } & ApiPhilosophySharedTypeShape0 & ApiPhilosophySharedTypeShape19 & ApiPhilosophySharedTypeShape12 & ApiPhilosophySharedTypeShape22>;
-export type TableCellProps = ApiPhilosophySharedTypeObject0<ApiPhilosophySharedTypeShape9 & ApiPhilosophySharedTypeShape58 & ApiPhilosophySharedTypeShape2 & ApiPhilosophySharedTypeShape14 & {
+export type TableCellProps = ApiPhilosophySharedTypeObject0<ApiPhilosophySharedTypeShape9 & ApiPhilosophySharedTypeShape60 & ApiPhilosophySharedTypeShape2 & ApiPhilosophySharedTypeShape14 & {
     /**
      * Id
      */
@@ -5331,7 +5388,7 @@ export type TableCellProps = ApiPhilosophySharedTypeObject0<ApiPhilosophySharedT
      */
     widthValue?: 'auto' | '25' | '50' | '75' | '100' | null | undefined;
 }>;
-export type TableHeaderProps = ApiPhilosophySharedTypeObject0<ApiPhilosophySharedTypeShape9 & ApiPhilosophySharedTypeShape58 & ApiPhilosophySharedTypeShape2 & ApiPhilosophySharedTypeShape14 & {
+export type TableHeaderProps = ApiPhilosophySharedTypeObject0<ApiPhilosophySharedTypeShape9 & ApiPhilosophySharedTypeShape60 & ApiPhilosophySharedTypeShape2 & ApiPhilosophySharedTypeShape14 & {
     /**
      * Id
      */
@@ -5493,13 +5550,13 @@ export type TooltipProps = ApiPhilosophySharedTypeObject0<ApiPhilosophySharedTyp
      * Text
      */
     text?: string | undefined;
-} & ApiPhilosophySharedTypeShape12 & ApiPhilosophySharedTypeShape47>;
+} & ApiPhilosophySharedTypeShape12 & ApiPhilosophySharedTypeShape48>;
 export type VideoProps = ApiPhilosophySharedTypeObject0<ApiPhilosophySharedTypeShape18 & {
     /**
      * Autoplay
      */
     autoPlay?: boolean | undefined;
-} & ApiPhilosophySharedTypeShape11 & ApiPhilosophySharedTypeShape40 & ApiPhilosophySharedTypeShape2 & ApiPhilosophySharedTypeShape14 & ApiPhilosophySharedTypeShape62 & ApiPhilosophySharedTypeShape6 & {
+} & ApiPhilosophySharedTypeShape11 & ApiPhilosophySharedTypeShape40 & ApiPhilosophySharedTypeShape2 & ApiPhilosophySharedTypeShape14 & ApiPhilosophySharedTypeShape63 & ApiPhilosophySharedTypeShape6 & {
     /**
      * Muted
      */

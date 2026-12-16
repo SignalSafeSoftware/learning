@@ -95,7 +95,9 @@ def normalize_python(root: Path, revision: str) -> None:
     seal_revision(root, "python", revision)
 
 
-def report_records(document: ET.Element) -> list[tuple[str, dict[str, str], str | None]]:
+def report_records(
+    document: ET.Element,
+) -> list[tuple[str, dict[str, str], str | None]]:
     """Retain all report data except the explicitly normalized source names."""
     records = []
     for item in document.iter():

@@ -144,7 +144,10 @@ def test_group_dependencies_are_exact_leaf_snapshots() -> None:
         nested.release_id, nested.template_id, nested.version, nested.digest
     )
     outer = replace(
-        base, release_id=UUID(int=300), variant_group="outer", group_members=(outer_ref,)
+        base,
+        release_id=UUID(int=300),
+        variant_group="outer",
+        group_members=(outer_ref,),
     )
     with pytest.raises(TemplatePublicationConflict, match="leaf"):
         require_template_dependencies((outer, nested, base))
@@ -161,7 +164,9 @@ def test_dependency_identity_duplicates_and_future_publications_fail() -> None:
     with pytest.raises(TemplatePublicationConflict, match="unique"):
         require_template_dependencies((base, base))
     leaf = replace(
-        base, release_id=UUID(int=200), published_at=base.published_at + timedelta(days=1)
+        base,
+        release_id=UUID(int=200),
+        published_at=base.published_at + timedelta(days=1),
     )
     ref = TemplateReleaseReference(
         leaf.release_id, leaf.template_id, leaf.version, leaf.digest

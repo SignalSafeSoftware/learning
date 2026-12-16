@@ -85,7 +85,9 @@ def test_keyed_children_cannot_omit_their_event_key() -> None:
         },
     ],
 )
-def test_invalid_table_semantics_fail(blocks: dict[str, tuple[str, str | None]]) -> None:
+def test_invalid_table_semantics_fail(
+    blocks: dict[str, tuple[str, str | None]],
+) -> None:
     with pytest.raises(ValueError):
         validate_bootstrap_tree(blocks)
 

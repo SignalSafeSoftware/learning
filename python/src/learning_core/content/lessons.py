@@ -8,7 +8,11 @@ from learning_core.content.categories import validate_content_categories
 from learning_core.content.contracts.json_boundary import JsonObject
 from learning_core.content.contracts.lesson_slides import LessonSlideDocument
 from learning_core.content.hashing import content_hash, require_timestamp
-from learning_core.content.topics import LessonTopicSnapshot, topic_rows, validate_topics
+from learning_core.content.topics import (
+    LessonTopicSnapshot,
+    topic_rows,
+    validate_topics,
+)
 
 
 class LessonPublicationConflict(ValueError):

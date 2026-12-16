@@ -3,7 +3,10 @@
 import pytest
 from pydantic import ValidationError
 
-from learning_core.content.contracts.lesson_slides import SlideColumnProps, SlideRowProps
+from learning_core.content.contracts.lesson_slides import (
+    SlideColumnProps,
+    SlideRowProps,
+)
 
 
 @pytest.mark.parametrize(

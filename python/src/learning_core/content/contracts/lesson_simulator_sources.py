@@ -7,7 +7,10 @@ from typing import Annotated, Literal
 from pydantic import AfterValidator, BaseModel, ConfigDict, Field, StrictStr
 
 from learning_core.content.contracts.identities import WIRE_END, WireIntId
-from learning_core.content.contracts.scenario_simulator import SnapshotDigest, SourceUUID
+from learning_core.content.contracts.scenario_simulator import (
+    SnapshotDigest,
+    SourceUUID,
+)
 
 
 def _calendar_revision(value: str) -> str:

@@ -1,6 +1,7 @@
 """Exercise actual archives and failed artifact boundaries."""
 
 import io
+import json
 import runpy
 import shutil
 import subprocess
@@ -101,19 +102,29 @@ def test_checks_installed_artifact_commands_and_cleans_temporary_environment(
     calls: list[tuple[list[str], str | None]] = []
 
     def run(
-        arguments: list[str], *, check: bool, cwd: str | None = None
+        arguments: list[str],
+        *,
+        check: bool,
+        cwd: str | None = None,
+        capture_output: bool = False,
+        text: bool = False,
     ) -> subprocess.CompletedProcess[str]:
         assert check
         calls.append((arguments, cwd))
-        return subprocess.CompletedProcess(arguments, 0, stdout="")
+        if "freeze" in arguments:
+            assert capture_output
+            assert text
+        return subprocess.CompletedProcess(arguments, 0, stdout="pydantic==2.14.4\n")
 
     monkeypatch.setattr(subprocess, "run", run)
     check_python_artifact(root)
-    assert len(calls) == 5
+    assert len(calls) == 6
     assert calls[0][0][:2] == ["uv", "venv"]
     assert calls[1][0][-1] == str(wheel)
     assert calls[2][0][:3] == ["uv", "pip", "check"]
-    assert calls[3][0][:6] == [
+    assert calls[3][0][:3] == ["uv", "pip", "freeze"]
+    assert calls[3][0][-2:] == ["--exclude", "signalsafe-learning-core"]
+    assert calls[4][0][:6] == [
         "uv",
         "tool",
         "run",
@@ -121,11 +132,22 @@ def test_checks_installed_artifact_commands_and_cleans_temporary_environment(
         "--from",
         "pip-audit==2.10.1",
     ]
-    assert calls[3][0][-2] == "--path"
-    assert calls[3][0][-1].endswith("/site-packages")
-    assert calls[4][0][1:3] == ["-I", "-c"]
-    compile(calls[4][0][3], "<installed-artifact-check>", "exec")
-    environment_parent = calls[4][1]
+    assert calls[4][0][-4:-1] == ["--no-deps", "--disable-pip", "--requirement"]
+    assert calls[5][0][1:3] == ["-I", "-c"]
+    compile(calls[5][0][3], "<installed-artifact-check>", "exec")
+    evidence = json.loads((root / "coverage/installed-consumer-audit.json").read_text())
+    assert evidence["owning_candidate"]["name"] == "signalsafe-learning-core"
+    assert (
+        evidence["owning_candidate"]["version"]
+        == tomllib.loads((root / "python/pyproject.toml").read_text())["project"][
+            "version"
+        ]
+    )
+    assert len(evidence["owning_candidate"]["runtime_manifest_sha256"]) == 64
+    assert evidence["external_requirements"] == ["pydantic==2.14.4"]
+    assert evidence["installed_import_probe"] == "passed"
+    assert evidence["strict_external_advisory_audit"] == "passed"
+    environment_parent = calls[5][1]
     assert environment_parent is not None
     assert not Path(environment_parent).exists()
 
@@ -136,16 +158,22 @@ def test_failed_consumer_advisory_audit_cannot_qualify_artifact(
     root, _, _ = artifact_project(tmp_path)
     calls: list[list[str]] = []
 
-    def run(arguments: list[str], **_kwargs: object) -> None:
+    def run(arguments: list[str], **_kwargs: object) -> subprocess.CompletedProcess[str]:
         calls.append(arguments)
         if "pip-audit" in arguments:
+            requirements = Path(arguments[-1]).read_text()
+            assert requirements == "missing-from-public-index==1.0\n"
             raise subprocess.CalledProcessError(1, arguments)
+        return subprocess.CompletedProcess(
+            arguments, 0, stdout="missing-from-public-index==1.0\n"
+        )
 
     monkeypatch.setattr(subprocess, "run", run)
     with pytest.raises(subprocess.CalledProcessError):
         check_python_artifact(root)
-    assert len(calls) == 4
+    assert len(calls) == 5
     assert not Path(calls[0][-1]).parent.exists()
+    assert not (root / "coverage/installed-consumer-audit.json").exists()
 
 
 @pytest.mark.parametrize(
@@ -208,6 +236,25 @@ def test_script_entrypoint_uses_current_project_archives(
     original_is_file = Path.is_file
     original_zip = zipfile.ZipFile
     original_tar = tarfile.open
+    original_write = Path.write_text
+
+    def write_text(
+        path: Path,
+        data: str,
+        encoding: str | None = None,
+        errors: str | None = None,
+        newline: str | None = None,
+    ) -> int:
+        target = (
+            tmp_path / "entrypoint-consumer-audit.json"
+            if path == SOURCE_ROOT / "coverage/installed-consumer-audit.json"
+            else path
+        )
+        return original_write(
+            target, data, encoding=encoding, errors=errors, newline=newline
+        )
+
+    monkeypatch.setattr(Path, "write_text", write_text)
     monkeypatch.setattr(
         Path,
         "iterdir",
@@ -222,8 +269,32 @@ def test_script_entrypoint_uses_current_project_archives(
     )
     monkeypatch.setattr(zipfile, "ZipFile", lambda _: original_zip(wheel))
     monkeypatch.setattr(tarfile, "open", lambda _: original_tar(sdist))
-    monkeypatch.setattr(subprocess, "run", lambda *_args, **_kwargs: None)
+    monkeypatch.setattr(
+        subprocess,
+        "run",
+        lambda *_args, **_kwargs: subprocess.CompletedProcess(
+            [], 0, stdout="pydantic==2.14.4\n"
+        ),
+    )
     runpy.run_path(
         str(SOURCE_ROOT / "scripts/check_python_artifact.py"), run_name="__main__"
     )
     assert "Installed Python service/repository imports" in capsys.readouterr().out
+
+
+def test_empty_external_consumer_inventory_fails_closed(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    root, _, _ = artifact_project(tmp_path)
+    calls: list[list[str]] = []
+
+    def run(arguments: list[str], **_kwargs: object) -> subprocess.CompletedProcess[str]:
+        calls.append(arguments)
+        return subprocess.CompletedProcess(arguments, 0, stdout="")
+
+    monkeypatch.setattr(subprocess, "run", run)
+    with pytest.raises(ValueError, match="external dependency inventory is empty"):
+        check_python_artifact(root)
+    assert len(calls) == 4
+    assert not Path(calls[0][-1]).parent.exists()
+    assert not (root / "coverage/installed-consumer-audit.json").exists()

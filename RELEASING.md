@@ -1,3 +1,9 @@
+## Coordinated Page and outcome release — 2026-12-16
+
+The user authorized package publication and relevant GitHub Pages updates. Targets are npm `0.4.0` (`ts-v0.4.0`) and Python `0.7.0` (`py-v0.7.0`). Publish prerequisite API Philosophy `0.3.8` before npm consumers, then learning-core before learning-react and DeliveryPlus adoption. Existing required CI, complete coverage, advisory checks and trusted OIDC publishing remain enforced. Shared-package SonarCloud checks are authorized; DeliveryPlus SonarCloud remains excluded.
+
+Qualify immutable npm/wheel/source artifacts through the standard commands and installed-consumer checks before tagging the exact reviewed default-branch commit. Do not replace existing tags, use token publishing fallbacks, or treat staged artifacts as registry availability. Verify registry bytes and update host lockfiles only after each prerequisite release is served. See [the release changefile](docs/releases/2026-12-16-pages-outcomes.md).
+
 # Required quality qualification
 
 Release jobs now require the complete two-language, dependency and exact-revision

@@ -47,7 +47,12 @@ class CourseAttemptRepository[T: CourseAttemptModel](
         return int(attempt.id)
 
     def create_new(
-        self, *, course_id: int, profile_id: int, status: str, now: datetime | None = None
+        self,
+        *,
+        course_id: int,
+        profile_id: int,
+        status: str,
+        now: datetime | None = None,
     ) -> int:
         started_at = now or self.now()
         attempt = self.create(
@@ -92,7 +97,9 @@ class CourseAttemptRepository[T: CourseAttemptModel](
         return (
             self.statement()
             .select_columns(
-                self.model.id, self.model.course_id.label("course_id"), self.model.status
+                self.model.id,
+                self.model.course_id.label("course_id"),
+                self.model.status,
             )
             .where(self.model.id == run_id)
             .limit(1)
@@ -104,7 +111,9 @@ class CourseAttemptRepository[T: CourseAttemptModel](
         return (
             self.statement()
             .select_columns(
-                self.model.id, self.model.course_id.label("course_id"), self.model.status
+                self.model.id,
+                self.model.course_id.label("course_id"),
+                self.model.status,
             )
             .select_from(
                 orm_join(

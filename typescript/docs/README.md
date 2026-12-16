@@ -1,6 +1,6 @@
 # learning-core TypeScript
 
-Version 0.2.1 owns framework-free course/scenario/topic draft and snapshot rules, category/portable JSON checks, learner scope/timing and run-playback refinements, self-study source matching and the historical lesson Markdown reader.
+Version 0.4.0 owns framework-free course/scenario/topic draft and snapshot rules, category/portable JSON checks, learner scope/timing and run-playback refinements, self-study source matching and the historical lesson Markdown reader.
 
 ## Contract authority
 
@@ -23,3 +23,5 @@ See [current npm release preparation](release-preparation.md) for registry block
 ### Outcome catalogs
 
 `@signalsafe/learning-core/content/outcomes` provides portable outcome defaults, `validateOutcomes`, and `outcomeAppearance`. Values use an immutable `key`, display `name`, hex `color`, and `position`; their generated types and validators come from the Pydantic-backed authoring contract closure. Python hosts inherit `OutcomeColumns` and use `OutcomeValues` from `learning_core.content.models.outcomes`, choosing their own mapped registry and authorization. Appearance is independent of scenario assessment policy.
+
+[Mocked Page values and integrity](pages.md) documents the direct `content/pages` API and cross-language digest contract.
