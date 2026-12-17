@@ -1,3 +1,12 @@
+## Python 0.9.0 — 2026-12-16
+
+Move generic `JsonPath` and `nonfinite_path` utilities to the defining public
+`api_philosophy.json_boundary` module in API Philosophy 0.9.2. Remove the old
+Core exports without aliases. Preserve domain JSON aliases, strict object
+normalization and generated schemas. TypeScript remains 0.4.0. See the
+[migration](python/docs/0.9-json-boundary-migration.md) and
+[changefile](docs/releases/2026-12-16-json-boundary-ownership.md).
+
 ## TypeScript 0.4.0 / Python 0.7.0 — 2026-12-16
 
 ## Python 0.8.0 — 2026-12-16

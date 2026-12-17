@@ -1,6 +1,6 @@
 # Learning content, models and services
 
-Python `0.8.0` owns category publication and retained representation integrity, including the Page and outcome APIs added in `0.7.0`. See the [category migration](0.8-category-migration.md) and [earlier content extraction](0.6-content-extraction.md). TypeScript remains independently versioned at `0.4.0`.
+Python `0.9.0` owns category publication and retained representation integrity, including the Page and outcome APIs added in `0.7.0`. See the [category migration](0.8-category-migration.md) and [earlier content extraction](0.6-content-extraction.md). TypeScript remains independently versioned at `0.4.0`.
 
 ## Portable content authority
 
@@ -43,3 +43,5 @@ Existing immutable snapshots, digests, topic identities, baseline/post simulatio
 Run Ruff, formatting, strict mypy and all tests with the unchanged100% coverage gate using an explicitly disposable `DOMAIN_DATABASE_URL`. Build wheel/sdist from clean sources and verify every runtime source/resource against the owning checkout. Install the sealed candidate normally into an isolated compatible consumer; then verify native host history, HTTP contracts and current-backend drift. No installed package is patched and no release authority is changed by local review.
 
 See [Python 0.8 category migration](0.8-category-migration.md) for category evidence, retired topic APIs and retained publication identity.
+
+Python 0.9 moves generic JSON diagnostics to API Philosophy 0.9.2; see the [JSON boundary migration](0.9-json-boundary-migration.md). TypeScript remains 0.4.0.

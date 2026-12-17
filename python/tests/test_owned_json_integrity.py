@@ -11,7 +11,6 @@ from pydantic import TypeAdapter
 from learning_core.content.contracts import device_contract
 from learning_core.content.contracts.json_boundary import (
     JsonObject,
-    nonfinite_path,
     require_json_object,
 )
 from learning_core.content.contracts.lesson_simulator_sources import StaffSourceRevision
@@ -28,8 +27,7 @@ from learning_core.content.template_json import (
 
 
 @pytest.mark.parametrize("value", [float("nan"), float("inf"), 10**1000])
-def test_nonfinite_diagnostic(value: object) -> None:
-    assert nonfinite_path({"outer": (value,)}) == ("outer", 0)
+def test_json_object_rejects_nonfinite_and_overflow_values(value: object) -> None:
     with pytest.raises(ValueError):
         require_json_object({"outer": value})
 
@@ -38,10 +36,12 @@ def test_cycles_and_shared_json_are_distinct() -> None:
     cycle: list[object] = []
     cycle.append(cycle)
     with pytest.raises(ValueError, match="Cyclic"):
-        nonfinite_path({"items": cycle})
+        require_json_object({"items": cycle})
     shared = {"ok": True}
-    assert nonfinite_path({"a": shared, "b": shared}) is None
-    assert nonfinite_path("safe") is None
+    assert require_json_object({"a": shared, "b": shared}) == {
+        "a": {"ok": True},
+        "b": {"ok": True},
+    }
 
 
 @pytest.mark.parametrize(

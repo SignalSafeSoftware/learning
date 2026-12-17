@@ -16,7 +16,6 @@ from tree_spec.models import Transition
 from learning_core.content.classification_snapshots import validate_category_snapshots
 from learning_core.content.contracts import (
     device_contract,
-    json_boundary,
     template_payload,
 )
 from learning_core.content.contracts.json_boundary import JsonObject
@@ -177,11 +176,10 @@ def test_rubric_shared_child_nodes_have_one_canonical_digest() -> None:
     assert scenario_rubric(raw) is not None
 
 
-def test_exact_schema_extensions_and_json_children() -> None:
+def test_exact_schema_extensions_and_template_cycles() -> None:
     device_contract._unique_ids(True, {})
     device_contract._unique_ids({"type": "array"}, [None])
     device_contract._unique_ids({"x-simulator-unique-id": True}, [None, {}, {"id": 1}])
-    assert list(json_boundary._children("scalar", ())) == []
     value = template()
     assert _acyclic(value, {}, (), {}) == 1
     with pytest.raises(ValueError, match="Cyclic"):

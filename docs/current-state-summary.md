@@ -1,12 +1,12 @@
 # Current learning-core source and adoption
 
-The current published versions are Python `0.8.0` and TypeScript `0.4.0`. Hosts consume normal registry releases and verify artifact integrity. Earlier sealed candidates remain dated review evidence.
+The current published versions are Python `0.8.0` and TypeScript `0.4.0`; Python `0.9.0` source is prepared pending dependency publication and qualification. Hosts consume normal registry releases and verify artifact integrity. Earlier sealed candidates remain dated review evidence.
 
 The current validators require TreeSpec Python 0.4.6 and TypeScript 0.4.7 for multiple-response and automatic-continuation scenario documents.
 
 ## Ownership
 
-Python owns portable course, lesson and scenario publication values; exact dependency closure and snapshot readers; draft/command/receipt models; rubric comparison; slide and simulator contract projections; and active learning repositories/services. It imports no DeliveryPlus, Phobos, Vega, platform-core or API Philosophy HTTP framework. Simulator-generated schemas and receipts retain their original owning package and hashes.
+Python owns portable course, lesson and scenario publication values; exact dependency closure and snapshot readers; draft/command/receipt models; rubric comparison; slide and simulator contract projections; and active learning repositories/services. It imports no DeliveryPlus, Phobos, Vega or platform-core. Generic finite-value diagnostics come from the public API Philosophy JSON boundary module; Core retains its domain JSON aliases, strict object adapter and schema authority. Simulator-generated schemas and receipts retain their original owning package and hashes.
 
 TypeScript owns the corresponding authoring and delivery values, validators, snapshot checks, scenario graph adapters, learner decisions, event validation, metadata sanitization and historical Markdown parser. React authoring and learner presentation live in the maintained `@signalsafe/learning-react` package. HTTP transports, status handling, authentication, tenant selection, actor binding, native mapped integrations, transaction/command frames, signed image URLs, HTTP pages and relation projections remain host-owned.
 
@@ -52,3 +52,5 @@ See [Python 0.8 category migration](../python/docs/0.8-category-migration.md) fo
 ## Verified registry publication
 
 Python `0.8.0` was published through the [trusted PyPI workflow](https://github.com/SignalSafeSoftware/learning-core/actions/runs/49929848119) at `81830483ba72d03aa3426ece7f9713af15de6cea`. Both served archives match all 75 reviewed runtime and schema files. TypeScript `0.4.0` was published through its [trusted npm workflow](https://github.com/SignalSafeSoftware/learning-core/actions/runs/49915395415); its generated contracts remain unchanged by the Python category migration.
+
+Python 0.9 moves generic JSON diagnostics to API Philosophy 0.9.2; see the [JSON boundary migration](../python/docs/0.9-json-boundary-migration.md). TypeScript remains 0.4.0.
