@@ -1,6 +1,6 @@
 # Current learning-core source and adoption
 
-The current versions are Python `0.8.0` and TypeScript `0.4.0`. Hosts review sealed local artifacts through explicit dependency selection; existing release pins and registry publication remain separate from this extraction.
+The current published versions are Python `0.8.0` and TypeScript `0.4.0`. Hosts consume normal registry releases and verify artifact integrity. Earlier sealed candidates remain dated review evidence.
 
 The current validators require TreeSpec Python 0.4.6 and TypeScript 0.4.7 for multiple-response and automatic-continuation scenario documents.
 
@@ -22,7 +22,7 @@ Twelve mapped model field contracts and defaults remain supported. Active reposi
 
 Existing immutable identities, baseline/post simulations, historical assessment layouts, archived device contracts, attempts, assignments and certificates remain supported. Hosts must explicitly migrate old topic representations before Python 0.8 reads them, preserving identity with verified publication-integrity evidence. The package performs no data rewrite or table removal. New publication commands use nonempty lesson/practice sequences with optional separate baseline/final assessments.
 
-The Python candidate deliberately retires superseded public mutation/report adapters without aliases. Read the [breaking migration and verification notes](../python/docs/0.6-content-extraction.md) before adopting it. See [Python usage](../python/docs/README.md) and [TypeScript usage](../typescript/docs/README.md) for current defining modules and commands.
+Python `0.8.0` replaces public topic snapshot and draft exports with category equivalents, adds counted collection values, and preserves retained publication identity. Read the [category migration](../python/docs/0.8-category-migration.md) and the [earlier breaking extraction notes](../python/docs/0.6-content-extraction.md) before adoption. Superseded mutation/report adapters remain retired without aliases. See [Python usage](../python/docs/README.md) and [TypeScript usage](../typescript/docs/README.md) for current defining modules and commands.
 
 ## Verification and adoption
 
@@ -48,3 +48,7 @@ Python owns Page value models and mapped column mixins in `learning_core.content
 Hosts retain realm-owned mapped subclasses, Hydra envelopes, omitted-category HTTP compatibility, authorization, retained-version reads, attempt-start transactions and immutable snapshot storage. The extraction changes no stored identifiers, active attempts or historical colors. See [Python examples](../python/docs/pages.md) and [TypeScript examples](../typescript/docs/pages.md).
 
 See [Python 0.8 category migration](../python/docs/0.8-category-migration.md) for category evidence, retired topic APIs and retained publication identity.
+
+## Verified registry publication
+
+Python `0.8.0` was published through the [trusted PyPI workflow](https://github.com/SignalSafeSoftware/learning-core/actions/runs/49929848119) at `81830483ba72d03aa3426ece7f9713af15de6cea`. Both served archives match all 75 reviewed runtime and schema files. TypeScript `0.4.0` was published through its [trusted npm workflow](https://github.com/SignalSafeSoftware/learning-core/actions/runs/49915395415); its generated contracts remain unchanged by the Python category migration.
