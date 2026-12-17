@@ -15,7 +15,9 @@ import {
 it('prevents duplicate same-tick course completion commands', async () => {
     const api = deliveryClient();
     api.courseLearning.complete.mockReturnValue(new Promise<CourseEnrollmentBody>(() => {}));
-    renderLearning(<CourseLearning api={api} enrollmentId="3" onFailure={vi.fn()} />);
+    await act(async () => {
+        renderLearning(<CourseLearning api={api} enrollmentId="3" onFailure={vi.fn()} />);
+    });
     fireEvent.click(await screen.findByRole('button', { name: 'Review lesson completion' }));
     const button = screen.getByRole('button', { name: 'Confirm lesson complete' });
     act(() => {
@@ -28,7 +30,9 @@ it('prevents duplicate same-tick course restart commands', async () => {
     const api = deliveryClient();
     api.courseLearning.detail.mockResolvedValue({ ...enrollment, status: 'completed' });
     api.courseLearning.restart.mockReturnValue(new Promise<unknown>(() => {}));
-    renderLearning(<CourseLearning api={api} enrollmentId="3" onFailure={vi.fn()} />);
+    await act(async () => {
+        renderLearning(<CourseLearning api={api} enrollmentId="3" onFailure={vi.fn()} />);
+    });
     fireEvent.click(await screen.findByRole('button', { name: 'Restart course' }));
     const button = screen.getByRole('button', { name: 'Confirm course restart' });
     act(() => {

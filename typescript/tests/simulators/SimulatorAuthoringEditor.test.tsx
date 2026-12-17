@@ -28,6 +28,7 @@ vi.mock('../../src/simulators/SimulatorContentEditor.js', () => ({
     SimulatorContentEditor: (props: ComponentProps<typeof SimulatorContentEditor>) => (
         <section aria-label="Content editor contract" data-view={props.view}>
             {props.propertyHeader}
+            {props.pageLibrary && <output>Page library available</output>}
             <textarea
                 aria-label="Controlled template JSON"
                 value={props.text}
@@ -256,4 +257,16 @@ it('serializes same-tick retained publication retries before busy state renders'
     });
     expect(execute).toHaveBeenCalledOnce();
     view.unmount();
+});
+
+it('passes the host Page library into the existing authoring editor', async () => {
+    const { props } = await setup();
+    const api = Object.assign(props.api, {
+        pageLibrary: {
+            pages: vi.fn().mockResolvedValue({ items: [], total: 0 }),
+            pinPage: vi.fn(),
+        },
+    });
+    renderAuthoring(<SimulatorAuthoringEditor {...props} api={api} />);
+    expect(screen.getByText('Page library available')).toBeInTheDocument();
 });

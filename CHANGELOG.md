@@ -1,3 +1,13 @@
+## TypeScript 0.6.0 — Prepared 2026-12-17
+
+- Move managed Page catalog/properties editing into `pages/PagesPage`, retaining the existing content-editor-react workspace rather than creating a second editor. Add the same Pages collection to the showcase.
+- Preserve saved Page rendering, retained versions and browser navigation across simulator authoring, scenario preview and learner delivery. Add Page library/version capabilities without moving host authentication or transport into the package.
+- Render captured named/custom outcome background and foreground colors consistently. Catalog fields show both color channels, readable names and swatches. Completed attempts retain their own presentation.
+- Keep acknowledgement and decision-history controls on course details instead of below an active simulator. Preserve current scenario selection, shared graph controls and the prepared ReactFlow 13 editor migration.
+- Prepare exact API Philosophy npm 0.4.0, canonical learning-core TypeScript 0.5.0 Page/outcome contracts, content-editor-react 0.1.21 and simulator-react 0.22.4 and simulator-device 0.22.3 with authoring editor 0.1.6. Required prerequisites publish before learning-react; qualification archives and release registry locks remain distinct.
+
+The prerequisite packages are published and independently registry-verified. The normal npm lockfile now resolves this cohort; fresh review-5 qualification is in progress. LearningReact remains unpublished, and prior review archives are immutable evidence for their own source/dependency cohort. See [the dependency change record](docs/changes/0.6.0-api040-cohort.md).
+
 ## TypeScript 0.5.0 — 2026-12-08
 
 Adopt learning-core 0.3.0 and the sealed category snapshot authoring/delivery migration. Catalogue ports use counted collection pages; lesson forms and release readers use category snapshots. Preserve navigation, recovery, accessibility and provider boundaries. Hosts must supply the corresponding migrated contracts.

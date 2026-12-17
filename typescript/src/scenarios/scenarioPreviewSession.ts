@@ -1,3 +1,4 @@
+import { validScenarioStimuli } from '@signalsafe/learning-core/content/scenarioStimuli';
 import { assessmentOutcome, scenarioOutcomes } from './scenarioOutcomeCatalog.js';
 import { resolveFeedbackForTransition } from '@signalsafe/simulator-core/nodeView';
 import type { MicroFeedback } from '@signalsafe/simulator-core/types';
@@ -10,6 +11,7 @@ import {
     resolveResponseChoice,
     type TerminalOutcome,
     type TreeSpecWire,
+    type TreeSpecIssue,
 } from '@signalsafe/tree-spec';
 
 export interface ScenarioPreviewState {
@@ -27,35 +29,41 @@ export function prepareScenarioPreview(wire: TreeSpecWire) {
     const errors = issues
         .filter((issue) => issue.severity === 'error')
         .map((issue) => issue.message);
-    if (parsed.value) {
-        try {
-            scenarioOutcomes(parsed.value._meta);
-        } catch {
-            errors.push('The outcome catalog is invalid.');
-            return { spec: null, errors };
-        }
-    }
-    if (parsed.value) errors.push(...transitionClassificationErrors(parsed.value));
+    if (parsed.value)
+        errors.push(...scenarioAuthoringIssues(parsed.value).map((issue) => issue.message));
     return { spec: errors.length ? null : parsed.value, errors };
 }
 
-function transitionClassificationErrors(spec: TreeSpecWire): string[] {
-    const errors: string[] = [];
+/** DeliveryPlus authoring rules shared by preview and the live graph diagnostics. */
+export function scenarioAuthoringIssues(spec: TreeSpecWire): TreeSpecIssue[] {
+    const issues: TreeSpecIssue[] = [];
+    try {
+        scenarioOutcomes(spec._meta);
+    } catch {
+        return [{ severity: 'error', message: 'The outcome catalog is invalid.' }];
+    }
+    if (!validScenarioStimuli(spec))
+        issues.push({ severity: 'error', message: 'Choose a valid published simulator or None.' });
     for (const edge of spec.transitions) {
         const [nodeId, choiceId] = edge.from;
         const terminal = edge.to === END_NODE_ID ? edge.outcome : undefined;
         const key = scenarioChoiceOutcome(spec._meta, nodeId, choiceId) ?? terminal;
+        const target = { severity: 'error', node_id: nodeId, choice_id: choiceId } as const;
         if (terminal && terminal !== assessmentOutcome(spec._meta, key))
-            errors.push(
-                `The terminal outcome does not match its assessment rule for ${nodeId}:${choiceId}.`,
-            );
+            issues.push({
+                ...target,
+                message: `The terminal outcome does not match its assessment rule for ${nodeId}:${choiceId}.`,
+            });
         if (
             !scenarioOutcomes(spec._meta).some((row) => row.key === key) ||
             !assessmentOutcome(spec._meta, key)
         )
-            errors.push(`Choose an outcome classification for ${nodeId}:${choiceId}.`);
+            issues.push({
+                ...target,
+                message: `Choose an outcome classification for ${nodeId}:${choiceId}.`,
+            });
     }
-    return errors;
+    return issues;
 }
 
 function enterNode(

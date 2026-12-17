@@ -27,13 +27,21 @@ function setup() {
 }
 function runningNode(type: string): LearnerAttemptResponse {
     if (running.state.status !== 'running') throw new Error('Expected running fixture');
-    return { ...running, state: { ...running.state, node: { ...running.state.node, type } } };
+    return {
+        ...running,
+        state: { ...running.state, node: { ...running.state.node, type } },
+    };
 }
 function decision(
     attempt = finished,
     feedback: LearnerDecisionResponse['feedback'] = null,
 ): LearnerDecisionResponse {
-    return { event_id: attemptId, attempt, applied_delta: running.state.score, feedback };
+    return {
+        event_id: attemptId,
+        attempt,
+        applied_delta: running.state.score,
+        feedback,
+    };
 }
 describe('maintained learner and host integrations', () => {
     it('starts a scoped assessment and renders shared choices without exposing authoring details', async () => {
@@ -48,7 +56,7 @@ describe('maintained learner and host integrations', () => {
             undefined,
             expect.any(AbortSignal),
         );
-        expect(screen.getByText(`Decisions for ${attemptId}`)).toBeVisible();
+        expect(screen.queryByText(`Decisions for ${attemptId}`)).not.toBeInTheDocument();
     });
     it('submits the authored choice and displays server scores, feedback and keyboard focus', async () => {
         const props = setup();
@@ -117,7 +125,9 @@ describe('maintained learner and host integrations', () => {
                 expect.any(Object),
                 '4',
                 attemptId,
-                expect.objectContaining({ presented: { sender: '', domain: '', channel: type } }),
+                expect.objectContaining({
+                    presented: { sender: '', domain: '', channel: type },
+                }),
                 expect.any(AbortSignal),
             );
         },
@@ -193,7 +203,10 @@ describe('maintained learner and host integrations', () => {
         'rejects a loaded assessment outside course scope: %j',
         async (change) => {
             const props = setup();
-            props.api.courseLearning.assessment.mockResolvedValue({ ...running, ...change });
+            props.api.courseLearning.assessment.mockResolvedValue({
+                ...running,
+                ...change,
+            });
             renderLearning(<Learner {...props} />);
             await waitFor(() =>
                 expect(props.onFailure).toHaveBeenCalledWith(
@@ -304,18 +317,17 @@ describe('maintained learner and host integrations', () => {
         expect(screen.queryByRole('heading')).not.toBeInTheDocument();
         expect(props.api.courseLearning.assessment).not.toHaveBeenCalled();
     });
-    it('lets host attestation memory block navigation and choices', async () => {
+    it('keeps course acknowledgement and history controls out of the active assessment', async () => {
         const props = setup(),
             host = learningHost();
-        host.renderAssignmentAttestation = (_id, _failure, onMemoryBlock) => (
-            <button onClick={() => onMemoryBlock(true)}>Keep attestation in memory</button>
-        );
+        host.renderAssignmentAttestation = () => <button>Acknowledge assignment</button>;
         renderLearning(<Learner {...props} />, host);
         await screen.findByRole('button', { name: 'Verify' });
-        fireEvent.click(screen.getByRole('button', { name: 'Keep attestation in memory' }));
-        expect(screen.getByRole('button', { name: 'Back to learning' })).toBeDisabled();
-        expect(screen.getByRole('button', { name: 'Reload attempt' })).toBeDisabled();
-        expect(screen.getByRole('button', { name: 'Verify' })).toBeDisabled();
+        expect(
+            screen.queryByRole('button', { name: 'Acknowledge assignment' }),
+        ).not.toBeInTheDocument();
+        expect(screen.queryByText(`Decisions for ${attemptId}`)).not.toBeInTheDocument();
+        expect(screen.getByRole('button', { name: 'Back to learning' })).toBeEnabled();
     });
 });
 it('renders sparse server feedback without inventing optional copy', async () => {
@@ -347,7 +359,10 @@ it('presents an authored simulator snapshot alongside the shared decision view',
                     channel: 'sms',
                     device_contract: '1',
                     digest: 'a'.repeat(64),
-                    payload: { schema_version: 1, entry_point: { app: 'home', screen: 'home' } },
+                    payload: {
+                        schema_version: 1,
+                        entry_point: { app: 'home', screen: 'home' },
+                    },
                     snapshot_format: 'scenario-template-v1',
                     template_id: '00000000-0000-4000-8000-000000000807',
                     template_release_id: '00000000-0000-4000-8000-000000000808',
@@ -375,3 +390,21 @@ it('guards same-tick duplicate assessment decisions synchronously', async () => 
     await act(async () => pending.resolve(decision()));
     await screen.findByText('Safe');
 });
+
+it.each([
+    { color: 'success', text_color: 'light', background: '#198754', foreground: '#f8f9fa' },
+    { color: '#123456', text_color: '#fedcba', background: '#123456', foreground: '#fedcba' },
+])(
+    'renders pinned outcome presentation after completion: $color',
+    async ({ color, text_color, background, foreground }) => {
+        const props = setup();
+        props.api.courseLearning.assessment.mockResolvedValue({
+            ...finished,
+            outcome: { key: 'safe', name: 'Pinned outcome', color, text_color, position: 0 },
+        });
+        renderLearning(<Learner {...props} />);
+        const result = await screen.findByText('Pinned outcome');
+        expect(result).toHaveClass('badge');
+        expect(result).toHaveStyle({ backgroundColor: background, color: foreground });
+    },
+);

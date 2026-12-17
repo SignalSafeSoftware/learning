@@ -1,11 +1,11 @@
 import { createHash } from 'node:crypto';
-import { mkdirSync, writeFileSync } from 'node:fs';
+import { mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 
 export function writeEditorCohortFixture(root) {
     const versions = {
         '@signalsafe/tree-spec-editor': '0.6.0',
-        '@signalsafe/tree-spec-editor-react': '0.4.0',
+        '@signalsafe/tree-spec-editor-react': '0.4.1',
     };
     const cohort = { schemaVersion: 1, reactFlowVersion: '13.1.0', packages: {} };
     const dependencies = {};
@@ -19,6 +19,9 @@ export function writeEditorCohortFixture(root) {
             version,
             path,
             sha256: createHash('sha256').update(bytes).digest('hex'),
+            integrity: `sha512-${createHash('sha512').update(bytes).digest('base64')}`,
+            registryTarball: `https://registry.npmjs.org/${name}/-/${name.split('/')[1]}-${version}.tgz`,
+            registryPublished: true,
             source: {
                 repository: `SignalSafeSoftware/${name.split('/')[1]}`,
                 revision: 'a'.repeat(40),
@@ -26,24 +29,36 @@ export function writeEditorCohortFixture(root) {
             },
         };
         dependencies[name] = `^${version}`;
-        devDependencies[name] = `file:../${path}`;
+        devDependencies[name] = version;
     }
     mkdirSync(join(root, 'docs'), { recursive: true });
     writeFileSync(join(root, 'docs/reactflow13-cohort.json'), JSON.stringify(cohort));
     return { cohort, dependencies, devDependencies };
 }
 
-export function writeInstalledEditorCohortFixture(root) {
-    for (const [name, version] of Object.entries({
-        '@signalsafe/tree-spec-editor': '0.6.0',
-        '@signalsafe/tree-spec-editor-react': '0.4.0',
-        '@xyflow/react': '13.1.0',
-    })) {
+export function writeInstalledEditorCohortFixture(
+    root,
+    cohort = JSON.parse(readFileSync(join(root, 'docs/reactflow13-cohort.json'), 'utf8')),
+) {
+    const lock = { packages: {} };
+    const versions = Object.fromEntries(
+        Object.entries(cohort.packages).map(([name, entry]) => [name, entry.version]),
+    );
+    versions['@xyflow/react'] = cohort.reactFlowVersion;
+    for (const [name, version] of Object.entries(versions)) {
         const directory = join(root, 'node_modules', name);
         mkdirSync(directory, { recursive: true });
+        const approved = cohort.packages[name];
+        if (approved)
+            lock.packages[`node_modules/${name}`] = {
+                version,
+                resolved: approved.registryTarball,
+                integrity: approved.integrity,
+            };
         writeFileSync(
             join(directory, 'package.json'),
             JSON.stringify({ name, version, peerDependencies: { '@xyflow/react': '^13.1.0' } }),
         );
     }
+    writeFileSync(join(root, 'package-lock.json'), JSON.stringify(lock));
 }

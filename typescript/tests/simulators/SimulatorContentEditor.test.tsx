@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { fireEvent, render, screen } from '@testing-library/react';
+import { fireEvent, render, screen, waitFor } from '@testing-library/react';
 import { expect, it, vi } from 'vitest';
 import type {
     SimulatorEditorProps,
@@ -22,6 +22,9 @@ vi.mock('@signalsafe/simulator-editor-react/SimulatorEditor', () => ({
     SimulatorEditor: (props: SimulatorEditorProps) => (
         <section aria-label="Shared content editor boundary">
             {props.properties}
+            {props.sectionExtras?.internet}
+            {props.sectionCollectionExtras?.internet}
+            <button onClick={() => props.onAddCollection?.internet?.()}>Choose library page</button>
             <output aria-label="Known preview contacts">{props.contacts?.length}</output>
             {edits.map(([section, value]) => (
                 <button
@@ -170,4 +173,54 @@ it('uses default home fields when the stored optional authored home is a scalar'
     });
     fireEvent.click(screen.getByRole('button', { name: 'Edit photos contract' }));
     expect(changed).toHaveBeenCalledWith(expect.stringContaining('simulator_home'));
+});
+
+it('retains Page library selections and updates the default Internet page through the shared editor slots', async () => {
+    const onChange = vi.fn();
+    const api = {
+        pages: vi.fn().mockResolvedValue({
+            items: [
+                {
+                    id: 'catalog',
+                    key: 'catalog',
+                    name: 'Library page',
+                    url: 'https://library.test/page',
+                    content: 'Example',
+                },
+            ],
+            total: 1,
+        }),
+        pinPage: vi.fn().mockResolvedValue({ id: 'a'.repeat(64), key: 'catalog' }),
+    };
+    render(
+        <SimulatorContentEditor
+            text={JSON.stringify({
+                simulator_json: {
+                    internet: {
+                        pages: [
+                            { id: 'first', title: 'First' },
+                            { id: 'second', title: 'Second' },
+                        ],
+                    },
+                },
+            })}
+            disabled={false}
+            onChange={onChange}
+            pageLibrary={api}
+        />,
+    );
+    fireEvent.change(screen.getByRole('combobox', { name: 'Default Internet page' }), {
+        target: { value: 'second' },
+    });
+    expect(JSON.parse(onChange.mock.calls[0]![0]).simulator_json.internet.pages[0].id).toBe(
+        'second',
+    );
+    fireEvent.click(screen.getByRole('button', { name: 'Choose library page' }));
+    fireEvent.click(await screen.findByRole('button', { name: 'Include Library page' }));
+    await waitFor(() => expect(onChange).toHaveBeenCalledTimes(2));
+    expect(JSON.parse(onChange.mock.calls[1]![0]).simulator_json.internet.pages[2].content).toBe(
+        `page:catalog@${'a'.repeat(64)}`,
+    );
+    fireEvent.click(screen.getByRole('button', { name: 'Done' }));
+    await waitFor(() => expect(screen.queryByRole('dialog')).not.toBeInTheDocument());
 });

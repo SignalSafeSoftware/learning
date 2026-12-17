@@ -32,9 +32,8 @@ import {
 import { InteractiveSlideCanvas } from './PuckCanvasAdapter.js';
 import type {
     PuckSlideData,
+    SlideCanvasConfig,
     SlideCanvasComponents as Components,
-    SlideCanvasSlotComponents,
-    SlideCanvasSlotRootProps,
     SlideCanvasRootProps as SlideRootProps,
 } from './slideCanvasTypes.js';
 import { headingMarkdown } from '@signalsafe/content-editor-react/headingMarkdown';
@@ -62,7 +61,7 @@ import { ImageAssetPicker } from './ImageAssetPicker.js';
 import { EditorActionIcon } from '@signalsafe/content-editor-react/EditorActionIcon';
 import { MarkdownContent } from '@signalsafe/content-editor-react/MarkdownContent';
 import { slideFields, markdownField, calloutTimingFields } from './puckFields.js';
-import { type Config, type Data } from '@puckeditor/core';
+import { type Data } from '@puckeditor/core';
 import type {
     LessonSlide,
     PuckSlideContentInput,
@@ -122,9 +121,7 @@ function SlideRoot({
         </Container>
     );
 }
-type RootRenderer = NonNullable<
-    NonNullable<Config<SlideCanvasSlotComponents, SlideCanvasSlotRootProps>['root']>['render']
->;
+type RootRenderer = NonNullable<NonNullable<SlideCanvasConfig['root']>['render']>;
 // SlotComponent is a pure render prop. Calling it retains the returned element's
 // identity when Puck regenerates the slot function after an external data change.
 const renderInteractiveSlideRoot: RootRenderer = (props) => (
@@ -138,10 +135,8 @@ function childSlot(type: BootstrapBlockType) {
     };
 }
 
-function authoringConfig(
-    selectedId: string,
-): Config<SlideCanvasSlotComponents, SlideCanvasSlotRootProps> {
-    const config: Config<SlideCanvasSlotComponents, SlideCanvasSlotRootProps> = {
+function authoringConfig(selectedId: string): SlideCanvasConfig {
+    const config: SlideCanvasConfig = {
         root: {
             fields: {
                 ...slideFields,

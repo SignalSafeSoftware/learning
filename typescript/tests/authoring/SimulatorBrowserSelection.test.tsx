@@ -47,16 +47,16 @@ it('opens authored browser pages on repeated sidebar selections without changing
     const preview = within(screen.getByRole('complementary', { name: 'Live simulator preview' }));
     fireEvent.click(list.getByRole('button', { name: 'Project brief' }));
     expect(screen.getByLabelText('Title')).toHaveValue('Project brief');
-    expect(preview.getByRole('searchbox', { name: 'Search or enter address' })).toHaveValue(
+    expect(preview.getByRole('textbox', { name: 'Search or enter address' })).toHaveValue(
         'https://device.example.test/projects',
     );
     fireEvent.click(list.getByRole('button', { name: 'IT support' }));
     expect(screen.getByLabelText('Title')).toHaveValue('IT support');
-    expect(preview.getByRole('searchbox', { name: 'Search or enter address' })).toHaveValue(
+    expect(preview.getByRole('textbox', { name: 'Search or enter address' })).toHaveValue(
         'https://device.example.test/support',
     );
     fireEvent.click(list.getByRole('button', { name: 'Project brief' }));
-    expect(preview.getByRole('searchbox', { name: 'Search or enter address' })).toHaveValue(
+    expect(preview.getByRole('textbox', { name: 'Search or enter address' })).toHaveValue(
         'https://device.example.test/projects',
     );
     expect(onChange).not.toHaveBeenCalled();

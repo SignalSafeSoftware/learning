@@ -1,28 +1,34 @@
-## Authorized TypeScript 0.5.0 release — 2026-12-08
-
-Adopt learning-core 0.3.0 and the sealed category snapshot authoring/delivery migration. Catalogue ports use counted collection pages; lesson forms and release readers use category snapshots. Preserve navigation, recovery, accessibility and provider boundaries. Hosts must supply the corresponding migrated contracts.
-
-The user explicitly authorized publication and DeliveryPlus registry adoption on 2026-12-08. Publish only through the existing CI trusted-publisher workflow using immutable tag `ts-v0.5.0` after the migration PR and unchanged required checks pass. Python releases, application deployment and gallery deployment are excluded. The previous release instructions below are historical; the current manifests and workflows define required checks.
-
 # Releases
 
-The current npm candidate is `@signalsafe/learning-react@0.4.3`, the editor quality, outcome catalog and scenario preview release over the immutable extraction baseline. This release continues the authorized npm and GitHub Pages gallery correction; application-host deployment is excluded.
+## Authorized coordinated TypeScript 0.6.0 release — 2026-12-16
 
-Host adapters must implement the required outcome list/create/update operations supplied by `OutcomesClient` before adopting this minor release.
+The user authorized ordered package publication, downstream registry adoption and
+GitHub Pages updates. The current release combines managed Page authoring/rendering,
+retained outcome presentation and the prepared ReactFlow 13 graph migration.
+Host adapters supply the required Page/category/outcome capabilities while keeping
+transport, authorization, persistence and immutable attempt/source binding.
 
-Version 0.4.1 was reserved during preparation and remains unpublished; do not reuse it or move an existing tag.
+Publish and verify API Philosophy npm 0.4.0 before learning-core TypeScript 0.5.0
+and content-editor-react 0.1.21, then publish this dependent after fresh qualification. Retain simulator-react 0.22.4, simulator-device 0.22.3,
+simulator-editor-react 0.1.6, Canvas 0.4.1 and TreeSpec Editor 0.6.0. The current
+manifests and npm-generated lockfiles define the complete dependency closure.
+Historical archives are integrity fixtures; active dependency resolution uses normal
+published registry versions with no temporary file pins or resolution overrides.
 
-## Current dependency graph
+Use the existing trusted-publisher workflow and immutable matching `ts-v0.6.0` tag
+after the release PR and all unchanged required checks pass. Never move an existing
+tag. Preserve strict types, lint, explicit owner formatting, per-file 100% coverage,
+normal installed-artifact checks, React 18/19 × TypeScript consumer checks and the
+complete showcase browser suite. Both required Node source jobs must pass. The
+consumer checks retain Bootstrap provider context, production Select2 behavior,
+fixture-response validation and cleanup.
 
-Learning-react 0.4.3 requires learning-core `0.2.3`, platform-core `^0.1.3`, platform-react `^0.4.2`, data-table `^0.1.9` and the exact editor/simulator versions in its manifest. Learning-core 0.2.3 itself requires API Philosophy 0.3.7 and platform-core `^0.1.3`. Resolve required upstream versions before this dependent.
-
-The historical preparation recorded unavailable dependencies and a stale lock; the authorized release requires their normal registry resolution. See [the historical npm release preparation](typescript/docs/release-preparation.md) for the timestamped registry results, exact lock blockers, dependency order and CI commands. Do not substitute local sibling files, forge integrity fields, broaden ranges or bypass peer checks to produce a release lock.
-
-## Release gates
-
-Use the repository's current `.github/workflows/typescript.yml`: full Node 24 and 26 jobs with normal engine-strict frozen npm installation, strict types, lint, formatting, unchanged per-file 100% coverage, build, package-content dry run, installed-artifact checks and real packed React 18/19 consumers. Both Node jobs must actually pass before release. The learning-react peer fixture also checks Bootstrap provider context and production Select2 initialization, validated fixture responses and cleanup. Prior isolated cohort evidence does not substitute for the pending registry-backed lock and CI jobs.
-
-The authorized npm release is built from `typescript/` and uses the exact matching `ts-v0.4.3` tag after required CI passes. The historical read-only preparation did not run tag or publish actions. These UI packages contain no Python implementation; Python distributions release independently in their owning repositories. Host adoption follows actual dependency availability and separately authorized integration verification.
+Freeze the reviewed source, generated declarations, normal registry lock and package
+archive before publication. Verify the served npm archive against that reviewed
+payload before updating hosts. GitHub Pages publishes the compiled showcase after
+its own normal installation and browser checks. Python distributions release in
+their owning repositories. Earlier preparation notes are historical evidence and do
+not replace the final registry-backed checks.
 
 ## Current npm publishing: GitHub Actions OIDC
 

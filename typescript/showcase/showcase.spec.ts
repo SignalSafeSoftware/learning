@@ -337,7 +337,7 @@ test('workspace chrome matches DeliveryPlus theme and compact content geometry',
     await expect(page.locator('aside nav[aria-label="Content library pages"]')).toHaveCount(1);
     await expect(
         page.getByRole('navigation', { name: 'Content library pages' }).getByRole('link'),
-    ).toHaveCount(5);
+    ).toHaveCount(6);
     await expect(page.getByRole('link', { name: 'Outcomes', exact: true })).toBeVisible();
     await page.screenshot({ path: '/tmp/learning-workspace-desktop.png', fullPage: true });
     await page.getByRole('button', { name: 'Expand sidebar', exact: true }).click();
@@ -366,6 +366,7 @@ test('simulator management is excluded from Pages navigation and deep links', as
         'Courses',
         'Lessons',
         'Scenarios',
+        'Pages',
         'Categories',
         'Outcomes',
     ]);

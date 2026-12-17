@@ -276,7 +276,7 @@ it('opens each sidebar destination through shared pages and repeats navigation w
         />,
     );
     expect(
-        (await screen.findAllByRole('searchbox', { name: 'Search or enter address' })).length,
+        (await screen.findAllByRole('textbox', { name: 'Search or enter address' })).length,
     ).toBeGreaterThan(0);
     rerender(
         <SimulatorContentPreview
@@ -396,10 +396,8 @@ it('renders authored browser content, Home widgets and Settings sections using s
     expect(screen.getByText('Authored settings section')).toBeDefined();
     fireEvent.click(button('Back'));
     fireEvent.click(button('Internet'));
-    expect((await screen.findByTitle('Authored portal')).getAttribute('srcdoc')).toContain(
-        'Authored portal body',
-    );
-    expect(screen.getByRole('searchbox', { name: 'Search or enter address' })).toHaveValue(
+    expect(await screen.findByText('Authored portal body')).toBeVisible();
+    expect(screen.getByRole('textbox', { name: 'Search or enter address' })).toHaveValue(
         'https://portal.example.test',
     );
 });

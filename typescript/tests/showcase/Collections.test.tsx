@@ -77,6 +77,11 @@ vi.mock('@signalsafe/learning-react/authoring/CategoriesPage', () => ({
         <Page {...props} kind="categories" />
     ),
 }));
+vi.mock('@signalsafe/learning-react/pages/PagesPage', () => ({
+    PagesPage: (props: Readonly<{ onFailure: (error: unknown) => void }>) => (
+        <Page {...props} kind="pages" />
+    ),
+}));
 let stopDefault: (event: Event) => void;
 beforeEach(() => {
     fixture.dirty = false;
@@ -120,6 +125,7 @@ it('maps valid sections, falls back unknown hashes, reports failures and dispose
         ['#/scenarios', 'scenario'],
         ['#/categories', 'categories'],
         ['#/outcomes', 'outcomes'],
+        ['#/pages', 'pages'],
     ] as const) {
         externalHash(hash);
         expect(screen.getByLabelText('Owned collection')).toHaveTextContent(kind ?? '');

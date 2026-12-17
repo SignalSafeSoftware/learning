@@ -1,52 +1,47 @@
-# ReactFlow 13 source candidate: 0.6.0, unpublished
+# Learning React 0.6.0 coordinated release candidate
 
-This candidate migrates the graph stylesheet and development cohort to
-`@xyflow/react` 13.1.0. Runtime dependencies retain their owning packages through
-Canvas `^0.4.0` and TreeSpec Editor `^0.6.0`. Source qualification consumes their
-actual normal npm archives, with repository-relative development pins and checked
-SHA256/source provenance. Installed consumers receive those same reviewed archives
-through the package's normal strict artifact helpers.
+This candidate combines the managed Page/outcome ownership migration with the prepared
+ReactFlow 13.1.0 graph migration. [Page integration](pages.md) and the
+[release notes](https://github.com/SignalSafeSoftware/learning-react/blob/main/docs/release-notes-0.6.0.md) describe the public entry points.
 
-The Canvas and Editor inputs are explicitly locally qualified library candidates.
-Their final gallery, hosted Sonar and default-branch qualification remain separate
-gates. The Canvas candidate contains the shared viewport-suppression authority fix
-verified by the unchanged Learning rename/Undo/Redo/save/reopen scenarios. Registry availability and publication are not established by
-this source cohort.
+## Prepared prerequisites and normal resolution
 
-The consumer gate explicitly compiles every shipped Learning declaration and the
-actual public graph JSX boundary with `skipLibCheck: false`, using React 18.3.1 and
-19.3.1 with TypeScript 5.9.3 and the owning compiler. Real graph mounting,
-controlled scenario replacement and unmounting join the retained provider checks.
-The installed dependency closure rejects legacy ReactFlow packages even when
-nested, scoped or aliased. Full native coverage and all source, gallery, Sonar,
-dependency and post-merge checks remain required.
+The amended unpublished cohort prepares API Philosophy npm 0.4.0, learning-core TypeScript 0.5.0 and content-editor-react 0.1.21, retaining
+simulator-react 0.22.4, simulator-device 0.22.3 and simulator-editor-react 0.1.6.
+The graph runtime ranges are Canvas `^0.4.1` and TreeSpec Editor `^0.6.0`; development
+and installed-consumer roots pin those exact published versions. Puck 0.24.3 stays
+shared with the content editor so editing uses one runtime context.
 
-## Consumer boundary and verification scope
+Activate this cohort only after all prerequisites have published and their served
+archives have been verified. Generate normal lockfiles through npm; final metadata
+contains no temporary runtime file dependencies or resolution overrides.
 
-The complete public Learning consumer compiles all 135 shipped declarations and
-retains every original public JSX/ref fixture under `exactOptionalPropertyTypes:
-true`, `skipLibCheck: false` and `noUncheckedIndexedAccess: true`. Its actual graph
-mount/replacement/unmount test runs the installed ReactFlow 13 renderer through
-the owning Canvas and Editor APIs. Normal strict installs, frozen installs and
-complete dependency audits are required for each React/compiler cohort.
+Reviewed historical graph archives are integrity fixtures, not dependency inputs.
+The cohort verifier checks their SHA256/SHA512 seals and the normal development
+pins. Clean installed consumers must record the matching public registry tarball
+URLs, exact versions and SHA512 integrity in their npm-generated locks. It also
+checks installed identities, ReactFlow 13 peer declarations and the complete closure
+for legacy ReactFlow names, including aliases and nested packages.
 
-A separate scratch comparison also tested ReactFlow's raw `ReactFlow` component
-type. That external API triggers 19 declaration errors on both compilers, matching
-[upstream issue 6038](https://github.com/xyflow/xyflow/issues/6038). Learning does
-not expose that renderer API: removing only the added external probe leaves all
-135 Learning declarations, original public JSX/ref checks and actual runtime graph
-checks passing on all four cohorts. The package gate preserves its own complete
-public contract without claiming the upstream raw renderer declarations are fixed.
+## Consumer and host boundaries
 
-Learning's Select2 attachment declaration names its imported jQuery type
-explicitly, and the manifest declares the required jQuery types as a production
-dependency. Standalone consumers do not need a preloaded `JQueryStatic` global.
-The gallery uses the canonical `@xyflow/react/style.css` export. ReactFlow 13.1.0
-also exports the longer `dist/style.css` alias to the identical target; the shorter
-specifier is a consistency choice, not a runtime compatibility repair.
+The owning gate enumerates every shipped declaration and retains the public JSX/ref
+fixtures under `exactOptionalPropertyTypes`, `noUncheckedIndexedAccess` and
+`skipLibCheck: false`. React 18.3.1/19.3.1 and TypeScript 5.9.3/the owning compiler
+remain required. Actual graph mount, controlled replacement and unmount checks use
+the defining Canvas and Editor APIs. Learning does not re-export the upstream raw
+renderer component API.
 
-Final source and archive qualification still awaits the coordinated upstream
-artifact receipts and all required current checks. No registry release is implied.
+Learning's Select2 declaration names its imported jQuery type explicitly; the
+manifest declares those production types. Standalone consumers need no preloaded
+`JQueryStatic` global. The gallery uses `@xyflow/react/style.css`.
+
+Hosts keep authenticated transport, persistence, permissions, saved appearance and
+immutable attempt/source binding. The final registry metadata, strict checks, raw
+100% owned-code coverage, exact artifact/peer consumers, current hosted review and
+actual host checks must pass before the authorized publication workflow. Verify the
+served Learning archive before downstream adoption and update the existing Pages
+gallery after its own normal installation and browser checks.
 
 ## Earlier quality release preparation: 0.4.2
 
@@ -54,7 +49,7 @@ Compatible patch based on the immutable 0.4.1 source tag, which was not publishe
 
 All 2,335 tests pass with 100% per-file coverage before final upstream dependency adoption. Keep remote checks, browser preview checks, Sonar review, and exact published dependency verification as release gates. Publication is authorized by the current package-quality request; update dependents only after the final registry artifact is verified.
 
-# TypeScript 0.3.0 migration candidate
+## Historical TypeScript 0.3.0 migration
 
 Publication was authorized on 2026-11-29; matching release workflows and verified registry archives establish availability. No deployment is included.
 
@@ -62,6 +57,8 @@ This version intentionally removes the old `./form`, `./lessons` and `./styles.c
 
 Adopt the authoring and delivery providers described in [the integration guide](README.md). Keep browser routing, HTTP transport, identity/authorization, saved themes and product report/security extensions in the host. Do not add old-name forwarding exports.
 
-The candidate consumes learning-core 0.2.0 and platform-react 0.4.0 plus the qualified lower editor/simulator artifacts. Source/coverage/packed-consumer and actual host checks must complete before publication through the authorized release workflow. React 18/19 support and strict compiler/coverage gates remain required.
+The candidate consumes learning-core 0.5.0 and platform-react 0.4.0 plus the qualified lower editor/simulator artifacts. Source/coverage/packed-consumer and actual host checks must complete before publication through the authorized release workflow. React 18/19 support and strict compiler/coverage gates remain required.
 
-Publication awaits the warning-corrected content-editor-react 0.1.8 and slide-editor-react 0.1.5. Manifest and lock requirements advance only after those versions are public; the earlier 0.1.7/0.1.4 qualification remains historical. Opaque simulator snapshots and additive saved root metadata stay outside the editable engine projection. The direct `PuckCanvasAdapter` codec now requires `fromCanvasData(projected, authoritative)` so roundtrips retain the current saved values instead of trusting engine metadata. Update direct codec callers with their current semantic document; no old-signature alias is provided in this unpublished breaking release.
+That migration used warning-corrected content-editor-react 0.1.8 and slide-editor-react 0.1.5. Those dependency versions and the earlier 0.1.7/0.1.4 qualification are historical; current manifests and lockfiles govern adoption. Opaque simulator snapshots and additive saved root metadata stay outside the editable engine projection. The direct `PuckCanvasAdapter` codec now requires `fromCanvasData(projected, authoritative)` so roundtrips retain the current saved values instead of trusting engine metadata. Update direct codec callers with their current semantic document; no old-signature alias is provided in this unpublished breaking release.
+
+The amended API/core/content prerequisites are published and independently registry-verified. Normal npm lock resolution is complete; fresh review-5 owner and installed-consumer qualification is in progress. Historical reviewed archives remain sealed and do not establish qualification of this new cohort.

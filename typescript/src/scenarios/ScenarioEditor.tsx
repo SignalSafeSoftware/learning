@@ -1,3 +1,4 @@
+import { ScenarioNodeSimulatorSettings } from './ScenarioNodeSimulatorSettings.js';
 import { useOutcomeOptions } from '../authoring/useOutcomeOptions.js';
 import './scenario-editor.css';
 import { MarkdownEditor } from '@signalsafe/content-editor-react/MarkdownEditor';
@@ -90,6 +91,7 @@ export function ScenarioEditor({
     }
 
     const graph = scenarioDraftJson(document.tree_spec_json_text);
+    const editableGraph = parseScenarioDraftGraph(graph);
     async function save() {
         if (action.current || locked) return;
         action.current = true;
@@ -264,6 +266,7 @@ export function ScenarioEditor({
                             <ReadableButton
                                 type="button"
                                 className="btn btn-outline-secondary btn-sm"
+                                disabled={locked || command !== undefined}
                                 onClick={() => {
                                     setGraphView('canvas');
                                     setPage('graph');
@@ -321,6 +324,30 @@ export function ScenarioEditor({
                         }}
                         onSaveDraft={save}
                         readOnly={locked || command !== undefined}
+                        renderExtraNodeFields={(context) =>
+                            editableGraph && (
+                                <ScenarioNodeSimulatorSettings
+                                    key={context.node.id}
+                                    api={api}
+                                    graph={editableGraph}
+                                    nodeId={context.node.id}
+                                    disabled={
+                                        context.isPublished || locked || command !== undefined
+                                    }
+                                    onChange={(value) =>
+                                        context.onUpdateNode({
+                                            render_hints:
+                                                value.nodes[context.node.id]?.render_hints ?? {},
+                                        })
+                                    }
+                                    onBusy={(value) => {
+                                        action.current = value;
+                                        setBusy(value);
+                                    }}
+                                    onFailure={onFailure}
+                                />
+                            )
+                        }
                         onChange={(value) =>
                             setDocument((current) => ({
                                 ...current,

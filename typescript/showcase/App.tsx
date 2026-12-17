@@ -13,6 +13,7 @@ const labels: Readonly<Record<Collection, string>> = {
     courses: 'Courses',
     lessons: 'Lessons',
     scenarios: 'Scenarios',
+    pages: 'Pages',
     categories: 'Categories',
     outcomes: 'Outcomes',
 };
@@ -20,6 +21,7 @@ const icons: Readonly<Record<Collection, string>> = {
     courses: 'book',
     lessons: 'journal-text',
     scenarios: 'diagram-3',
+    pages: 'file-earmark-richtext',
     categories: 'tags',
     outcomes: 'flag',
 };

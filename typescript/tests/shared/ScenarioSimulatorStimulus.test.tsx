@@ -1,4 +1,4 @@
-import { cleanup, render, screen, within } from '@testing-library/react';
+import { cleanup, fireEvent, render, screen, within } from '@testing-library/react';
 import { afterEach, expect, it } from 'vitest';
 import type { SimulatorDevicePayload } from '@signalsafe/simulator-core/devicePayload';
 import { ScenarioSimulatorStimulus } from '../../src/scenarios/ScenarioSimulatorStimulus.js';
@@ -23,7 +23,7 @@ const payload: SimulatorDevicePayload = {
     },
 };
 afterEach(cleanup);
-it('exposes currently rendered SMS data outside the inert package device without revealing delayed data', async () => {
+it('exposes currently rendered SMS data alongside the interactive package device without revealing delayed data', async () => {
     const view = render(<ScenarioSimulatorStimulus value={payload} />);
     const transcript = screen.getByRole('region', { name: 'Scenario stimulus transcript' });
     expect(
@@ -37,7 +37,7 @@ it('exposes currently rendered SMS data outside the inert package device without
     expect(within(transcript).queryByText(/Future attachment evidence/)).toBeNull();
     expect(within(transcript).queryByText('exact message', { exact: true })).toBeNull();
     expect(transcript.closest('[inert]')).toBeNull();
-    expect(document.querySelector<HTMLElement>('.simulator-host-device')?.inert).toBe(true);
+    expect(document.querySelector('.simulator-host-device')).not.toHaveAttribute('inert');
     expect(within(transcript).queryByRole('link')).toBeNull();
     expect(within(transcript).queryByRole('button')).toBeNull();
     view.rerender(
@@ -64,4 +64,12 @@ it('exposes currently rendered SMS data outside the inert package device without
     expect(
         within(transcript).queryByText('Inspect the exact message and example.test URL.'),
     ).toBeNull();
+});
+
+it('keeps scenario phone navigation available without submitting an assessment response', async () => {
+    render(<ScenarioSimulatorStimulus value={payload} />);
+    const back = screen.getByRole('button', { name: 'Back' });
+    expect(back.closest('[inert]')).toBeNull();
+    fireEvent.click(back);
+    expect(await screen.findByRole('button', { name: 'New thread' })).toBeInTheDocument();
 });

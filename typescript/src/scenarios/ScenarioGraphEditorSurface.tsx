@@ -1,3 +1,5 @@
+import { parseTreeSpecWire } from '@signalsafe/tree-spec';
+import { scenarioAuthoringIssues } from './scenarioPreviewSession.js';
 import { ScenarioOutcomeSettings } from './ScenarioOutcomeSettings.js';
 import { scenarioOutcomes, assessmentOutcome } from './scenarioOutcomeCatalog.js';
 import { scenarioOutcomeAppearance } from './scenarioOutcomeAppearance.js';
@@ -23,6 +25,7 @@ import TreeSpecGraphEditor, {
     IssuesPanel,
     NodesPanel,
     type ToolbarPanelProps,
+    type InspectorNodeRenderContext,
 } from '@signalsafe/tree-spec-editor';
 import type {
     UseTreeSpecEditorResult,
@@ -64,6 +67,59 @@ function edgePanelTitle(editor: UseTreeSpecEditorResult): string {
     return editor.selectedEdge || editor.focusChoiceId ? 'Edges' : 'Appearance';
 }
 
+function repositionChoice(
+    editor: UseTreeSpecEditorResult,
+    nodeId: string,
+    choiceId: string,
+    index: number,
+) {
+    const from = editor.tree?.nodes[nodeId]?.choices.findIndex((choice) => choice.id === choiceId);
+    if (from === undefined || from < 0) return;
+    // The shared operation accepts an insertion slot, not a final row index.
+    editor.actions.repositionChoice(nodeId, choiceId, nodeId, index > from ? index + 1 : index);
+}
+
+function ScenarioSelectionStatus({
+    editor,
+    info,
+    children,
+}: Readonly<{
+    editor: UseTreeSpecEditorResult;
+    info: GraphEditorVersionInfo | null | undefined;
+    children: ReactNode;
+}>) {
+    const inspectorNode = editor.inspectorNode;
+    const selectionPath = graphSelectionPath(editor, info);
+    return (
+        <EditorStatusBar>
+            <nav className="editor-selection-toolbar" aria-label="Scenario selection">
+                <span className="graph-editor-status-label" title={selectionPath}>
+                    {selectionPath}
+                </span>
+                {inspectorNode && inspectorNode.type !== 'node' ? (
+                    <>
+                        <span aria-hidden="true">·</span>
+                        <span>
+                            {inspectorNode.choices.length}{' '}
+                            {inspectorNode.choices.length === 1 ? 'choice' : 'choices'}
+                        </span>
+                    </>
+                ) : null}
+                <span aria-hidden="true">·</span>
+                <span className="text-muted">{editor.isPublished ? 'Published' : 'Draft'}</span>
+            </nav>
+            {children}
+        </EditorStatusBar>
+    );
+}
+
+function graphAuthoringIssues(editor: UseTreeSpecEditorResult) {
+    const compiled = editor.compiledTreeSpec
+        ? parseTreeSpecWire(editor.compiledTreeSpec).value
+        : null;
+    return [...editor.issues, ...(compiled ? scenarioAuthoringIssues(compiled) : [])];
+}
+
 /** Shared full editor surface. Hosts own loading, persistence, publication, and routing. */
 export function ScenarioGraphEditorSurface({
     editor,
@@ -77,9 +133,11 @@ export function ScenarioGraphEditorSurface({
     previewAction,
     view,
     onViewChange,
+    renderExtraNodeFields,
 }: Readonly<{
     availableOutcomes?: readonly OutcomeValues[] | undefined;
     properties?: ReactNode;
+    renderExtraNodeFields?: ((context: InspectorNodeRenderContext) => ReactNode) | undefined;
     toolbarActions?: ReactNode;
     previewAction?: ReactNode;
     view?: 'properties' | 'canvas' | 'markup';
@@ -94,12 +152,13 @@ export function ScenarioGraphEditorSurface({
     const { editorTheme, editorStatus } = useLearningAppearance();
     const info = versionInfo ?? editor.versionInfo;
     const inspectorNode = editor.inspectorNode;
+    const issues = graphAuthoringIssues(editor);
     const navigateToNode = (nodeId: string) => {
         editor.actions.setSelection({ kind: GRAPH_SELECTION_KIND.NODE, id: nodeId });
         editor.actions.setFocusNodeId(nodeId);
         editor.actions.setFocusChoiceId(null);
     };
-    const selectionPath = graphSelectionPath(editor, info);
+    const extraNodeFields = renderExtraNodeFields === undefined ? {} : { renderExtraNodeFields };
     if (editor.tree === null) return null;
     return (
         <div
@@ -126,19 +185,9 @@ export function ScenarioGraphEditorSurface({
                         showChoiceCount={false}
                         onDeleteChoice={editor.actions.deleteChoice}
                         onDuplicateNode={editor.actions.duplicateNodeById}
-                        onReorderChoice={(nodeId, choiceId, index) => {
-                            const from = editor.tree?.nodes[nodeId]?.choices.findIndex(
-                                (choice) => choice.id === choiceId,
-                            );
-                            if (from === undefined || from < 0) return;
-                            // The shared graph operation accepts an insertion slot, not a final row index.
-                            editor.actions.repositionChoice(
-                                nodeId,
-                                choiceId,
-                                nodeId,
-                                index > from ? index + 1 : index,
-                            );
-                        }}
+                        onReorderChoice={(nodeId, choiceId, index) =>
+                            repositionChoice(editor, nodeId, choiceId, index)
+                        }
                         nestedChoices
                         focusChoiceId={editor.focusChoiceId}
                         onChoiceSelect={editor.actions.selectChoice}
@@ -164,7 +213,7 @@ export function ScenarioGraphEditorSurface({
                         }}
                     />
                     <IssuesPanel
-                        issues={editor.issues}
+                        issues={issues}
                         tree={editor.tree}
                         selection={editor.selection}
                         focusChoiceId={editor.focusChoiceId}
@@ -242,7 +291,7 @@ export function ScenarioGraphEditorSurface({
                                 )}
                                 tree={editor.tree}
                                 onChange={editor.actions.setTree}
-                                issues={editor.issues}
+                                issues={issues}
                                 selected={editor.selection}
                                 onSelect={editor.actions.setSelection}
                                 onChoiceSelect={editor.actions.selectChoice}
@@ -279,6 +328,7 @@ export function ScenarioGraphEditorSurface({
                     <div className="border-0 p-0 m-0">
                         {inspectorNode ? (
                             <InspectorPanel
+                                {...extraNodeFields}
                                 hideOutcomeField
                                 renderExtraChoiceFields={(context) => {
                                     const { tree, node, choice, transition, isPublished } = context;
@@ -472,27 +522,9 @@ export function ScenarioGraphEditorSurface({
                         ) : null}
                     </div>
                 </aside>
-                <EditorStatusBar>
-                    <nav className="editor-selection-toolbar" aria-label="Scenario selection">
-                        <span className="graph-editor-status-label" title={selectionPath}>
-                            {selectionPath}
-                        </span>
-                        {inspectorNode && inspectorNode.type !== 'node' ? (
-                            <>
-                                <span aria-hidden="true">·</span>
-                                <span>
-                                    {inspectorNode.choices.length}{' '}
-                                    {inspectorNode.choices.length === 1 ? 'choice' : 'choices'}
-                                </span>
-                            </>
-                        ) : null}
-                        <span aria-hidden="true">·</span>
-                        <span className="text-muted">
-                            {editor.isPublished ? 'Published' : 'Draft'}
-                        </span>
-                    </nav>
+                <ScenarioSelectionStatus editor={editor} info={info}>
                     {editorStatus}
-                </EditorStatusBar>
+                </ScenarioSelectionStatus>
             </EditorSidebarLayout>
         </div>
     );

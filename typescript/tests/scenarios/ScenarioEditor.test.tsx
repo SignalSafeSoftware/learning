@@ -1,5 +1,9 @@
+import { decompileTreeSpec } from '@signalsafe/tree-spec';
+import type { ScenarioNodeSimulatorSettings } from '../../src/scenarios/ScenarioNodeSimulatorSettings.js';
+import { withNodeSimulator } from '../../src/scenarios/scenarioSimulatorSelection.js';
+import { scenarioSimulatorSnapshot } from './scenarioSimulatorFixture.js';
 import type { ComponentProps } from 'react';
-import { act, fireEvent, screen } from '@testing-library/react';
+import { act, fireEvent, screen, waitFor } from '@testing-library/react';
 import { expect, it, vi } from 'vitest';
 import type { MarkdownEditor } from '@signalsafe/content-editor-react/MarkdownEditor';
 import { ScenarioEditor } from '../../src/scenarios/ScenarioEditor.js';
@@ -22,6 +26,55 @@ import {
 } from '@signalsafe/learning-core/contracts/authoring/zod';
 import type { StaffDraftRecord } from '@signalsafe/learning-core/contracts/authoring/types';
 import { deferred } from './asyncFixture.js';
+const simulatorPort = vi.hoisted(() => ({ updated: vi.fn() }));
+vi.mock('../../src/scenarios/ScenarioNodeSimulatorSettings.js', () => ({
+    ScenarioNodeSimulatorSettings: (
+        props: ComponentProps<typeof ScenarioNodeSimulatorSettings>,
+    ) => (
+        <>
+            <button
+                onClick={() => {
+                    props.onBusy(true);
+                    props.onBusy(false);
+                }}
+            >
+                Set simulator busy
+            </button>
+            <button
+                onClick={() =>
+                    props.onChange({
+                        ...props.graph,
+                        nodes: {
+                            ...props.graph.nodes,
+                            [props.nodeId]: {
+                                ...props.graph.nodes[props.nodeId],
+                                render_hints: { retained: true },
+                            },
+                        },
+                    })
+                }
+            >
+                Update simulator hints
+            </button>
+            <button onClick={() => props.onChange({ ...props.graph, nodes: {} })}>
+                Clear simulator hints
+            </button>
+        </>
+    ),
+}));
+function NodeFields(props: ComponentProps<typeof PortableScenarioGraph>) {
+    const graph = parseScenarioDraftGraph(props.value);
+    if (!graph) return null;
+    const tree = decompileTreeSpec(graph),
+        node = tree.nodes[tree.start_node];
+    if (!node) throw new Error('Missing start node');
+    return props.renderExtraNodeFields?.({
+        tree,
+        node,
+        isPublished: false,
+        onUpdateNode: simulatorPort.updated,
+    });
+}
 vi.mock('../../src/authoring/useOutcomeOptions.js', () => ({
     useOutcomeOptions: () => ({ outcomes: [], loading: false, failed: false, setRetry: vi.fn() }),
 }));
@@ -51,6 +104,7 @@ vi.mock('../../src/scenarios/PortableScenarioGraph.js', () => ({
             {props.toolbarActions}
             {props.properties}
             {props.recoveryJson}
+            <NodeFields {...props} />
             <button
                 onClick={() => {
                     const graph = parseScenarioDraftGraph(scenarioBody.tree_spec);
@@ -272,4 +326,58 @@ it('serializes same-tick retained scenario publication retries', async () => {
     });
     expect(execute).toHaveBeenCalledOnce();
     view.unmount();
+});
+
+it('retains node-specific simulators through private draft saves without a scenario-wide selector', async () => {
+    const { props } = await setup();
+    const document = props.recovery.document;
+    if (document.kind !== 'scenario') throw new Error('Expected scenario draft');
+    const graph = parseScenarioDraftGraph(JSON.parse(document.tree_spec_json_text));
+    if (!graph) throw new Error('Expected graph');
+    const firstId = Object.keys(graph.nodes)[0];
+    if (!firstId) throw new Error('Expected node');
+    const selected = withNodeSimulator(graph, firstId, scenarioSimulatorSnapshot());
+    const recovery = {
+        ...props.recovery,
+        document: { ...document, tree_spec_json_text: JSON.stringify(selected) },
+    };
+    const save = vi.spyOn(props.api, 'saveAuthoringDraft');
+    renderAuthoring(<ScenarioEditor {...props} recovery={recovery} />);
+    expect(screen.queryByText(/^Simulator: /)).toBeNull();
+    fireEvent.click(screen.getByRole('button', { name: 'Save scenario draft' }));
+    await waitFor(() => expect(save).toHaveBeenCalled());
+    const saved = save.mock.calls.at(-1)?.[1].document;
+    if (saved?.kind !== 'scenario') throw new Error('Expected scenario draft');
+    expect(JSON.parse(saved.tree_spec_json_text)).toEqual(selected);
+});
+
+it('recovers a malformed scenario draft through the graph editor without a previous simulator', async () => {
+    const { props } = await setup();
+    const document = props.recovery.document;
+    if (document.kind !== 'scenario') throw new Error('Expected scenario draft');
+    const recovery: StaffDraftRecord = {
+        ...props.recovery,
+        document: { ...document, tree_spec_json_text: '{ malformed' },
+    };
+    const save = vi.spyOn(props.api, 'saveAuthoringDraft');
+    renderAuthoring(<ScenarioEditor {...props} recovery={recovery} />);
+    fireEvent.click(await screen.findByRole('button', { name: 'Edit graph' }));
+    fireEvent.click(await screen.findByRole('button', { name: 'Emit graph edit' }));
+    fireEvent.click(screen.getByRole('button', { name: 'Save from graph port' }));
+    await waitFor(() => expect(save).toHaveBeenCalled());
+    const saved = save.mock.calls.at(-1)?.[1].document;
+    if (saved?.kind !== 'scenario') throw new Error('Expected scenario draft');
+    expect(parseScenarioDraftGraph(JSON.parse(saved.tree_spec_json_text))).not.toBeNull();
+});
+
+it('forwards simulator inspector hints, missing-node fallback and busy state through the graph port', async () => {
+    const { props } = await setup();
+    simulatorPort.updated.mockClear();
+    renderAuthoring(<ScenarioEditor {...props} />);
+    fireEvent.click(screen.getByRole('button', { name: 'Edit graph' }));
+    fireEvent.click(screen.getByRole('button', { name: 'Set simulator busy' }));
+    fireEvent.click(screen.getByRole('button', { name: 'Update simulator hints' }));
+    expect(simulatorPort.updated).toHaveBeenLastCalledWith({ render_hints: { retained: true } });
+    fireEvent.click(screen.getByRole('button', { name: 'Clear simulator hints' }));
+    expect(simulatorPort.updated).toHaveBeenLastCalledWith({ render_hints: {} });
 });

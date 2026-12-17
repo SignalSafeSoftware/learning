@@ -8,6 +8,7 @@ import { useTableActionFocus } from '@signalsafe/platform-react/useTableActionFo
 import { CatalogIdentityFields } from './CatalogIdentityFields.js';
 
 const LABELS = {
+    page: { id: 'pages', title: 'Pages', kind: 'Page' },
     category: { id: 'categories', title: 'Categories', kind: 'Category' },
     outcome: { id: 'outcomes', title: 'Outcomes', kind: 'Outcome' },
 } as const;
@@ -20,6 +21,12 @@ export type CatalogFields<Values> = Readonly<{
     busy: boolean;
     formId: string;
 }>;
+
+export type CatalogContentEditor<Values> = CatalogFields<Values> &
+    Readonly<{
+        onBack: () => void;
+        onSave: () => void;
+    }>;
 
 type Props<Row extends CatalogRecord, Values extends Identity> = Readonly<{
     catalog: keyof typeof LABELS;
@@ -36,6 +43,7 @@ type Props<Row extends CatalogRecord, Values extends Identity> = Readonly<{
     update: (id: string, values: Values) => Promise<Row>;
     columns: TableConfig<Row>['columns'];
     renderFields: (fields: CatalogFields<Values>) => ReactNode;
+    renderContentEditor?: (fields: CatalogContentEditor<Values>) => ReactNode;
 }>;
 
 /** One catalog workflow owns loading, saving, lifetime guards and focus restoration. */
@@ -54,10 +62,12 @@ export function CatalogPage<Row extends CatalogRecord, Values extends Identity>(
     update,
     columns,
     renderFields,
+    renderContentEditor,
 }: Props<Row, Values>) {
     const labels = LABELS[catalog];
     const formId = useId();
     const [editing, setEditing] = useState<Row | 'new'>();
+    const [contentOpen, setContentOpen] = useState(false);
     const [values, setValues] = useState<Values>(empty);
     const [busy, setBusy] = useState(false);
     const pending = useRef(false);
@@ -75,8 +85,8 @@ export function CatalogPage<Row extends CatalogRecord, Values extends Identity>(
     const root = useRef<HTMLElement>(null);
     const editorHeading = useRef<HTMLHeadingElement>(null);
     useEffect(() => {
-        if (editing !== undefined) editorHeading.current?.focus();
-    }, [editing]);
+        if (editing !== undefined && !contentOpen) editorHeading.current?.focus();
+    }, [editing, contentOpen]);
     useTableActionFocus(
         root,
         () => (!editing ? restore.current : undefined),
@@ -89,6 +99,7 @@ export function CatalogPage<Row extends CatalogRecord, Values extends Identity>(
             restore.current = record === 'new' ? `Create ${catalog}` : `Edit ${record.name}`;
             setValues(record === 'new' ? empty : recordValues(record));
             setNotice('');
+            setContentOpen(false);
             setEditing(record);
         },
         [catalog, empty, recordValues],
@@ -171,37 +182,69 @@ export function CatalogPage<Row extends CatalogRecord, Values extends Identity>(
             </div>
             {editing && (
                 <section aria-label={heading}>
-                    <h2 ref={editorHeading} tabIndex={-1}>
+                    <h2 ref={editorHeading} tabIndex={-1} hidden={contentOpen}>
                         {heading}
                     </h2>
                     <form id={formId} onSubmit={(event) => void save(event, editing)}>
                         {notice && <p role="alert">{notice}</p>}
-                        <fieldset disabled={busy}>
-                            <CatalogIdentityFields
-                                kind={labels.kind}
-                                values={values}
-                                keyDisabled={immutableKey && editing !== 'new'}
-                                onChange={(field, value) =>
-                                    setValues((previous) => ({ ...previous, [field]: value }))
-                                }
-                            />
-                            {renderFields({ values, setValues, busy, formId })}
-                        </fieldset>
-                        <div className="pt-3 mt-4">
-                            <DialogFooter formId={formId}>
-                                <button
-                                    type="button"
-                                    className="btn btn-outline-secondary"
-                                    disabled={busy}
-                                    onClick={() => setEditing(undefined)}
-                                >
-                                    Cancel
-                                </button>
-                                <button type="submit" className="btn btn-primary" disabled={busy}>
-                                    Save {catalog}
-                                </button>
-                            </DialogFooter>
-                        </div>
+                        {contentOpen && renderContentEditor ? (
+                            renderContentEditor({
+                                values,
+                                setValues,
+                                busy,
+                                formId,
+                                onBack: () => {
+                                    setContentOpen(false);
+                                },
+                                onSave: () => {
+                                    const form = root.current?.querySelector('form');
+                                    form?.requestSubmit();
+                                },
+                            })
+                        ) : (
+                            <fieldset disabled={busy}>
+                                <CatalogIdentityFields
+                                    kind={labels.kind}
+                                    values={values}
+                                    keyDisabled={immutableKey && editing !== 'new'}
+                                    onChange={(field, value) =>
+                                        setValues((previous) => ({ ...previous, [field]: value }))
+                                    }
+                                />
+                                {renderFields({ values, setValues, busy, formId })}
+                                {renderContentEditor && (
+                                    <button
+                                        type="button"
+                                        className="btn btn-outline-primary"
+                                        disabled={busy}
+                                        onClick={() => setContentOpen(true)}
+                                    >
+                                        Edit content
+                                    </button>
+                                )}
+                            </fieldset>
+                        )}
+                        {!contentOpen && (
+                            <div className="pt-3 mt-4">
+                                <DialogFooter formId={formId}>
+                                    <button
+                                        type="button"
+                                        className="btn btn-outline-secondary"
+                                        disabled={busy}
+                                        onClick={() => setEditing(undefined)}
+                                    >
+                                        Cancel
+                                    </button>
+                                    <button
+                                        type="submit"
+                                        className="btn btn-primary"
+                                        disabled={busy}
+                                    >
+                                        Save {catalog}
+                                    </button>
+                                </DialogFooter>
+                            </div>
+                        )}
                     </form>
                 </section>
             )}

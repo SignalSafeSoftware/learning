@@ -188,3 +188,29 @@
     outline: 0;
     box-shadow: 0 0 0 0.25rem rgba(var(--bs-secondary-rgb, 108, 117, 125), 0.5);
 }
+
+/* Keep the decision reachable without scrolling past a full phone. */
+.scenario-decision-layout {
+    display: grid;
+    grid-template-areas: 'response' 'simulator';
+    grid-template-columns: minmax(0, 1fr);
+    align-items: start;
+    gap: 1.5rem;
+}
+
+.scenario-decision-layout > .simulator-host-device {
+    grid-area: simulator;
+    min-width: 0;
+}
+
+.scenario-decision-layout__response {
+    grid-area: response;
+    min-width: 0;
+}
+
+@media (min-width: 768px) {
+    .scenario-decision-layout {
+        grid-template-areas: 'simulator response';
+        grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    }
+}

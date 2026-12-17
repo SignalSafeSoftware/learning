@@ -3,29 +3,41 @@ import console from "node:console";
 import process from "node:process";
 import { execFileSync } from "node:child_process";
 import { createRequire } from "node:module";
-import { mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
+import {
+  mkdirSync,
+  mkdtempSync,
+  readFileSync,
+  rmSync,
+  writeFileSync,
+} from "node:fs";
 import { tmpdir } from "node:os";
 import { join, resolve, sep } from "node:path";
 import { fileURLToPath, pathToFileURL } from "node:url";
 import {
   assertInstalledEditorCohort,
-  editorCohortArtifacts,
+  editorCohortDependencies,
   npmCliPath,
   PUCK_PEER_DEPENDENCIES,
 } from "./check_npm_artifact.mjs";
 
 export function checkReactPeers(
   root = fileURLToPath(new URL("../", import.meta.url)),
-  dependencyArtifacts = editorCohortArtifacts(root),
+  dependencyVersions = editorCohortDependencies(root),
 ) {
   const npmCli = npmCliPath();
-  const manifest = JSON.parse(readFileSync(join(root, "typescript/package.json"), "utf8"));
-  const temporary = mkdtempSync(join(tmpdir(), manifest.name.split("/")[1] + "-react-peers-"));
+  const manifest = JSON.parse(
+    readFileSync(join(root, "typescript/package.json"), "utf8"),
+  );
+  const temporary = mkdtempSync(
+    join(tmpdir(), manifest.name.split("/")[1] + "-react-peers-"),
+  );
   const peers = [
     { react: "18.3.1", types: "18.3.3", domTypes: "18.3.7" },
     { react: "19.3.1", types: "19.3.0", domTypes: "19.3.0" },
   ];
-  const compilers = [...new Set(["5.9.3", manifest.devDependencies.typescript])];
+  const compilers = [
+    ...new Set(["5.9.3", manifest.devDependencies.typescript]),
+  ];
   try {
     const [packed] = JSON.parse(
       execFileSync(
@@ -43,17 +55,26 @@ export function checkReactPeers(
         {
           cwd: root,
           encoding: "utf8",
-          env: { ...process.env, npm_config_cache: join(temporary, "pack-cache") },
+          env: {
+            ...process.env,
+            npm_config_cache: join(temporary, "pack-cache"),
+          },
         },
       ),
     );
     const declarations = packed.files
       .filter((file) => file.path.endsWith(".d.ts"))
       .map((file) => join("node_modules", manifest.name, file.path));
-    assert.ok(declarations.length > 0, "The packed consumer must check shipped declarations");
+    assert.ok(
+      declarations.length > 0,
+      "The packed consumer must check shipped declarations",
+    );
     for (const peer of peers) {
       for (const compilerVersion of compilers) {
-        const consumer = join(temporary, `react-${peer.react}-typescript-${compilerVersion}`);
+        const consumer = join(
+          temporary,
+          `react-${peer.react}-typescript-${compilerVersion}`,
+        );
         mkdirSync(consumer);
         const dependencies = {
           [manifest.name]: "file:" + join(temporary, packed.filename),
@@ -61,7 +82,7 @@ export function checkReactPeers(
           "react-dom": peer.react,
           "react-bootstrap": "2.10.10",
           ...PUCK_PEER_DEPENDENCIES,
-          ...dependencyArtifacts,
+          ...dependencyVersions,
         };
         writeFileSync(
           join(consumer, "package.json"),
@@ -109,7 +130,10 @@ export function checkReactPeers(
           execFileSync(process.execPath, [npmCli, ...command], {
             cwd: consumer,
             stdio: "pipe",
-            env: { ...process.env, npm_config_cache: join(temporary, "consumer-cache") },
+            env: {
+              ...process.env,
+              npm_config_cache: join(temporary, "consumer-cache"),
+            },
           });
         }
         const localRequire = createRequire(join(consumer, "package.json"));
@@ -123,7 +147,9 @@ export function checkReactPeers(
           "Duplicate React runtime",
         );
         assert.equal(
-          createRequire(localRequire.resolve("react-bootstrap")).resolve("react"),
+          createRequire(localRequire.resolve("react-bootstrap")).resolve(
+            "react",
+          ),
           localRequire.resolve("react"),
         );
         writeFileSync(
@@ -157,7 +183,9 @@ export function checkReactPeers(
         };`,
         );
         const compilerRoot = join(consumer, "node_modules/typescript");
-        const compiler = JSON.parse(readFileSync(join(compilerRoot, "package.json"), "utf8"));
+        const compiler = JSON.parse(
+          readFileSync(join(compilerRoot, "package.json"), "utf8"),
+        );
         assert.equal(compiler.name, "typescript");
         assert.equal(compiler.version, compilerVersion);
         assert.equal(typeof compiler.bin.tsc, "string");
@@ -184,16 +212,24 @@ export function checkReactPeers(
         );
         writeFileSync(
           join(consumer, "bootstrap-provider-consumer.jsx"),
-          readFileSync(join(root, "scripts/fixtures/bootstrap-provider-consumer.jsx")),
+          readFileSync(
+            join(root, "scripts/fixtures/bootstrap-provider-consumer.jsx"),
+          ),
         );
         writeFileSync(
           join(consumer, "check-bootstrap-provider.mjs"),
-          readFileSync(join(root, "scripts/fixtures/check-bootstrap-provider.mjs")),
+          readFileSync(
+            join(root, "scripts/fixtures/check-bootstrap-provider.mjs"),
+          ),
         );
-        execFileSync(process.execPath, [join(consumer, "check-bootstrap-provider.mjs")], {
-          cwd: consumer,
-          stdio: "inherit",
-        });
+        execFileSync(
+          process.execPath,
+          [join(consumer, "check-bootstrap-provider.mjs")],
+          {
+            cwd: consumer,
+            stdio: "inherit",
+          },
+        );
         console.log(
           `${manifest.name}: normal packed React ${peer.react}/TypeScript ${compilerVersion} consumer types, UI and client-bundle provider context passed`,
         );
@@ -203,6 +239,9 @@ export function checkReactPeers(
     rmSync(temporary, { recursive: true, force: true });
   }
 }
-if (process.argv[1] && import.meta.url === pathToFileURL(resolve(process.argv[1])).href) {
+if (
+  process.argv[1] &&
+  import.meta.url === pathToFileURL(resolve(process.argv[1])).href
+) {
   checkReactPeers();
 }

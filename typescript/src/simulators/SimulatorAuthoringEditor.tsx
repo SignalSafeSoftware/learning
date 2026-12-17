@@ -163,6 +163,9 @@ export function SimulatorAuthoringEditor({
                                         hideHeading: true,
                                         content: (
                                             <SimulatorContentEditor
+                                                {...(api.pageLibrary
+                                                    ? { pageLibrary: api.pageLibrary }
+                                                    : {})}
                                                 view={
                                                     page === 'properties'
                                                         ? 'properties'

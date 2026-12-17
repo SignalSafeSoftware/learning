@@ -7,7 +7,6 @@ import {
 } from '@signalsafe/platform-react/DetailActionGroup';
 import { DetailPageBack } from '@signalsafe/platform-react/HistoryDetailDialog';
 import { ScenarioSimulatorStimulus } from '../scenarios/ScenarioSimulatorStimulus.js';
-import { LEARNER_OUTCOME_LABELS } from '@signalsafe/learning-core/delivery/learnerModel';
 import { useEffect, useRef, useState } from 'react';
 import TreeSpecDecisionView, {
     DecisionFeedbackToast,
@@ -17,6 +16,7 @@ import type {
     LearnerFeedback,
 } from '@signalsafe/learning-core/contracts/delivery/types';
 import './learner.css';
+import { OutcomeBadge } from './OutcomeBadge.js';
 import type { LearningDeliveryClient } from './ports.js';
 import { useLearningHost } from './LearningHost.js';
 
@@ -46,7 +46,6 @@ export function Learner(props: Props) {
 }
 function LearnerSession({ api, source, profileId, onFailure, onBack }: Props) {
     const host = useLearningHost();
-    const [attestationMemory, setAttestationMemory] = useState(false);
     const [attempt, setAttempt] = useState<LearnerAttemptResponse>();
     const currentAttemptId = useRef<string | undefined>(undefined);
     const activity = courseLearningActivity(source.enrollment, source.id);
@@ -166,32 +165,40 @@ function LearnerSession({ api, source, profileId, onFailure, onBack }: Props) {
         }
     }
     function renderAttemptContent(currentAttempt: LearnerAttemptResponse) {
-        if (currentAttempt.state.status === 'finished')
+        if (currentAttempt.state.status === 'finished') {
             return (
                 <>
                     <p>
-                        <output>
-                            {LEARNER_OUTCOME_LABELS[currentAttempt.state.final_outcome]}
-                        </output>
+                        <OutcomeBadge
+                            outcomeKey={currentAttempt.state.final_outcome}
+                            outcome={currentAttempt.outcome}
+                        />
                     </p>
                     <LearnerScore score={currentAttempt.state.score} label="Attempt score" />
                 </>
             );
+        }
         if (canPresentNode(currentAttempt))
             return (
-                <>
+                <div
+                    className={
+                        currentAttempt.state.node.simulator ? 'scenario-decision-layout' : undefined
+                    }
+                >
                     {currentAttempt.state.node.simulator && (
                         <ScenarioSimulatorStimulus
                             value={currentAttempt.state.node.simulator.payload}
                         />
                     )}
-                    <TreeSpecDecisionView
-                        node={currentAttempt.state.node}
-                        caption={nodePresentationCaption(currentAttempt.state.node.type)}
-                        onChoice={choose}
-                        disabled={attestationMemory || busy || Boolean(notice)}
-                    />
-                </>
+                    <div className="scenario-decision-layout__response">
+                        <TreeSpecDecisionView
+                            node={currentAttempt.state.node}
+                            caption={nodePresentationCaption(currentAttempt.state.node.type)}
+                            onChoice={choose}
+                            disabled={busy || Boolean(notice)}
+                        />
+                    </div>
+                </div>
             );
         return (
             <p>
@@ -214,7 +221,7 @@ function LearnerSession({ api, source, profileId, onFailure, onBack }: Props) {
             <div className="d-flex flex-wrap gap-2 mb-3">
                 <DetailPageBack preserve>
                     {' '}
-                    <button className="btn btn-link" disabled={attestationMemory} onClick={onBack}>
+                    <button className="btn btn-link" onClick={onBack}>
                         Back to learning
                     </button>
                 </DetailPageBack>
@@ -225,7 +232,7 @@ function LearnerSession({ api, source, profileId, onFailure, onBack }: Props) {
                             <DetailActionButton
                                 icon="refresh"
                                 label="Reload attempt"
-                                disabled={attestationMemory || loading || busy}
+                                disabled={loading || busy}
                                 onClick={() => setReload((value) => value + 1)}
                             />
                         </DetailActionGroup>
@@ -269,14 +276,6 @@ function LearnerSession({ api, source, profileId, onFailure, onBack }: Props) {
                     )}
                 </>
             )}
-            {host.renderAssignmentAttestation(
-                attempt?.profile_id === profileId
-                    ? (attempt.assignment_id ?? undefined)
-                    : undefined,
-                onFailure,
-                setAttestationMemory,
-            )}
-            {attempt && host.renderAttemptDecisions(attempt.attempt_id, onFailure)}
         </section>
     );
 }

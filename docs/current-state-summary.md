@@ -1,11 +1,12 @@
 # Current learning-react state
 
-Version 0.3.0 is the breaking release. Earlier publication evidence remains in dated release documents. Publication was authorized on 2026-11-29; matching release workflows and verified registry archives establish availability. No deployment is included.
+Version 0.6.0 is an unpublished coordinated release candidate. Its amended manifest prepares exact API Philosophy npm 0.4.0, learning-core TypeScript 0.5.0 and content-editor-react 0.1.21. All three prerequisites are now published and independently registry-verified. The normal npm lockfile has been regenerated against them; fresh review-5 qualification is in progress. LearningReact itself remains unpublished, and no new LearningReact Pages availability is claimed. Prior reviewed archives/receipts remain immutable evidence for their original cohort. Existing Sonar findings and pending approval/disposition status are unchanged. See the [dependency change record](changes/0.6.0-api040-cohort.md).
 
 ## Owned implementations
 
 - `typescript/src/authoring`: content collection presentation, draft recovery and reviewed publication UI, host navigation/appearance interfaces and categories.
 - `typescript/src/courses`, `lessons`, `scenarios`, `simulators`: current controlled authoring workflows and semantic adapters to existing editor, TreeSpec and simulator owners.
+- `typescript/src/pages`: managed Page catalog/properties, an adapter to the existing content editor and shared saved-Page rendering.
 - `typescript/src/delivery`: learner course progression, assessment/simulation orchestration and exact-source lesson reading/completion behind narrow typed client and host ports.
 
 Learning-core owns canonical generated authoring/delivery/lesson contracts and pure domain rules. Platform packages own identity/text/time primitives and generic forms, tables, actions, focus and dialog behavior. Content-editor-react owns generic Markdown/canvas editing, including MetadataMarkdownEditor. Slide-editor-react owns generic deck, timing, playback and measurement. Simulator and TreeSpec owners remain the same; this extraction does not duplicate them.
@@ -40,3 +41,11 @@ unchanged by this patch. Host adoption and Python releases remain independent.
 
 The release workflow is the source of publication evidence. This documentation
 follow-up does not reseal or republish an immutable package archive or move a tag.
+
+## 0.6.0 Page and outcome ownership
+
+The [release notes](release-notes-0.6.0.md) summarize Page/outcome behavior and prerequisite order.
+Page fields and content use canonical learning-core contracts. `PagesClient` and
+`SimulatorPageLibrary` express portable capabilities; hosts keep authenticated transport,
+realm identity checks, persistence and immutable attempt/source binding. Outcome rendering
+uses captured presentation rather than consulting a mutable catalog.

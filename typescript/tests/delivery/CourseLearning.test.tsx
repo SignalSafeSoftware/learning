@@ -4,6 +4,9 @@ import type { CourseEnrollmentBody } from '@signalsafe/learning-core/contracts/d
 import { CourseLearning } from '../../src/delivery/CourseLearning.js';
 import {
     deferred,
+    attemptId,
+    learningHost,
+    running,
     deliveryClient,
     DeliveryFailure,
     enrollment,
@@ -97,7 +100,9 @@ describe('course delivery through typed host ports', () => {
             fireEvent.click(await screen.findByRole('button', { name: 'Restart course' }));
             expect(props.api.courseLearning.restart).not.toHaveBeenCalled();
             fireEvent.click(
-                screen.getByRole('button', { name: confirm ? 'Confirm course restart' : 'Cancel' }),
+                screen.getByRole('button', {
+                    name: confirm ? 'Confirm course restart' : 'Cancel',
+                }),
             );
             if (confirm) {
                 await screen.findByText('Course restart confirmed.');
@@ -251,7 +256,10 @@ describe('course delivery through typed host ports', () => {
         },
     );
     it('opens a lesson from its native id and refreshes progress on return', async () => {
-        const props = setup({ ...enrollment, steps: [{ ...lessonStep, lesson_id: lessonId }] });
+        const props = setup({
+            ...enrollment,
+            steps: [{ ...lessonStep, lesson_id: lessonId }],
+        });
         renderLearning(<CourseLearning {...props} />);
         fireEvent.click(await screen.findByRole('button', { name: 'Open lesson' }));
         await screen.findByText('Local Markdown');
@@ -331,7 +339,9 @@ describe('course evidence and retained delivery states', () => {
                 },
             });
             renderLearning(<CourseLearning {...props} />);
-            const panel = await screen.findByRole('region', { name: 'Knowledge gained' });
+            const panel = await screen.findByRole('region', {
+                name: 'Knowledge gained',
+            });
             if (state === 'awaiting_baseline')
                 expect(panel).toHaveTextContent('Complete the baseline scenario');
             if (state === 'awaiting_final')
@@ -375,7 +385,10 @@ describe('course evidence and retained delivery states', () => {
     it.each(['baseline_sim', 'post_sim'])(
         'opens the retained %s workflow and returns to current progress',
         async (type) => {
-            const props = setup({ ...enrollment, steps: [{ ...lessonStep, step_type: type }] });
+            const props = setup({
+                ...enrollment,
+                steps: [{ ...lessonStep, step_type: type }],
+            });
             renderLearning(<CourseLearning {...props} />);
             fireEvent.click(await screen.findByRole('button', { name: 'Open simulation' }));
             await screen.findByRole('region', { name: 'course simulation' });
@@ -399,7 +412,10 @@ describe('course evidence and retained delivery states', () => {
         ).toBeDisabled();
     });
     it('uses a plain lesson fallback in completion confirmation for a missing authored name', async () => {
-        const props = setup({ ...enrollment, steps: [{ ...lessonStep, name: '' }] });
+        const props = setup({
+            ...enrollment,
+            steps: [{ ...lessonStep, name: '' }],
+        });
         renderLearning(<CourseLearning {...props} />);
         fireEvent.click(await screen.findByRole('button', { name: 'Review lesson completion' }));
         expect(screen.getByText('Confirm that you have completed this lesson.')).toBeVisible();
@@ -457,4 +473,89 @@ it('keeps completed optional assessments without retained attempts unavailable e
     expect(
         within(screen.getByRole('list', { name: 'course steps' })).getByText(/Optional/),
     ).toBeVisible();
+});
+
+it('shows acknowledgement and existing scenario decisions on course details, not in the test', async () => {
+    const final = {
+        ...finalAssessment('ready'),
+        assessment_attempt_id: attemptId,
+    };
+    const props = setup({ ...enrollment, final_scenario: final });
+    const host = learningHost();
+    const assignmentId = '00000000-0000-4000-8000-000000000999';
+    props.api.courseLearning.assessment.mockResolvedValue({
+        ...running,
+        assignment_id: assignmentId,
+    });
+    host.renderAssignmentAttestation = (id) => <button>Acknowledge assignment {id}</button>;
+    renderLearning(<CourseLearning {...props} />, host);
+    expect(
+        await screen.findByRole('button', {
+            name: `Acknowledge assignment ${assignmentId}`,
+        }),
+    ).toBeVisible();
+    expect(screen.getByText(`Decisions for ${attemptId}`)).toBeVisible();
+    expect(props.api.courseLearning.assessment).toHaveBeenCalledExactlyOnceWith(
+        expect.objectContaining({ enrollment_id: '3' }),
+        '6',
+        attemptId,
+        expect.any(AbortSignal),
+    );
+    fireEvent.click(screen.getByRole('button', { name: 'Open final-test scenario' }));
+    await screen.findByRole('button', { name: 'Verify' });
+    expect(
+        screen.queryByRole('button', { name: /Acknowledge assignment/ }),
+    ).not.toBeInTheDocument();
+    expect(screen.queryByText(`Decisions for ${attemptId}`)).not.toBeInTheDocument();
+    fireEvent.click(screen.getByRole('button', { name: 'Back to learning' }));
+    expect(await screen.findByText(`Decisions for ${attemptId}`)).toBeVisible();
+    expect(await screen.findByRole('button', { name: /Acknowledge assignment/ })).toBeVisible();
+});
+it('never starts an assessment just to show course records', async () => {
+    const props = setup(),
+        host = learningHost();
+    host.renderAssignmentAttestation = () => <button>Acknowledge assignment</button>;
+    renderLearning(<CourseLearning {...props} />, host);
+    await screen.findByRole('button', { name: 'Acknowledge assignment' });
+    expect(props.api.courseLearning.assessment).not.toHaveBeenCalled();
+});
+
+it('reports current course-record failures and ignores results and failures after departure', async () => {
+    const detail = {
+        ...enrollment,
+        final_scenario: { ...finalAssessment('ready'), name: '', assessment_attempt_id: attemptId },
+    };
+    const props = setup(detail);
+    const failure = new Error('Records unavailable');
+    props.api.courseLearning.assessment.mockRejectedValueOnce(failure);
+    const view = renderLearning(<CourseLearning {...props} />);
+    await waitFor(() => expect(props.onFailure).toHaveBeenCalledWith(failure));
+    expect(screen.getByRole('region', { name: 'Scenario attempt' })).toBeVisible();
+    view.unmount();
+    props.onFailure.mockClear();
+    const pending = deferred<typeof running>();
+    props.api.courseLearning.assessment.mockReturnValueOnce(pending.promise);
+    const next = renderLearning(<CourseLearning {...props} />);
+    await waitFor(() => expect(props.api.courseLearning.assessment).toHaveBeenCalledTimes(2));
+    next.unmount();
+    await act(async () => pending.resolve(running));
+    const rejected = deferred<typeof running>();
+    props.api.courseLearning.assessment.mockReturnValueOnce(rejected.promise);
+    const last = renderLearning(<CourseLearning {...props} />);
+    await waitFor(() => expect(props.api.courseLearning.assessment).toHaveBeenCalledTimes(3));
+    last.unmount();
+    await act(async () => rejected.reject(failure));
+    expect(props.onFailure).not.toHaveBeenCalled();
+});
+
+it('shows unassigned course acknowledgements when retained assessment results have no assignment', async () => {
+    const props = setup({
+        ...enrollment,
+        final_scenario: { ...finalAssessment('ready'), assessment_attempt_id: attemptId },
+    });
+    props.api.courseLearning.assessment.mockResolvedValue({ ...running, assignment_id: null });
+    const host = learningHost();
+    host.renderAssignmentAttestation = (id) => <output>Assignment {id ?? 'none'}</output>;
+    renderLearning(<CourseLearning {...props} />, host);
+    expect(await screen.findByText('Assignment none')).toBeVisible();
 });

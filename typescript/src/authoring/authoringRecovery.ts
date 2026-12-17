@@ -16,8 +16,8 @@ import {
 } from '@signalsafe/learning-core/contracts/authoring/zod';
 
 function comparableCommand(command: StaffDraftFreeze['command'] | null) {
-    if (command?.kind !== 'course_publish') return command;
-    // Pydantic omits these empty defaults when retaining and returning a course command.
+    if (command?.kind !== 'course_publish' && command?.kind !== 'scenario_publish') return command;
+    // Pydantic may materialize or omit these empty publication defaults on retention.
     return {
         ...command,
         body: {

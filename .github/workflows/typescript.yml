@@ -132,6 +132,8 @@ jobs:
                   if(process.env.GITHUB_REF_NAME !== `ts-v${version}`) throw new Error('Release tag/version mismatch');
                   JS
             - run: npm ci --ignore-scripts --engine-strict && npm run build
+            - name: Verify the rebuilt publication artifact and installed consumer
+              run: node scripts/check_npm_artifact.mjs
             - run: npm publish --access public --ignore-scripts
               working-directory: typescript
 

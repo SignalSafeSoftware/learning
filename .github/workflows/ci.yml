@@ -82,6 +82,7 @@ jobs:
               with:
                   args: -Dsonar.qualitygate.wait=true -Dsonar.scm.revision=${{ github.sha }}
             - name: Enforce complete native and Sonar inventories
+              if: ${{ !cancelled() }}
               env:
                   SONAR_PR: ${{ github.event.pull_request.number }}
                   SONAR_BRANCH: ${{ github.ref_name }}

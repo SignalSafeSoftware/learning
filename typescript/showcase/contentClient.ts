@@ -27,6 +27,8 @@ import {
 } from '@signalsafe/learning-react/lessons/editor/lessonImageUploads';
 import type { StaffImageAsset } from '@signalsafe/learning-core/content/lessonContracts/types';
 import { createOutcomeClient } from './outcomeClient.js';
+import type { PagesClient } from '@signalsafe/learning-react/pages/PagesPage';
+import { createPageClient } from './pageClient.js';
 import { createCategoryClient } from './categoryClient.js';
 import { createLesson, createScenario } from './fixtures.js';
 import { sampleRequest } from './sampleRequest.js';
@@ -63,7 +65,7 @@ function entry(
 }
 
 /** Volatile sample host: the production components own every list and authoring workflow. */
-export function createContentClient(): ContentClient & { dispose: () => void } {
+export function createContentClient(): ContentClient & PagesClient & { dispose: () => void } {
     const drafts = new Map<string, StaffDraftRecord>();
     const courses = new Map<string, StaffCoursePreview>();
     const lessons = new Map<string, StaffLessonPreview>();
@@ -260,6 +262,7 @@ export function createContentClient(): ContentClient & { dispose: () => void } {
     return {
         ...categories,
         ...createOutcomeClient(),
+        ...createPageClient(),
         dispose: () => {
             disposed = true;
             for (const image of images) URL.revokeObjectURL(image.url);

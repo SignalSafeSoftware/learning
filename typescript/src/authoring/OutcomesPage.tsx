@@ -1,5 +1,4 @@
 import type { CollectionPage } from '@signalsafe/learning-core/content/collectionPage';
-import { BOOTSTRAP_OUTCOME_COLORS } from '@signalsafe/learning-core/content/outcomes';
 import type {
     OutcomeRecord,
     OutcomeValues,
@@ -7,6 +6,8 @@ import type {
 import { zOutcomeRecord, zOutcomeValues } from '@signalsafe/learning-core/contracts/authoring/zod';
 import { textColumn } from '@signalsafe/platform-react/tableColumns';
 import type { TableQuery } from '@signalsafe/data-table/configuration';
+import { OutcomeColorPreview } from './outcomeColorPresentation.js';
+import { OutcomeColorSelect } from './OutcomeColorSelect.js';
 import { CatalogPage } from './CatalogPage.js';
 import type { CatalogFields } from './CatalogPage.js';
 
@@ -15,11 +16,24 @@ export type OutcomesClient = Readonly<{
     createOutcome: (values: OutcomeValues) => Promise<OutcomeRecord>;
     updateOutcome: (id: string, values: OutcomeValues) => Promise<OutcomeRecord>;
 }>;
-const empty: OutcomeValues = { key: '', name: '', color: '#198754', text_color: null, position: 0 };
+const empty: OutcomeValues = { key: '', name: '', color: 'success', text_color: null, position: 0 };
 const columns = [
     textColumn<OutcomeRecord>('name', 'Name', (row) => row.name),
     textColumn<OutcomeRecord>('key', 'Key', (row) => row.key),
-    textColumn<OutcomeRecord>('color', 'Background color', (row) => row.color),
+    {
+        ...textColumn<OutcomeRecord>('color', 'Background color', (row) => row.color),
+        render: (row: OutcomeRecord) => <OutcomeColorPreview value={row.color} />,
+    },
+    {
+        ...textColumn<OutcomeRecord>(
+            'text_color',
+            'Foreground color',
+            (row) => row.text_color ?? null,
+        ),
+        sortable: false,
+        operators: [],
+        render: (row: OutcomeRecord) => <OutcomeColorPreview value={row.text_color ?? null} />,
+    },
 ];
 function recordValues(outcome: OutcomeRecord): OutcomeValues {
     return {
@@ -34,55 +48,24 @@ function parseValues(values: OutcomeValues): OutcomeValues | null {
     const result = zOutcomeValues.safeParse(values);
     return result.success ? result.data : null;
 }
-function OutcomeFields({ values, setValues, formId }: CatalogFields<OutcomeValues>) {
+function OutcomeFields({ values, setValues, formId, busy }: CatalogFields<OutcomeValues>) {
     return (
         <>
-            <label className="form-label d-block">
-                Background color{' '}
-                <input
-                    className="form-control"
-                    type="text"
-                    list={`${formId}-colors`}
-                    placeholder="success or #198754"
-                    value={values.color}
-                    onChange={(event) =>
-                        setValues((value) => ({
-                            ...value,
-                            color: event.target.value,
-                        }))
-                    }
-                />
-            </label>
-            <label className="form-label d-block">
-                Text color{' '}
-                <input
-                    className="form-control"
-                    type="text"
-                    list={`${formId}-text-colors`}
-                    placeholder="Auto"
-                    value={values.text_color ?? ''}
-                    onChange={(event) =>
-                        setValues((value) => ({
-                            ...value,
-                            text_color:
-                                !event.target.value || event.target.value.toLowerCase() === 'auto'
-                                    ? null
-                                    : event.target.value,
-                        }))
-                    }
-                />
-            </label>
-            <datalist id={`${formId}-text-colors`}>
-                <option value="auto">Auto</option>
-                {Object.keys(BOOTSTRAP_OUTCOME_COLORS).map((name) => (
-                    <option key={name} value={name} />
-                ))}
-            </datalist>
-            <datalist id={`${formId}-colors`}>
-                {Object.keys(BOOTSTRAP_OUTCOME_COLORS).map((name) => (
-                    <option key={name} value={name} />
-                ))}
-            </datalist>
+            <OutcomeColorSelect
+                id={`${formId}-color`}
+                disabled={busy}
+                label="Background color"
+                value={values.color}
+                onChange={(color) => setValues((value) => ({ ...value, color }))}
+            />
+            <OutcomeColorSelect
+                id={`${formId}-text-color`}
+                disabled={busy}
+                label="Text color"
+                value={values.text_color ?? null}
+                allowAuto
+                onChange={(text_color) => setValues((value) => ({ ...value, text_color }))}
+            />
             <label className="form-label d-block">
                 Order{' '}
                 <input

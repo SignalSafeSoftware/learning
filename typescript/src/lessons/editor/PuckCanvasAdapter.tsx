@@ -1,5 +1,4 @@
 import { canContainContentBlock } from '@signalsafe/content-editor-react/contentContainment';
-import type { Config } from '@puckeditor/core';
 import { ContentEditor } from '@signalsafe/content-editor-react/ContentEditor';
 import { useMemo, useState } from 'react';
 import {
@@ -12,12 +11,7 @@ import {
     zPuckSlideContentInput,
     zSlideSimulatorLayoutInput,
 } from '@signalsafe/learning-core/content/lessonContracts/zod';
-import type {
-    PuckSlideData,
-    SlideCanvasSlotComponents,
-    SlideCanvasSlotRootProps,
-    PuckSlideSlotData,
-} from './slideCanvasTypes.js';
+import type { PuckSlideData, SlideCanvasConfig, PuckSlideSlotData } from './slideCanvasTypes.js';
 
 const CANVAS_ROOT_FIELDS = new Set([
     'title',
@@ -196,7 +190,7 @@ export function InteractiveSlideCanvas({
     onChange,
     config,
 }: Readonly<{
-    config: Config<SlideCanvasSlotComponents, SlideCanvasSlotRootProps>;
+    config: SlideCanvasConfig;
     data: PuckSlideData;
     selectedId: string;
     onSelect: (id: string) => void;

@@ -6,7 +6,7 @@ import { join } from 'node:path';
 import {
     assertInstalledEditorCohort,
     assertNoLegacyReactFlow,
-    editorCohortArtifacts,
+    editorCohortDependencies,
 } from '../../scripts/check_npm_artifact.mjs';
 import {
     writeEditorCohortFixture,
@@ -70,10 +70,10 @@ it.each([
 });
 it('resolves portable editor archives only after checking the actual owned bytes and declarations', () => {
     const { root, cohort } = fixture();
-    const actual = editorCohortArtifacts(root);
+    const actual = editorCohortDependencies(root);
     expect(actual['@xyflow/react']).toBe('13.1.0');
     for (const [name, entry] of Object.entries(cohort.packages))
-        expect(actual[name]).toBe(`file:${join(root, entry.path)}`);
+        expect(actual[name]).toBe(entry.version);
     writeInstalledEditorCohortFixture(root);
     expect(() => assertInstalledEditorCohort(root, root)).not.toThrow();
 });
@@ -85,6 +85,10 @@ it.each([
     'version',
     'runtime-range',
     'dev-pin',
+    'integrity',
+    'integrity-shape',
+    'unpublished',
+    'registry-url',
     'path',
     'hash-shape',
     'source-repository',
@@ -104,6 +108,10 @@ it.each([
     if (failure === 'version') entry.version = '../outside';
     if (failure === 'runtime-range') manifest.dependencies[name] = '^0.5.6';
     if (failure === 'dev-pin') manifest.devDependencies[name] = '0.5.6';
+    if (failure === 'integrity') entry.integrity = `sha512-${Buffer.alloc(64).toString('base64')}`;
+    if (failure === 'integrity-shape') entry.integrity = 'sha512-wrong';
+    if (failure === 'unpublished') entry.registryPublished = false;
+    if (failure === 'registry-url') entry.registryTarball = 'file:../unreviewed.tgz';
     if (failure === 'path') entry.path = '../outside.tgz';
     if (failure === 'hash-shape') entry.sha256 = 'not a digest';
     if (failure === 'source-repository') entry.source.repository = 'Unrelated/package';
@@ -115,7 +123,7 @@ it.each([
         symlinkSync(join(root, 'typescript/package.json'), join(root, entry.path));
     writeFileSync(join(root, 'docs/reactflow13-cohort.json'), JSON.stringify(cohort));
     writeFileSync(join(root, 'typescript/package.json'), JSON.stringify(manifest));
-    expect(() => editorCohortArtifacts(root)).toThrow();
+    expect(() => editorCohortDependencies(root)).toThrow();
 });
 it.each([
     'name',
@@ -126,11 +134,21 @@ it.each([
     'flow-version',
     'legacy-install',
     'legacy-core',
+    'locked-version',
+    'locked-url',
+    'locked-integrity',
 ])('rejects incorrect installed editor identity or a legacy graph: %s', (failure) => {
     const { root } = fixture();
     writeInstalledEditorCohortFixture(root);
     const editorPath = join(root, 'node_modules/@signalsafe/tree-spec-editor/package.json');
     const editor = JSON.parse(readFileSync(editorPath, 'utf8'));
+    const lockPath = join(root, 'package-lock.json');
+    const lock = JSON.parse(readFileSync(lockPath, 'utf8'));
+    const locked = lock.packages['node_modules/@signalsafe/tree-spec-editor'];
+    if (failure === 'locked-version') locked.version = '0.5.6';
+    if (failure === 'locked-url') locked.resolved = 'file:../unreviewed.tgz';
+    if (failure === 'locked-integrity') locked.integrity = 'sha512-wrong';
+    writeFileSync(lockPath, JSON.stringify(lock));
     const flowPath = join(root, 'node_modules/@xyflow/react/package.json');
     const flow = JSON.parse(readFileSync(flowPath, 'utf8'));
     if (failure === 'name') editor.name = '@fixture/unrelated';

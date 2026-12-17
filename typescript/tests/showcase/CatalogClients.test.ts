@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import type { TableFilter, TableQuery } from '@signalsafe/data-table/configuration';
 import { createCategoryClient } from '../../showcase/categoryClient.js';
+import { createPageClient } from '../../showcase/pageClient.js';
 import { createOutcomeClient } from '../../showcase/outcomeClient.js';
 
 const query = (
@@ -8,6 +9,32 @@ const query = (
     sort: TableQuery['sort'] = [],
 ): TableQuery => ({ page: 0, pageSize: 100, filters, sort });
 const catalogues = [
+    {
+        name: 'pages',
+        create() {
+            const api = createPageClient();
+            return {
+                read: api.pages,
+                create: (key: string, name: string, detail: string) =>
+                    api.createPage({
+                        key,
+                        name,
+                        content: detail,
+                        url: 'https://example.test/page',
+                        categories: [],
+                    }),
+                update: (id: string, key: string, name: string, detail: string) =>
+                    api.updatePage(id, {
+                        key,
+                        name,
+                        content: detail,
+                        url: 'https://example.test/page',
+                        categories: [],
+                    }),
+                detail: 'content',
+            };
+        },
+    },
     {
         name: 'categories',
         create() {
@@ -165,3 +192,30 @@ for (const catalogue of catalogues)
             ).rejects.toThrow('Unsupported');
         });
     });
+
+it('filters Page URLs and categories and preserves omitted categories during example updates', async () => {
+    const api = createPageClient();
+    const selected = await api.pages(
+        query([
+            { column: 'url', operator: 'contains', value: '/welcome' },
+            { column: 'categories', operator: 'equals', value: 'security' },
+        ]),
+    );
+    expect(selected.items).toHaveLength(1);
+    const existing = selected.items[0];
+    if (!existing) throw new Error('Missing example page');
+    const updated = await api.updatePage(existing.id, {
+        key: existing.key,
+        name: 'Saved welcome',
+        content: '# Saved',
+        url: existing.url,
+    });
+    expect(updated.categories).toEqual(['security']);
+    const created = await api.createPage({
+        key: 'without-categories',
+        name: 'New page',
+        content: '',
+        url: 'https://example.test/new',
+    });
+    expect(created.categories).toEqual([]);
+});

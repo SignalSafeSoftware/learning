@@ -42,11 +42,13 @@ function graph(): TreeSpecWire {
 function Harness({
     readOnly = false,
     properties = false,
+    initial,
 }: {
     readOnly?: boolean;
     properties?: boolean;
+    initial?: TreeSpecWire;
 }) {
-    const [value, setValue] = useState(graph);
+    const [value, setValue] = useState(() => initial ?? graph());
     return (
         <>
             <PortableScenarioGraph
@@ -179,4 +181,37 @@ it('retains canvas, node selection and undo history across Properties, Canvas an
     await waitFor(() => expect(screen.getByLabelText('Display')).toHaveValue('Verify this sender'));
     fireEvent.click(screen.getByRole('tab', { name: 'Settings' }));
     expect(screen.getByLabelText('Scenario title')).toHaveValue('Edited metadata');
+});
+
+it('shows preview classification errors in Issues and opens the affected choice for correction', async () => {
+    Object.defineProperty(HTMLElement.prototype, 'scrollIntoView', {
+        configurable: true,
+        value: vi.fn(),
+    });
+    const initial = graph();
+    initial.nodes.start = {
+        ...initial.nodes.start,
+        choices: [
+            { id: 'verify', label: 'Verify' },
+            { id: 'finish', label: 'Finish' },
+        ],
+    };
+    initial.transitions = [
+        { from: ['start', 'verify'], to: 'start' },
+        { from: ['start', 'finish'], to: 'END', outcome: 'safe' },
+    ];
+    render(<Harness initial={initial} />);
+    const issue = await screen.findByRole('button', {
+        name: /Choose an outcome classification for start:verify/,
+    });
+    fireEvent.click(issue);
+    const classification = await screen.findByRole('combobox', { name: 'Outcome classification' });
+    fireEvent.change(classification, { target: { value: 'safe' } });
+    await waitFor(() =>
+        expect(
+            screen.queryByRole('button', {
+                name: /Choose an outcome classification for start:verify/,
+            }),
+        ).toBeNull(),
+    );
 });

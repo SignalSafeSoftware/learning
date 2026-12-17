@@ -88,13 +88,13 @@ it('preserves the current browser preview when opening Starting screen and captu
     view.shortcut('Browser pages');
     fireEvent.click(view.tree().getByRole('button', { name: 'IT support' }));
     view.shortcut('Starting screen');
-    expect(view.preview().getByRole('searchbox', { name: 'Search or enter address' })).toHaveValue(
+    expect(view.preview().getByRole('textbox', { name: 'Search or enter address' })).toHaveValue(
         'https://device.example.test/support',
     );
     fireEvent.click(screen.getByRole('button', { name: 'Starting Page' }));
     expect(screen.getByLabelText('Starting app')).toHaveValue('internet');
     expect(screen.getByLabelText('Starting screen')).toHaveValue('support');
-    expect(view.preview().getByRole('searchbox', { name: 'Search or enter address' })).toHaveValue(
+    expect(view.preview().getByRole('textbox', { name: 'Search or enter address' })).toHaveValue(
         'https://device.example.test/support',
     );
 });

@@ -1,3 +1,4 @@
+import type { InspectorNodeRenderContext } from '@signalsafe/tree-spec-editor';
 import type { OutcomeValues } from '@signalsafe/learning-core/contracts/authoring/types';
 import { ScenarioDraftPreview } from './ScenarioDraftPreview.js';
 import { type ReactNode, useEffect, useId, useMemo, useRef } from 'react';
@@ -27,6 +28,7 @@ export function ScenarioGraphDraftEditor({
     toolbarActions,
     view,
     onViewChange,
+    renderExtraNodeFields,
 }: Readonly<{
     value: TreeSpecWire;
     onChange: (value: TreeSpecWire) => void;
@@ -35,6 +37,7 @@ export function ScenarioGraphDraftEditor({
     onSaveDraft?: () => Promise<void>;
     availableOutcomes?: readonly OutcomeValues[] | undefined;
     properties?: ReactNode;
+    renderExtraNodeFields?: ((context: InspectorNodeRenderContext) => ReactNode) | undefined;
     toolbarActions?: ReactNode;
     view?: 'properties' | 'canvas' | 'markup';
     onViewChange?: (view: 'properties' | 'canvas' | 'markup') => void;
@@ -142,6 +145,7 @@ export function ScenarioGraphDraftEditor({
                     />
                 }
                 availableOutcomes={availableOutcomes}
+                renderExtraNodeFields={renderExtraNodeFields}
                 properties={properties}
                 toolbarActions={toolbarActions}
                 {...(view === undefined ? {} : { view: view })}

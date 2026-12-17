@@ -1,3 +1,4 @@
+import { selectOutcomeColor } from './selectOutcomeColor.js';
 import type { CollectionPage } from '@signalsafe/learning-core/content/collectionPage';
 import { StrictMode } from 'react';
 import { act, fireEvent, render, renderHook, screen, waitFor } from '@testing-library/react';
@@ -235,21 +236,18 @@ it('ignores an outcome catalog response after its request was aborted', async ()
     expect(p.read.mock.calls[0]?.[1]?.aborted).toBe(true);
 });
 
-it.each(['Auto', ''])(
-    'clears an explicit foreground with %s while preserving the background',
-    async (value) => {
-        const p = fixture();
-        p.read.mockResolvedValue({ ...page(), items: [{ ...outcome, text_color: 'light' }] });
-        render(<OutcomesPage api={p.api} onFailure={vi.fn()} />);
-        fireEvent.click(await screen.findByRole('button', { name: 'Edit Reporting' }));
-        expect(screen.getByLabelText('Outcome key')).toBeDisabled();
-        fireEvent.change(screen.getByLabelText('Text color'), { target: { value } });
-        fireEvent.submit(form());
-        await waitFor(() =>
-            expect(p.update).toHaveBeenCalledWith(
-                '9',
-                expect.objectContaining({ color: '#198754', text_color: null }),
-            ),
-        );
-    },
-);
+it('clears an explicit foreground with Auto while preserving the background', async () => {
+    const p = fixture();
+    p.read.mockResolvedValue({ ...page(), items: [{ ...outcome, text_color: 'light' }] });
+    render(<OutcomesPage api={p.api} onFailure={vi.fn()} />);
+    fireEvent.click(await screen.findByRole('button', { name: 'Edit Reporting' }));
+    expect(screen.getByLabelText('Outcome key')).toBeDisabled();
+    await selectOutcomeColor('Text color', 'Auto');
+    fireEvent.submit(form());
+    await waitFor(() =>
+        expect(p.update).toHaveBeenCalledWith(
+            '9',
+            expect.objectContaining({ color: '#198754', text_color: null }),
+        ),
+    );
+});

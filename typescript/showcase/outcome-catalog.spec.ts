@@ -1,4 +1,11 @@
-import { test, expect } from '@playwright/test';
+import { test, expect, type Page } from '@playwright/test';
+
+async function selectColor(page: Page, label: string, value: string) {
+    await page.getByRole('combobox', { name: label, exact: true }).click();
+    const search = page.getByRole('searchbox');
+    await search.fill(value);
+    await search.press('Enter');
+}
 
 for (const color of ['#9933cc', 'success'])
     test(`catalog ${color} definitions drive graph colors and custom preview counts through an explicit assessment rule`, async ({
@@ -8,9 +15,9 @@ for (const color of ['#9933cc', 'success'])
         await page.getByRole('button', { name: 'Create outcome', exact: true }).click();
         await page.getByLabel('Outcome key', { exact: true }).fill('needs_review');
         await page.getByLabel('Outcome name', { exact: true }).fill('Needs review');
-        await page.getByLabel('Background color', { exact: true }).fill(color);
+        await selectColor(page, 'Background color', color);
         const textColor = color === 'success' ? 'light' : '#fff';
-        await page.getByLabel('Text color', { exact: true }).fill(textColor);
+        await selectColor(page, 'Text color', textColor);
         await page.getByLabel('Order', { exact: true }).fill('3');
         await page.getByRole('button', { name: 'Save outcome', exact: true }).click();
         await expect(

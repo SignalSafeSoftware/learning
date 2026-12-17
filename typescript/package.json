@@ -485,6 +485,36 @@
         "./authoring/OutcomesPage": {
             "types": "./dist/authoring/OutcomesPage.d.ts",
             "import": "./dist/authoring/OutcomesPage.js"
+        },
+        "./pages/PagesPage": {
+            "types": "./dist/pages/PagesPage.d.ts",
+            "import": "./dist/pages/PagesPage.js"
+        },
+        "./pages/PageContent": {
+            "types": "./dist/pages/PageContent.d.ts",
+            "import": "./dist/pages/PageContent.js"
+        },
+        "./pages/PageContentWorkspace": {
+            "types": "./dist/pages/PageContentWorkspace.d.ts",
+            "import": "./dist/pages/PageContentWorkspace.js"
+        },
+        "./pages/pageCanvas": {
+            "types": "./dist/pages/pageCanvas.d.ts",
+            "import": "./dist/pages/pageCanvas.js"
+        },
+        "./delivery/OutcomeBadge": {
+            "types": "./dist/delivery/OutcomeBadge.d.ts",
+            "import": "./dist/delivery/OutcomeBadge.js"
+        },
+        "./simulators/SimulatorPagesPicker": {
+            "types": "./dist/simulators/SimulatorPagesPicker.d.ts",
+            "import": "./dist/simulators/SimulatorPagesPicker.js",
+            "default": "./dist/simulators/SimulatorPagesPicker.js"
+        },
+        "./simulators/SimulatorPageVersions": {
+            "types": "./dist/simulators/SimulatorPageVersions.d.ts",
+            "import": "./dist/simulators/SimulatorPageVersions.js",
+            "default": "./dist/simulators/SimulatorPageVersions.js"
         }
     },
     "publishConfig": {
@@ -507,24 +537,24 @@
         "test:configuration": "node --test --experimental-test-coverage --test-coverage-include=vitest.config.ts --test-coverage-include=showcase/vite.config.ts --test-coverage-lines=100 --test-coverage-branches=100 --test-coverage-functions=100 --test-reporter=spec --test-reporter-destination=stdout --test-reporter=lcov --test-reporter-destination=coverage/configuration.lcov tests/configuration.node.mjs"
     },
     "dependencies": {
-        "@puckeditor/core": "0.24.2",
-        "@signalsafe/api-philosophy": "0.3.7",
-        "@signalsafe/content-editor-react": "0.1.19",
-        "@signalsafe/data-table": "^0.1.9",
-        "@signalsafe/learning-core": "0.3.0",
+        "@puckeditor/core": "0.24.3",
+        "@signalsafe/api-philosophy": "0.4.0",
+        "@signalsafe/content-editor-react": "0.1.21",
+        "@signalsafe/data-table": "^0.1.11",
+        "@signalsafe/learning-core": "0.5.0",
         "@signalsafe/platform-core": "^0.1.3",
         "@signalsafe/platform-react": "^0.4.2",
         "@signalsafe/simulator-core": "0.7.4",
-        "@signalsafe/simulator-device": "0.22.2",
-        "@signalsafe/simulator-editor-react": "0.1.5",
-        "@signalsafe/simulator-react": "0.22.2",
+        "@signalsafe/simulator-device": "0.22.3",
+        "@signalsafe/simulator-editor-react": "0.1.6",
+        "@signalsafe/simulator-react": "0.22.4",
         "@signalsafe/simulator-theme-bootstrap": "0.13.7",
         "@signalsafe/slide-editor-react": "0.1.11",
         "@signalsafe/tree-spec": "0.4.7",
         "@signalsafe/tree-spec-assessment": "0.4.5",
         "@signalsafe/tree-spec-editor": "^0.6.0",
         "@signalsafe/tree-spec-editor-core": "0.2.8",
-        "@signalsafe/tree-spec-editor-react": "^0.4.0",
+        "@signalsafe/tree-spec-editor-react": "^0.4.1",
         "@types/jquery": "^4.0.1",
         "jquery": "4.1.0",
         "libphonenumber-js": "1.13.17",
@@ -533,8 +563,8 @@
     },
     "devDependencies": {
         "@playwright/test": "1.65.1",
-        "@signalsafe/tree-spec-editor": "file:../vendor/reactflow13/signalsafe-tree-spec-editor-0.6.0.tgz",
-        "@signalsafe/tree-spec-editor-react": "file:../vendor/reactflow13/signalsafe-tree-spec-editor-react-0.4.0.tgz",
+        "@signalsafe/tree-spec-editor": "0.6.0",
+        "@signalsafe/tree-spec-editor-react": "0.4.1",
         "@signalsafe/tree-spec-editor-theme-bootstrap": "0.3.21",
         "@testing-library/jest-dom": "8.0.0",
         "@testing-library/react": "16.3.3",

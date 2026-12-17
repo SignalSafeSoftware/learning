@@ -1,4 +1,4 @@
-import type { Data, Slot } from '@puckeditor/core';
+import type { Config, Data, Slot } from '@puckeditor/core';
 import type {
     LessonSlide,
     PuckSlideContentInput,
@@ -31,3 +31,9 @@ export type SlideCanvasSlotRootProps = Omit<SlideCanvasRootProps, 'simulator'> &
     slideBlocks: Slot;
 };
 export type PuckSlideSlotData = Data<SlideCanvasSlotComponents, SlideCanvasSlotRootProps>;
+
+/** Preserve the component and root generics through Puck's parameter-object API. */
+export type SlideCanvasConfig = Config<{
+    components: SlideCanvasSlotComponents;
+    root: SlideCanvasSlotRootProps;
+}>;

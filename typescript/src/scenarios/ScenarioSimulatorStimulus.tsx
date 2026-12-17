@@ -9,7 +9,7 @@ import {
 import { validateDeviceJson } from '@signalsafe/simulator-core/validateDeviceJson';
 import SimulatorDeviceShell from '../simulators/SimulatorDeviceShell.js';
 
-/** Scenario choices remain the response controls, as in the existing stimulus presentation. */
+/** Phone navigation is interactive; scenario choices remain the assessment response controls. */
 export function ScenarioSimulatorStimulus({ value }: Readonly<{ value: unknown }>) {
     const [element, setElement] = useState<HTMLDivElement | null>(null);
     const payload = useMemo(() => {
@@ -19,7 +19,6 @@ export function ScenarioSimulatorStimulus({ value }: Readonly<{ value: unknown }
     const [visibleMessageCount, setVisibleMessageCount] = useState(0);
     useLayoutEffect(() => {
         if (!element) return;
-        element.inert = true;
         // Follow the package's rendered timeline rather than exposing delayed messages early.
         const synchronize = () =>
             setVisibleMessageCount(element.querySelectorAll('li[data-message-direction]').length);

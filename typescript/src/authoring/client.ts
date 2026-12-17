@@ -1,3 +1,4 @@
+import type { SimulatorPageLibrary } from '../simulators/SimulatorPagesPicker.js';
 import type { CollectionPage } from '@signalsafe/learning-core/content/collectionPage';
 import type { TableQuery } from '@signalsafe/data-table/configuration';
 import type { LessonImageLibrary } from '../lessons/editor/ImageAssetPicker.js';
@@ -21,6 +22,7 @@ import type {
 /** The content pages own presentation; each realm owns transport and authorization. */
 export interface ContentClient extends CategoriesClient, OutcomesClient {
     lessonImages: LessonImageLibrary;
+    pageLibrary?: SimulatorPageLibrary;
     scenarios: { preview(id: string, signal?: AbortSignal): Promise<StaffScenarioPreview> };
     simulators: {
         preview(id: string, signal?: AbortSignal): Promise<StaffSimulatorPreview>;

@@ -219,3 +219,34 @@ it('accepts an already retained scenario receipt without saving or dispatching i
     expect(p.freeze).not.toHaveBeenCalled();
     expect(p.execute).not.toHaveBeenCalled();
 });
+
+it('executes a retained scenario when the server materializes empty publication defaults', async () => {
+    const document = scenarioDraft();
+    const { category: _category, ...body } = scenarioBody;
+    const command = { kind: 'scenario_publish', body } as const;
+    const retained: StaffDraftRecord = {
+        ...editing,
+        document,
+        state: 'pending',
+        command: { ...command, body: { ...body, category: '' } },
+    };
+    const p = ports();
+    const completed: StaffDraftRecord = {
+        ...retained,
+        state: 'resolved',
+        receipt: { ...scenarioReceipt(scenarioBody), action: 'publish' },
+    };
+    p.execute.mockResolvedValue(completed);
+    const recovery = new StaffDraftRecovery(p.api, retained);
+    await expect(recovery.publish(document, command)).resolves.toEqual(completed);
+    expect(p.execute).toHaveBeenCalledOnce();
+    expect(p.save).not.toHaveBeenCalled();
+    expect(p.freeze).not.toHaveBeenCalled();
+    await expect(
+        recovery.publish(document, {
+            ...command,
+            body: { ...body, title: 'A different scenario' },
+        }),
+    ).rejects.toThrow('retained command differs');
+    expect(p.execute).toHaveBeenCalledOnce();
+});

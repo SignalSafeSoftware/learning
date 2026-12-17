@@ -4,6 +4,7 @@ import {
     type AuthoringHost,
 } from '@signalsafe/learning-react/authoring/AuthoringHost';
 import { StaffContentLibrary } from '@signalsafe/learning-react/authoring/StaffContentLibrary';
+import { PagesPage } from '@signalsafe/learning-react/pages/PagesPage';
 import { OutcomesPage } from '@signalsafe/learning-react/authoring/OutcomesPage';
 import { CategoriesPage } from '@signalsafe/learning-react/authoring/CategoriesPage';
 import { StaffContentNavigationContext } from '@signalsafe/learning-react/authoring/StaffContentNavigation';
@@ -11,6 +12,7 @@ import {
     contentSessionKey,
     readContentRoute,
 } from '@signalsafe/learning-react/authoring/staffContentRoutes';
+import { PagePlayback } from './PagePlayback.js';
 import { createContentClient } from './contentClient.js';
 
 function collectionKind(section: string | undefined): 'lesson' | 'scenario' | 'course' {
@@ -23,12 +25,26 @@ function collectionPage(
     api: ReturnType<typeof createContentClient>,
     onFailure: (error: unknown) => void,
 ) {
+    if (section === 'pages')
+        return (
+            <>
+                <PagesPage api={api} categoryApi={api} onFailure={onFailure} />
+                <PagePlayback />
+            </>
+        );
     if (section === 'outcomes') return <OutcomesPage api={api} onFailure={onFailure} />;
     if (section === 'categories') return <CategoriesPage api={api} onFailure={onFailure} />;
     return <StaffContentLibrary api={api} kind={collectionKind(section)} onFailure={onFailure} />;
 }
 
-export const collections = ['courses', 'lessons', 'scenarios', 'categories', 'outcomes'] as const;
+export const collections = [
+    'courses',
+    'lessons',
+    'scenarios',
+    'pages',
+    'categories',
+    'outcomes',
+] as const;
 export type Collection = (typeof collections)[number];
 function historyIndex(): number | undefined {
     const state: unknown = window.history.state;

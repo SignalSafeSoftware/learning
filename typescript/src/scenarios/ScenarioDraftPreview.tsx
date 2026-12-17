@@ -1,3 +1,5 @@
+import { ScenarioSimulatorStimulus } from './ScenarioSimulatorStimulus.js';
+import { zScenarioSimulatorSnapshot } from '@signalsafe/learning-core/contracts/delivery/zod';
 import { keyedPreviewText } from './previewTextKeys.js';
 import { scenarioChoiceOutcome, scenarioCompletionTitle } from './scenarioChoiceOutcomes.js';
 import { createPortal } from 'react-dom';
@@ -58,6 +60,7 @@ export function ScenarioPreviewSession({
         progress.total - new Set(state.history.map((step) => step.nodeId)).size,
     );
     const node = spec.nodes[state.nodeId];
+    const simulator = zScenarioSimulatorSnapshot.safeParse(node?.render_hints?.simulator);
     const multiple = node?.response?.type === 'multiple';
     const options =
         node?.response?.type === 'multiple' ? node.response.options : (node?.choices ?? []);
@@ -77,86 +80,98 @@ export function ScenarioPreviewSession({
         else setState((previous) => chooseScenarioPreview(spec, previous, id));
     };
     return (
-        <div ref={contrastRoot}>
-            {keyedPreviewText(state.displays).map(({ key, text }) => (
-                <div key={key}>
-                    <MarkdownContent>{text}</MarkdownContent>
-                </div>
-            ))}
-            {state.error ? <p role="alert">{state.error}</p> : null}
-            {state.nodeId === END_NODE_ID ? (
-                <div role="status">
-                    <h3>{previewCompletionTitle(state.error, outcomes.byOutcome)}</h3>
-                    <div className="d-flex gap-2 flex-wrap" aria-label="Outcome counts">
-                        {Object.entries(appearances).map(([key, appearance]) => {
-                            return (
-                                <span
-                                    key={key}
-                                    className="badge"
-                                    style={{
-                                        backgroundColor: appearance.color,
-                                        color: appearance.textColor,
-                                    }}
-                                >
-                                    {appearance.label}:{' '}
-                                    {selectedKeys.filter((selected) => selected === key).length}
-                                </span>
-                            );
-                        })}
-                        <span className="badge text-bg-secondary">Not reached: {notReached}</span>
+        <div
+            ref={contrastRoot}
+            className={simulator.success ? 'scenario-decision-layout' : undefined}
+        >
+            {simulator.success && <ScenarioSimulatorStimulus value={simulator.data.payload} />}
+            <div className="scenario-decision-layout__response">
+                {keyedPreviewText(state.displays).map(({ key, text }) => (
+                    <div key={key}>
+                        <MarkdownContent>{text}</MarkdownContent>
                     </div>
-                </div>
-            ) : (
-                <TreeSpecDecisionView
-                    node={
-                        node
+                ))}
+                {state.error ? <p role="alert">{state.error}</p> : null}
+                {state.nodeId === END_NODE_ID ? (
+                    <div role="status">
+                        <h3>{previewCompletionTitle(state.error, outcomes.byOutcome)}</h3>
+                        <div className="d-flex gap-2 flex-wrap" aria-label="Outcome counts">
+                            {Object.entries(appearances).map(([key, appearance]) => {
+                                return (
+                                    <span
+                                        key={key}
+                                        className="badge"
+                                        style={{
+                                            backgroundColor: appearance.color,
+                                            color: appearance.textColor,
+                                        }}
+                                    >
+                                        {appearance.label}:{' '}
+                                        {selectedKeys.filter((selected) => selected === key).length}
+                                    </span>
+                                );
+                            })}
+                            <span className="badge text-bg-secondary">
+                                Not reached: {notReached}
+                            </span>
+                        </div>
+                    </div>
+                ) : (
+                    <TreeSpecDecisionView
+                        node={
+                            node
+                                ? {
+                                      id: state.nodeId,
+                                      prompt: node.prompt ?? '',
+                                      choices: options.map((option) => ({
+                                          id: option.id,
+                                          label: `${multiple && selected.includes(option.id) ? 'Selected: ' : ''}${option.label}`,
+                                      })),
+                                  }
+                                : null
+                        }
+                        renderPrompt={(current) => (
+                            <MarkdownContent>{current.prompt}</MarkdownContent>
+                        )}
+                        caption={
+                            multiple
+                                ? 'Select any combination, then submit your answer.'
+                                : undefined
+                        }
+                        onChoice={decide}
+                    />
+                )}
+                {multiple ? (
+                    <ReadableButton
+                        className="btn btn-primary mt-3"
+                        onClick={() => {
+                            setState((previous) => submitScenarioPreview(spec, previous, selected));
+                            setSelected([]);
+                        }}
+                    >
+                        Submit answer
+                    </ReadableButton>
+                ) : null}
+                <DecisionFeedbackToast
+                    className="border rounded mt-3"
+                    closeLabel="Dismiss feedback"
+                    feedback={
+                        state.feedback
                             ? {
-                                  id: state.nodeId,
-                                  prompt: node.prompt ?? '',
-                                  choices: options.map((option) => ({
-                                      id: option.id,
-                                      label: `${multiple && selected.includes(option.id) ? 'Selected: ' : ''}${option.label}`,
-                                  })),
+                                  title: state.feedback.title,
+                                  body: state.feedback.body ? (
+                                      <MarkdownContent>{state.feedback.body}</MarkdownContent>
+                                  ) : undefined,
+                                  takeaway: state.feedback.takeaway,
+                                  ...(state.feedback.red_flags
+                                      ? { redFlags: state.feedback.red_flags }
+                                      : {}),
                               }
                             : null
                     }
-                    renderPrompt={(current) => <MarkdownContent>{current.prompt}</MarkdownContent>}
-                    caption={
-                        multiple ? 'Select any combination, then submit your answer.' : undefined
-                    }
-                    onChoice={decide}
+                    onClose={() => setState((previous) => ({ ...previous, feedback: null }))}
                 />
-            )}
-            {multiple ? (
-                <ReadableButton
-                    className="btn btn-primary mt-3"
-                    onClick={() => {
-                        setState((previous) => submitScenarioPreview(spec, previous, selected));
-                        setSelected([]);
-                    }}
-                >
-                    Submit answer
-                </ReadableButton>
-            ) : null}
-            <DecisionFeedbackToast
-                className="border rounded mt-3"
-                closeLabel="Dismiss feedback"
-                feedback={
-                    state.feedback
-                        ? {
-                              title: state.feedback.title,
-                              body: state.feedback.body ? (
-                                  <MarkdownContent>{state.feedback.body}</MarkdownContent>
-                              ) : undefined,
-                              takeaway: state.feedback.takeaway,
-                              ...(state.feedback.red_flags
-                                  ? { redFlags: state.feedback.red_flags }
-                                  : {}),
-                          }
-                        : null
-                }
-                onClose={() => setState((previous) => ({ ...previous, feedback: null }))}
-            />
+            </div>
             {progressTarget
                 ? createPortal(
                       <output aria-label={`Decision ${progress.current} of ${progress.total}`}>

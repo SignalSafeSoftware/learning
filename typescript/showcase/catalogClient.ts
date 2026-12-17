@@ -7,9 +7,9 @@ export function createCatalogClient<
     Values extends Readonly<{ key: string }>,
 >(
     initial: readonly Row[],
-    kind: 'Category' | 'Outcome',
+    kind: 'Category' | 'Outcome' | 'Page',
     field: (row: Row, key: string) => string,
-    makeRow: (values: Values, id: string) => Row,
+    makeRow: (values: Values, id: string, previous?: Row) => Row,
 ) {
     let records = [...initial];
     const label = kind.toLowerCase();
@@ -77,10 +77,11 @@ export function createCatalogClient<
             }),
         update: (id: string, values: Values): Promise<Row> =>
             sampleRequest(() => {
-                if (!records.some((row) => row.id === id)) throw new Error(`${kind} not found.`);
+                const previous = records.find((row) => row.id === id);
+                if (!previous) throw new Error(`${kind} not found.`);
                 if (records.some((row) => row.id !== id && row.key === values.key))
                     throw new Error(`This ${label} key already exists.`);
-                const row = makeRow(values, id);
+                const row = makeRow(values, id, previous);
                 records = records.map((existing) => (existing.id === id ? row : existing));
                 return row;
             }),

@@ -458,6 +458,7 @@ export function StaffContentLibrary({
         () => ({
             id: `staff-content-${kind}`,
             caption: titles[kind],
+            ...(host.regional ? { regional: host.regional } : {}),
             getRowId: (row) => `${row.record_type}:${row.record_id}`,
             ...(canAuthor && kind === 'course' ? { selection: 'multiple' } : {}),
             pageSize: 20,
@@ -483,6 +484,8 @@ export function StaffContentLibrary({
                     sortable: true,
                     operators: [],
                     value: (row) => row.updated_at,
+                    format: (_value, row) =>
+                        host.formatDateTime?.(row.updated_at) ?? row.updated_at,
                 },
             ],
             toolbar: [
@@ -577,7 +580,18 @@ export function StaffContentLibrary({
                 },
             ],
         }),
-        [kind, busy, hasRelationSources, open, navigate, attachments, canAuthor, routeHref],
+        [
+            kind,
+            busy,
+            hasRelationSources,
+            open,
+            navigate,
+            attachments,
+            canAuthor,
+            routeHref,
+            host.regional,
+            host.formatDateTime,
+        ],
     );
     const editor = contentEditorForRoute({
         api,

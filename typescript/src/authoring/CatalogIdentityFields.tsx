@@ -7,7 +7,7 @@ export function CatalogIdentityFields({
     onChange,
     keyDisabled = false,
 }: Readonly<{
-    kind: 'Category' | 'Outcome';
+    kind: 'Category' | 'Outcome' | 'Page';
     values: CatalogIdentity;
     keyDisabled?: boolean;
     onChange: (field: keyof CatalogIdentity, value: string) => void;

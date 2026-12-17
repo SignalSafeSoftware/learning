@@ -1,5 +1,5 @@
 import { useRef, useState } from 'react';
-import { createUsePuck, type Config } from '@puckeditor/core';
+import { createUsePuck } from '@puckeditor/core';
 import { cleanup, fireEvent, render, screen, waitFor } from '@testing-library/react';
 import { afterEach, expect, it, vi } from 'vitest';
 import { BOOTSTRAP_BLOCK_TYPES } from '@signalsafe/content-editor-react/bootstrapRegistry';
@@ -10,13 +10,12 @@ import {
 } from '../../src/lessons/editor/PuckCanvasAdapter.js';
 import type {
     PuckSlideData,
+    SlideCanvasConfig,
     PuckSlideSlotData,
-    SlideCanvasSlotComponents,
-    SlideCanvasSlotRootProps,
 } from '../../src/lessons/editor/slideCanvasTypes.js';
 import { opaqueCanvasFixture } from './opaqueCanvasFixture.js';
 
-type CanvasConfig = Config<SlideCanvasSlotComponents, SlideCanvasSlotRootProps>;
+type CanvasConfig = SlideCanvasConfig;
 const useCanvas = createUsePuck<CanvasConfig>();
 
 /** Real host controls use Puck's supported UI command API, never mocked hook state. */

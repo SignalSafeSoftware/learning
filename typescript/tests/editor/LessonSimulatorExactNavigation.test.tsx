@@ -248,19 +248,13 @@ it('uses exact contact and case-sensitive browser identities without falling bac
             ?.getAttribute('data-simulator-record-id'),
     ).toBe('contact-B');
     rerender(view([contact, page]));
-    await waitFor(() =>
-        expect(
-            container
-                .querySelector('iframe[data-simulator-anchor="browser-page"]')
-                ?.getAttribute('data-simulator-record-id'),
-        ).toBe('PageA'),
+    expect(await screen.findByText('Exact uppercase page')).toBeVisible();
+    expect(screen.getByRole('textbox', { name: 'Search or enter address' })).toHaveValue(
+        'https://example.test/A',
     );
     rerender(view([contact, page, missing]));
-    expect(
-        container
-            .querySelector('iframe[data-simulator-anchor="browser-page"]')
-            ?.getAttribute('data-simulator-record-id'),
-    ).toBe('PageA');
+    expect(screen.getByText('Exact uppercase page')).toBeVisible();
+    expect(screen.queryByText('Exact lowercase page')).not.toBeInTheDocument();
     expect(screen.queryByText('First complete email body')).toBeNull();
     expect(
         resolveLessonSimulatorDestination(saved.simulator, saved.simulator_content, {

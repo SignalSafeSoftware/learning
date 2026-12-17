@@ -1,6 +1,6 @@
 import { fireEvent, render, waitFor } from '@testing-library/react';
 import { describe, expect, it, vi } from 'vitest';
-import type { Config, PuckAction } from '@puckeditor/core';
+import type { PuckAction } from '@puckeditor/core';
 import { bootstrapCanvasConfig } from '@signalsafe/content-editor-react/bootstrapCanvasConfig';
 import {
     InteractiveSlideCanvas,
@@ -8,12 +8,11 @@ import {
 } from '../../src/lessons/editor/PuckCanvasAdapter.js';
 import type {
     PuckSlideData,
+    SlideCanvasConfig,
     PuckSlideSlotData,
-    SlideCanvasSlotComponents,
-    SlideCanvasSlotRootProps,
 } from '../../src/lessons/editor/slideCanvasTypes.js';
 
-type CanvasConfig = Config<SlideCanvasSlotComponents, SlideCanvasSlotRootProps>;
+type CanvasConfig = SlideCanvasConfig;
 const state = vi.hoisted(
     (): {
         dispatch: ReturnType<typeof vi.fn<(action: PuckAction) => void>>;

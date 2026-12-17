@@ -1,3 +1,8 @@
+import {
+    SimulatorDefaultPage,
+    SimulatorPagesPicker,
+    type SimulatorPageLibrary,
+} from './SimulatorPagesPicker.js';
 import JsonTextEditor from '@signalsafe/content-editor-react/JsonTextEditor';
 import { simulatorHomeContentValue } from './preview/simulatorHomeContent.js';
 import { migratePhoneCalls } from '@signalsafe/simulator-core/phoneCalls';
@@ -12,7 +17,7 @@ import type {
     SimulatorEditorView,
     SimulatorEditorSection,
 } from '@signalsafe/simulator-editor-react/editorTypes';
-import { useMemo, type ReactNode } from 'react';
+import { useMemo, useState, type ReactNode } from 'react';
 import type { SimulatorContact } from '@signalsafe/simulator-core/devicePayload';
 import { validateDeviceJson } from '@signalsafe/simulator-core/validateDeviceJson';
 import { readAuthoredContacts, writeAuthoredContacts } from './preview/authoredContacts.js';
@@ -46,6 +51,7 @@ function decode(text: string): Record<string, unknown> | undefined {
 const PROPERTY_KEYS = ['key', 'description', 'channel', 'version'];
 export function SimulatorContentEditor({
     text,
+    pageLibrary,
     onChange,
     disabled,
     propertyHeader,
@@ -55,6 +61,7 @@ export function SimulatorContentEditor({
     onJsonValidityChange,
 }: Readonly<{
     text: string;
+    pageLibrary?: SimulatorPageLibrary;
     onChange: (text: string) => void;
     disabled: boolean;
     propertyHeader?: ReactNode;
@@ -63,6 +70,7 @@ export function SimulatorContentEditor({
     onValidityChange?: (valid: boolean) => void;
     onJsonValidityChange?: (valid: boolean) => void;
 }>) {
+    const [pagesOpen, setPagesOpen] = useState(false);
     const document = useMemo(() => decode(text), [text]);
     const device = contentObject(document?.simulator_json) ? document.simulator_json : {};
     if (!document)
@@ -144,6 +152,32 @@ export function SimulatorContentEditor({
                     </fieldset>
                 )
             }
+            {...(pageLibrary
+                ? {
+                      sectionExtras: {
+                          internet: (
+                              <SimulatorDefaultPage
+                                  document={document}
+                                  disabled={disabled}
+                                  onChange={(next) => onChange(JSON.stringify(next, null, 2))}
+                              />
+                          ),
+                      },
+                      onAddCollection: { internet: () => setPagesOpen(true) },
+                      sectionCollectionExtras: {
+                          internet: (
+                              <SimulatorPagesPicker
+                                  open={pagesOpen}
+                                  onClose={() => setPagesOpen(false)}
+                                  api={pageLibrary}
+                                  document={document}
+                                  disabled={disabled}
+                                  onChange={(next) => onChange(JSON.stringify(next, null, 2))}
+                              />
+                          ),
+                      },
+                  }
+                : {})}
             sections={sections}
             contacts={contacts}
             disabled={disabled}

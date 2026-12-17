@@ -10,6 +10,7 @@ import type { CourseEnrollmentBody } from '@signalsafe/learning-core/contracts/d
 import type { LearningDeliveryClient } from './ports.js';
 import { useLearningHost } from './LearningHost.js';
 import { Learner } from './Learner.js';
+import { CourseLearningRecords } from './CourseLearningRecords.js';
 import { CourseSimulation } from './CourseSimulation.js';
 import { LessonStudy } from './LessonStudy.js';
 import { LessonReader } from './LessonReader.js';
@@ -50,6 +51,8 @@ function CourseLearningSession({
     const [reload, setReload] = useState(0);
     const [loading, setLoading] = useState(true);
     const [busy, setBusy] = useState(false);
+    const [attestationMemory, setAttestationMemory] = useState(false);
+    const blocked = busy || attestationMemory;
     const [message, setMessage] = useState('');
     const [selected, setSelected] = useState<string>();
     const [confirmRestart, setConfirmRestart] = useState(false);
@@ -190,7 +193,7 @@ function CourseLearningSession({
             <h2 id="learning-title">{detail?.name ?? 'Your course'}</h2>
             <button
                 className="btn btn-outline-primary mb-3"
-                disabled={busy}
+                disabled={blocked}
                 onClick={() => setStudyingLesson(true)}
             >
                 Study a lesson
@@ -204,7 +207,7 @@ function CourseLearningSession({
                             <DetailActionButton
                                 icon="refresh"
                                 label={'Reload course'}
-                                disabled={busy}
+                                disabled={blocked}
                                 onClick={refresh}
                             />
                         </DetailActionGroup>
@@ -284,7 +287,7 @@ function CourseLearningSession({
                                             <button
                                                 className="btn btn-outline-primary"
                                                 disabled={
-                                                    busy ||
+                                                    blocked ||
                                                     assessment.availability === 'locked' ||
                                                     detail.run_id === null ||
                                                     (assessment.availability === 'completed' &&
@@ -317,7 +320,7 @@ function CourseLearningSession({
                                     return (
                                         <button
                                             className="btn btn-outline-primary"
-                                            disabled={busy || item.availability !== 'ready'}
+                                            disabled={blocked || item.availability !== 'ready'}
                                             onClick={() => setSelected(item.step_id)}
                                         >
                                             Review lesson completion
@@ -332,7 +335,7 @@ function CourseLearningSession({
                                         <button
                                             className="btn btn-outline-primary"
                                             disabled={
-                                                busy ||
+                                                blocked ||
                                                 item.availability === 'locked' ||
                                                 !hasRun ||
                                                 (item.step_type === 'practice_scenario' &&
@@ -363,7 +366,7 @@ function CourseLearningSession({
                                         {item.step_type === 'lesson' && lessonId !== null && (
                                             <button
                                                 className="btn btn-outline-primary me-2"
-                                                disabled={busy}
+                                                disabled={blocked}
                                                 onClick={() => setSelectedLessonId(lessonId)}
                                             >
                                                 Open lesson
@@ -382,14 +385,14 @@ function CourseLearningSession({
                                 <p>Confirm that you have completed {step.name || 'this lesson'}.</p>
                                 <button
                                     className="btn btn-primary"
-                                    disabled={busy || step.availability !== 'ready'}
+                                    disabled={blocked || step.availability !== 'ready'}
                                     onClick={() => void complete()}
                                 >
                                     Confirm lesson complete
                                 </button>
                                 <button
                                     className="btn btn-outline-secondary ms-2"
-                                    disabled={busy}
+                                    disabled={blocked}
                                     onClick={() => setSelected(undefined)}
                                 >
                                     Cancel
@@ -400,7 +403,7 @@ function CourseLearningSession({
                     {detail.status === 'completed' && detail.run_id !== null && !confirmRestart && (
                         <button
                             className="btn btn-outline-primary"
-                            disabled={busy}
+                            disabled={blocked}
                             onClick={() => setConfirmRestart(true)}
                         >
                             Restart course
@@ -415,14 +418,14 @@ function CourseLearningSession({
                                 </p>
                                 <button
                                     className="btn btn-primary"
-                                    disabled={busy}
+                                    disabled={blocked}
                                     onClick={() => void restart()}
                                 >
                                     Confirm course restart
                                 </button>
                                 <button
                                     className="btn btn-outline-secondary ms-2"
-                                    disabled={busy}
+                                    disabled={blocked}
                                     onClick={() => setConfirmRestart(false)}
                                 >
                                     Cancel
@@ -430,6 +433,12 @@ function CourseLearningSession({
                             </div>
                         </div>
                     )}
+                    <CourseLearningRecords
+                        api={client}
+                        enrollment={detail}
+                        onFailure={onFailure}
+                        onMemoryBlock={setAttestationMemory}
+                    />
                     {host.renderCourseEvidence(detail.enrollment_id, onFailure)}
                 </>
             )}

@@ -1,7 +1,19 @@
 # learning-react TypeScript
 
-Version 0.6.0 is an unpublished coordinated ReactFlow 13 source candidate for reusable course, lesson, scenario and simulator authoring and learner delivery. It consumes the Canvas 0.4.0 and TreeSpec Editor 0.6.0 contracts. Hosts load `@xyflow/react/style.css` for the graph canvas. See [ownership and host integration](docs/README.md) and [candidate migration](docs/current-release-candidate.md).
+Version 0.6.0 provides reusable course, lesson, scenario, simulator and managed Page
+authoring plus learner delivery. Pages reuse the content editor and retained outcome
+presentation uses configured background and foreground colors. See
+[ownership and host integration](docs/README.md), [Page integration](docs/pages.md)
+and [the coordinated migration](docs/current-release-candidate.md).
 
-DeliveryPlus supplies narrow typed ports for transport, permissions, authenticated identities, navigation and retained reports. Content, slide, TreeSpec and simulator owners continue to render their existing reusable implementations.
+The normal registry cohort uses learning-core 0.4.0, content-editor-react 0.1.20,
+simulator-react 0.22.4, simulator-device 0.22.3 and simulator-editor-react 0.1.6.
+Canvas 0.4.1 and TreeSpec Editor 0.6.0 supply the ReactFlow 13.1.0 graph contracts.
+Hosts load `@xyflow/react/style.css` for the graph canvas.
 
-The historical extraction release was authorized on 2026-11-29. This source candidate remains unpublished; coordinated upstream qualification and a separately approved registry release are required for registry adoption.
+DeliveryPlus supplies narrow typed ports for transport, permissions, authenticated
+identities, navigation and retained reports. Existing content, slide, TreeSpec and
+simulator packages keep their reusable implementations.
+
+Publication and GitHub Pages updates were authorized on 2026-12-16. Matching release
+workflows and verified served registry archives establish availability.

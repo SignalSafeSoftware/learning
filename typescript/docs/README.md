@@ -37,3 +37,10 @@ Scenario choices have explicit outcome classifications in `_meta.scenario_assess
 ### Managed outcomes
 
 `OutcomesPage` uses the same table/form workflow as Categories and accepts an `OutcomesClient`. Scenario settings adopt catalog definitions into the portable graph snapshot and map custom keys to the existing assessment result classifications. Choices retain their own catalog keys, edge/badge colors follow the snapshot, and preview counts remain distinct by key. Editable drafts refresh current catalog definitions while retaining authored definitions missing from the catalog. Read-only published scenarios keep their immutable snapshot.
+
+### Managed Pages
+
+See [managed mocked Pages](pages.md) for the package-owned catalog, shared content editor,
+Page renderer, browser capabilities and example host.
+
+The Pages showcase includes playback examples alongside the authoring catalogue. Composed Page links retain native anchor keyboard activation and delegate navigation to the host. Legacy Markdown destinations use native buttons when a simulated navigation capability is supplied; absent destinations remain inert text. Standalone rendering retains normal anchors. The host callback and `data-simulator-action` continue to own local navigation and telemetry.

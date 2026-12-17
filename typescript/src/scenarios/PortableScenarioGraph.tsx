@@ -1,3 +1,4 @@
+import type { InspectorNodeRenderContext } from '@signalsafe/tree-spec-editor';
 import { scenarioOutcomeAppearance } from './scenarioOutcomeAppearance.js';
 import { scenarioChoiceOutcome } from './scenarioChoiceOutcomes.js';
 import type { OutcomeValues } from '@signalsafe/learning-core/contracts/authoring/types';
@@ -43,6 +44,7 @@ export function PortableScenarioGraph({
     toolbarActions,
     view,
     onViewChange,
+    renderExtraNodeFields,
     recoveryJson,
 }: Readonly<{
     value: unknown;
@@ -52,6 +54,7 @@ export function PortableScenarioGraph({
     onSaveDraft?: () => Promise<void>;
     availableOutcomes?: readonly OutcomeValues[] | undefined;
     properties?: ReactNode;
+    renderExtraNodeFields?: ((context: InspectorNodeRenderContext) => ReactNode) | undefined;
     toolbarActions?: ReactNode;
     recoveryJson?: ReactNode;
     view?: ScenarioGraphView;
@@ -74,6 +77,7 @@ export function PortableScenarioGraph({
                 readOnly={readOnly}
                 {...(info === undefined ? {} : { info: info })}
                 {...(onSaveDraft === undefined ? {} : { onSaveDraft: onSaveDraft })}
+                renderExtraNodeFields={renderExtraNodeFields}
                 properties={properties}
                 toolbarActions={toolbarActions}
                 {...viewOptions}

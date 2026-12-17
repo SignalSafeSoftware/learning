@@ -10,7 +10,17 @@ import {
     writeInstalledEditorCohortFixture,
 } from './shared/editorCohortFixture.mjs';
 
-const state = vi.hoisted(() => ({ run: vi.fn(), duplicate: false }));
+const state = vi.hoisted(() => ({ run: vi.fn(), duplicate: false, cliRoot: '' }));
+vi.mock('node:url', async (importOriginal) => {
+    const original = await importOriginal();
+    return {
+        ...original,
+        fileURLToPath: (url, options) =>
+            state.cliRoot && String(url).endsWith('/')
+                ? state.cliRoot
+                : original.fileURLToPath(url, options),
+    };
+});
 vi.mock('node:child_process', () => ({ execFileSync: state.run }));
 vi.mock('node:module', () => ({
     createRequire: (location) => ({
@@ -37,6 +47,7 @@ function fixture(name = '@signalsafe/learning-react') {
     mkdirSync(join(root, 'typescript'));
     mkdirSync(join(root, 'scripts/fixtures'), { recursive: true });
     const editorCohort = writeEditorCohortFixture(root);
+    command.rootCohort = editorCohort.cohort;
     const manifest = {
         name,
         version: '1.2.3',
@@ -82,7 +93,7 @@ function command(_executable, args, options) {
         );
         const rootManifest = command.rootManifest;
         const installedRoot = join(options.cwd, 'node_modules', name);
-        writeInstalledEditorCohortFixture(options.cwd);
+        writeInstalledEditorCohortFixture(options.cwd, command.rootCohort);
         const compiler = {
             name: 'typescript',
             version: consumer.devDependencies?.typescript,
@@ -131,6 +142,7 @@ beforeEach(() => {
     importedSource = 'export function Form() {}';
     compilerPrograms = [];
     state.duplicate = false;
+    state.cliRoot = '';
     state.run.mockReset().mockImplementation(command);
     vi.spyOn(console, 'log').mockImplementation(() => {});
 });
@@ -161,12 +173,12 @@ it('validates every packed module/style export and performs a strict clean insta
     expect(state.run).toHaveBeenCalledTimes(2);
     expect(state.run.mock.calls[1][1]).toContain('--strict-peer-deps');
 });
-it('retains the explicit reviewed artifact input for a normal packed consumer', async () => {
+it('retains exact reviewed registry versions for a normal packed consumer', async () => {
     const { root, manifest } = fixture();
     command.rootManifest = manifest;
-    const { checkNpmArtifact, editorCohortArtifacts } =
+    const { checkNpmArtifact, editorCohortDependencies } =
         await import('../../scripts/check_npm_artifact.mjs');
-    checkNpmArtifact(root, editorCohortArtifacts(root));
+    checkNpmArtifact(root, editorCohortDependencies(root));
     expect(state.run).toHaveBeenCalledTimes(2);
 });
 it.each([
@@ -290,9 +302,9 @@ it.each(['check_npm_artifact.mjs', 'check_react_peers.mjs'])(
     'retains direct CLI ownership for %s',
     async (file) => {
         vi.resetModules();
-        command.rootManifest = JSON.parse(
-            readFileSync(new URL('../package.json', import.meta.url), 'utf8'),
-        );
+        const { root, manifest } = fixture();
+        state.cliRoot = root;
+        command.rootManifest = manifest;
         process.argv = [process.execPath, resolve('..', 'scripts', file)];
         if (file === 'check_npm_artifact.mjs') await import('../../scripts/check_npm_artifact.mjs');
         else await import('../../scripts/check_react_peers.mjs');

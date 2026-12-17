@@ -2,6 +2,7 @@ import { expect, it } from 'vitest';
 import type { TreeSpecWire, TreeSpecNodeWire } from '@signalsafe/tree-spec';
 import {
     prepareScenarioPreview,
+    scenarioAuthoringIssues,
     startScenarioPreview,
     chooseScenarioPreview,
     submitScenarioPreview,
@@ -200,4 +201,29 @@ it('rejects a terminal classification that disagrees with its assessment rule', 
     expect(prepareScenarioPreview(wire).errors).toContain(
         'The terminal outcome does not match its assessment rule for question:verify.',
     );
+});
+
+it('refuses an invalid saved simulator instead of previewing a different stimulus', () => {
+    const spec = previewFixture();
+    spec.nodes.question.render_hints = { simulator: { payload: 'invalid' } };
+    const result = prepareScenarioPreview(spec);
+    expect(result.spec).toBeNull();
+    expect(result.errors).toContain('Choose a valid published simulator or None.');
+});
+
+it('shares classification diagnostics with precise node and choice targets and clears corrected issues', () => {
+    const wire = previewFixture();
+    wire.transitions[0] = { from: ['question', 'verify'], to: 'question' };
+    const issues = scenarioAuthoringIssues(wire);
+    expect(issues).toEqual([
+        {
+            severity: 'error',
+            node_id: 'question',
+            choice_id: 'verify',
+            message: 'Choose an outcome classification for question:verify.',
+        },
+    ]);
+    expect(prepareScenarioPreview(wire).errors).toEqual(issues.map((issue) => issue.message));
+    wire.transitions[0] = { from: ['question', 'verify'], to: 'END', outcome: 'safe' };
+    expect(scenarioAuthoringIssues(wire)).toEqual([]);
 });
