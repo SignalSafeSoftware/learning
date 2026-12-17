@@ -5,7 +5,7 @@
 [![npm downloads per month](https://img.shields.io/npm/dm/@signalsafe/learning-react?label=downloads%2Fmonth)](https://www.npmjs.com/package/@signalsafe/learning-react)
 [![License: MIT](https://img.shields.io/badge/license-MIT-blue)](https://github.com/SignalSafeSoftware/learning-react/blob/main/LICENSE)
 
-Unpublished TypeScript 0.6.0 prepares the next release for course, lesson, scenario and simulator authoring, durable draft recovery and learner delivery. See [current ownership](docs/current-state-summary.md), [host integration](typescript/docs/README.md) and [breaking migration](typescript/docs/current-release-candidate.md).
+TypeScript 0.6.1 defines course, lesson, scenario, simulator and managed Page authoring, durable draft recovery and learner delivery, including synchronized course restart regression tests. See [current ownership](docs/current-state-summary.md), [host integration](typescript/docs/README.md) and [breaking migration](typescript/docs/current-release-candidate.md).
 
 ## Interactive playground
 
@@ -19,7 +19,7 @@ For a local preview on Node 24: run `npm ci --ignore-scripts`, `npm run showcase
 
 Learning-core owns generated domain contracts and framework-free rules. Learning-react owns controlled presentation and domain-specific authoring/delivery orchestration. Existing content, slide, TreeSpec and simulator packages retain their implementations; platform packages own shared identity and generic UI primitives. DeliveryPlus retains routing, permissions, authentication, transport, saved host preferences and product report/security extensions.
 
-React 18/19 support and strict source, coverage, packed-consumer and host gates remain required. Publication and GitHub Pages updates were authorized on 2026-12-16; matching release workflows and verified registry archives establish availability. GitHub Pages publishes the compiled package showcase. [The 0.2.0 publication evidence](docs/release-reconciliation-2026-11-15.md) is historical evidence for that earlier archive; the current release requires its own matching workflow and registry evidence.
+React 18/19 support and strict source, coverage, packed-consumer and host gates remain required. Publication and GitHub Pages updates were authorized on 2026-12-16; only matching OIDC release workflows and verified served registry archives establish availability. GitHub Pages publishes the compiled package showcase. [The 0.2.0 publication evidence](docs/release-reconciliation-2026-11-15.md) is historical evidence for that earlier archive; the current release requires its own matching workflow and registry evidence.
 
 Managed mocked website Pages use the existing content editor through `pages/PagesPage`.
-See [Page editing and rendering](typescript/docs/pages.md) and the [0.6.0 release notes](docs/release-notes-0.6.0.md).
+See [Page editing and rendering](typescript/docs/pages.md) and the [0.6.1 release notes](docs/release-notes-0.6.0.md).

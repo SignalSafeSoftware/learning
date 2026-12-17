@@ -1,3 +1,8 @@
+## TypeScript 0.6.1 — Prepared 2026-12-17
+
+- Await React's asynchronous render and restart-review updates in the course delivery regression tests. Preserve restart confirmation/cancellation, lost-response/remount assertions, console-failure enforcement and existing timeout settings.
+- Retain the 0.6.0 runtime, public exports and public dependency cohort unchanged. The immutable 0.6.0 tag failed its Node 24 test lane before publication; 0.6.1 requires fresh qualification and is not yet published. See [the correction record](docs/changes/0.6.1-course-test-synchronization.md).
+
 ## TypeScript 0.6.0 — Prepared 2026-12-17
 
 - Move managed Page catalog/properties editing into `pages/PagesPage`, retaining the existing content-editor-react workspace rather than creating a second editor. Add the same Pages collection to the showcase.

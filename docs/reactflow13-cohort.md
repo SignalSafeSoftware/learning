@@ -1,10 +1,8 @@
 # ReactFlow 13 source cohort
 
-The next Learning React source candidate is **0.6.0, unpublished**. Its coordinated
-editor inputs are Canvas (`@signalsafe/tree-spec-editor-react`) 0.4.0 and
-`@signalsafe/tree-spec-editor` 0.6.0. Candidate availability and qualification must
-be recorded from actual upstream work; a future version range is not a registry
-availability claim. Historical `docs/artifact-provenance.json` remains unchanged.
+Learning React **0.6.1** uses the coordinated published editor inputs Canvas
+(`@signalsafe/tree-spec-editor-react`) 0.4.1 and `@signalsafe/tree-spec-editor` 0.6.0.
+Actual availability is established only by the matching OIDC release workflow and verified served registry archive; source text or local qualification alone does not establish publication. Historical `docs/artifact-provenance.json` remains unchanged.
 
 ## Portable source inputs
 

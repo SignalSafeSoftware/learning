@@ -1,4 +1,4 @@
-# learning-react 0.6.0 candidate
+# learning-react 0.6.1 release guide
 
 This coordinated release adopts the managed Page and retained outcome behavior verified
 in DeliveryPlus, with the generic Page catalog moved into the owning package. It keeps
@@ -38,4 +38,4 @@ React peer checks without weakening their existing gates. Publish only a final r
 archive through the required OIDC workflow, then verify the npm archive and GitHub Pages
 build. Local verification does not claim hosted analysis or publication has run.
 
-The 2026-12-17 API/core/content prerequisites are published and independently registry-verified. The normal npm lockfile has been regenerated for review-5 qualification. Review-4 archives and receipts remain immutable and are not relabeled as qualification of this cohort. Complete owner and installed-consumer qualification is in progress; pending Sonar approval/disposition remains unchanged.
+The exact API/core/content prerequisites are published and independently registry-verified. Version 0.6.1 synchronizes asynchronous course restart regression tests while preserving runtime behavior, assertions and release gates. The immutable ts-v0.6.0 tag failed its Node 24 publication test lane and remains unpublished. Preserve all historical archives and receipts for their own revisions. Actual availability is established only by the matching OIDC release workflow and verified served registry archive; source text or local qualification alone does not establish publication. Final-revision owner, consumer, browser, coverage, Sonar issue/hotspot and all-severity dependency inventories remain required.

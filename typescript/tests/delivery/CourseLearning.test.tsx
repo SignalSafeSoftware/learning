@@ -96,14 +96,21 @@ describe('course delivery through typed host ports', () => {
                 run_status: 'completed',
                 completed_at: '2026-10-24T00:00:00Z',
             });
-            renderLearning(<CourseLearning {...props} />);
-            fireEvent.click(await screen.findByRole('button', { name: 'Restart course' }));
+            await act(async () => {
+                renderLearning(<CourseLearning {...props} />);
+            });
+            const restart = await screen.findByRole('button', { name: 'Restart course' });
+            await act(async () => {
+                fireEvent.click(restart);
+            });
             expect(props.api.courseLearning.restart).not.toHaveBeenCalled();
-            fireEvent.click(
-                screen.getByRole('button', {
-                    name: confirm ? 'Confirm course restart' : 'Cancel',
-                }),
-            );
+            await act(async () => {
+                fireEvent.click(
+                    screen.getByRole('button', {
+                        name: confirm ? 'Confirm course restart' : 'Cancel',
+                    }),
+                );
+            });
             if (confirm) {
                 await screen.findByText('Course restart confirmed.');
                 expect(props.api.courseLearning.restart).toHaveBeenCalledWith(
@@ -130,13 +137,20 @@ describe('course delivery through typed host ports', () => {
         });
         props.api.courseLearning.restart.mockRejectedValue(new Error('reply lost'));
         const view = renderLearning(<CourseLearning {...props} />);
-        fireEvent.click(await screen.findByRole('button', { name: 'Restart course' }));
-        fireEvent.click(screen.getByRole('button', { name: 'Confirm course restart' }));
+        const restart = await screen.findByRole('button', { name: 'Restart course' });
+        await act(async () => {
+            fireEvent.click(restart);
+        });
+        await act(async () => {
+            fireEvent.click(screen.getByRole('button', { name: 'Confirm course restart' }));
+        });
         await screen.findByText(
             'Restart was not confirmed. Reload the course before submitting another request.',
         );
         view.unmount();
-        renderLearning(<CourseLearning {...props} />);
+        await act(async () => {
+            renderLearning(<CourseLearning {...props} />);
+        });
         await screen.findByRole('heading', { name: enrollment.name });
         expect(props.api.courseLearning.restart).toHaveBeenCalledOnce();
         expect(sessionStorage).toHaveLength(0);

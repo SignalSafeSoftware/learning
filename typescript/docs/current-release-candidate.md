@@ -1,12 +1,14 @@
-# Learning React 0.6.0 coordinated release candidate
+# Learning React 0.6.1 coordinated migration
 
-This candidate combines the managed Page/outcome ownership migration with the prepared
+This correction preserves the 0.6.0 runtime and prerequisite cohort. It synchronizes course restart regression tests after the immutable 0.6.0 tag's Node 24 test failure; see the [correction record](https://github.com/SignalSafeSoftware/learning-react/blob/main/docs/changes/0.6.1-course-test-synchronization.md). Fresh owner, artifact, peer and browser qualification is required before publication.
+
+Version 0.6.1 combines the managed Page/outcome ownership migration with the prepared
 ReactFlow 13.1.0 graph migration. [Page integration](pages.md) and the
 [release notes](https://github.com/SignalSafeSoftware/learning-react/blob/main/docs/release-notes-0.6.0.md) describe the public entry points.
 
 ## Prepared prerequisites and normal resolution
 
-The amended unpublished cohort prepares API Philosophy npm 0.4.0, learning-core TypeScript 0.5.0 and content-editor-react 0.1.21, retaining
+The published prerequisite cohort comprises API Philosophy npm 0.4.0, learning-core TypeScript 0.5.0 and content-editor-react 0.1.21, retaining
 simulator-react 0.22.4, simulator-device 0.22.3 and simulator-editor-react 0.1.6.
 The graph runtime ranges are Canvas `^0.4.1` and TreeSpec Editor `^0.6.0`; development
 and installed-consumer roots pin those exact published versions. Puck 0.24.3 stays
@@ -57,8 +59,8 @@ This version intentionally removes the old `./form`, `./lessons` and `./styles.c
 
 Adopt the authoring and delivery providers described in [the integration guide](README.md). Keep browser routing, HTTP transport, identity/authorization, saved themes and product report/security extensions in the host. Do not add old-name forwarding exports.
 
-The candidate consumes learning-core 0.5.0 and platform-react 0.4.0 plus the qualified lower editor/simulator artifacts. Source/coverage/packed-consumer and actual host checks must complete before publication through the authorized release workflow. React 18/19 support and strict compiler/coverage gates remain required.
+The package consumes learning-core 0.5.0 and platform-react ^0.4.2 plus the qualified lower editor/simulator artifacts. Source/coverage/packed-consumer and actual host checks must complete before publication through the authorized release workflow. React 18/19 support and strict compiler/coverage gates remain required.
 
-That migration used warning-corrected content-editor-react 0.1.8 and slide-editor-react 0.1.5. Those dependency versions and the earlier 0.1.7/0.1.4 qualification are historical; current manifests and lockfiles govern adoption. Opaque simulator snapshots and additive saved root metadata stay outside the editable engine projection. The direct `PuckCanvasAdapter` codec now requires `fromCanvasData(projected, authoritative)` so roundtrips retain the current saved values instead of trusting engine metadata. Update direct codec callers with their current semantic document; no old-signature alias is provided in this unpublished breaking release.
+That migration used warning-corrected content-editor-react 0.1.8 and slide-editor-react 0.1.5. Those dependency versions and the earlier 0.1.7/0.1.4 qualification are historical; current manifests and lockfiles govern adoption. Opaque simulator snapshots and additive saved root metadata stay outside the editable engine projection. The direct `PuckCanvasAdapter` codec now requires `fromCanvasData(projected, authoritative)` so roundtrips retain the current saved values instead of trusting engine metadata. Update direct codec callers with their current semantic document; no old-signature alias is provided in this breaking migration.
 
-The amended API/core/content prerequisites are published and independently registry-verified. Normal npm lock resolution is complete; fresh review-5 owner and installed-consumer qualification is in progress. Historical reviewed archives remain sealed and do not establish qualification of this new cohort.
+The API/core/content prerequisites are published and independently registry-verified. Preserve normal npm lock resolution and all final-revision owner, installed-consumer, browser, coverage and security gates. Historical reviewed archives remain sealed and qualify only their own revisions. Actual availability is established only by the matching OIDC release workflow and verified served registry archive; source text or local qualification alone does not establish publication.

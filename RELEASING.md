@@ -1,6 +1,6 @@
 # Releases
 
-## Authorized coordinated TypeScript 0.6.0 release — 2026-12-16
+## Authorized coordinated TypeScript 0.6.1 correction — 2026-12-17
 
 The user authorized ordered package publication, downstream registry adoption and
 GitHub Pages updates. The current release combines managed Page authoring/rendering,
@@ -15,7 +15,13 @@ manifests and npm-generated lockfiles define the complete dependency closure.
 Historical archives are integrity fixtures; active dependency resolution uses normal
 published registry versions with no temporary file pins or resolution overrides.
 
-Use the existing trusted-publisher workflow and immutable matching `ts-v0.6.0` tag
+The immutable `ts-v0.6.0` tag failed its Node 24 publication test lane before
+publication. Preserve that tag and failed workflow evidence. The 0.6.1 correction
+synchronizes the course restart test lifecycle. Actual 0.6.1 availability requires
+the matching OIDC workflow and verified served registry archive; source text alone
+does not establish publication. The failed immutable 0.6.0 tag remains unpublished.
+
+Use the existing trusted-publisher workflow and immutable matching `ts-v0.6.1` tag
 after the release PR and all unchanged required checks pass. Never move an existing
 tag. Preserve strict types, lint, explicit owner formatting, per-file 100% coverage,
 normal installed-artifact checks, React 18/19 × TypeScript consumer checks and the
@@ -39,7 +45,7 @@ Publishing jobs use GitHub-hosted runners, Node 24, npm 11.21.2 and scoped
 `id-token: write` permission. Reusable workflow callers also grant this permission.
 No `NPM_TOKEN` publishing secret or `npm whoami` precheck is required.
 
-For the current authorized release, use `0.4.3` with immutable tag `ts-v0.4.3`
+For the current authorized release, use `0.6.1` with immutable tag `ts-v0.6.1`
 after the migration PR and all required checks pass. Publish only through the
 workflow after merging the reviewed commit; do not move an existing release tag.
 Existing quality gates, package smoke checks and approved-archive checks remain
