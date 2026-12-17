@@ -1,6 +1,6 @@
 # learning-core TypeScript
 
-Version 0.4.0 owns framework-free course/scenario/topic draft and snapshot rules, category/portable JSON checks, learner scope/timing and run-playback refinements, self-study source matching and the historical lesson Markdown reader.
+Version 0.5.0 owns framework-free course/scenario/topic draft and snapshot rules, category/portable JSON checks, learner scope/timing and run-playback refinements, self-study source matching and the historical lesson Markdown reader.
 
 ## Contract authority
 
@@ -18,10 +18,12 @@ The `content/legacyMarkdown` parser remains available only to read retained hist
 
 Run `npm run typecheck`, `npm run lint`, `npm run format:check`, `npm test`, `npm run build` and `npm run pack:dry-run` in `typescript`. Handwritten source retains 100% per-file coverage. Generated files are verified through generator parity, current-backend drift and strict compile/consumer checks. The package contains no HTTP transport or hidden host source path.
 
-See [current npm release preparation](release-preparation.md) for registry blockers, stale locks and the exact pending release gates.
+See the [current release procedure](../../RELEASING.md) and [0.5 dependency migration](0.5-api-philosophy-migration.md) for normal registry resolution and complete qualification. The [0.2 preparation record](release-preparation.md) remains historical evidence.
 
 ### Outcome catalogs
 
 `@signalsafe/learning-core/content/outcomes` provides portable outcome defaults, `validateOutcomes`, and `outcomeAppearance`. Values use an immutable `key`, display `name`, hex `color`, and `position`; their generated types and validators come from the Pydantic-backed authoring contract closure. Python hosts inherit `OutcomeColumns` and use `OutcomeValues` from `learning_core.content.models.outcomes`, choosing their own mapped registry and authorization. Appearance is independent of scenario assessment policy.
 
 [Mocked Page values and integrity](pages.md) documents the direct `content/pages` API and cross-language digest contract.
+
+TypeScript 0.5 requires API Philosophy 0.4.0. See the [dependency migration](0.5-api-philosophy-migration.md) for the compiler ownership and observable validation error change.

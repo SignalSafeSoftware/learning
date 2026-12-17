@@ -1,6 +1,6 @@
 # Current learning-core source and adoption
 
-The current published versions are Python `0.8.0` and TypeScript `0.4.0`; Python `0.9.0` source is prepared pending dependency publication and qualification. Hosts consume normal registry releases and verify artifact integrity. Earlier sealed candidates remain dated review evidence.
+The current published versions are Python `0.9.0` and TypeScript `0.4.0`; TypeScript `0.5.0` is being qualified against published API Philosophy `0.4.0`. Hosts consume normal registry releases and verify artifact integrity. Earlier sealed candidates remain dated review evidence.
 
 The current validators require TreeSpec Python 0.4.6 and TypeScript 0.4.7 for multiple-response and automatic-continuation scenario documents.
 
@@ -53,4 +53,11 @@ See [Python 0.8 category migration](../python/docs/0.8-category-migration.md) fo
 
 Python `0.8.0` was published through the [trusted PyPI workflow](https://github.com/SignalSafeSoftware/learning-core/actions/runs/49929848119) at `81830483ba72d03aa3426ece7f9713af15de6cea`. Both served archives match all 75 reviewed runtime and schema files. TypeScript `0.4.0` was published through its [trusted npm workflow](https://github.com/SignalSafeSoftware/learning-core/actions/runs/49915395415); its generated contracts remain unchanged by the Python category migration.
 
-Python 0.9 moves generic JSON diagnostics to API Philosophy 0.9.2; see the [JSON boundary migration](../python/docs/0.9-json-boundary-migration.md). TypeScript remains 0.4.0.
+Python `0.9.0` was published through the [trusted PyPI workflow](https://github.com/SignalSafeSoftware/learning-core/actions/runs/49993551947) at `4b7395378b36dda5ef8a9549685773c201754591`. All 80 wheel and 91 regular source-archive members match the reviewed contents, including 75 runtime/schema files. Archive metadata differs, so whole-archive reproducibility is not claimed. Generic JSON diagnostics now come from API Philosophy `0.9.2`; see the [JSON boundary migration](../python/docs/0.9-json-boundary-migration.md). TypeScript remains published at `0.4.0`.
+
+## TypeScript 0.5 dependency preparation
+
+TypeScript 0.5.0 source and its normal registry lock declare published API
+Philosophy 0.4.0. Fresh complete CI and Core publication remain required. Core Python remains
+0.9.0. Generated domain schemas remain authoritative and must compare unchanged
+before release. See the [migration](../typescript/docs/0.5-api-philosophy-migration.md).

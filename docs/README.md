@@ -13,3 +13,6 @@ Current versions are Python `0.9.0` and TypeScript `0.4.0`. The maintained learn
 See [Python 0.8 category migration](../python/docs/0.8-category-migration.md) for category evidence, retired topic APIs and retained publication identity.
 
 Python 0.9 moves generic JSON diagnostics to API Philosophy 0.9.2; see the [JSON boundary migration](../python/docs/0.9-json-boundary-migration.md). TypeScript remains 0.4.0.
+
+TypeScript 0.5.0 dependency preparation adopts API Philosophy 0.4.0; see the
+[migration](../typescript/docs/0.5-api-philosophy-migration.md). API Philosophy 0.4.0 is publicly verified. Core publication requires normal registry resolution and complete qualification; Python remains 0.9.0.

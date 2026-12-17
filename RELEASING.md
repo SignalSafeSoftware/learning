@@ -1,3 +1,19 @@
+## Coordinated TypeScript 0.5 release — 2026-12-17
+
+The user authorized package publication, dependency updates and existing GitHub
+Pages refreshes. Target npm `0.5.0` with immutable tag `ts-v0.5.0` after the
+current required checks and independent review pass. API Philosophy `0.4.0`
+is publicly available and its actual archive was verified before dependency
+resolution. Python remains the already published `0.9.0`; do not republish or
+change its runtime, schema or lock inputs for this TypeScript dependency update.
+
+Run normal registry installation and all TypeScript gates, both runtime and
+generated-contract coverage, packed/installed consumers and complete advisory
+checks. CI uses supported Node 24 and 26 lanes, retaining all coverage producers
+and publication gates. The existing complete two-language Sonar and trusted OIDC
+requirements remain mandatory. DeliveryPlus SonarCloud remains excluded. See the
+[dependency changefile](docs/releases/2026-12-17-api040-dependency.md).
+
 ## Coordinated Page and outcome release — 2026-12-16
 
 The user authorized package publication and relevant GitHub Pages updates. Targets are npm `0.4.0` (`ts-v0.4.0`) and Python `0.7.0` (`py-v0.7.0`). Publish prerequisite API Philosophy `0.3.8` before npm consumers, then learning-core before learning-react and DeliveryPlus adoption. Existing required CI, complete coverage, advisory checks and trusted OIDC publishing remain enforced. Shared-package SonarCloud checks are authorized; DeliveryPlus SonarCloud remains excluded.

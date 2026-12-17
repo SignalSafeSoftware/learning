@@ -1,3 +1,10 @@
+## TypeScript 0.5.0 — 2026-12-17
+
+Adopt API Philosophy 0.4.0 with its self-contained contract compiler and explicit
+`TypeError` for invalid tooling input. Preserve Core generated domain contracts,
+wire schemas and Python 0.9.0. See the [migration](typescript/docs/0.5-api-philosophy-migration.md)
+and [changefile](docs/releases/2026-12-17-api040-dependency.md).
+
 ## Python 0.9.0 — 2026-12-16
 
 Move generic `JsonPath` and `nonfinite_path` utilities to the defining public
