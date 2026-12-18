@@ -118,13 +118,16 @@ def test_checks_installed_artifact_commands_and_cleans_temporary_environment(
 
     monkeypatch.setattr(subprocess, "run", run)
     check_python_artifact(root)
-    assert len(calls) == 6
+    assert len(calls) == 7
     assert calls[0][0][:2] == ["uv", "venv"]
     assert calls[1][0][-1] == str(wheel)
     assert calls[2][0][:3] == ["uv", "pip", "check"]
     assert calls[3][0][:3] == ["uv", "pip", "freeze"]
     assert calls[3][0][-2:] == ["--exclude", "signalsafe-learning-core"]
-    assert calls[4][0][:6] == [
+    assert calls[4][0][:3] == ["uv", "pip", "compile"]
+    assert {"--generate-hashes", "--no-deps", "--no-build"} <= set(calls[4][0])
+    assert calls[4][0][-2] == calls[5][0][-1]
+    assert calls[5][0][:6] == [
         "uv",
         "tool",
         "run",
@@ -132,9 +135,9 @@ def test_checks_installed_artifact_commands_and_cleans_temporary_environment(
         "--from",
         "pip-audit==2.10.1",
     ]
-    assert calls[4][0][-4:-1] == ["--no-deps", "--disable-pip", "--requirement"]
-    assert calls[5][0][1:3] == ["-I", "-c"]
-    compile(calls[5][0][3], "<installed-artifact-check>", "exec")
+    assert calls[5][0][-4:-1] == ["--require-hashes", "--disable-pip", "--requirement"]
+    assert calls[6][0][1:3] == ["-I", "-c"]
+    compile(calls[6][0][3], "<installed-artifact-check>", "exec")
     evidence = json.loads((root / "coverage/installed-consumer-audit.json").read_text())
     assert evidence["owning_candidate"]["name"] == "signalsafe-learning-core"
     assert (
@@ -147,7 +150,7 @@ def test_checks_installed_artifact_commands_and_cleans_temporary_environment(
     assert evidence["external_requirements"] == ["pydantic==2.14.4"]
     assert evidence["installed_import_probe"] == "passed"
     assert evidence["strict_external_advisory_audit"] == "passed"
-    environment_parent = calls[5][1]
+    environment_parent = calls[6][1]
     assert environment_parent is not None
     assert not Path(environment_parent).exists()
 
@@ -160,9 +163,13 @@ def test_failed_consumer_advisory_audit_cannot_qualify_artifact(
 
     def run(arguments: list[str], **_kwargs: object) -> subprocess.CompletedProcess[str]:
         calls.append(arguments)
+        if "compile" in arguments:
+            assert Path(arguments[-1]).read_text() == "missing-from-public-index==1.0\n"
+            Path(arguments[-2]).write_text(
+                "missing-from-public-index==1.0 --hash=sha256:" + "0" * 64
+            )
         if "pip-audit" in arguments:
-            requirements = Path(arguments[-1]).read_text()
-            assert requirements == "missing-from-public-index==1.0\n"
+            assert "--hash=sha256:" in Path(arguments[-1]).read_text()
             raise subprocess.CalledProcessError(1, arguments)
         return subprocess.CompletedProcess(
             arguments, 0, stdout="missing-from-public-index==1.0\n"
@@ -171,7 +178,7 @@ def test_failed_consumer_advisory_audit_cannot_qualify_artifact(
     monkeypatch.setattr(subprocess, "run", run)
     with pytest.raises(subprocess.CalledProcessError):
         check_python_artifact(root)
-    assert len(calls) == 5
+    assert len(calls) == 6
     assert not Path(calls[0][-1]).parent.exists()
     assert not (root / "coverage/installed-consumer-audit.json").exists()
 

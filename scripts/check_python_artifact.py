@@ -120,7 +120,26 @@ def check_python_artifact(root: Path = ROOT) -> None:
         if not external_requirements:
             raise ValueError("Installed external dependency inventory is empty")
         requirements = Path(directory) / "external-requirements.txt"
-        requirements.write_text(external_requirements + "\n", encoding="utf-8")
+        # Add distribution hashes without resolving a different dependency graph.
+        pinned = Path(directory) / "external-pins.txt"
+        pinned.write_text(external_requirements + "\n", encoding="utf-8")
+        subprocess.run(
+            [
+                "uv",
+                "pip",
+                "compile",
+                "--python",
+                str(python),
+                "--no-deps",
+                "--no-build",
+                "--generate-hashes",
+                "--quiet",
+                "--output-file",
+                str(requirements),
+                str(pinned),
+            ],
+            check=True,
+        )
         subprocess.run(
             [
                 "uv",
@@ -133,7 +152,7 @@ def check_python_artifact(root: Path = ROOT) -> None:
                 "--strict",
                 "--progress-spinner",
                 "off",
-                "--no-deps",
+                "--require-hashes",
                 "--disable-pip",
                 "--requirement",
                 str(requirements),
