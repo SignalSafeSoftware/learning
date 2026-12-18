@@ -36,17 +36,21 @@ describe('staff course catalogue adoption', () => {
         );
     });
     it('opens the existing course editor directly from the pencil action', async () => {
-        const fetcher = vi
-            .fn<typeof fetch>()
-            .mockResolvedValueOnce(json(page))
-            .mockResolvedValueOnce(json(preview))
-            .mockResolvedValueOnce(json(page));
+        const fetcher = vi.fn<typeof fetch>(async (input) => {
+            const path = String(input).split('?')[0];
+            if (path === '/api/content/course/') return json(page);
+            if (path === '/api/categories/')
+                return json({ items: [], total: 0, page: 0, pageSize: 100 });
+            if (path === '/api/courses/' + page.items[0].release_id + '/') return json(preview);
+            throw new Error('Unexpected catalogue request ' + String(input));
+        });
+        const onFailure = vi.fn();
         render(
             <MemoryRouter>
                 <StaffContentLibrary
                     kind="course"
                     api={new StaffClient(withContentResponses(fetcher, 'course'))}
-                    onFailure={vi.fn()}
+                    onFailure={onFailure}
                 />
             </MemoryRouter>,
         );
@@ -64,6 +68,7 @@ describe('staff course catalogue adoption', () => {
                 screen.getByRole('link', { name: 'Edit Security course, version 1' }),
             ).toHaveFocus(),
         );
+        expect(onFailure).not.toHaveBeenCalled();
         expect(fetcher.mock.calls.some(([, init]) => init?.method === 'POST')).toBe(false);
     });
     it('does not fabricate an empty catalogue after a failed read', async () => {
