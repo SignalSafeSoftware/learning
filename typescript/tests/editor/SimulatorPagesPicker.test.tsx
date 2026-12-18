@@ -104,7 +104,7 @@ describe('simulator Page selection', () => {
         );
         fireEvent.click(screen.getByRole('button', { name: 'Add browser content item' }));
         expect(await screen.findByText('Pages could not be loaded.')).toBeInTheDocument();
-        fireEvent.click(screen.getByRole('button', { name: 'Retry' }));
+        fireEvent.click(await screen.findByRole('button', { name: 'Retry' }));
         await waitFor(() => expect(api.pages).toHaveBeenCalledTimes(2));
         expect(onChange).not.toHaveBeenCalled();
     });

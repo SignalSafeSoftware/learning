@@ -145,7 +145,7 @@ it('does not let a closing table retry clear its retained error before the paren
     render(<SimulatorPagesPicker {...props} />);
     expect(await screen.findByText('Pages could not be loaded.')).toBeVisible();
     fireEvent.click(screen.getByRole('button', { name: 'Done' }));
-    const retry = screen.getByRole('button', { name: 'Retry' });
+    const retry = await screen.findByRole('button', { name: 'Retry' });
     await act(async () => fireEvent.click(retry));
     await waitFor(() => expect(props.api.pages).toHaveBeenCalledTimes(2));
     expect(screen.getByText('Pages could not be loaded.')).toBeVisible();
