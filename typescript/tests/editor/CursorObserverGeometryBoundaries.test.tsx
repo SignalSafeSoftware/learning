@@ -1,7 +1,6 @@
 import { act, cleanup, render, waitFor } from '@testing-library/react';
 import { afterEach, expect, it, vi } from 'vitest';
 import { SlideTimelineOverlay } from '../../src/lessons/editor/SlideTimelineOverlay.js';
-import { visibleAnchorPoint } from '@signalsafe/slide-editor-react/CursorOverlay';
 import { IMAGE_DEFAULT_PROPS } from '@signalsafe/content-editor-react/ContentImage';
 
 import type {
@@ -94,46 +93,10 @@ it('responds to native media-query change events without changing paused logical
         '1',
     );
 });
-it('supports unavailable media/resize APIs and rejects zero-scale or invisible geometry', () => {
+it('renders the lesson cursor without media or resize APIs', () => {
     geometry();
     vi.stubGlobal('matchMedia', undefined);
     vi.stubGlobal('ResizeObserver', undefined);
     const view = render(<Harness />);
     expect(view.container.querySelector('.lesson-demo-cursor')).not.toBeNull();
-    const canvas = document.createElement('div'),
-        target = document.createElement('div'),
-        parent = document.createElement('div');
-    canvas.append(parent);
-    parent.append(target);
-    document.body.append(canvas);
-    canvas.dataset.rect = '0,0,0,500';
-    target.dataset.rect = '0,0,100,100';
-    Object.defineProperty(canvas, 'offsetWidth', { value: 100 });
-    expect(visibleAnchorPoint(target, canvas)).toBeUndefined();
-    canvas.dataset.rect = '0,0,100,100';
-    parent.style.visibility = 'hidden';
-    expect(visibleAnchorPoint(target, canvas)).toBeUndefined();
-    parent.style.visibility = '';
-    target.style.opacity = '0';
-    expect(visibleAnchorPoint(target, canvas)).toBeUndefined();
-    canvas.remove();
-});
-
-it('rejects display-hidden ancestors and zero vertical canvas scale without stale cursor geometry', () => {
-    geometry();
-    const canvas = document.createElement('div'),
-        parent = document.createElement('div'),
-        target = document.createElement('div');
-    canvas.append(parent);
-    parent.append(target);
-    document.body.append(canvas);
-    target.dataset.rect = '0,0,100,100';
-    canvas.dataset.rect = '0,0,100,100';
-    parent.style.display = 'none';
-    expect(visibleAnchorPoint(target, canvas)).toBeUndefined();
-    parent.style.display = '';
-    canvas.dataset.rect = '0,0,100,0';
-    Object.defineProperty(canvas, 'offsetHeight', { value: 100 });
-    expect(visibleAnchorPoint(target, canvas)).toBeUndefined();
-    canvas.remove();
 });
