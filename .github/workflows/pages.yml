@@ -63,7 +63,10 @@ jobs:
         uses: actions/download-artifact@v8
         with:
           name: learning-playground-browser-build
-          path: typescript
+          path: ${{ runner.temp }}/verified-artifact-1
+          skip-decompress: true
+      - name: Extract verified artifact into typescript
+        run: python3 -m zipfile -e "$RUNNER_TEMP/verified-artifact-1/"* typescript
       - name: Install Chromium
         run: node node_modules/@playwright/test/cli.js install --with-deps chromium
       - name: Verify real components and responsive navigation
