@@ -8,5 +8,21 @@ export default defineConfig({
     plugins: [react()],
     resolve: { dedupe: ['react', 'react-dom'] },
     // Preserve the authored Bootstrap tokens without a second CSS transform.
-    build: { outDir: 'dist', emptyOutDir: true, cssMinify: false },
+    build: {
+        rolldownOptions: {
+            output: {
+                strictExecutionOrder: true,
+                codeSplitting: {
+                    includeDependenciesRecursively: false,
+                    groups: [
+                        { name: 'react', test: /node_modules\/(?:react|react-dom|scheduler)\// },
+                        { name: 'vendor', test: /node_modules\//, maxSize: 550_000 },
+                    ],
+                },
+            },
+        },
+        outDir: 'dist',
+        emptyOutDir: true,
+        cssMinify: false,
+    },
 });
