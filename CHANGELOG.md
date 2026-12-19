@@ -1,3 +1,9 @@
+## TypeScript 0.6.2 — Prepared 2026-12-18
+
+- Allow lesson review and publication after a save omits empty categories or other documented defaults. Recovery still rejects changed content and commands.
+- Export `sameDraftValue` from `@signalsafe/learning-react/authoring/sameDraftValue` so hosts can apply the same comparison to validated draft responses.
+- Include the existing main branch updates to Data Table 0.1.12 and libphonenumber-js 1.13.18.
+
 ## TypeScript 0.6.1 — Prepared 2026-12-17
 
 - Await React's asynchronous render and restart-review updates in the course delivery regression tests. Preserve restart confirmation/cancellation, lost-response/remount assertions, console-failure enforcement and existing timeout settings.

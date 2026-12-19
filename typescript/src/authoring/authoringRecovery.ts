@@ -8,26 +8,12 @@ import { type ContentClient, ContentHttpError } from './client.js';
 import { validScenarioStimuli } from '@signalsafe/learning-core/content/scenarioStimuli';
 import { validScenarioPublicationSpec } from '@signalsafe/learning-core/content/scenarioSnapshot';
 import { validTemplateContent } from '@signalsafe/learning-core/content/templateSnapshot';
-import { sameJsonValue } from '@signalsafe/api-philosophy/runtime';
+import { sameDraftValue } from './sameDraftValue.js';
 import {
     zStaffDraftSave,
     zStaffDraftFreeze,
     zStaffDraftRecord,
 } from '@signalsafe/learning-core/contracts/authoring/zod';
-
-function comparableCommand(command: StaffDraftFreeze['command'] | null) {
-    if (command?.kind !== 'course_publish' && command?.kind !== 'scenario_publish') return command;
-    // Pydantic may materialize or omit these empty publication defaults on retention.
-    return {
-        ...command,
-        body: {
-            ...command.body,
-            description: command.body.description ?? '',
-            category: command.body.category ?? '',
-            categories: command.body.categories ?? [],
-        },
-    };
-}
 
 /** One editor owns this state. No authored content is put in browser storage. */
 export class StaffDraftRecovery {
@@ -84,7 +70,7 @@ export class StaffDraftRecovery {
         const retained = this.record;
         const saved =
             retained === undefined ||
-            (retained.state === 'editing' && !sameJsonValue(retained.document, document))
+            (retained.state === 'editing' && !sameDraftValue(retained.document, document))
                 ? await this.save(document, signal)
                 : retained;
         let frozen = saved;
@@ -100,7 +86,7 @@ export class StaffDraftRecovery {
             this.record = frozen;
             this.needsRefresh = false;
         }
-        if (!sameJsonValue(comparableCommand(frozen.command), comparableCommand(command)))
+        if (!sameDraftValue(frozen.command, command))
             throw new Error(
                 'The retained command differs from this review. Reopen the saved draft.',
             );
