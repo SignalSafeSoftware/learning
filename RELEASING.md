@@ -1,6 +1,11 @@
 # Releases
 
-## Authorized coordinated TypeScript 0.6.1 correction — 2026-12-17
+## TypeScript 0.6.2 — 2026-12-18
+
+Verify the authoring correction against installed consumers and both React peers.
+Check the published archive against the reviewed build before host adoption.
+
+## Previous coordinated TypeScript 0.6.1 correction — 2026-12-17
 
 The user authorized ordered package publication, downstream registry adoption and
 GitHub Pages updates. The current release combines managed Page authoring/rendering,
@@ -45,7 +50,7 @@ Publishing jobs use GitHub-hosted runners, Node 24, npm 11.21.2 and scoped
 `id-token: write` permission. Reusable workflow callers also grant this permission.
 No `NPM_TOKEN` publishing secret or `npm whoami` precheck is required.
 
-For the current authorized release, use `0.6.1` with immutable tag `ts-v0.6.1`
+For the current authorized release, use `0.6.2` with immutable tag `ts-v0.6.2`
 after the migration PR and all required checks pass. Publish only through the
 workflow after merging the reviewed commit; do not move an existing release tag.
 Existing quality gates, package smoke checks and approved-archive checks remain

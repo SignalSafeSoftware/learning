@@ -1,4 +1,4 @@
-import { sameJsonValue } from '@signalsafe/api-philosophy/runtime';
+import { sameDraftValue } from '../authoring/sameDraftValue.js';
 import { createStaffLessonSimulatorLibrary } from './lessonSimulatorLibrary.js';
 import { lessonNarrationWarnings } from './editor/narration.js';
 import { z, ZodError } from 'zod';
@@ -191,7 +191,7 @@ export function LessonPublicationForm({
             setPreparing(true);
             const saved = await draftSave.save(snapshot);
             if (!saved) return;
-            if (!sameJsonValue(saved.document, snapshot)) {
+            if (!sameDraftValue(saved.document, snapshot)) {
                 setMessage(
                     'The saved draft differs from this review. Save the current changes and review again.',
                 );

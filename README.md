@@ -5,7 +5,7 @@
 [![npm downloads per month](https://img.shields.io/npm/dm/@signalsafe/learning-react?label=downloads%2Fmonth)](https://www.npmjs.com/package/@signalsafe/learning-react)
 [![License: MIT](https://img.shields.io/badge/license-MIT-blue)](https://github.com/SignalSafeSoftware/learning-react/blob/main/LICENSE)
 
-TypeScript 0.6.1 defines course, lesson, scenario, simulator and managed Page authoring, durable draft recovery and learner delivery, including synchronized course restart regression tests. See [current ownership](docs/current-state-summary.md), [host integration](typescript/docs/README.md) and [breaking migration](typescript/docs/current-release-candidate.md).
+TypeScript 0.6.2 defines course, lesson, scenario, simulator and managed Page authoring, durable draft recovery and learner delivery, including review and publication of uncategorized lessons. See [current ownership](docs/current-state-summary.md), [host integration](typescript/docs/README.md) and [breaking migration](typescript/docs/current-release-candidate.md).
 
 ## Interactive playground
 

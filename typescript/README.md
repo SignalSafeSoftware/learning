@@ -1,6 +1,6 @@
 # learning-react TypeScript
 
-Version 0.6.1 provides reusable course, lesson, scenario, simulator and managed Page
+Version 0.6.2 provides reusable course, lesson, scenario, simulator and managed Page
 authoring plus learner delivery. Pages reuse the content editor and retained outcome
 presentation uses configured background and foreground colors. See
 [ownership and host integration](docs/README.md), [Page integration](docs/pages.md)
@@ -16,4 +16,4 @@ identities, navigation and retained reports. Existing content, slide, TreeSpec a
 simulator packages keep their reusable implementations.
 
 Actual availability is established only by the matching OIDC release workflow and verified served registry archive; source text or local qualification alone does not establish publication.
-The 0.6.1 correction awaits asynchronous course restart test lifecycles while preserving runtime behavior, assertions and release gates.
+Use `sameDraftValue` from `@signalsafe/learning-react/authoring/sameDraftValue` on validated draft documents or publication commands when checking a save or freeze response. The server can omit default fields such as an empty lesson category list. Keep identity, version and authorization checks separate.

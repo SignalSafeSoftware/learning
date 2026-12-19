@@ -1,6 +1,6 @@
 {
     "name": "@signalsafe/learning-react",
-    "version": "0.6.1",
+    "version": "0.6.2",
     "license": "MIT",
     "repository": {
         "type": "git",
@@ -115,6 +115,10 @@
         "./authoring/authoringRecovery": {
             "types": "./dist/authoring/authoringRecovery.d.ts",
             "import": "./dist/authoring/authoringRecovery.js"
+        },
+        "./authoring/sameDraftValue": {
+            "types": "./dist/authoring/sameDraftValue.d.ts",
+            "import": "./dist/authoring/sameDraftValue.js"
         },
         "./authoring/ContentAuthoringCapability": {
             "types": "./dist/authoring/ContentAuthoringCapability.d.ts",

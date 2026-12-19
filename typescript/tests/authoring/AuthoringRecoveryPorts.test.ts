@@ -5,6 +5,7 @@ import type {
 } from '@signalsafe/learning-core/contracts/authoring/types';
 import type { ContentClient } from '../../src/authoring/client.js';
 import { ContentHttpError } from '../../src/authoring/client.js';
+import { sameDraftValue } from '../../src/authoring/sameDraftValue.js';
 import { StaffDraftRecovery } from '../../src/authoring/authoringRecovery.js';
 import { contentClientFixture } from './contentClientFixture.js';
 import { publication, receipt } from './staffCourseFixture.js';
@@ -110,14 +111,29 @@ it('reads the resolved receipt after a lost execute response without executing a
     expect(p.execute).toHaveBeenCalledOnce();
     expect(p.read).toHaveBeenCalledOnce();
 });
-it('rejects a retained command that differs from the current review', async () => {
-    const p = ports(),
-        recovery = new StaffDraftRecovery(p.api, {
-            ...pending,
-            command: { ...command, body: { ...publication, name: 'Other review' } },
-        });
-    await expect(recovery.publish(document, command)).rejects.toThrow('retained command differs');
-    expect(p.execute).not.toHaveBeenCalled();
+it.each([{ name: 'Other review' }, { release_id: ID }])(
+    'rejects a retained command with a changed %o',
+    async (change) => {
+        const p = ports(),
+            recovery = new StaffDraftRecovery(p.api, {
+                ...pending,
+                command: { ...command, body: { ...publication, ...change } },
+            });
+        await expect(recovery.publish(document, command)).rejects.toThrow(
+            'retained command differs',
+        );
+        expect(p.execute).not.toHaveBeenCalled();
+    },
+);
+it('reuses a saved course when retention fills in empty scenario references and omits empty metadata', async () => {
+    const p = ports();
+    const recovery = new StaffDraftRecovery(p.api, {
+        ...editing,
+        document: { ...document, baseline_scenario: null, final_scenario: null },
+    });
+    await recovery.publish({ ...document, description: '', category: '', categories: [] }, command);
+    expect(p.save).not.toHaveBeenCalled();
+    expect(p.execute).toHaveBeenCalledOnce();
 });
 it('treats omitted course defaults as the same retained reviewed command', async () => {
     const p = ports(),
@@ -218,6 +234,14 @@ it('accepts an already retained scenario receipt without saving or dispatching i
     expect(p.save).not.toHaveBeenCalled();
     expect(p.freeze).not.toHaveBeenCalled();
     expect(p.execute).not.toHaveBeenCalled();
+});
+
+it('compares only declared scenario defaults and preserves graph edits and absent commands', () => {
+    const draft = scenarioDraft();
+    const { description: _description, categories: _categories, ...retained } = draft;
+    expect(sameDraftValue(retained, { ...draft, description: '', categories: [] })).toBe(true);
+    expect(sameDraftValue(retained, { ...draft, tree_spec_json_text: 'changed' })).toBe(false);
+    expect(sameDraftValue(null, command)).toBe(false);
 });
 
 it('executes a retained scenario when the server materializes empty publication defaults', async () => {

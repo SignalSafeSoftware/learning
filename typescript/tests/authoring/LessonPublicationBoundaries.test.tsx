@@ -109,6 +109,7 @@ function fixture() {
     });
     const api = new ContentFixtureClient(withAuthoring(native));
     const originalSave = api.saveAuthoringDraft.bind(api);
+    const originalFreeze = api.freezeAuthoringDraft.bind(api);
     const originalExecute = api.executeAuthoringDraft.bind(api);
     const save = vi.spyOn(api, 'saveAuthoringDraft'),
         freeze = vi.spyOn(api, 'freezeAuthoringDraft'),
@@ -121,7 +122,18 @@ function fixture() {
         onPublished: vi.fn(),
         onFailure: vi.fn(),
     };
-    return { api, native, save, freeze, execute, read, props, originalSave, originalExecute };
+    return {
+        api,
+        native,
+        save,
+        freeze,
+        execute,
+        read,
+        props,
+        originalSave,
+        originalFreeze,
+        originalExecute,
+    };
 }
 async function review() {
     fireEvent.submit(screen.getByRole('form', { name: 'Lesson draft' }));
@@ -144,6 +156,31 @@ it('starts only one publication mutation for same-tick confirmation submissions'
         });
     expect(p.freeze).toHaveBeenCalledOnce();
     expect(p.read).not.toHaveBeenCalled();
+});
+it('reviews and publishes an uncategorized lesson when retention omits empty categories', async () => {
+    const p = fixture();
+    p.save.mockImplementation(async (...args) => {
+        const saved = await p.originalSave(...args);
+        if (saved.document.kind !== 'lesson') throw new Error('Expected lesson');
+        const { categories, ...document } = saved.document;
+        expect(categories).toEqual([]);
+        return { ...saved, document };
+    });
+    p.freeze.mockImplementation(async (...args) => {
+        const frozen = await p.originalFreeze(...args);
+        if (frozen.command?.kind !== 'lesson_publish')
+            throw new Error('Expected lesson publication');
+        const { categories, ...body } = frozen.command.body;
+        expect(categories).toEqual([]);
+        return { ...frozen, command: { ...frozen.command, body } };
+    });
+    render(<LessonPublicationForm {...p.props} source={{ ...preview, category: '' }} />);
+    await review();
+    fireEvent.submit(screen.getByRole('form', { name: 'Confirm lesson publication' }));
+    await waitFor(() => expect(p.props.onPublished).toHaveBeenCalledOnce());
+    expect(p.save).toHaveBeenCalledOnce();
+    expect(p.freeze).toHaveBeenCalledOnce();
+    expect(p.execute).toHaveBeenCalledOnce();
 });
 it('publishes current metadata and authored slide content through the retained exact command', async () => {
     const p = fixture();
