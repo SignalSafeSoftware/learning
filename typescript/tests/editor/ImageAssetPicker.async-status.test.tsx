@@ -142,7 +142,7 @@ it('uploads through the real canvas picker while preserving image identity, appe
     );
     expect(image.props.src).toBe('/original.png');
     await finishModalExit(dialog);
-    expect(screen.queryByRole('dialog')).not.toBeInTheDocument();
+    await waitFor(() => expect(screen.queryByRole('dialog')).not.toBeInTheDocument());
 });
 
 it('retains upload status, disabled controls and retryable errors until a deferred upload succeeds', async () => {
