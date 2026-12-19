@@ -64,7 +64,9 @@ describe('course delivery through typed host ports', () => {
     });
     it('cancels a completion review without writing', async () => {
         const props = setup();
-        renderLearning(<CourseLearning {...props} />);
+        await act(async () => {
+            renderLearning(<CourseLearning {...props} />);
+        });
         fireEvent.click(await screen.findByRole('button', { name: 'Review lesson completion' }));
         fireEvent.click(screen.getByRole('button', { name: 'Cancel' }));
         expect(
@@ -76,14 +78,20 @@ describe('course delivery through typed host ports', () => {
         const props = setup(),
             error = new Error('reply lost');
         props.api.courseLearning.complete.mockRejectedValue(error);
-        renderLearning(<CourseLearning {...props} />);
+        await act(async () => {
+            renderLearning(<CourseLearning {...props} />);
+        });
         fireEvent.click(await screen.findByRole('button', { name: 'Review lesson completion' }));
-        fireEvent.click(screen.getByRole('button', { name: 'Confirm lesson complete' }));
+        await act(async () => {
+            fireEvent.click(screen.getByRole('button', { name: 'Confirm lesson complete' }));
+        });
         await screen.findByText(
             'Completion was not confirmed. Reload the course before continuing.',
         );
         expect(props.onFailure).toHaveBeenCalledWith(error);
-        fireEvent.click(screen.getByRole('button', { name: 'Reload course' }));
+        await act(async () => {
+            fireEvent.click(screen.getByRole('button', { name: 'Reload course' }));
+        });
         await waitFor(() => expect(props.api.courseLearning.detail).toHaveBeenCalledTimes(2));
         expect(props.api.courseLearning.complete).toHaveBeenCalledOnce();
     });

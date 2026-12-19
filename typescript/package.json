@@ -562,7 +562,7 @@
         "zod": "4.6.7"
     },
     "devDependencies": {
-        "@playwright/test": "1.65.1",
+        "@playwright/test": "1.66.0",
         "@signalsafe/tree-spec-editor": "0.6.0",
         "@signalsafe/tree-spec-editor-react": "0.4.1",
         "@signalsafe/tree-spec-editor-theme-bootstrap": "0.3.21",
@@ -577,7 +577,7 @@
         "bootstrap-icons": "1.13.2",
         "bootswatch": "5.3.8",
         "jsdom": "31.3.0",
-        "oxfmt": "0.81.0",
+        "oxfmt": "0.83.0",
         "oxlint": "1.97.0",
         "react": "19.3.1",
         "react-bootstrap": "2.10.10",

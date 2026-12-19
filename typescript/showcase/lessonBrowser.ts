@@ -7,6 +7,7 @@ export const canvasWidths = [375, 576, 768, 992, 1200, 1400] as const;
 
 export async function openLesson(page: Page) {
     await page.goto(lessonEditorRoute);
+    await expect(page.getByRole('toolbar', { name: 'Slide editor actions' })).toBeVisible();
     await expect(page.getByRole('group', { name: 'Slide canvas', exact: true })).toBeVisible();
 }
 
