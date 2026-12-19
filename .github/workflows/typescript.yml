@@ -44,7 +44,7 @@ jobs:
             - name: Check strict types
               timeout-minutes: 5
               working-directory: typescript
-              run: timeout --signal=TERM --kill-after=15s 240s ../node_modules/.bin/tsc --noEmit -p tsconfig.check.json
+              run: timeout --signal=TERM --kill-after=15s 240s ../node_modules/.bin/tsc --checkers 1 --noEmit -p tsconfig.check.json
             - run: npm run lint --workspace @signalsafe/learning-react
             - run: npm run format:check --workspace @signalsafe/learning-react
             - name: Test with full coverage
