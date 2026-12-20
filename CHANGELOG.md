@@ -1,3 +1,8 @@
+## TypeScript 0.7.0
+
+- Move Puck to an optional peer. Hosts using lesson authoring or slide playback must install `@puckeditor/core@0.24.3`.
+- Share Content Editor React 0.2.0 with Slide Editor React 0.1.13 so standalone scenario graphs can omit the Puck engine.
+
 ## TypeScript 0.6.2 — Prepared 2026-12-18
 
 - Allow lesson review and publication after a save omits empty categories or other documented defaults. Recovery still rejects changed content and commands.

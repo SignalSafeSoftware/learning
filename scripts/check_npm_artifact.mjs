@@ -18,6 +18,7 @@ import { dirname, join, resolve } from "node:path";
 import { fileURLToPath, pathToFileURL } from "node:url";
 // Explicit normal peer roots keep Puck's supported React 18/19 cohort on one runtime.
 export const PUCK_PEER_DEPENDENCIES = Object.freeze({
+  "@puckeditor/core": "0.24.3",
   "@dnd-kit/react": "0.4.0",
   "@tanstack/react-virtual": "3.14.29",
   "@radix-ui/react-popover": "1.3.1",

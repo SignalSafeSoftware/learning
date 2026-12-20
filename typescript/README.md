@@ -1,12 +1,16 @@
 # learning-react TypeScript
 
-Version 0.6.2 provides reusable course, lesson, scenario, simulator and managed Page
+Version 0.7.0 provides reusable course, lesson, scenario, simulator and managed Page
 authoring plus learner delivery. Pages reuse the content editor and retained outcome
 presentation uses configured background and foreground colors. See
 [ownership and host integration](docs/README.md), [Page integration](docs/pages.md)
 and [the coordinated migration](docs/current-release-candidate.md).
 
-The normal registry cohort uses API Philosophy 0.4.0, learning-core 0.5.0, content-editor-react 0.1.21,
+Install `@puckeditor/core@0.24.3` explicitly before upgrading hosts that use lesson slides,
+lesson editing, or authoring surfaces that load them. The standalone scenario graph
+editor can be installed without Puck.
+
+The normal registry cohort uses API Philosophy 0.4.0, learning-core 0.5.0, content-editor-react 0.2.0, slide-editor-react 0.1.13,
 simulator-react 0.22.4, simulator-device 0.22.3 and simulator-editor-react 0.1.6.
 Canvas 0.4.1 and TreeSpec Editor 0.6.0 supply the ReactFlow 13.1.0 graph contracts.
 Hosts load `@xyflow/react/style.css` for the graph canvas.

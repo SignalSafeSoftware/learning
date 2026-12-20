@@ -1,5 +1,12 @@
 # Releases
 
+## TypeScript 0.7.0
+
+Verify Content Editor 0.2.0 and Slide Editor 0.1.13 from npm. Test the standalone
+scenario graph without Puck and the authoring and playback consumers with
+`@puckeditor/core@0.24.3` installed. Match the served package to the reviewed
+archive before updating the TreeSpec Editors gallery.
+
 ## TypeScript 0.6.2 — 2026-12-18
 
 Verify the authoring correction against installed consumers and both React peers.
@@ -50,7 +57,7 @@ Publishing jobs use GitHub-hosted runners, Node 24, npm 11.21.2 and scoped
 `id-token: write` permission. Reusable workflow callers also grant this permission.
 No `NPM_TOKEN` publishing secret or `npm whoami` precheck is required.
 
-For the current authorized release, use `0.6.2` with immutable tag `ts-v0.6.2`
+For the current authorized release, use `0.7.0` with immutable tag `ts-v0.7.0`
 after the migration PR and all required checks pass. Publish only through the
 workflow after merging the reviewed commit; do not move an existing release tag.
 Existing quality gates, package smoke checks and approved-archive checks remain
