@@ -126,7 +126,7 @@ it.each(cases)(
         expect(fetcher.mock.calls.at(-1)?.[1]?.method).toBe('GET');
         await waitForRefresh();
         fireEvent.click(screen.getByRole('button', { name: `Filter ${title}` }));
-        fireEvent.input(await screen.findByRole('textbox', { name: 'Filter Value' }), {
+        fireEvent.input(await screen.findByRole('textbox', { name: `${title} Filter Value` }), {
             target: { value: ' Ω %_ ' },
         });
         fireEvent.click(screen.getByRole('button', { name: /^Apply$/ }));
