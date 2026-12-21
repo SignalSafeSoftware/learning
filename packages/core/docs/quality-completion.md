@@ -35,10 +35,11 @@ including development and other-platform entries, with all recorded artifact
 hashes. CI audits that export, the complete npm lock at every advisory severity,
 and the shared verifier's pinned tool dependency.
 
-Setuptools and wheel are locked development dependencies. Check and release
-builds use those installed tools with `--no-isolation`; they cannot resolve a
-second, unaudited build environment. Minimum/latest Python cohorts exercise and
-audit their actual runtime and builder graphs. Minimum runtime lanes explicitly
+The workspace locks Flit Core as its PEP 517 backend and development tool.
+Builds use `--no-isolation` to keep the audited environment. The minimum
+cohort uses Flit Core 4.2.0 and the latest resolves within `>=4.2.0,<5`.
+The original publisher retains its own build configuration.
+Both Python cohorts exercise and audit their actual runtime and builder graphs. Minimum runtime lanes explicitly
 install ServicePhilosophy 0.1.3 and TreeSpec 0.4.6 alongside SQL Philosophy 0.4.0
 and SQLAlchemy 2.1.10; latest lanes use their declared bounded ranges. This avoids
 letting the lock silently substitute newer versions for those advertised floors.
