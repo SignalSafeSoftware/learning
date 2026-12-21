@@ -1,3 +1,4 @@
+import { slideButton, slidePlayback, slideTool } from '../shared/slideControls.js';
 import { requiredFixture } from './requiredFixture.js';
 import { chooseCanvasWidth } from './canvasMenuTesting.js';
 import { useRef } from 'react';
@@ -52,9 +53,10 @@ afterEach(() => {
     vi.restoreAllMocks();
 });
 function editor(initial = createSlideDocument(), library: LessonImageLibrary | null = null) {
-    let raw = JSON.stringify(initial);
+    const initialText = JSON.stringify(initial);
+    let raw = initialText;
     function Editor() {
-        const history = useContentHistory(JSON.stringify(initial));
+        const history = useContentHistory(initialText);
         raw = history.value;
         return (
             <>
@@ -105,7 +107,7 @@ it('edits rich text on the canvas, preserves focus between changes, and previews
         text: '<u>Direct canvas edit</u>',
     });
     fireEvent.click(screen.getByLabelText('Done editing'));
-    fireEvent.click(screen.getByRole('button', { name: 'Preview' }));
+    fireEvent.click(slideTool('Preview'));
     expect(
         screen.getByRole('heading', { name: 'Direct canvas edit' }).querySelector('u'),
     ).toHaveTextContent('Direct canvas edit');
@@ -116,7 +118,7 @@ it('keeps empty paragraphs visible and editable without adding placeholder conte
     const canvas = screen.getByRole('group', { name: 'Slide canvas' });
     const placeholder = await within(canvas).findByText('Add paragraph text');
     expect(placeholder).toBeVisible();
-    fireEvent.click(screen.getByRole('button', { name: '2. Paragraph' }));
+    fireEvent.click(slideButton('2. Paragraph'));
     fireEvent.click(within(canvas).getByText('Add paragraph text'));
     const input = await screen.findByLabelText('Edit paragraph on canvas');
     fireEvent.change(input, { target: { value: 'New paragraph content' } });
@@ -129,7 +131,7 @@ it('keeps empty paragraphs visible and editable without adding placeholder conte
     });
     fireEvent.click(screen.getByLabelText('Done editing'));
     expect(within(canvas).getByText('Add paragraph text')).toBeVisible();
-    fireEvent.click(screen.getByRole('button', { name: 'Preview' }));
+    fireEvent.click(slideTool('Preview'));
     expect(screen.queryByText('Add paragraph text')).not.toBeInTheDocument();
 });
 
@@ -172,7 +174,7 @@ it.each(['Paragraph', 'Callout'] as const)(
         expect(
             within(canvas).getByText('Still editable').closest('[data-authoring-text-boundary]'),
         ).toHaveAttribute('data-authoring-text-boundary', 'true');
-        fireEvent.click(screen.getByRole('button', { name: 'Preview' }));
+        fireEvent.click(slideTool('Preview'));
         expect(
             screen.getByText('Still editable').closest('[data-authoring-text-boundary]'),
         ).toBeNull();
@@ -181,11 +183,11 @@ it.each(['Paragraph', 'Callout'] as const)(
 
 it('offers keyboard entry to inline editing and closes it for Preview', async () => {
     const state = editor();
-    fireEvent.click(screen.getByRole('button', { name: '2. Paragraph' }));
-    fireEvent.keyDown(screen.getByRole('button', { name: '2. Paragraph' }), { key: 'Enter' });
+    fireEvent.click(slideButton('2. Paragraph'));
+    fireEvent.keyDown(slideButton('2. Paragraph'), { key: 'Enter' });
     expect(await screen.findByLabelText('Edit paragraph on canvas')).toBeInTheDocument();
     await act(async () => {
-        fireEvent.click(screen.getByRole('button', { name: 'Preview' }));
+        fireEvent.click(slideTool('Preview'));
     });
     expect(screen.queryByLabelText('Edit paragraph on canvas')).not.toBeInTheDocument();
     expect(state.document().content).toBeDefined();
@@ -200,8 +202,8 @@ it('reorders components by drag and keyboard, retaining identities and undo/redo
         state.document().content[firstSlide.id],
         'state.document().content[firstSlide.id]',
     ).content.map((block) => block.props.id);
-    const source = screen.getByRole('button', { name: '2. Paragraph' });
-    const target = screen.getByRole('button', { name: '1. Heading' }).closest('.editor-list-row');
+    const source = slideButton('2. Paragraph');
+    const target = slideButton('1. Heading').closest('.editor-list-row');
     if (!target) throw new Error('Missing row');
     const dataTransfer = transfer(BLOCK_DRAG_TYPE);
     await act(async () => {
@@ -228,7 +230,7 @@ it('reorders components by drag and keyboard, retaining identities and undo/redo
         fireEvent.click(screen.getByRole('button', { name: 'Redo change' }));
     });
     await act(async () => {
-        fireEvent.keyDown(screen.getByRole('button', { name: '1. Paragraph' }), {
+        fireEvent.keyDown(slideButton('1. Paragraph'), {
             key: 'ArrowDown',
             altKey: true,
         });
@@ -263,18 +265,13 @@ it('reorders slides with drag and keyboard while preserving selected slide ident
     ]);
     const state = editor(initial);
     const dataTransfer = transfer(SLIDE_DRAG_TYPE);
-    const target = screen
-        .getByRole('button', { name: 'Reorder slide 1' })
-        .closest('.slide-tree-row');
+    const target = slideButton('Reorder slide 1').closest('.slide-tree-row');
     if (!target) throw new Error('Missing slide row');
-    fireEvent.dragStart(screen.getByRole('button', { name: 'Reorder slide 2' }), { dataTransfer });
+    fireEvent.dragStart(slideButton('Reorder slide 2'), { dataTransfer });
     fireEvent.drop(target, { dataTransfer });
     expect(state.document().lesson.slides.map((slide) => slide.title)).toEqual(['Second', 'First']);
-    expect(screen.getByRole('button', { name: '02 First' })).toHaveAttribute(
-        'aria-current',
-        'step',
-    );
-    fireEvent.keyDown(screen.getByRole('button', { name: 'Reorder slide 1' }), {
+    expect(slideButton('02 First')).toHaveAttribute('aria-current', 'step');
+    fireEvent.keyDown(slideButton('Reorder slide 1'), {
         key: 'ArrowDown',
         altKey: true,
     });
@@ -298,7 +295,7 @@ it('edits callout timing visually, respects boundaries, and applies the same tim
             'state.document().content[slide.id]',
         ).content.find((block) => block.type === 'Callout')?.props,
     ).toMatchObject({ showAfterSeconds: 2, hideAfterSeconds: 4 });
-    fireEvent.click(screen.getByRole('button', { name: 'Preview' }));
+    fireEvent.click(slideTool('Preview'));
     expect(screen.queryByRole('region', { name: 'Callout timeline' })).not.toBeInTheDocument();
     fireEvent.change(screen.getByRole('slider', { name: 'Slide time' }), {
         target: { value: '3000' },
@@ -312,7 +309,7 @@ it('edits callout timing visually, respects boundaries, and applies the same tim
     expect(
         screen.getByText('Visible timed text', { selector: '.slide-editor-canvas p' }),
     ).not.toBeVisible();
-    fireEvent.click(screen.getByRole('button', { name: 'Back to editing' }));
+    fireEvent.click(slideTool('Back to editing'));
     fireEvent.change(screen.getByRole('slider', { name: 'Callout 1 show time' }), {
         target: { value: '5' },
     });
@@ -336,7 +333,7 @@ it.each(['Title slide', 'Summary'])(
     'inserts the %s template without replacing existing slides',
     async (label) => {
         const state = editor();
-        fireEvent.click(screen.getByRole('button', { name: 'Templates' }));
+        fireEvent.click(slideTool('Templates'));
         const template = await screen.findByRole('menuitem', { name: label });
         await act(async () => {
             fireEvent.click(template);
@@ -348,12 +345,10 @@ it.each(['Title slide', 'Summary'])(
 
 it('shows the exact insertion edge and clears it after a drop', async () => {
     editor();
-    const target = screen
-        .getByRole('button', { name: '1. Heading' })
-        .closest('.lesson-reorder-target');
+    const target = slideButton('1. Heading').closest('.lesson-reorder-target');
     if (!target) throw new Error('Missing target');
     const dataTransfer = transfer(BLOCK_DRAG_TYPE);
-    fireEvent.dragStart(screen.getByRole('button', { name: '2. Paragraph' }), {
+    fireEvent.dragStart(slideButton('2. Paragraph'), {
         dataTransfer,
     });
     fireEvent.dragOver(target, { dataTransfer, clientY: -1 });
@@ -380,21 +375,21 @@ function layoutDocument() {
 it('collapses nested branches without hiding their content on the canvas', () => {
     editor(layoutDocument());
     expect(screen.queryByRole('button', { name: 'Reorder row 1' })).not.toBeInTheDocument();
-    const child = screen.getByRole('button', { name: '2. Column' });
+    const child = slideButton('2. Column');
     expect(child).toBeVisible();
-    fireEvent.click(screen.getByRole('button', { name: 'Collapse Row 1' }));
+    fireEvent.click(slideButton('Collapse Row 1'));
     expect(screen.queryByRole('button', { name: '2. Column' })).not.toBeInTheDocument();
     expect(screen.getByRole('group', { name: 'Slide canvas' })).toHaveTextContent('Main idea');
-    fireEvent.keyDown(screen.getByRole('button', { name: '1. Row' }), { key: 'ArrowRight' });
-    expect(screen.getByRole('button', { name: '2. Column' })).toBeVisible();
-    fireEvent.keyDown(screen.getByRole('button', { name: '1. Row' }), { key: 'ArrowLeft' });
+    fireEvent.keyDown(slideButton('1. Row'), { key: 'ArrowRight' });
+    expect(slideButton('2. Column')).toBeVisible();
+    fireEvent.keyDown(slideButton('1. Row'), { key: 'ArrowLeft' });
     expect(screen.queryByRole('button', { name: '2. Column' })).not.toBeInTheDocument();
 });
 
 it('rejects cross-container drop markers as well as cross-container moves', () => {
     const initial = layoutDocument();
     const state = editor(initial);
-    const target = screen.getByRole('button', { name: '1. Row' }).closest('.lesson-reorder-target');
+    const target = slideButton('1. Row').closest('.lesson-reorder-target');
     if (!target) throw new Error('Missing target');
     const nested = requiredFixture(
         initial.content[initial.lesson.slides[0]?.id ?? ''],
@@ -448,7 +443,7 @@ it('resizes adjacent columns in grid units, preserving content, mobile sizes, un
         '7',
     );
     await act(async () => {
-        fireEvent.click(screen.getByRole('button', { name: 'Preview' }));
+        fireEvent.click(slideTool('Preview'));
     });
     expect(screen.queryByLabelText('Resize columns 1 and 2')).not.toBeInTheDocument();
     expect(screen.getByRole('heading', { name: 'Main idea' })).toBeInTheDocument();
@@ -489,7 +484,7 @@ it('extends the divider to the tallest sibling when columns have different heigh
 
 it('clears the canvas immediately when the final item in a column is deleted', async () => {
     editor(layoutDocument());
-    fireEvent.click(screen.getByRole('button', { name: '3. Heading' }));
+    fireEvent.click(slideButton('3. Heading'));
     fireEvent.click(screen.getByRole('button', { name: 'Delete block' }));
     await waitFor(() => {
         expect(document.querySelector('.slide-editor-canvas')?.textContent).not.toContain(
@@ -527,7 +522,7 @@ it('stacks all row columns on mobile without changing desktop widths', () => {
         block.type === 'Column' ? { ...block, props: { ...block.props, mobileWidth: 6 } } : block,
     );
     const state = editor(initial);
-    fireEvent.click(screen.getByRole('button', { name: '1. Row' }));
+    fireEvent.click(slideButton('1. Row'));
     fireEvent.click(screen.getByRole('button', { name: 'Stack columns on mobile' }));
     expect(
         requiredFixture(
@@ -544,10 +539,10 @@ it('stacks all row columns on mobile without changing desktop widths', () => {
 
 it('supports keyboard selection, inline exit, duplicate and delete with focus restoration', async () => {
     const state = editor();
-    const heading = screen.getByRole('button', { name: '1. Heading' });
+    const heading = slideButton('1. Heading');
     heading.focus();
     fireEvent.keyDown(heading, { key: 'ArrowDown' });
-    const paragraph = screen.getByRole('button', { name: '2. Paragraph' });
+    const paragraph = slideButton('2. Paragraph');
     await waitFor(() => expect(paragraph).toHaveFocus());
     fireEvent.keyDown(paragraph, { key: 'Enter' });
     const input = await screen.findByLabelText('Edit paragraph on canvas');
@@ -555,9 +550,9 @@ it('supports keyboard selection, inline exit, duplicate and delete with focus re
     expect(screen.queryByLabelText('Edit paragraph on canvas')).not.toBeInTheDocument();
     await waitFor(() => expect(paragraph).toHaveFocus());
     fireEvent.keyDown(paragraph, { key: 'd', ctrlKey: true });
-    await waitFor(() => expect(screen.getByRole('button', { name: '3. Paragraph' })).toHaveFocus());
-    fireEvent.keyDown(screen.getByRole('button', { name: '3. Paragraph' }), { key: 'Delete' });
-    await waitFor(() => expect(screen.getByRole('button', { name: '3. Callout' })).toHaveFocus());
+    await waitFor(() => expect(slideButton('3. Paragraph')).toHaveFocus());
+    fireEvent.keyDown(slideButton('3. Paragraph'), { key: 'Delete' });
+    await waitFor(() => expect(slideButton('3. Callout')).toHaveFocus());
     const slideId = state.document().lesson.slides[0]?.id ?? '';
     expect(
         requiredFixture(state.document().content[slideId], 'state.document().content[slideId]')
@@ -579,10 +574,10 @@ it('navigates slides by keyboard and exposes shortcut help', async () => {
             { name: 'Second', description: '' },
         ]),
     );
-    fireEvent.keyDown(screen.getByRole('button', { name: '01 First' }), { key: 'End' });
-    expect(screen.getByRole('button', { name: '02 Second' })).toHaveFocus();
-    fireEvent.keyDown(screen.getByRole('button', { name: '02 Second' }), { key: 'Home' });
-    expect(screen.getByRole('button', { name: '01 First' })).toHaveFocus();
+    fireEvent.keyDown(slideButton('01 First'), { key: 'End' });
+    expect(slideButton('02 Second')).toHaveFocus();
+    fireEvent.keyDown(slideButton('02 Second'), { key: 'Home' });
+    expect(slideButton('01 First')).toHaveFocus();
     fireEvent.click(screen.getByRole('button', { name: 'Keyboard shortcuts' }));
     expect(await screen.findByRole('dialog', { name: 'Keyboard shortcuts' })).toHaveTextContent(
         'Text and form fields keep their normal editing keys.',
@@ -623,11 +618,8 @@ it('replaces an image directly on the canvas without losing image appearance or 
     });
     const canvas = screen.getByRole('group', { name: 'Slide canvas' });
     fireEvent.click(await within(canvas).findByAltText('An example'));
-    expect(screen.getByRole('button', { name: '3. Image' })).toHaveAttribute(
-        'aria-pressed',
-        'true',
-    );
-    fireEvent.keyDown(screen.getByRole('button', { name: '3. Image' }), { key: 'Enter' });
+    expect(slideButton('3. Image')).toHaveAttribute('aria-pressed', 'true');
+    fireEvent.keyDown(slideButton('3. Image'), { key: 'Enter' });
     const replace = await within(canvas).findByText('Replace image', { selector: 'button' });
     await waitFor(() => expect(replace).toHaveFocus());
     fireEvent.click(replace);
@@ -644,7 +636,7 @@ it('replaces an image directly on the canvas without losing image appearance or 
         size: 'medium',
         alignment: 'end',
     });
-    fireEvent.click(screen.getByRole('button', { name: 'Preview' }));
+    fireEvent.click(slideTool('Preview'));
     expect(screen.getByRole('img', { name: 'An example' })).toHaveAttribute(
         'src',
         '/replacement.png',
@@ -654,7 +646,7 @@ it('replaces an image directly on the canvas without losing image appearance or 
 
 it('previews at explicit desktop, tablet and phone widths using the learner renderer', async () => {
     editor();
-    fireEvent.click(screen.getByRole('button', { name: 'Preview' }));
+    fireEvent.click(slideTool('Preview'));
     for (const [value, width] of [
         ['lg (992px)', '992px'],
         ['md (768px)', '768px'],
@@ -664,7 +656,7 @@ it('previews at explicit desktop, tablet and phone widths using the learner rend
         expect(screen.getByRole('group', { name: 'Slide canvas' })).toHaveStyle({ width });
         expect(screen.getByRole('heading', { name: 'Slide 1' })).toBeInTheDocument();
     }
-    fireEvent.click(screen.getByRole('button', { name: 'Back to editing' }));
+    fireEvent.click(slideTool('Back to editing'));
     await chooseCanvasWidth('md (768px)');
     expect(screen.getByRole('group', { name: 'Slide canvas' })).toHaveStyle({ width: '768px' });
 });
@@ -675,7 +667,7 @@ it('opens a lazy, inert slide overview and supports keyboard navigation without 
         { name: 'Second', description: '' },
     ]);
     editor(initial);
-    fireEvent.click(screen.getByRole('button', { name: 'Slide overview' }));
+    fireEvent.click(slideButton('Slide overview'));
     const overview = screen.getByRole('region', { name: 'Slide overview' });
     const first = within(overview).getByRole('button', { name: 'Open slide 1: First' });
     expect(overview.querySelectorAll('[data-slide-thumbnail]')).toHaveLength(2);
@@ -689,13 +681,10 @@ it('opens a lazy, inert slide overview and supports keyboard navigation without 
         'step',
     );
     await act(async () => {
-        fireEvent.click(screen.getByRole('button', { name: 'Slide overview' }));
+        fireEvent.click(slideButton('Slide overview'));
     });
-    expect(screen.getByRole('button', { name: '02 Second' })).toHaveAttribute(
-        'aria-current',
-        'step',
-    );
-    expect(screen.getByRole('button', { name: '1. Heading' })).toBeInTheDocument();
+    expect(slideButton('02 Second')).toHaveAttribute('aria-current', 'step');
+    expect(slideButton('1. Heading')).toBeInTheDocument();
 });
 
 it('never narrates thumbnail content alongside the selected slide', () => {
@@ -769,7 +758,7 @@ it('reports image descriptions, desktop wrapping and out-of-slide timing as acti
     await waitFor(() =>
         expect(screen.getByRole('spinbutton', { name: 'Hide at (seconds)' })).toHaveFocus(),
     );
-    expect(screen.getByRole('button', { name: 'Preview' })).toBeEnabled();
+    expect(slideTool('Preview')).toBeEnabled();
     expect(
         requiredFixture(
             state.document().content[slideId],
@@ -823,7 +812,7 @@ it('copies nested content to another slide with independent identities and undo'
     initial.content.destination = createSlideTemplate('title');
     const state = editor(initial);
     const sourceId = initial.lesson.slides[0]?.id ?? '';
-    fireEvent.click(screen.getByRole('button', { name: '1. Row' }));
+    fireEvent.click(slideButton('1. Row'));
     expect(screen.getByRole('button', { name: 'Copy to slide…' })).toHaveTextContent('');
     expect(
         screen.getByRole('button', { name: 'Copy to slide…' }).querySelector('svg'),
@@ -879,7 +868,7 @@ it('detaches copied leaves and gives copied columns an owning row, rejecting ove
 
 it('copies a component into a new slide when the lesson has no other destination', async () => {
     const state = editor();
-    fireEvent.click(screen.getByRole('button', { name: '1. Heading' }));
+    fireEvent.click(slideButton('1. Heading'));
     fireEvent.click(screen.getByRole('button', { name: 'Copy to slide…' }));
     expect(screen.getByRole('combobox', { name: 'Destination slide' })).toHaveValue('');
     fireEvent.click(screen.getByRole('button', { name: 'Copy component' }));
@@ -909,7 +898,7 @@ it('saves a custom template in this browser and reuses layout with fresh identit
     source.durationMs = 24000;
     source.transition = 'zoom';
     const state = editor(initial);
-    fireEvent.click(screen.getByRole('button', { name: 'Templates' }));
+    fireEvent.click(slideTool('Templates'));
     fireEvent.click(screen.getByRole('button', { name: 'Save current slide as template…' }));
     fireEvent.change(screen.getByRole('textbox', { name: 'Template name' }), {
         target: { value: 'Reusable workflow layout' },
@@ -920,7 +909,7 @@ it('saves a custom template in this browser and reuses layout with fresh identit
     expect(state.document()).toEqual(initial);
     state.unmount();
     const reopened = editor();
-    fireEvent.click(screen.getByRole('button', { name: 'Templates' }));
+    fireEvent.click(slideTool('Templates'));
     const template = await screen.findByRole('button', { name: 'Reusable workflow layout' });
     await act(async () => {
         fireEvent.click(template);
@@ -951,7 +940,7 @@ it('preserves lessons and saved data when template storage is corrupt or unavail
     localStorage.setItem(CUSTOM_TEMPLATE_KEY, 'invalid stored data');
     const state = editor();
     const original = state.raw();
-    fireEvent.click(screen.getByRole('button', { name: 'Templates' }));
+    fireEvent.click(slideTool('Templates'));
     fireEvent.click(screen.getByRole('button', { name: 'Save current slide as template…' }));
     fireEvent.click(screen.getByRole('button', { name: 'Save template' }));
     expect(await screen.findByRole('alert')).toHaveTextContent('Could not save the template');
@@ -1103,7 +1092,7 @@ it('focuses heading-level accessibility corrections and renders the corrected le
     expect(
         within(issues).queryByRole('button', { name: /Accessibility · Heading order/ }),
     ).not.toBeInTheDocument();
-    fireEvent.click(screen.getByRole('button', { name: 'Preview' }));
+    fireEvent.click(slideTool('Preview'));
     expect(
         within(screen.getByRole('group', { name: 'Slide canvas' })).getByRole('heading', {
             name: 'Details',
@@ -1128,7 +1117,7 @@ it('focuses rich-text accessibility corrections and preserves valid keyboard-foc
     expect(
         within(issues).queryByRole('button', { name: /Accessibility · Keyboard link/ }),
     ).not.toBeInTheDocument();
-    fireEvent.click(screen.getByRole('button', { name: 'Preview' }));
+    fireEvent.click(slideTool('Preview'));
     const link = within(screen.getByRole('group', { name: 'Slide canvas' })).getByRole('link', {
         name: 'Read the guide',
     });
@@ -1188,28 +1177,28 @@ it('switches callout bounds on the shared timeline without changing other callou
 
 it('toggles narration mute, restores the previous volume, and updates the speaker icon and accessible state', () => {
     editor();
-    const volume = screen.getByRole('slider', { name: 'Narration volume' });
+    const volume = slidePlayback().getByRole('slider', { name: 'Narration volume' });
     fireEvent.change(volume, { target: { value: '0.35' } });
-    const mute = screen.getByRole('button', { name: 'Mute narration' });
+    const mute = slidePlayback().getByRole('button', { name: 'Mute narration' });
     expect(mute.querySelector('i')).toHaveClass('bi-volume-down-fill');
     fireEvent.click(mute);
-    const unmute = screen.getByRole('button', { name: 'Unmute narration' });
+    const unmute = slidePlayback().getByRole('button', { name: 'Unmute narration' });
     expect(unmute).toHaveAttribute('aria-pressed', 'true');
     expect(unmute.querySelector('i')).toHaveClass('bi-volume-mute-fill');
     expect(volume).toHaveValue('0');
     fireEvent.click(unmute);
     expect(volume).toHaveValue('0.35');
-    expect(screen.getByRole('button', { name: 'Mute narration' })).toHaveAttribute(
+    expect(slidePlayback().getByRole('button', { name: 'Mute narration' })).toHaveAttribute(
         'aria-pressed',
         'false',
     );
     fireEvent.change(volume, { target: { value: '0.8' } });
     fireEvent.change(volume, { target: { value: '0' } });
-    fireEvent.click(screen.getByRole('button', { name: 'Unmute narration' }));
+    fireEvent.click(slidePlayback().getByRole('button', { name: 'Unmute narration' }));
     expect(volume).toHaveValue('0.8');
-    expect(screen.getByRole('button', { name: 'Mute narration' }).querySelector('i')).toHaveClass(
-        'bi-volume-up-fill',
-    );
+    expect(
+        slidePlayback().getByRole('button', { name: 'Mute narration' }).querySelector('i'),
+    ).toHaveClass('bi-volume-up-fill');
 });
 
 it('positions the playback line at the track edges and centre', () => {

@@ -1,3 +1,4 @@
+// @vitest-environment node
 import { expect, it } from 'vitest';
 import type { StaffLessonDraftInput } from '@signalsafe/learning-core/contracts/authoring/types';
 import { zStaffLessonDraftInput } from '@signalsafe/learning-core/contracts/authoring/zod';

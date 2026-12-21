@@ -1,3 +1,4 @@
+import { slideButton } from '../shared/slideControls.js';
 import { requiredFixture } from './requiredFixture.js';
 import { finishModalExit } from '../modalTransitions.js';
 import { createBootstrapFamily } from '@signalsafe/content-editor-react/bootstrapFamilies';
@@ -80,9 +81,9 @@ function emptyDocument() {
 }
 it('inserts a Bootstrap table with its default cells and valid saved relationships', async () => {
     const current = mountEditableDocument(emptyDocument());
-    fireEvent.click(screen.getByRole('button', { name: 'Add element' }));
+    fireEvent.click(slideButton('Add element'));
     const dialog = screen.getByRole('dialog', { name: 'Add element' });
-    fireEvent.click(pickerButton('Table'));
+    fireEvent.click(pickerButton('Table', dialog));
     await finishModalExit(dialog);
     await waitFor(() =>
         expect(
@@ -109,7 +110,7 @@ it('edits nested table text with HTML storage and valid saved relationships', as
     const text = blocks.find((block) => block.type === 'Text');
     if (!text) throw new Error('Missing nested table text');
     const textIndex = blocks.findIndex((block) => block.props.id === text.props.id);
-    fireEvent.click(screen.getByRole('button', { name: `${textIndex + 1}. Text` }));
+    fireEvent.click(slideButton(`${textIndex + 1}. Text`));
     const inspector = await screen.findByRole('region', { name: 'Text properties' });
     expect(within(inspector).queryByRole('textbox', { name: 'Text' })).toBeNull();
     fireEvent.doubleClick(
@@ -154,7 +155,7 @@ it('inserts a Bootstrap card with its default nested content', async () => {
         );
     }
     render(<Editor />);
-    fireEvent.click(screen.getByRole('button', { name: 'Add element' }));
+    fireEvent.click(slideButton('Add element'));
     fireEvent.click(pickerButton('Card'));
     await waitFor(() => expect(saved).toContain('CardBody'));
     const blocks = Object.values(slideDocumentSchema.parse(JSON.parse(saved)).content).flatMap(

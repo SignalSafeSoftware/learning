@@ -41,3 +41,28 @@ test('gallery imports the canonical ReactFlow stylesheet through its installed p
     assert.ok(statSync(resolved).isFile());
     assert.ok(readFileSync(resolved, 'utf8').includes('.react-flow'));
 });
+
+test('React shards cover discovery exactly once and cannot hide a skipped case', async () => {
+    const { verifyResults } = await import('./ci/verifyResults.mjs');
+    const files = [{ file: 'a' }, { file: 'b' }];
+    const passed = (name) => ({
+        name,
+        status: 'passed',
+        assertionResults: [{ status: 'passed', fullName: 'same case name' }],
+    });
+    const report = {
+        success: true,
+        numTotalTests: 2,
+        numPassedTests: 2,
+        testResults: [passed('b'), passed('a')],
+    };
+    assert.equal(verifyResults(files, report), 2);
+    for (const names of [['a'], ['a', 'a'], ['a', 'b', 'c']]) {
+        assert.throws(
+            () => verifyResults(files, { ...report, testResults: names.map(passed) }),
+            /exactly once/,
+        );
+    }
+    report.testResults[0].assertionResults[0].status = 'pending';
+    assert.throws(() => verifyResults(files, report), /same case name/);
+});

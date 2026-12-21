@@ -1,3 +1,4 @@
+// @vitest-environment node
 import { describe, expect, it } from 'vitest';
 import { compileTreeSpec, decompileTreeSpec } from '@signalsafe/tree-spec';
 import type { EditorTree } from '@signalsafe/tree-spec-editor-core';

@@ -28,6 +28,12 @@ React uses the local Core workspace. Keep its version in sync with the published
 
 For Python 3.12–3.15, run `uv sync --frozen --group dev --no-build --no-install-project` under packages/core/python. The [Python matrix](.github/workflows/python.yml) checks minimum and latest compatible versions with wheel hashes. Use only a disposable PostgreSQL database for integration tests.
 
+## Parallel verification
+
+[React tests](.github/workflows/react-tests.yml) run in three shards each on Node 24 and 26. Each runtime merges its own V8 reports, checks every discovered file ran once with no skipped tests, and enforces the normal 100% per-file thresholds. Use `yarn workspace @signalsafe/learning-react test:coverage` for the same coverage checks locally without sharding.
+
+The Node 24 build supplies both the installed consumer checks and four browser jobs. To reproduce a browser shard after building Core, run `yarn showcase:build`, `yarn playwright install chromium` and `node tests/browser/runShard.mjs 1/4` from `packages/react/typescript`. Replace `1/4` with each shard in turn for a full run. The [browser schedule](packages/react/typescript/tests/browser/shards.mjs) uses historical timings and verifies all ten inspector themes plus light and dark contrast at six widths per theme.
+
 ## Release boundary
 
 These workflows verify the packages and the browser showcase. They have no registry publisher or Pages deployment. Release documents inside the imported packages describe their original repositories. Keep new releases paused when retiring the original workflows until publisher grants and release verification have been reviewed separately.

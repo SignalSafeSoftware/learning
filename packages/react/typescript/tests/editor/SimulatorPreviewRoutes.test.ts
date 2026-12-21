@@ -1,3 +1,4 @@
+// @vitest-environment node
 import { expect, it } from 'vitest';
 import { SimulatorApp } from '@signalsafe/simulator-core/simulatorApp';
 import {

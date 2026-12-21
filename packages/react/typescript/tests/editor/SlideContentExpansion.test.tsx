@@ -1,3 +1,4 @@
+import { slideButton } from '../shared/slideControls.js';
 import { pickerButton } from './pickerTesting.js';
 import { useState } from 'react';
 import { cleanup, fireEvent, render, screen, within } from '@testing-library/react';
@@ -120,7 +121,7 @@ it.each([
         );
     }
     const view = render(<Editor />);
-    fireEvent.click(screen.getByRole('button', { name: 'Add element' }));
+    fireEvent.click(slideButton('Add element'));
     fireEvent.click(pickerButton(label));
     const blocks = Object.values(slideDocumentSchema.parse(JSON.parse(saved)).content).flatMap(
         (slide) => slide.content,
@@ -139,7 +140,7 @@ it.each([
         return;
     }
     const index = blocks.findIndex((block) => block.type === 'Stack');
-    fireEvent.click(screen.getByRole('button', { name: `${index + 1}. Stack` }));
+    fireEvent.click(slideButton(`${index + 1}. Stack`));
     fireEvent.change(
         within(screen.getByRole('region', { name: 'Stack properties' })).getByRole('textbox', {
             name: 'Padding',

@@ -23,7 +23,7 @@ vi.mock('../../src/authoring/CategoriesSelect.js', () => ({
 }));
 import { advanceEditorWizard } from './editorWizardTest.js';
 import { withAuthoring } from './staffAuthoringServer.js';
-import { act, fireEvent, screen, waitFor } from '@testing-library/react';
+import { act, fireEvent, screen, waitFor, within } from '@testing-library/react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { zStaffLessonPublishWithCategoriesInput } from '@signalsafe/learning-core/contracts/authoring/zod';
 import { ContentFixtureClient as StaffClient } from './ContentFixtureClient.js';
@@ -97,10 +97,21 @@ function fill() {
     ] satisfies ReadonlyArray<readonly [string, string]>)
         fireEvent.change(screen.getByLabelText(label), { target: { value } });
 }
+function reviewButton() {
+    return within(screen.getByRole('toolbar', { name: 'Lesson actions' })).getByRole('button', {
+        name: 'Review',
+    });
+}
+function publishButton() {
+    return within(screen.getByRole('form', { name: 'Confirm lesson publication' })).getByRole(
+        'button',
+        { name: 'Publish lesson' },
+    );
+}
 async function review() {
     fill();
     advanceEditorWizard();
-    fireEvent.click(screen.getByRole('button', { name: 'Review' }));
+    fireEvent.click(reviewButton());
     await screen.findByRole('heading', { name: 'Review lesson' });
 }
 function withdrawn() {
@@ -140,10 +151,10 @@ describe('staff immutable lesson authoring', () => {
             },
         });
         advanceEditorWizard();
-        fireEvent.click(screen.getByRole('button', { name: 'Review' }));
-        await screen.findByRole('heading', { name: 'Review lesson' });
+        fireEvent.click(reviewButton());
+        const heading = await screen.findByRole('heading', { name: 'Review lesson' });
         expect(screen.getByText(/# Safe lesson/)).toBeInTheDocument();
-        expect(screen.getByRole('heading', { name: 'Review lesson' })).toHaveFocus();
+        expect(heading).toHaveFocus();
         expect(document.querySelector('script')).toBeNull();
         expect(document.querySelector('a[href^="javascript:"]')).toBeNull();
         expect(fetcher).not.toHaveBeenCalled();
@@ -158,7 +169,7 @@ describe('staff immutable lesson authoring', () => {
             target: { value: 'Changed title' },
         });
         advanceEditorWizard();
-        fireEvent.click(screen.getByRole('button', { name: 'Review' }));
+        fireEvent.click(reviewButton());
         await screen.findByRole('heading', { name: 'Review lesson' });
         expect(
             screen.getByRole('heading', { name: 'Changed title · Version 1' }),
@@ -186,7 +197,7 @@ describe('staff immutable lesson authoring', () => {
         author(fetcher);
         await review();
         expect(fetcher).not.toHaveBeenCalled();
-        fireEvent.click(screen.getByRole('button', { name: 'Publish lesson' }));
+        fireEvent.click(publishButton());
         expect(await screen.findByText(/Publication recorded by user 43001/)).toBeInTheDocument();
         await screen.findByRole('button', { name: 'Withdraw release' });
         expect(fetcher.mock.calls[1]?.[0]).toBe(PREFIX + releaseId + '/');
@@ -205,7 +216,7 @@ describe('staff immutable lesson authoring', () => {
             .mockResolvedValueOnce(json(preview));
         author(fetcher);
         await review();
-        fireEvent.click(screen.getByRole('button', { name: 'Publish lesson' }));
+        fireEvent.click(publishButton());
         await screen.findByText(/retry the exact submitted command/);
         expect(screen.getByRole('button', { name: 'Edit lesson draft' })).toBeDisabled();
         fireEvent.click(screen.getByRole('button', { name: 'Retry same publication' }));
@@ -219,7 +230,7 @@ describe('staff immutable lesson authoring', () => {
                 .mockResolvedValue(json({ code: 'conflict', message: 'Conflict' }, 409)),
         );
         await review();
-        fireEvent.click(screen.getByRole('button', { name: 'Publish lesson' }));
+        fireEvent.click(publishButton());
         await screen.findByText(/Publication conflicts with retained content/);
         expect(screen.getByRole('button', { name: 'Retry same publication' })).toBeDisabled();
         expect(screen.getByRole('button', { name: 'Edit lesson draft' })).toBeDisabled();
@@ -228,7 +239,7 @@ describe('staff immutable lesson authoring', () => {
     it('retains the submitted command after a malformed receipt', async () => {
         author(vi.fn<typeof fetch>().mockResolvedValue(json({ release_id: entry.release_id })));
         await review();
-        fireEvent.click(screen.getByRole('button', { name: 'Publish lesson' }));
+        fireEvent.click(publishButton());
         await screen.findByText(/retry the exact submitted command/);
         expect(screen.queryByText(/Publication recorded/)).not.toBeInTheDocument();
     });
@@ -238,7 +249,7 @@ describe('staff immutable lesson authoring', () => {
         fill();
         fireEvent.change(screen.getByLabelText('Estimated minutes'), { target: { value: '01' } });
         advanceEditorWizard();
-        fireEvent.click(screen.getByRole('button', { name: 'Review' }));
+        fireEvent.click(reviewButton());
         expect(screen.getByRole('alert')).toHaveTextContent('Check the required text');
         expect(fetcher).not.toHaveBeenCalled();
         expect(screen.getByLabelText('Estimated minutes')).toHaveValue('01');
@@ -265,10 +276,10 @@ describe('staff immutable lesson authoring', () => {
         expect(screen.getByLabelText('Estimated minutes')).toHaveValue('0');
         expect(screen.queryByLabelText('Lesson Markdown')).not.toBeInTheDocument();
         advanceEditorWizard();
-        fireEvent.click(screen.getByRole('button', { name: 'Review' }));
+        fireEvent.click(reviewButton());
         await screen.findByRole('heading', { name: 'Review lesson' });
         expect(fetcher).toHaveBeenCalledTimes(2);
-        fireEvent.click(screen.getByRole('button', { name: 'Publish lesson' }));
+        fireEvent.click(publishButton());
         await screen.findByText(/Publication recorded/);
         const body = zStaffLessonPublishWithCategoriesInput.parse(
             JSON.parse(String(fetcher.mock.calls[2]?.[1]?.body)),
@@ -419,7 +430,7 @@ describe('staff immutable lesson authoring', () => {
             />,
         );
         await review();
-        fireEvent.click(screen.getByRole('button', { name: 'Publish lesson' }));
+        fireEvent.click(publishButton());
         await waitFor(() => expect(fetcher).toHaveBeenCalledOnce());
         const body = JSON.parse(String(fetcher.mock.calls[0]?.[1]?.body));
         view.unmount();
@@ -472,7 +483,7 @@ describe('staff immutable lesson authoring', () => {
                 .mockReturnValueOnce(readResponse);
             const view = author(fetcher);
             await review();
-            fireEvent.click(screen.getByRole('button', { name: 'Publish lesson' }));
+            fireEvent.click(publishButton());
             await screen.findByText(/Publication recorded/);
             await waitFor(() => expect(fetcher).toHaveBeenCalledTimes(2));
             expect(screen.getByText('Loading release…')).toBeInTheDocument();

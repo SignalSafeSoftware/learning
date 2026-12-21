@@ -1,3 +1,4 @@
+// @vitest-environment node
 import { describe, expect, it } from 'vitest';
 import { stripHtmlTags, stripMarkdownLinks } from '@signalsafe/content-editor-react/authoringText';
 import { blockText } from '@signalsafe/content-editor-react/authoringActions';

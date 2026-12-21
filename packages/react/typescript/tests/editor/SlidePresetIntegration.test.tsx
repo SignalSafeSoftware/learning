@@ -1,3 +1,4 @@
+import { slideButton } from '../shared/slideControls.js';
 import { pickerButton } from './pickerTesting.js';
 import { useState } from 'react';
 import { cleanup, fireEvent, render, screen, waitFor, within } from '@testing-library/react';
@@ -54,7 +55,7 @@ it.each([
             );
         }
         render(<Editor />);
-        fireEvent.click(screen.getByRole('button', { name: 'Add element' }));
+        fireEvent.click(slideButton('Add element'));
         fireEvent.click(pickerButton(label));
         await waitFor(() => {
             const document = slideDocumentSchema.parse(JSON.parse(saved));
@@ -69,19 +70,16 @@ it.each([
                         block.props.parentId === parent?.props.id,
                 ),
             ).toHaveLength(count);
+            const canvas = screen.getByRole('group', { name: 'Slide canvas' });
+            expect(canvas.querySelector(`[data-block-id]`)).not.toBeNull();
+            if (!parent) throw new Error('Preset parent missing');
+            const children = blocks.filter(
+                (block) => 'parentId' in block.props && block.props.parentId === parent.props.id,
+            );
+            for (const block of children) {
+                expect(canvas.querySelector(`[data-block-id="${block.props.id}"]`)).not.toBeNull();
+            }
         });
-        const canvas = screen.getByRole('group', { name: 'Slide canvas' });
-        expect(canvas.querySelector(`[data-block-id]`)).not.toBeNull();
-        const document = slideDocumentSchema.parse(JSON.parse(saved));
-        const blocks = Object.values(document.content).flatMap((slide) => slide.content);
-        const parent = blocks.find((block) => block.type === type);
-        if (!parent) throw new Error('Preset parent missing');
-        const children = blocks.filter(
-            (block) => 'parentId' in block.props && block.props.parentId === parent.props.id,
-        );
-        for (const block of children) {
-            expect(canvas.querySelector(`[data-block-id="${block.props.id}"]`)).not.toBeNull();
-        }
     },
 );
 

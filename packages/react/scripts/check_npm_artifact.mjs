@@ -215,8 +215,11 @@ export function npmCliPath(
       : "../lib/node_modules/npm/bin/npm-cli.js";
   return resolve(dirname(executable), location);
 }
+
+// Keep Vite URL rewriting outside the default argument so every shard maps the same branch.
+const scriptUrl = import.meta.url;
 export function checkNpmArtifact(
-  root = fileURLToPath(new URL("../", import.meta.url)),
+  root = fileURLToPath(new URL("../", scriptUrl)),
   dependencyVersions,
 ) {
   const npmCli = npmCliPath();
@@ -332,9 +335,6 @@ export function checkNpmArtifact(
     rmSync(temporary, { recursive: true, force: true });
   }
 }
-if (
-  process.argv[1] &&
-  import.meta.url === pathToFileURL(resolve(process.argv[1])).href
-) {
+if (process.argv[1] && scriptUrl === pathToFileURL(resolve(process.argv[1])).href) {
   checkNpmArtifact();
 }

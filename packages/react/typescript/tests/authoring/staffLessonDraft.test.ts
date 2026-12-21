@@ -1,3 +1,4 @@
+// @vitest-environment node
 import { describe, expect, it, vi } from 'vitest';
 import { lessonDraft, lessonCommand } from '../../src/lessons/lessonDraft.js';
 import { preview } from './staffLessonFixture.js';

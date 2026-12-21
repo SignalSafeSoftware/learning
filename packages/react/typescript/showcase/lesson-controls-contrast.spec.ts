@@ -52,31 +52,33 @@ for (const theme of EDITOR_THEMES)
                 await canvasChoice(page, 'theme', theme);
                 await canvasChoice(page, 'variant', mode);
                 for (const width of canvasWidths) {
-                    await canvasChoice(page, 'width', String(width));
-                    await expect(page.locator('.content-authoring-canvas')).toHaveAttribute(
-                        'data-canvas-theme',
-                        theme,
-                    );
-                    await expect(page.locator('.content-authoring-canvas')).toHaveAttribute(
-                        'data-bs-theme',
-                        mode,
-                    );
-                    await page
-                        .getByRole('button', { name: 'Canvas settings', exact: true })
-                        .click();
-                    const settings = page.getByRole('group', {
-                        name: 'Canvas settings',
-                        exact: true,
-                    });
-                    for (const name of ['Canvas theme', 'Canvas variant', 'Canvas width']) {
-                        // Reverse the last field's Tab excursion so the popup remains open.
-                        await controlStates(
-                            page,
-                            settings.getByRole('combobox', { name, exact: true }),
-                            name === 'Canvas width',
+                    await test.step(`${width}px`, async () => {
+                        await canvasChoice(page, 'width', String(width));
+                        await expect(page.locator('.content-authoring-canvas')).toHaveAttribute(
+                            'data-canvas-theme',
+                            theme,
                         );
-                    }
-                    await page.keyboard.press('Escape');
+                        await expect(page.locator('.content-authoring-canvas')).toHaveAttribute(
+                            'data-bs-theme',
+                            mode,
+                        );
+                        await page
+                            .getByRole('button', { name: 'Canvas settings', exact: true })
+                            .click();
+                        const settings = page.getByRole('group', {
+                            name: 'Canvas settings',
+                            exact: true,
+                        });
+                        for (const name of ['Canvas theme', 'Canvas variant', 'Canvas width']) {
+                            // Reverse the last field's Tab excursion so the popup remains open.
+                            await controlStates(
+                                page,
+                                settings.getByRole('combobox', { name, exact: true }),
+                                name === 'Canvas width',
+                            );
+                        }
+                        await page.keyboard.press('Escape');
+                    });
                 }
             },
         );

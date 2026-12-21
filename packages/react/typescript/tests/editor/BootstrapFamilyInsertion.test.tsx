@@ -1,7 +1,8 @@
+import { slideButton } from '../shared/slideControls.js';
 import { requiredFixture } from './requiredFixture.js';
 import { pickerButton } from './pickerTesting.js';
 import { useState } from 'react';
-import { cleanup, fireEvent, render, screen, waitFor } from '@testing-library/react';
+import { cleanup, fireEvent, render, waitFor } from '@testing-library/react';
 import { afterEach, expect, it, vi } from 'vitest';
 import { LessonDocumentEditor } from '../../src/lessons/editor/LessonDocumentEditor.js';
 import {
@@ -86,20 +87,16 @@ it.each(families)(
             );
         }
         render(<Host />);
-        fireEvent.click(screen.getByRole('button', { name: 'Add element' }));
+        fireEvent.click(slideButton('Add element'));
         fireEvent.click(pickerButton(bootstrapBlockDefinition(type).label));
-        await waitFor(() =>
-            expect(
-                requiredFixture(
-                    slideDocumentSchema.parse(JSON.parse(saved)).content[slide.id],
-                    'slideDocumentSchema.parse(JSON.parse(saved)).content[slide.id]',
-                ).content[0]?.type,
-            ).toBe(type),
-        );
-        const content = requiredFixture(
-            slideDocumentSchema.parse(JSON.parse(saved)).content[slide.id],
-            'inserted slide content',
-        );
+        const content = await waitFor(() => {
+            const savedSlide = requiredFixture(
+                slideDocumentSchema.parse(JSON.parse(saved)).content[slide.id],
+                'inserted slide content',
+            );
+            expect(savedSlide.content[0]?.type).toBe(type);
+            return savedSlide;
+        });
         expect(content.content.map((block) => block.type)).toEqual([type, ...childTypes]);
         expect(new Set(content.content.map((block) => block.props.id)).size).toBe(
             content.content.length,

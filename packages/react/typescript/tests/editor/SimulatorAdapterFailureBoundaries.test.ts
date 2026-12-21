@@ -1,3 +1,4 @@
+// @vitest-environment node
 import { afterEach, expect, it, vi } from 'vitest';
 import * as conversationAdapter from '@signalsafe/simulator-editor-react/simulatorConversationAdapter';
 import { lessonSimulatorPayload } from '../../src/lessons/editor/LessonSimulatorLibrary.js';

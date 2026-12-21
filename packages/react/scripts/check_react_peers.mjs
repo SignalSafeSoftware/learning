@@ -20,8 +20,10 @@ import {
   PUCK_PEER_DEPENDENCIES,
 } from "./check_npm_artifact.mjs";
 
+// Keep Vite URL rewriting outside the default argument so every shard maps the same branch.
+const scriptUrl = import.meta.url;
 export function checkReactPeers(
-  root = fileURLToPath(new URL("../", import.meta.url)),
+  root = fileURLToPath(new URL("../", scriptUrl)),
   dependencyVersions = editorCohortDependencies(root),
 ) {
   const npmCli = npmCliPath();
@@ -238,9 +240,6 @@ export function checkReactPeers(
     rmSync(temporary, { recursive: true, force: true });
   }
 }
-if (
-  process.argv[1] &&
-  import.meta.url === pathToFileURL(resolve(process.argv[1])).href
-) {
+if (process.argv[1] && scriptUrl === pathToFileURL(resolve(process.argv[1])).href) {
   checkReactPeers();
 }

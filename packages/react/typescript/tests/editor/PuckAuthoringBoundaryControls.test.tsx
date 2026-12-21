@@ -40,7 +40,9 @@ function setup(
             [add, setAdd] = useState(false);
         return (
             <LessonImageLibraryContext.Provider value={library}>
-                <button onClick={() => setAdd(true)}>Open component picker</button>
+                <div data-testid="picker-controls">
+                    <button onClick={() => setAdd(true)}>Open component picker</button>
+                </div>
                 <div ref={setInspector} />
                 <div ref={setTree} />
                 <PuckSlideEditor
@@ -84,7 +86,12 @@ function setup(
             <Host />
         ),
     );
-    return { view, changes, current: () => saved };
+    function openPicker() {
+        const controls = within(view.getByTestId('picker-controls'));
+        fireEvent.click(controls.getByRole('button', { name: 'Open component picker' }));
+        return screen.getByRole('dialog', { name: 'Add element' });
+    }
+    return { view, changes, current: () => saved, openPicker };
 }
 it('provides wrapping keyboard navigation for all editor tabs and leaves unrelated keys alone', () => {
     setup();
@@ -127,8 +134,8 @@ it.each(['Row', 'Heading', 'Paragraph', 'Callout', 'Image', 'Simulator'] as cons
     'inserts a core %s using the public component picker and exposes its corresponding controls',
     async (type) => {
         const host = setup();
-        fireEvent.click(screen.getByRole('button', { name: 'Open component picker' }));
-        const choice = pickerButton(type);
+        const dialog = host.openPicker();
+        const choice = pickerButton(type, dialog);
         await act(async () => {
             fireEvent.click(choice);
         });
@@ -177,6 +184,7 @@ it.each(['Row', 'Heading', 'Paragraph', 'Callout', 'Image', 'Simulator'] as cons
             });
         }
         if (type === 'Image') {
+            await finishModalExit(dialog);
             await waitFor(() => expect(screen.queryByRole('dialog')).not.toBeInTheDocument());
             fireEvent.click(await screen.findByRole('button', { name: 'Image properties' }));
             expect(screen.getByRole('textbox', { name: /^Image URL/ })).toHaveFocus();
@@ -201,16 +209,15 @@ it.each(['Row', 'Heading', 'Paragraph', 'Callout', 'Image', 'Simulator'] as cons
 );
 it('enables new columns only after a row exists and assigns the actual owning row', async () => {
     const host = setup();
-    fireEvent.click(screen.getByRole('button', { name: 'Open component picker' }));
-    expect(pickerButton('Column')).toBeDisabled();
-    const rowChoice = pickerButton('Row');
+    const dialog = host.openPicker();
+    expect(pickerButton('Column', dialog)).toBeDisabled();
+    const rowChoice = pickerButton('Row', dialog);
     await act(async () => {
         fireEvent.click(rowChoice);
     });
     const row = host.current().content.at(-1);
     if (row?.type !== 'Row') throw new Error('Missing new row');
-    fireEvent.click(screen.getByRole('button', { name: 'Open component picker' }));
-    const columnChoice = pickerButton('Column');
+    const columnChoice = pickerButton('Column', host.openPicker());
     await act(async () => {
         fireEvent.click(columnChoice);
     });
@@ -270,8 +277,9 @@ it('keeps ancestor branch navigation and nested core insertion attached to the s
     const host = setup(initial);
     fireEvent.click(outline(column.props.id));
     const insert = async (name: string) => {
-        fireEvent.click(screen.getByRole('button', { name: 'Open component picker' }));
-        fireEvent.click(pickerButton(name));
+        const dialog = host.openPicker();
+        fireEvent.click(pickerButton(name, dialog));
+        await finishModalExit(dialog);
         await waitFor(() =>
             expect(
                 screen.queryByRole('dialog', { name: 'Add element', hidden: true }),
@@ -311,12 +319,12 @@ it('keeps oversized family insertion and keyboard duplication inside the 100-com
         props: { id: `heading-${index}`, text: `Heading ${index}` },
     }));
     const host = setup(initial);
-    fireEvent.click(screen.getByRole('button', { name: 'Open component picker' }));
-    fireEvent.click(pickerButton('Card'));
+    const dialog = host.openPicker();
+    fireEvent.click(pickerButton('Card', dialog));
     expect(screen.getByRole('alert')).toHaveTextContent('A slide supports up to 100 components.');
     expect(host.current().content).toHaveLength(99);
-    const dialog = screen.getByRole('dialog');
-    fireEvent.click(pickerButton('Text'));
+    expect(screen.getByRole('dialog')).toBe(dialog);
+    fireEvent.click(pickerButton('Text', dialog));
     await finishModalExit(dialog);
     await waitFor(() => expect(screen.queryByRole('dialog')).not.toBeInTheDocument());
     expect(host.current().content).toHaveLength(100);
@@ -334,8 +342,9 @@ it('keeps oversized family insertion and keyboard duplication inside the 100-com
 });
 it('moves keyboard editing focus into an image tool without entering inline prose', async () => {
     const host = setup();
-    fireEvent.click(screen.getByRole('button', { name: 'Open component picker' }));
-    fireEvent.click(pickerButton('Image'));
+    const dialog = host.openPicker();
+    fireEvent.click(pickerButton('Image', dialog));
+    await finishModalExit(dialog);
     await waitFor(() => expect(screen.queryByRole('dialog')).not.toBeInTheDocument());
     const image = host.current().content.at(-1);
     if (!image) throw new Error('Missing image');
@@ -388,8 +397,9 @@ it.each([
         if (!child) throw new Error('Missing selected component');
         fireEvent.click(child);
     }
-    fireEvent.click(screen.getByRole('button', { name: 'Open component picker' }));
-    fireEvent.click(pickerButton('Column'));
+    const dialog = host.openPicker();
+    fireEvent.click(pickerButton('Column', dialog));
+    await finishModalExit(dialog);
     await waitFor(() => expect(screen.queryByRole('dialog')).not.toBeInTheDocument());
     expect(host.current().content.at(-1)).toMatchObject({
         type: 'Column',
@@ -411,8 +421,8 @@ it('requires a selected owning row instead of inserting into an arbitrary existi
     if (!initial) throw new Error('Missing content');
     initial.content = [createBootstrapBlock('Row', 'unselected-row')];
     const host = setup(initial);
-    fireEvent.click(screen.getByRole('button', { name: 'Open component picker' }));
-    expect(pickerButton('Column')).toBeDisabled();
+    const dialog = host.openPicker();
+    expect(pickerButton('Column', dialog)).toBeDisabled();
     expect(host.changes).not.toHaveBeenCalled();
     expect(host.current().content).toEqual(initial.content);
 });
@@ -437,8 +447,9 @@ it('rejects an oversized image-library source at the document boundary and keeps
         }),
         upload: vi.fn(),
     });
-    fireEvent.click(screen.getByRole('button', { name: 'Open component picker' }));
-    fireEvent.click(pickerButton('Image'));
+    const dialog = host.openPicker();
+    fireEvent.click(pickerButton('Image', dialog));
+    await finishModalExit(dialog);
     await waitFor(() => expect(screen.queryByRole('dialog')).not.toBeInTheDocument());
     const inspector = screen.getByRole('complementary', { name: 'Block properties' });
     const before = host.changes.mock.calls.length;
@@ -491,8 +502,8 @@ it('creates a cite with inline text and preserves inline semantics for subsequen
     data.content = [createBootstrapBlock('Blockquote', 'quote-owner')];
     const host = setup(data);
     fireEvent.click(outline('quote-owner'));
-    fireEvent.click(screen.getByRole('button', { name: 'Open component picker' }));
-    const citeChoice = pickerButton('Citation');
+    const dialog = host.openPicker();
+    const citeChoice = pickerButton('Citation', dialog);
     await act(async () => {
         fireEvent.click(citeChoice);
     });
@@ -503,8 +514,7 @@ it('creates a cite with inline text and preserves inline semantics for subsequen
         element: 'span',
     });
     fireEvent.click(outline(cite.props.id));
-    fireEvent.click(screen.getByRole('button', { name: 'Open component picker' }));
-    const textChoice = pickerButton('Text');
+    const textChoice = pickerButton('Text', host.openPicker());
     await act(async () => {
         fireEvent.click(textChoice);
     });
@@ -529,8 +539,8 @@ it('rejects generated identity collisions when duplicating or inserting instead 
     expect(
         screen.getAllByRole('alert').some((alert) => alert.textContent?.includes('unique')),
     ).toBe(true);
-    fireEvent.click(screen.getByRole('button', { name: 'Open component picker' }));
-    fireEvent.click(pickerButton('Badge'));
+    const dialog = host.openPicker();
+    fireEvent.click(pickerButton('Badge', dialog));
     expect(host.changes).not.toHaveBeenCalled();
     expect(host.current()).toEqual(original);
 });
@@ -719,8 +729,8 @@ it.each(['Group', 'Column'] as const)(
         if (!guide) throw new Error('Missing native insertion guide');
         fireEvent.pointerDown(guide);
         fireEvent.click(guide);
-        await screen.findByRole('dialog', { name: 'Add element' });
-        fireEvent.click(pickerButton('Paragraph'));
+        const dialog = await screen.findByRole('dialog', { name: 'Add element' });
+        fireEvent.click(pickerButton('Paragraph', dialog));
         await waitFor(() =>
             expect(
                 host

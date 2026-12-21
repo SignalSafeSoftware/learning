@@ -1,0 +1,122 @@
+name: Learning React tests
+on:
+  workflow_call:
+    inputs:
+      node:
+        type: string
+        required: true
+permissions:
+  contents: read
+
+jobs:
+  tests:
+    name: Node ${{ inputs.node }} · React shard ${{ matrix.shard }} of 3
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    strategy:
+      fail-fast: false
+      matrix:
+        shard: [1, 2, 3]
+    steps:
+      - uses: $/.github/actions/setup
+        with:
+          node: ${{ inputs.node }}
+      - name: Build local Core and restore verified test fixtures
+        run: |
+          yarn workspace @signalsafe/learning-core build
+          upstream=$(node -p "require('./upstreams.json')['learning-react']")
+          git archive "$upstream" vendor/reactflow13 | tar -xf - -C packages/react
+      - name: Run React tests with V8 coverage
+        working-directory: packages/react/typescript
+        env:
+          SHARD: ${{ matrix.shard }}
+        run: |
+          yarn test --config tests/ci/shard.config.mjs --shard="$SHARD/3" --coverage --testTimeout=30000 \
+            --reporter=default --reporter=blob --outputFile.blob="$RUNNER_TEMP/$SHARD.json"
+          git diff --exit-code
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7
+        with:
+          name: react-${{ inputs.node }}-${{ github.sha }}-${{ matrix.shard }}
+          path: ${{ runner.temp }}/${{ matrix.shard }}.json
+          if-no-files-found: error
+          retention-days: 1
+
+  coverage:
+    name: Node ${{ inputs.node }} · complete React coverage
+    needs: tests
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: $/.github/actions/setup
+        with:
+          node: ${{ inputs.node }}
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8
+        with:
+          pattern: react-${{ inputs.node }}-${{ github.sha }}-*
+          path: ${{ runner.temp }}/reports
+          skip-decompress: true
+      - name: Enforce the full test inventory and 100% coverage per file
+        working-directory: packages/react/typescript
+        env:
+          NODE_VERSION: ${{ inputs.node }}
+        run: |
+          yarn workspace @signalsafe/learning-core build
+          for shard in 1 2 3; do
+            python3 -m zipfile -e "$RUNNER_TEMP/reports/react-$NODE_VERSION-$GITHUB_SHA-$shard/"* "$RUNNER_TEMP/blobs"
+            test -s "$RUNNER_TEMP/blobs/$shard.json"
+          done
+          yarn vitest list --configLoader native --filesOnly --json="$RUNNER_TEMP/files.json"
+          yarn vitest --configLoader native --mergeReports="$RUNNER_TEMP/blobs" --coverage \
+            --reporter=default --reporter=json --outputFile.json="$RUNNER_TEMP/results.json"
+          node tests/ci/verifyResults.mjs "$RUNNER_TEMP/files.json" "$RUNNER_TEMP/results.json"
+          yarn test:configuration
+          git diff --exit-code
+      - name: Normalize React coverage
+        if: inputs.node == '24'
+        working-directory: packages/react
+        run: |
+          node --input-type=module <<'NODE'
+          import assert from 'node:assert/strict';
+          import { execFileSync } from 'node:child_process';
+          import { existsSync, mkdirSync, readFileSync, realpathSync, writeFileSync } from 'node:fs';
+          import path from 'node:path';
+          const root = realpathSync(process.cwd());
+          assert.equal(execFileSync('git', ['rev-parse', 'HEAD'], { encoding: 'utf8' }).trim(), process.env.GITHUB_SHA);
+          const reports = [["typescript/coverage/lcov.info", "typescript"], ["typescript/coverage/configuration.lcov", "typescript"]];
+          for (const [filename, workspace] of reports) {
+            // Declaration-only records have no executable lines and Sonar does not index them.
+            const records = readFileSync(filename, 'utf8').split('end_of_record');
+            const executable = records.filter(record => {
+              if (!/^SF:.*\.d\.ts$/m.test(record)) return true;
+              assert.ok(!/^(DA|BRDA|FN):/m.test(record), 'A declaration record contains executable coverage');
+              assert.match(record, /^LF:0$/m);
+              return false;
+            });
+            const original = executable.join('end_of_record').split('\n');
+            let sources = 0;
+            const normalized = original.map((line) => {
+              if (!line.startsWith('SF:')) return line;
+              const resolved = realpathSync(path.resolve(root, workspace, line.slice(3)));
+              const relative = path.relative(root, resolved);
+              assert.ok(relative && !relative.startsWith(`..${path.sep}`) && relative !== '..' && !path.isAbsolute(relative));
+              assert.ok(existsSync(resolved));
+              sources += 1;
+              return `SF:${relative.split(path.sep).join('/')}`;
+            });
+            assert.ok(sources > 0, `${filename} contains no source records`);
+            assert.deepEqual(normalized.filter((line) => !line.startsWith('SF:')), original.filter((line) => !line.startsWith('SF:')));
+            writeFileSync(filename, normalized.join('\n'));
+          }
+          mkdirSync('coverage', { recursive: true });
+          writeFileSync('coverage/typescript-revision.txt', `${process.env.GITHUB_SHA}\n`);
+          NODE
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7
+        if: inputs.node == '24'
+        with:
+          name: coverage-react-${{ github.sha }}
+          path: |
+            packages/react/typescript/coverage/lcov.info
+            packages/react/typescript/coverage/*.lcov
+            packages/react/coverage/typescript-revision.txt
+          if-no-files-found: error
+          retention-days: 3

@@ -1,3 +1,4 @@
+// @vitest-environment node
 import { expect, it } from 'vitest';
 import { validScenarioStimuli } from '@signalsafe/learning-core/content/scenarioStimuli';
 import {

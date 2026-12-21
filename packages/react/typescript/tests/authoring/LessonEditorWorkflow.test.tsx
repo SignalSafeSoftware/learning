@@ -1,9 +1,10 @@
+import { slideButton, slideTool, slidePlayback } from '../shared/slideControls.js';
 import { renderAuthoring as render } from './authoringRenderFixture.js';
 import { toCanvasData, fromCanvasData } from '../../src/lessons/editor/PuckCanvasAdapter.js';
 import { LessonPublicationForm } from '../../src/lessons/LessonPublicationForm.js';
 import { StaffContentNavigationContext } from '../../src/authoring/StaffContentNavigation.js';
 import { useState } from 'react';
-import { act, fireEvent, renderHook, screen, waitFor, within } from '@testing-library/react';
+import { act, fireEvent, renderHook, screen, within } from '@testing-library/react';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { LessonDocumentEditor } from '../../src/lessons/editor/LessonDocumentEditor.js';
 import {
@@ -55,9 +56,10 @@ vi.mock('@signalsafe/content-editor-react/MarkdownEditor', () => ({
 afterEach(() => vi.useRealTimers());
 
 function editor(initial = createSlideDocument()) {
-    let text = JSON.stringify(initial);
+    const initialText = JSON.stringify(initial);
+    let text = initialText;
     function Editor() {
-        const history = useContentHistory(JSON.stringify(initial));
+        const history = useContentHistory(initialText);
         text = history.value;
         return (
             <>
@@ -97,10 +99,10 @@ describe('lesson editing confidence', () => {
     it('restores deleted slides and redo, while a new edit clears redo', async () => {
         const state = editor();
         await act(async () => {
-            fireEvent.click(screen.getByRole('button', { name: 'Add slide' }));
+            fireEvent.click(slideButton('Add slide'));
         });
         await act(async () => {
-            fireEvent.click(screen.getByRole('button', { name: 'Remove slide' }));
+            fireEvent.click(slideButton('Remove slide'));
         });
         expect(state.document().lesson.slides).toHaveLength(1);
         await act(async () => {
@@ -115,7 +117,7 @@ describe('lesson editing confidence', () => {
             fireEvent.click(screen.getByRole('button', { name: 'Undo' }));
         });
         await act(async () => {
-            fireEvent.click(screen.getByRole('button', { name: 'Add slide' }));
+            fireEvent.click(slideButton('Add slide'));
         });
         expect(screen.getByRole('button', { name: 'Redo' })).toBeDisabled();
     });
@@ -179,9 +181,9 @@ describe('lesson editing confidence', () => {
             target: { value: '' },
         });
         expect(screen.getByRole('spinbutton', { name: 'Duration (seconds)' })).toHaveValue(null);
-        expect(screen.getByRole('button', { name: 'Preview' })).toBeDisabled();
-        expect(screen.getByRole('button', { name: /^Play$/ })).toBeDisabled();
-        fireEvent.click(screen.getByRole('button', { name: 'Add slide' }));
+        expect(slideTool('Preview')).toBeDisabled();
+        expect(slidePlayback().getByRole('button', { name: /^Play$/ })).toBeDisabled();
+        fireEvent.click(slideButton('Add slide'));
         const incomplete = state.text();
         expect(incomplete).toContain('"durationMs": ""');
         fireEvent.click(screen.getByRole('button', { name: 'Undo' }));
@@ -196,11 +198,11 @@ describe('lesson editing confidence', () => {
         fireEvent.change(screen.getByRole('spinbutton', { name: 'Duration (seconds)' }), {
             target: { value: '20' },
         });
-        expect(screen.getByRole('button', { name: 'Preview' })).toBeEnabled();
+        expect(slideTool('Preview')).toBeEnabled();
     });
     it('keeps invalid callout timing editable and selects its field from Issues', () => {
         const state = editor();
-        fireEvent.click(screen.getByRole('button', { name: '3. Callout' }));
+        fireEvent.click(slideButton('3. Callout'));
         fireEvent.change(screen.getByRole('spinbutton', { name: 'Show at (seconds)' }), {
             target: { value: '15' },
         });
@@ -216,7 +218,7 @@ describe('lesson editing confidence', () => {
     it('duplicates a slide, exposes lesson-wide warnings, and previews without authoring controls', async () => {
         const state = editor(createSlideDocument('Long narration '.repeat(50)));
         await act(async () => {
-            fireEvent.click(screen.getByRole('button', { name: 'Duplicate slide' }));
+            fireEvent.click(slideButton('Duplicate slide'));
         });
         expect(state.document().lesson.slides).toHaveLength(2);
         const issues = screen.getByLabelText('Issues');
@@ -233,7 +235,7 @@ describe('lesson editing confidence', () => {
             fireEvent.click(screen.getByRole('button', { name: 'Canvas settings' }));
         });
         await act(async () => {
-            fireEvent.click(screen.getByRole('button', { name: 'Preview' }));
+            fireEvent.click(slideTool('Preview'));
         });
         expect(
             screen.queryByRole('complementary', { name: 'Slide inspector' }),
@@ -241,7 +243,7 @@ describe('lesson editing confidence', () => {
         expect(screen.queryByRole('button', { name: 'Add slide' })).not.toBeInTheDocument();
         expect(document.querySelector('.lesson-preview-mobile')).toBeInTheDocument();
         await act(async () => {
-            fireEvent.click(screen.getByRole('button', { name: 'Back to editing' }));
+            fireEvent.click(slideTool('Back to editing'));
         });
         expect(screen.getByRole('complementary', { name: 'Slide inspector' })).toBeInTheDocument();
     });
@@ -356,9 +358,9 @@ it('plays the whole preview once and stops after the final slide', async () => {
     initial.narration.enabled = false;
     initial.lesson.slides = initial.lesson.slides.map((slide) => ({ ...slide, durationMs: 1000 }));
     editor(initial);
-    fireEvent.click(screen.getByRole('button', { name: 'Duplicate slide' }));
-    fireEvent.click(screen.getByRole('button', { name: 'Preview' }));
-    fireEvent.click(screen.getByRole('button', { name: /^Play$/ }));
+    fireEvent.click(slideButton('Duplicate slide'));
+    fireEvent.click(slideTool('Preview'));
+    fireEvent.click(slidePlayback().getByRole('button', { name: /^Play$/ }));
     expect(
         document.querySelector('.editor-collection-select[aria-current="step"]'),
     ).not.toHaveTextContent('(copy)');
@@ -373,7 +375,7 @@ it('plays the whole preview once and stops after the final slide', async () => {
     expect(
         document.querySelector('.editor-collection-select[aria-current="step"]'),
     ).toHaveTextContent('(copy)');
-    expect(screen.getByRole('button', { name: /^Play$/ })).toBeInTheDocument();
+    expect(slidePlayback().getByRole('button', { name: /^Play$/ })).toBeInTheDocument();
 });
 
 it('supports arrow-key tab navigation and keeps unsafe JSON recoverable', () => {
@@ -432,6 +434,7 @@ it('preserves malformed or unsafe hierarchy JSON without rendering a recursive t
 });
 
 it('keeps the editor, focused field, and undo history through autosave', async () => {
+    vi.useFakeTimers();
     const savedDraft = vi.fn();
     const api = new StaffClient(withAuthoring(vi.fn<typeof fetch>()));
     render(
@@ -470,9 +473,14 @@ it('keeps the editor, focused field, and undo history through autosave', async (
     });
     expect(title).toHaveValue('Walkthrough');
     title.focus();
-    await waitFor(() => expect(savedDraft).toHaveBeenCalledWith(expect.any(String)), {
-        timeout: 5000,
+    await act(async () => {
+        await vi.advanceTimersByTimeAsync(1999);
     });
+    expect(savedDraft).not.toHaveBeenCalled();
+    await act(async () => {
+        await vi.advanceTimersByTimeAsync(1);
+    });
+    expect(savedDraft).toHaveBeenCalledWith(expect.any(String));
     expect(screen.queryByText(/^Saved at /)).not.toBeInTheDocument();
     expect(title).toHaveFocus();
     expect(screen.queryByRole('button', { name: 'Open saved draft' })).not.toBeInTheDocument();
@@ -515,17 +523,18 @@ it('restores an explicitly saved empty JSON buffer without replacing it with gen
 
 it('reopens template layouts after duplicate, delete, undo and redo and previews without selection chrome', async () => {
     const state = editor();
-    fireEvent.click(screen.getByRole('button', { name: 'Templates' }));
+    fireEvent.click(slideTool('Templates'));
     fireEvent.click(await screen.findByRole('menuitem', { name: 'Comparison' }));
     expect(state.document().lesson.slides).toHaveLength(2);
-    fireEvent.click(screen.getByRole('button', { name: '2. Row' }));
-    fireEvent.click(screen.getByRole('button', { name: 'Duplicate component' }));
-    const slideId = state.document().lesson.slides[1]?.id;
+    fireEvent.click(slideButton('2. Row'));
+    fireEvent.click(slideButton('Duplicate component'));
+    const duplicated = state.document();
+    const slideId = duplicated.lesson.slides[1]?.id;
     if (!slideId) throw new Error('Missing template slide');
     expect(
-        state.document().content[slideId]?.content.filter((block) => block.type === 'Row'),
+        duplicated.content[slideId]?.content.filter((block) => block.type === 'Row'),
     ).toHaveLength(2);
-    fireEvent.click(screen.getByRole('button', { name: 'Delete block' }));
+    fireEvent.click(slideButton('Delete block'));
     expect(
         state.document().content[slideId]?.content.filter((block) => block.type === 'Row'),
     ).toHaveLength(1);
@@ -534,14 +543,12 @@ it('reopens template layouts after duplicate, delete, undo and redo and previews
         state.document().content[slideId]?.content.filter((block) => block.type === 'Row'),
     ).toHaveLength(2);
     fireEvent.click(screen.getByRole('button', { name: 'Redo' }));
-    expect(
-        state.document().content[slideId]?.content.filter((block) => block.type === 'Row'),
-    ).toHaveLength(1);
     const saved = state.document();
+    expect(saved.content[slideId]?.content.filter((block) => block.type === 'Row')).toHaveLength(1);
     state.unmount();
     const reopened = editor(saved);
-    fireEvent.click(screen.getByRole('button', { name: '02 Compare your options' }));
-    fireEvent.click(screen.getByRole('button', { name: 'Preview' }));
+    fireEvent.click(slideButton('02 Compare your options'));
+    fireEvent.click(slideTool('Preview'));
     const status = screen.getByRole('navigation', { name: 'Component selection' });
     for (const button of status.querySelectorAll('.editor-path-link'))
         expect(button).toBeDisabled();
@@ -556,13 +563,13 @@ it('reopens template layouts after duplicate, delete, undo and redo and previews
 it('enters Preview on Play, applies callout timing, and returns to editable content', () => {
     const state = editor();
     const original = state.text();
-    fireEvent.click(screen.getByRole('button', { name: '3. Callout' }));
-    fireEvent.click(screen.getByRole('button', { name: /^Play$/ }));
-    expect(screen.getByRole('button', { name: 'Back to editing' })).toBeInTheDocument();
+    fireEvent.click(slideButton('3. Callout'));
+    fireEvent.click(slidePlayback().getByRole('button', { name: /^Play$/ }));
+    expect(slideTool('Back to editing')).toBeInTheDocument();
     expect(
         screen.queryByRole('complementary', { name: 'Slide inspector' }),
     ).not.toBeInTheDocument();
-    fireEvent.click(screen.getByRole('button', { name: /^Pause$/ }));
+    fireEvent.click(slidePlayback().getByRole('button', { name: /^Pause$/ }));
     const callout = () => document.querySelector('aside[data-narration-segment="timed"]');
     expect(callout()).toHaveAttribute('hidden');
     fireEvent.change(screen.getByRole('slider', { name: 'Slide time' }), {
@@ -573,12 +580,12 @@ it('enters Preview on Play, applies callout timing, and returns to editable cont
         target: { value: '13000' },
     });
     expect(callout()).toHaveAttribute('hidden');
-    fireEvent.click(screen.getByRole('button', { name: 'Back to editing' }));
+    fireEvent.click(slideTool('Back to editing'));
     expect(screen.getByRole('complementary', { name: 'Slide inspector' })).toBeInTheDocument();
     expect(document.querySelector('aside[data-narration-segment="timed"]')).not.toHaveAttribute(
         'hidden',
     );
-    expect(screen.getByRole('button', { name: /^Play$/ })).toBeInTheDocument();
+    expect(slidePlayback().getByRole('button', { name: /^Play$/ })).toBeInTheDocument();
     expect(state.text()).toBe(original);
 });
 
@@ -588,8 +595,8 @@ it('resumes paused lesson playback from the same slide and playhead', async () =
     initial.narration.enabled = false;
     initial.lesson.slides = initial.lesson.slides.map((slide) => ({ ...slide, durationMs: 1000 }));
     editor(initial);
-    fireEvent.click(screen.getByRole('button', { name: 'Duplicate slide' }));
-    fireEvent.click(screen.getByRole('button', { name: /^Play$/ }));
+    fireEvent.click(slideButton('Duplicate slide'));
+    fireEvent.click(slidePlayback().getByRole('button', { name: /^Play$/ }));
     for (let frame = 0; frame < 65; frame++)
         await act(async () => {
             await vi.advanceTimersByTimeAsync(20);
@@ -597,13 +604,13 @@ it('resumes paused lesson playback from the same slide and playhead', async () =
     expect(
         document.querySelector('.editor-collection-select[aria-current="step"]'),
     ).toHaveTextContent('(copy)');
-    fireEvent.click(screen.getByRole('button', { name: /^Pause$/ }));
+    fireEvent.click(slidePlayback().getByRole('button', { name: /^Pause$/ }));
     const time = screen.getByRole('slider', { name: 'Slide time' }).getAttribute('value');
     await act(async () => {
         await vi.advanceTimersByTimeAsync(500);
     });
     expect(screen.getByRole('slider', { name: 'Slide time' })).toHaveValue(time);
-    fireEvent.click(screen.getByRole('button', { name: /^Play$/ }));
+    fireEvent.click(slidePlayback().getByRole('button', { name: /^Play$/ }));
     expect(
         document.querySelector('.editor-collection-select[aria-current="step"]'),
     ).toHaveTextContent('(copy)');

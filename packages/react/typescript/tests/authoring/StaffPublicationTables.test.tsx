@@ -1,5 +1,5 @@
 import { StaffContentLibrary } from '../../src/authoring/StaffContentLibrary.js';
-import { fireEvent, render, screen, waitFor } from '@testing-library/react';
+import { fireEvent, render, screen, waitFor, within } from '@testing-library/react';
 import { AuthoringMemoryHost as MemoryRouter } from './authoringMemoryFixture.js';
 import { expect, it, vi } from 'vitest';
 import { ContentFixtureClient as StaffClient } from './ContentFixtureClient.js';
@@ -100,9 +100,17 @@ it.each(cases)(
             </MemoryRouter>,
         );
         const sort = await screen.findByRole('button', { name: `Sort ${title}` });
-        await waitFor(() =>
-            expect(screen.getByRole('button', { name: /^Refresh$/ })).toBeEnabled(),
-        );
+        // The grid changes many cells while loading. Observe the action buttons only.
+        const toolbar = screen.getByRole('group', { name: / Actions$/ });
+        const actions = within(toolbar);
+        const waitForRefresh = () =>
+            waitFor(
+                () => expect(actions.getByRole('button', { name: /^Refresh$/ })).toBeEnabled(),
+                {
+                    container: toolbar,
+                },
+            );
+        await waitForRefresh();
         fireEvent.click(sort);
         await waitFor(() =>
             expect(
@@ -116,9 +124,7 @@ it.each(cases)(
             `/api/content/${kind === 'simulators' ? 'template' : kind.slice(0, -1)}/`,
         );
         expect(fetcher.mock.calls.at(-1)?.[1]?.method).toBe('GET');
-        await waitFor(() =>
-            expect(screen.getByRole('button', { name: /^Refresh$/ })).toBeEnabled(),
-        );
+        await waitForRefresh();
         fireEvent.click(screen.getByRole('button', { name: `Filter ${title}` }));
         fireEvent.input(await screen.findByRole('textbox', { name: 'Filter Value' }), {
             target: { value: ' Ω %_ ' },
@@ -130,12 +136,9 @@ it.each(cases)(
             expect(params.get('page')).toBe('0');
             expect(params.get(`${column}[contains]`)).toBe(' Ω %_ ');
         });
-        await waitFor(() =>
-            expect(screen.getByRole('button', { name: 'Clear filters' })).toBeEnabled(),
-        );
-        fireEvent.click(screen.getByRole('button', { name: 'Clear filters' }));
-        await waitFor(() =>
-            expect(screen.getByRole('button', { name: 'Clear filters' })).toBeDisabled(),
-        );
+        const clearFilters = () => actions.getByRole('button', { name: 'Clear filters' });
+        await waitFor(() => expect(clearFilters()).toBeEnabled(), { container: toolbar });
+        fireEvent.click(clearFilters());
+        await waitFor(() => expect(clearFilters()).toBeDisabled(), { container: toolbar });
     },
 );

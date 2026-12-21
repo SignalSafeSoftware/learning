@@ -1,3 +1,4 @@
+import { slideButton, slideInspector, slideTool } from '../shared/slideControls.js';
 import { requiredFixture } from './requiredFixture.js';
 import { act, cleanup, fireEvent, render, screen, waitFor, within } from '@testing-library/react';
 import { afterEach, expect, it, vi } from 'vitest';
@@ -179,9 +180,10 @@ function library() {
 }
 
 function editor(simulatorLibrary?: LessonSimulatorLibrary, initial = initialDocument()) {
-    let raw = JSON.stringify(initial);
+    const initialText = JSON.stringify(initial);
+    let raw = initialText;
     function Editor() {
-        const history = useContentHistory(JSON.stringify(initial));
+        const history = useContentHistory(initialText);
         raw = history.value;
         return (
             <>
@@ -229,9 +231,9 @@ function editor(simulatorLibrary?: LessonSimulatorLibrary, initial = initialDocu
 }
 
 async function choose(id: string) {
-    fireEvent.click(screen.getByRole('button', { name: /^\d+\. Simulator$/ }));
-    const selector = await screen.findByRole('combobox', { name: 'Saved simulator' });
-    await screen.findByRole('option', { name: firstOption.label });
+    fireEvent.click(slideButton(/^\d+\. Simulator$/));
+    const selector = await slideInspector().findByRole('combobox', { name: 'Saved simulator' });
+    await within(selector).findByRole('option', { name: firstOption.label });
     await act(async () => {
         fireEvent.change(selector, { target: { value: id } });
     });
@@ -246,8 +248,8 @@ it('copies a saved simulator into the actual phone with atomic undo, redo and JS
     expect(within(state.device()).getByText('Home', { selector: 'h2' })).toBeInTheDocument();
     const selector = await choose(firstOption.id);
     const panel = selector.closest('details');
-    const size = screen.getByRole('combobox', { name: 'Simulator size' });
-    const position = screen.getByRole('combobox', { name: 'Simulator position' });
+    const size = slideInspector().getByRole('combobox', { name: 'Simulator size' });
+    const position = slideInspector().getByRole('combobox', { name: 'Simulator position' });
     expect(panel?.querySelector('summary')).toHaveTextContent('Simulator');
     expect(panel).toContainElement(size);
     expect(panel).toContainElement(position);
@@ -316,7 +318,7 @@ it('retains authored Home app content and existing timeline commands after selec
     await choose(firstOption.id);
     await waitFor(() => expect(state.snapshot()?.simulator_source?.name).toBe('Home saved'));
     const authored = state.raw();
-    fireEvent.click(screen.getByRole('button', { name: 'Preview' }));
+    fireEvent.click(slideTool('Preview'));
     fireEvent.click(within(state.device()).getByRole('button', { name: 'Vault' }));
     expect(await within(state.device()).findByText('Home saved folder')).toBeInTheDocument();
     fireEvent.change(screen.getByRole('slider', { name: 'Slide time' }), {
@@ -327,9 +329,10 @@ it('retains authored Home app content and existing timeline commands after selec
     );
     expect(state.phone()).toHaveAttribute('data-simulator-app', SimulatorApp.Messages);
     expect(state.raw()).toBe(authored);
-    expect(state.snapshot()?.simulator_source).toEqual(saved.simulator_source);
-    expect(state.snapshot()?.simulator_content).toEqual(saved.simulator_content);
-    expect(state.snapshot()?.simulator.entry_point).toEqual(saved.simulator.entry_point);
+    const currentSnapshot = state.snapshot();
+    expect(currentSnapshot?.simulator_source).toEqual(saved.simulator_source);
+    expect(currentSnapshot?.simulator_content).toEqual(saved.simulator_content);
+    expect(currentSnapshot?.simulator.entry_point).toEqual(saved.simulator.entry_point);
 });
 
 it('preserves the current phone and snapshot when a source is deleted or incompatible', async () => {
@@ -449,10 +452,14 @@ it('keeps a legacy embedded lesson usable when the saved simulator library is em
     sources.list.mockResolvedValue({ options: [] });
     const state = editor(sources);
     const before = state.raw();
-    fireEvent.click(screen.getByRole('button', { name: /^\d+\. Simulator$/ }));
-    expect(await screen.findByRole('option', { name: 'Embedded simulator' })).toBeInTheDocument();
+    fireEvent.click(slideButton(/^\d+\. Simulator$/));
+    expect(
+        await slideInspector().findByRole('option', { name: 'Embedded simulator' }),
+    ).toBeInTheDocument();
     await waitFor(() => expect(sources.list).toHaveBeenCalledTimes(1));
-    expect(screen.queryByRole('option', { name: firstOption.label })).not.toBeInTheDocument();
+    expect(
+        slideInspector().queryByRole('option', { name: firstOption.label }),
+    ).not.toBeInTheDocument();
     expect(state.raw()).toBe(before);
     expect(within(state.device()).getByText('Home', { selector: 'h2' })).toBeInTheDocument();
     expect(sources.load).not.toHaveBeenCalled();
@@ -463,13 +470,15 @@ it('retries a failed library list without changing the embedded simulator', asyn
     sources.list.mockRejectedValueOnce(new Error('Temporarily unavailable'));
     const state = editor(sources);
     const before = state.raw();
-    fireEvent.click(screen.getByRole('button', { name: /^\d+\. Simulator$/ }));
+    fireEvent.click(slideButton(/^\d+\. Simulator$/));
     expect(await screen.findByText('Saved simulators could not be loaded.')).toHaveAttribute(
         'role',
         'alert',
     );
     fireEvent.click(screen.getByRole('button', { name: 'Retry saved simulators' }));
-    expect(await screen.findByRole('option', { name: firstOption.label })).toBeInTheDocument();
+    expect(
+        await slideInspector().findByRole('option', { name: firstOption.label }),
+    ).toBeInTheDocument();
     expect(sources.list).toHaveBeenCalledTimes(2);
     expect(state.raw()).toBe(before);
     expect(sources.load).not.toHaveBeenCalled();
@@ -482,10 +491,10 @@ it('loads additional saved sources without duplicating options or changing the p
         .mockResolvedValueOnce({ options });
     const state = editor(sources);
     const before = state.raw();
-    fireEvent.click(screen.getByRole('button', { name: /^\d+\. Simulator$/ }));
+    fireEvent.click(slideButton(/^\d+\. Simulator$/));
     fireEvent.click(await screen.findByRole('button', { name: 'Load more simulators' }));
-    await screen.findByRole('option', { name: secondOption.label });
-    expect(screen.getAllByRole('option', { name: firstOption.label })).toHaveLength(1);
+    await slideInspector().findByRole('option', { name: secondOption.label });
+    expect(slideInspector().getAllByRole('option', { name: firstOption.label })).toHaveLength(1);
     expect(sources.list.mock.calls.map(([page]) => page)).toEqual([0, 1]);
     expect(state.raw()).toBe(before);
 });
@@ -495,8 +504,8 @@ it('retains a saved snapshot even when its original library record is no longer 
     sources.list.mockResolvedValue({ options: [] });
     const initial = { ...initialDocument(), ...snapshot('Removed source') };
     const state = editor(sources, initial);
-    fireEvent.click(screen.getByRole('button', { name: /^\d+\. Simulator$/ }));
-    await screen.findByRole('option', { name: /Removed source.*saved snapshot/ });
+    fireEvent.click(slideButton(/^\d+\. Simulator$/));
+    await slideInspector().findByRole('option', { name: /Removed source.*saved snapshot/ });
     await waitFor(() =>
         expect(within(state.phone()).getByText('Removed source message')).toBeInTheDocument(),
     );
@@ -723,7 +732,7 @@ it('replays the selected saved email body after reopening JSON and seeking backw
     state.unmount();
     const reopened = editor(undefined, slideDocumentStructureSchema.parse(JSON.parse(serialized)));
     const reopenedAuthored = reopened.raw();
-    fireEvent.click(screen.getByRole('button', { name: 'Preview' }));
+    fireEvent.click(slideTool('Preview'));
     for (const time of ['3000', '0', '3000']) {
         fireEvent.change(screen.getByRole('slider', { name: 'Slide time' }), {
             target: { value: time },
@@ -746,9 +755,10 @@ it('replays the selected saved email body after reopening JSON and seeking backw
     }
     expect(sources.load).toHaveBeenCalledTimes(1);
     expect(reopened.raw()).toBe(reopenedAuthored);
-    expect(reopened.snapshot()?.simulator_source).toEqual(saved.simulator_source);
-    expect(reopened.snapshot()?.simulator_content).toEqual(saved.simulator_content);
-    expect(reopened.snapshot()?.simulator.entry_point).toEqual(saved.simulator.entry_point);
+    const currentSnapshot = reopened.snapshot();
+    expect(currentSnapshot?.simulator_source).toEqual(saved.simulator_source);
+    expect(currentSnapshot?.simulator_content).toEqual(saved.simulator_content);
+    expect(currentSnapshot?.simulator.entry_point).toEqual(saved.simulator.entry_point);
 });
 
 it.each([
@@ -805,7 +815,7 @@ it.each([
     await choose(firstOption.id);
     await waitFor(() => expect(state.snapshot()?.simulator_source).toEqual(draftSource));
     const authored = state.raw();
-    fireEvent.click(screen.getByRole('button', { name: 'Preview' }));
+    fireEvent.click(slideTool('Preview'));
     const expectStartingPage = async () => {
         await waitFor(() => {
             const device = within(state.device());
@@ -841,9 +851,10 @@ it.each([
         }
     }
     expect(state.raw()).toBe(authored);
-    expect(state.snapshot()?.simulator_source).toEqual(saved.simulator_source);
-    expect(state.snapshot()?.simulator_content).toEqual(saved.simulator_content);
-    expect(state.snapshot()?.simulator.entry_point).toEqual(saved.simulator.entry_point);
+    const currentSnapshot = state.snapshot();
+    expect(currentSnapshot?.simulator_source).toEqual(saved.simulator_source);
+    expect(currentSnapshot?.simulator_content).toEqual(saved.simulator_content);
+    expect(currentSnapshot?.simulator.entry_point).toEqual(saved.simulator.entry_point);
 });
 
 it('keeps two full saved simulators independent through undo, JSON reopen and learner playback', async () => {
@@ -860,24 +871,27 @@ it('keeps two full saved simulators independent through undo, JSON reopen and le
     await choose(firstOption.id);
     await waitFor(() => expect(state.snapshot(first.id)).toEqual(firstSaved));
     const firstContent = state.document().content[first.id];
-    fireEvent.click(screen.getByRole('button', { name: '02 Second slide' }));
+    fireEvent.click(slideButton('02 Second slide'));
     await choose(secondOption.id);
     await waitFor(() => expect(state.snapshot(second.id)).toEqual(secondSaved));
-    expect(state.snapshot(first.id)).toEqual(firstSaved);
-    expect(state.document().content[first.id]).toEqual(firstContent);
-    expect(state.snapshot(first.id)?.simulator.entry_point).toMatchObject({
+    const both = state.document();
+    const firstSnapshot = componentSnapshot(both, first.id);
+    const secondSnapshot = componentSnapshot(both, second.id);
+    expect(firstSnapshot).toEqual(firstSaved);
+    expect(both.content[first.id]).toEqual(firstContent);
+    expect(firstSnapshot?.simulator.entry_point).toMatchObject({
         app: 'messages',
         target: { kind: 'conversation', id: 'saved-thread' },
     });
-    expect(state.snapshot(second.id)?.simulator.entry_point).toEqual({
+    expect(secondSnapshot?.simulator.entry_point).toEqual({
         app: 'home',
         screen: 'home',
     });
-    expect(state.snapshot(first.id)?.simulator_source?.name).toBe('First isolated');
-    expect(state.snapshot(second.id)?.simulator_source?.name).toBe('Second isolated');
-    expect(state.document().simulator).toEqual(initial.simulator);
-    expect(state.document().simulator_source).toEqual(initial.simulator_source);
-    expect(state.document().simulator_content).toEqual(initial.simulator_content);
+    expect(firstSnapshot?.simulator_source?.name).toBe('First isolated');
+    expect(secondSnapshot?.simulator_source?.name).toBe('Second isolated');
+    expect(both.simulator).toEqual(initial.simulator);
+    expect(both.simulator_source).toEqual(initial.simulator_source);
+    expect(both.simulator_content).toEqual(initial.simulator_content);
     fireEvent.click(screen.getByRole('button', { name: 'Undo selection' }));
     expect(state.snapshot(first.id)).toEqual(firstSaved);
     expect(state.snapshot(second.id)).toBeUndefined();
@@ -894,7 +908,7 @@ it('keeps two full saved simulators independent through undo, JSON reopen and le
         return element;
     };
     expect(await within(device()).findByText('First isolated message')).toBeInTheDocument();
-    fireEvent.click(screen.getByRole('button', { name: '02 Second slide' }));
+    fireEvent.click(slideButton('02 Second slide'));
     expect(await within(device()).findByRole('heading', { name: 'Home' })).toBeInTheDocument();
     fireEvent.click(within(device()).getByRole('button', { name: 'Vault' }));
     expect(await within(device()).findByText('Second isolated folder')).toBeInTheDocument();
@@ -920,13 +934,14 @@ it('overrides a legacy lesson-level saved simulator only for the selected phone'
     const state = editor(sources, initial);
     await choose(secondOption.id);
     await waitFor(() => expect(state.snapshot(first.id)).toEqual(override));
-    expect(state.snapshot(second.id)).toBeUndefined();
-    expect(resolveSlideSimulator(state.document(), second.id)).toEqual(legacy);
-    expect(state.document().simulator).toEqual(legacy.simulator);
-    expect(state.document().simulator_source).toEqual(legacy.simulator_source);
-    expect(state.document().simulator_content).toEqual(legacy.simulator_content);
-    expect(state.document().content[second.id]).toEqual(initial.content[second.id]);
-    fireEvent.click(screen.getByRole('button', { name: '02 Second slide' }));
+    const current = state.document();
+    expect(componentSnapshot(current, second.id)).toBeUndefined();
+    expect(resolveSlideSimulator(current, second.id)).toEqual(legacy);
+    expect(current.simulator).toEqual(legacy.simulator);
+    expect(current.simulator_source).toEqual(legacy.simulator_source);
+    expect(current.simulator_content).toEqual(legacy.simulator_content);
+    expect(current.content[second.id]).toEqual(initial.content[second.id]);
+    fireEvent.click(slideButton('02 Second slide'));
     await waitFor(() =>
         expect(within(state.phone()).getByText('Legacy shared message')).toBeInTheDocument(),
     );
@@ -941,16 +956,17 @@ it('detaches legacy source provenance by copying its fallback into only the sele
     const sources = library();
     const state = editor(sources, initial);
     await choose('');
-    const local = state.snapshot(first.id);
+    const current = state.document();
+    const local = componentSnapshot(current, first.id);
     expect(local?.simulator).toEqual(legacy.simulator);
     expect(local?.simulator_content).toEqual(legacy.simulator_content);
     expect(local?.simulator_source).toBeUndefined();
-    expect(resolveSlideSimulator(state.document(), first.id).simulator_source).toBeUndefined();
-    expect(state.snapshot(second.id)).toBeUndefined();
-    expect(resolveSlideSimulator(state.document(), second.id)).toEqual(legacy);
-    expect(state.document().simulator_source).toEqual(legacy.simulator_source);
-    expect(state.document().simulator_content).toEqual(legacy.simulator_content);
-    expect(state.document().simulator).toEqual(legacy.simulator);
+    expect(resolveSlideSimulator(current, first.id).simulator_source).toBeUndefined();
+    expect(componentSnapshot(current, second.id)).toBeUndefined();
+    expect(resolveSlideSimulator(current, second.id)).toEqual(legacy);
+    expect(current.simulator_source).toEqual(legacy.simulator_source);
+    expect(current.simulator_content).toEqual(legacy.simulator_content);
+    expect(current.simulator).toEqual(legacy.simulator);
     expect(sources.load).not.toHaveBeenCalled();
     fireEvent.click(screen.getByRole('button', { name: 'Undo selection' }));
     expect(state.document()).toEqual(initial);
@@ -973,17 +989,18 @@ it('cancels loading for the original slide when selection moves and never retarg
     });
     const state = editor(sources, initial);
     await choose(firstOption.id);
-    fireEvent.click(screen.getByRole('button', { name: '02 Second slide' }));
+    fireEvent.click(slideButton('02 Second slide'));
     await waitFor(() => expect(firstSignal?.aborted).toBe(true));
     await choose(secondOption.id);
     await waitFor(() => expect(state.snapshot(second.id)).toEqual(secondSaved));
     await act(async () => pending.resolve(snapshot('First late')));
-    expect(state.snapshot(first.id)).toBeUndefined();
-    expect(state.snapshot(second.id)).toEqual(secondSaved);
-    expect(state.document().content[first.id]).toEqual(initial.content[first.id]);
-    expect(state.document().simulator).toEqual(initial.simulator);
-    expect(state.document().simulator_source).toEqual(initial.simulator_source);
-    expect(state.document().simulator_content).toEqual(initial.simulator_content);
+    const current = state.document();
+    expect(componentSnapshot(current, first.id)).toBeUndefined();
+    expect(componentSnapshot(current, second.id)).toEqual(secondSaved);
+    expect(current.content[first.id]).toEqual(initial.content[first.id]);
+    expect(current.simulator).toEqual(initial.simulator);
+    expect(current.simulator_source).toEqual(initial.simulator_source);
+    expect(current.simulator_content).toEqual(initial.simulator_content);
 });
 
 it('discards a pending source result when its original slide is deleted', async () => {
@@ -999,14 +1016,15 @@ it('discards a pending source result when its original slide is deleted', async 
     });
     const state = editor(sources, initial);
     await choose(firstOption.id);
-    fireEvent.click(screen.getByRole('button', { name: 'Remove slide' }));
+    fireEvent.click(slideButton('Remove slide'));
     await waitFor(() => expect(signal?.aborted).toBe(true));
     await act(async () => pending.resolve(snapshot('Deleted late')));
-    expect(state.document().lesson.slides.map((slide) => slide.id)).toEqual([second.id]);
-    expect(state.document().content[first.id]).toBeUndefined();
-    expect(state.snapshot(second.id)).toBeUndefined();
-    expect(state.document().content[second.id]).toEqual(initial.content[second.id]);
-    expect(state.document().simulator).toEqual(initial.simulator);
+    const current = state.document();
+    expect(current.lesson.slides.map((slide) => slide.id)).toEqual([second.id]);
+    expect(current.content[first.id]).toBeUndefined();
+    expect(componentSnapshot(current, second.id)).toBeUndefined();
+    expect(current.content[second.id]).toEqual(initial.content[second.id]);
+    expect(current.simulator).toEqual(initial.simulator);
 });
 
 it('duplicates a slide snapshot and lets its copy change source without altering the original', async () => {
@@ -1023,7 +1041,7 @@ it('duplicates a slide snapshot and lets its copy change source without altering
     await choose(firstOption.id);
     await waitFor(() => expect(state.snapshot(first.id)).toEqual(firstSaved));
     await act(async () => {
-        fireEvent.click(screen.getByRole('button', { name: 'Duplicate slide' }));
+        fireEvent.click(slideButton('Duplicate slide'));
     });
     const copy = state.document().lesson.slides[1];
     if (!copy || copy.id === second.id) throw new Error('Missing duplicated slide');
@@ -1034,7 +1052,7 @@ it('duplicates a slide snapshot and lets its copy change source without altering
     expect(state.snapshot(first.id)).toEqual(firstSaved);
     expect(state.snapshot(second.id)).toBeUndefined();
     await act(async () => {
-        fireEvent.click(screen.getByRole('button', { name: 'Remove slide' }));
+        fireEvent.click(slideButton('Remove slide'));
     });
     expect(state.document().content[copy.id]).toBeUndefined();
     expect(state.snapshot(first.id)).toEqual(firstSaved);
@@ -1075,26 +1093,25 @@ it('inserts a template without inheriting the selected component snapshot', asyn
         withComponentSnapshot(base, firstId, selected),
     );
     const state = editor(library(), initial);
-    fireEvent.click(screen.getByRole('button', { name: 'Templates' }));
+    fireEvent.click(slideTool('Templates'));
     const template = await screen.findByRole('menuitem', { name: 'Title slide' });
     await act(async () => {
         fireEvent.click(template);
     });
-    const inserted = state.document().lesson.slides.at(-1);
+    const current = state.document();
+    const inserted = current.lesson.slides.at(-1);
     if (!inserted || initial.content[inserted.id])
         throw new Error('Missing inserted template slide');
-    expect(state.snapshot(inserted.id)).toBeUndefined();
+    expect(componentSnapshot(current, inserted.id)).toBeUndefined();
     expect(
-        requiredFixture(
-            state.document().content[inserted.id],
-            'state.document().content[inserted.id]',
-        ).root.props.simulator?.visible,
+        requiredFixture(current.content[inserted.id], 'current.content[inserted.id]').root.props
+            .simulator?.visible,
     ).toBe(false);
-    expect(resolveSlideSimulator(state.document(), inserted.id)).toEqual(legacy);
-    expect(state.document().content[firstId]).toEqual(initial.content[firstId]);
-    expect(state.document().simulator).toEqual(legacy.simulator);
-    expect(state.document().simulator_source).toEqual(legacy.simulator_source);
-    expect(state.document().simulator_content).toEqual(legacy.simulator_content);
+    expect(resolveSlideSimulator(current, inserted.id)).toEqual(legacy);
+    expect(current.content[firstId]).toEqual(initial.content[firstId]);
+    expect(current.simulator).toEqual(legacy.simulator);
+    expect(current.simulator_source).toEqual(legacy.simulator_source);
+    expect(current.simulator_content).toEqual(legacy.simulator_content);
 });
 
 it.each([
@@ -1156,13 +1173,13 @@ it('distinguishes an imported workspace snapshot from a current-tenant source wi
     sources.list.mockResolvedValue({ options: [currentOption] });
     sources.load.mockResolvedValue(sourceB);
     const state = editor(sources, initial);
-    fireEvent.click(screen.getByRole('button', { name: /^\d+\. Simulator$/ }));
-    const selector = await screen.findByRole('combobox', { name: 'Saved simulator' });
-    await screen.findByRole('option', { name: currentOption.label });
+    fireEvent.click(slideButton(/^\d+\. Simulator$/));
+    const selector = await slideInspector().findByRole('combobox', { name: 'Saved simulator' });
+    await within(selector).findByRole('option', { name: currentOption.label });
     expect(selector).toHaveValue(`workspace-template:${tenantA}:7`);
-    expect(screen.getByRole('option', { name: /Imported tenant A.*saved snapshot/ })).toHaveValue(
-        `workspace-template:${tenantA}:7`,
-    );
+    expect(
+        within(selector).getByRole('option', { name: /Imported tenant A.*saved snapshot/ }),
+    ).toHaveValue(`workspace-template:${tenantA}:7`);
     expect(state.snapshot(firstId)).toEqual(sourceA);
     expect(sources.load).not.toHaveBeenCalled();
     fireEvent.change(selector, { target: { value: currentOption.id } });

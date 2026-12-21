@@ -1,3 +1,4 @@
+// @vitest-environment node
 import { expect, it, vi } from 'vitest';
 import { createSimulatorPreviewStore } from '../../src/simulators/preview/simulatorPreviewStore.js';
 import { emptySimulatorStore } from '@signalsafe/simulator-core/apps/contracts';

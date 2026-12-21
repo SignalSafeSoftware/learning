@@ -1,3 +1,4 @@
+// @vitest-environment node
 import { expect, it } from 'vitest';
 import { decompileTreeSpec, type TreeGraph } from '@signalsafe/tree-spec';
 import {

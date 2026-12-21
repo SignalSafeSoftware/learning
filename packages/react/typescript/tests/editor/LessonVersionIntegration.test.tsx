@@ -1,3 +1,5 @@
+import { slideButton, slideInspector } from '../shared/slideControls.js';
+import { finishModalExit } from '../modalTransitions.js';
 import { createBootstrapBlock } from '@signalsafe/content-editor-react/bootstrapRegistry';
 import { pickerButton } from './pickerTesting.js';
 import { act, fireEvent, render, screen, waitFor } from '@testing-library/react';
@@ -36,17 +38,17 @@ it('keeps root settings on v3 through subsequent canvas changes', () => {
     }
     render(<Editor />);
     expect(slideDocumentStructureSchema.parse(JSON.parse(latest)).version).toBe(3);
-    fireEvent.change(screen.getByRole('combobox', { name: 'Slide padding' }), {
+    fireEvent.change(slideInspector().getByRole('combobox', { name: 'Slide padding' }), {
         target: { value: '2' },
     });
     let document = slideDocumentStructureSchema.parse(JSON.parse(latest));
     expect(document.version).toBe(3);
     const id = document.lesson.slides[0]!.id;
     expect(document.content[id]!.root.props.container).toMatchObject({ padding: 2 });
-    fireEvent.change(screen.getByRole('combobox', { name: 'Slide background' }), {
+    fireEvent.change(slideInspector().getByRole('combobox', { name: 'Slide background' }), {
         target: { value: 'dark' },
     });
-    fireEvent.change(screen.getByRole('combobox', { name: 'Slide padding' }), {
+    fireEvent.change(slideInspector().getByRole('combobox', { name: 'Slide padding' }), {
         target: { value: '4' },
     });
     document = slideDocumentStructureSchema.parse(JSON.parse(latest));
@@ -79,9 +81,11 @@ it('inserts table captions before existing sections and prevents duplicate capti
         createBootstrapBlock('TableBody', 'body', 'table'),
     ];
     const read = mountDocument(slideDocumentStructureSchema.parse(initial));
-    fireEvent.click(screen.getByRole('button', { name: '1. Table' }));
-    fireEvent.click(screen.getByRole('button', { name: 'Add element' }));
-    fireEvent.click(pickerButton('Table caption'));
+    fireEvent.click(slideButton('1. Table'));
+    fireEvent.click(slideButton('Add element'));
+    const dialog = screen.getByRole('dialog', { name: 'Add element' });
+    fireEvent.click(pickerButton('Table caption', dialog));
+    await finishModalExit(dialog);
     await waitFor(() =>
         expect(
             screen.queryByRole('dialog', { name: 'Add element', hidden: true }),
@@ -96,7 +100,7 @@ it('inserts table captions before existing sections and prevents duplicate capti
             .filter((block) => block.props.parentId === table.props.id)
             .map((block) => block.type),
     ).toEqual(['TableCaption', 'TableHead', 'TableBody']);
-    fireEvent.click(screen.getByRole('button', { name: 'Add element' }));
+    fireEvent.click(slideButton('Add element'));
     expect(pickerButton('Table caption')).toBeDisabled();
 });
 it('preserves nested relationships while omitting the parent component inspector', async () => {
@@ -129,7 +133,7 @@ it('preserves nested relationships while omitting the parent component inspector
         }),
     );
     await act(async () => {
-        fireEvent.click(screen.getByRole('button', { name: '3. Row' }));
+        fireEvent.click(slideButton('3. Row'));
     });
     expect(screen.queryByRole('combobox', { name: 'Container' })).not.toBeInTheDocument();
     expect(screen.queryByLabelText('Parent component')).not.toBeInTheDocument();

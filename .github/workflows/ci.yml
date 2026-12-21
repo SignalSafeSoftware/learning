@@ -16,125 +16,134 @@ jobs:
   python:
     uses: $/.github/workflows/python.yml
 
-  typescript:
-    name: ${{ matrix.owner }} on Node ${{ matrix.node }}
+  core:
+    name: core on Node ${{ matrix.node }}
     runs-on: ubuntu-latest
     timeout-minutes: 45
     strategy:
       fail-fast: false
       matrix:
-        include:
-          - {owner: core, node: '26'}
-          - {owner: core, node: '24'}
-          - {owner: react, node: '24'}
-          - {owner: react, node: '26'}
-    env:
-      OWNER: ${{ matrix.owner }}
-      PACKAGE: '@signalsafe/learning-${{ matrix.owner }}'
+        node: ['24', '26']
     steps:
       - uses: $/.github/actions/setup
         with:
           node: ${{ matrix.node }}
-      - name: Build the local Core dependency and restore reviewed test inputs
-        if: matrix.owner == 'react'
-        run: |
-          yarn workspace @signalsafe/learning-core build
-          upstream=$(node -p "require('./upstreams.json')['learning-react']")
-          git archive "$upstream" vendor/reactflow13 | tar -xf - -C packages/react
       - name: Check strict types
         timeout-minutes: 5
-        run: yarn workspace "$PACKAGE" typecheck --checkers 1
-      - name: Check formatting, coverage and installed packages
+        run: yarn workspace @signalsafe/learning-core typecheck --checkers 1
+      - name: Check formatting, coverage and installed package
+        working-directory: packages/core/typescript
         run: |
-          yarn workspace "$PACKAGE" lint
-          yarn workspace "$PACKAGE" format:check
-          if [[ "$OWNER" == core ]]; then
-            yarn workspace "$PACKAGE" test
-            yarn workspace "$PACKAGE" coverage:contracts
-          else
-            yarn workspace "$PACKAGE" test:coverage
-          fi
-          yarn workspace "$PACKAGE" build
-          yarn workspace "$PACKAGE" pack:dry-run
-          node "packages/$OWNER/scripts/check_npm_artifact.mjs"
-          if [[ "$OWNER" == react ]]; then
-            node packages/react/scripts/check_react_peers.mjs
-          fi
+          yarn lint
+          yarn format:check
+          yarn test
+          yarn coverage:contracts
+          yarn build
+          yarn pack:dry-run
+          node ../scripts/check_npm_artifact.mjs
           git diff --exit-code
       - name: Normalize Core coverage
-        if: matrix.owner == 'core' && matrix.node == '24'
+        if: matrix.node == '24'
         working-directory: packages/core
         run: python3 scripts/ci_quality.py typescript-coverage
-      - name: Normalize React coverage
-        if: matrix.owner == 'react' && matrix.node == '24'
-        working-directory: packages/react
-        run: |
-          node --input-type=module <<'NODE'
-          import assert from 'node:assert/strict';
-          import { execFileSync } from 'node:child_process';
-          import { existsSync, mkdirSync, readFileSync, realpathSync, writeFileSync } from 'node:fs';
-          import path from 'node:path';
-          const root = realpathSync(process.cwd());
-          assert.equal(execFileSync('git', ['rev-parse', 'HEAD'], { encoding: 'utf8' }).trim(), process.env.GITHUB_SHA);
-          const reports = [["typescript/coverage/lcov.info", "typescript"], ["typescript/coverage/configuration.lcov", "typescript"]];
-          for (const [filename, workspace] of reports) {
-            // Declaration-only records have no executable lines and Sonar does not index them.
-            const records = readFileSync(filename, 'utf8').split('end_of_record');
-            const executable = records.filter(record => {
-              if (!/^SF:.*\.d\.ts$/m.test(record)) return true;
-              assert.ok(!/^(DA|BRDA|FN):/m.test(record), 'A declaration record contains executable coverage');
-              assert.match(record, /^LF:0$/m);
-              return false;
-            });
-            const original = executable.join('end_of_record').split('\n');
-            let sources = 0;
-            const normalized = original.map((line) => {
-              if (!line.startsWith('SF:')) return line;
-              const resolved = realpathSync(path.resolve(root, workspace, line.slice(3)));
-              const relative = path.relative(root, resolved);
-              assert.ok(relative && !relative.startsWith(`..${path.sep}`) && relative !== '..' && !path.isAbsolute(relative));
-              assert.ok(existsSync(resolved));
-              sources += 1;
-              return `SF:${relative.split(path.sep).join('/')}`;
-            });
-            assert.ok(sources > 0, `${filename} contains no source records`);
-            assert.deepEqual(normalized.filter((line) => !line.startsWith('SF:')), original.filter((line) => !line.startsWith('SF:')));
-            writeFileSync(filename, normalized.join('\n'));
-          }
-          mkdirSync('coverage', { recursive: true });
-          writeFileSync('coverage/typescript-revision.txt', `${process.env.GITHUB_SHA}\n`);
-          NODE
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7
         if: matrix.node == '24'
         with:
-          name: coverage-${{ matrix.owner }}-${{ github.sha }}
+          name: coverage-core-${{ github.sha }}
           path: |
-            packages/${{ matrix.owner }}/typescript/coverage/lcov.info
-            packages/${{ matrix.owner }}/typescript/coverage/contracts/lcov.info
-            packages/${{ matrix.owner }}/typescript/coverage/*.lcov
-            packages/${{ matrix.owner }}/coverage/typescript-revision.txt
+            packages/core/typescript/coverage/lcov.info
+            packages/core/typescript/coverage/contracts/lcov.info
+            packages/core/typescript/coverage/*.lcov
+            packages/core/coverage/typescript-revision.txt
           if-no-files-found: error
           retention-days: 3
 
+  # Merge independently so Node 24 can release its sealed report to Sonar.
+  react-tests-24:
+    uses: $/.github/workflows/react-tests.yml
+    with:
+      node: '24'
 
-      - name: Verify the React showcase
-        if: matrix.owner == 'react' && matrix.node == '24'
+  react-tests-26:
+    uses: $/.github/workflows/react-tests.yml
+    with:
+      node: '26'
+
+  showcase:
+    name: Build React package and showcase on Node 24
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: $/.github/actions/setup
+      - name: Verify the React showcase and browser test plan
+        working-directory: packages/react/typescript
         run: |
-          yarn workspace "$PACKAGE" showcase:lint
-          yarn workspace "$PACKAGE" showcase:build
+          yarn workspace @signalsafe/learning-core build
+          yarn showcase:lint
+          yarn showcase:build
+          node --test tests/browser/*.node.mjs
+          git diff --exit-code
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7
-        if: matrix.owner == 'react' && matrix.node == '24'
         with:
-          name: learning-browser-build
+          name: learning-browser-build-${{ github.sha }}
           path: |
+            packages/core/typescript/dist
             packages/react/typescript/dist
             packages/react/typescript/showcase/dist
           if-no-files-found: error
           retention-days: 1
 
+  react-24:
+    name: react on Node 24
+    needs: showcase
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - uses: $/.github/actions/setup
+      - &download-build
+        uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8
+        with:
+          name: learning-browser-build-${{ github.sha }}
+          path: ${{ runner.temp }}/build
+          skip-decompress: true
+      - &unpack-build
+        name: Restore Core, React and showcase builds
+        run: python3 -m zipfile -e "$RUNNER_TEMP/build/"* packages
+      - &check-types
+        name: Check strict types
+        timeout-minutes: 5
+        run: yarn workspace @signalsafe/learning-react typecheck --checkers 1
+      - &check-package
+        name: Check React formatting and archive in an isolated consumer
+        run: |
+          yarn workspace @signalsafe/learning-react lint
+          yarn workspace @signalsafe/learning-react format:check
+          yarn workspace @signalsafe/learning-react pack:dry-run
+          upstream=$(node -p "require('./upstreams.json')['learning-react']")
+          git archive "$upstream" vendor/reactflow13 | tar -xf - -C packages/react
+          node packages/react/scripts/check_npm_artifact.mjs
+      - &check-peers
+        name: Verify all four React and TypeScript consumer combinations
+        run: |
+          node packages/react/scripts/check_react_peers.mjs
+          git diff --exit-code
+
+  react-26:
+    name: react on Node 26
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - uses: $/.github/actions/setup
+        with:
+          node: '26'
+      - run: yarn build:workspaces
+      - *check-types
+      - *check-package
+      - *check-peers
+
   browser:
     name: Browser shard ${{ matrix.shard }} of 4
-    needs: typescript
+    needs: showcase
     runs-on: ubuntu-latest
     timeout-minutes: 20
     strategy:
@@ -143,22 +152,19 @@ jobs:
         shard: [1, 2, 3, 4]
     steps:
       - uses: $/.github/actions/setup
-      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8
-        with:
-          name: learning-browser-build
-          path: ${{ runner.temp }}/build
-          skip-decompress: true
+      - *download-build
+      - *unpack-build
       - name: Verify real components and responsive navigation
         working-directory: packages/react/typescript
+        env:
+          SHARD: ${{ matrix.shard }}
         run: |
-          python3 -m zipfile -e "$RUNNER_TEMP/build/"* .
-          yarn workspace @signalsafe/learning-core build
           yarn playwright install --with-deps chromium
-          yarn showcase:test --shard=${{ matrix.shard }}/4 --reporter=line
+          node tests/browser/runShard.mjs "$SHARD/4"
 
   verify:
     name: Combined coverage, dependency audit and SonarCloud
-    needs: [typescript, python]
+    needs: [core, python, react-tests-24]
     runs-on: ubuntu-latest
     timeout-minutes: 25
     environment:
@@ -247,11 +253,11 @@ jobs:
   complete:
     name: Required migration checks
     if: always()
-    needs: [typescript, python, verify, browser]
+    needs: [core, python, react-tests-24, react-tests-26, showcase, react-24, react-26, browser, verify]
     runs-on: ubuntu-latest
     timeout-minutes: 5
     steps:
       - name: Require every verification job
         env:
           RESULTS: ${{ toJSON(needs.*.result) }}
-        run: jq -e 'length == 4 and all(. == "success")' <<< "$RESULTS"
+        run: jq -e 'length == 9 and all(. == "success")' <<< "$RESULTS"

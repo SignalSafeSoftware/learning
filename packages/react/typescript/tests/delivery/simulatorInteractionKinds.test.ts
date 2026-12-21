@@ -1,3 +1,4 @@
+// @vitest-environment node
 import { expect, it } from 'vitest';
 import { simulatorInteractionKind } from '../../src/delivery/simulatorInteractionKinds.js';
 import type { SimulatorEventKind } from '@signalsafe/simulator-react/types/simulatorEvents';

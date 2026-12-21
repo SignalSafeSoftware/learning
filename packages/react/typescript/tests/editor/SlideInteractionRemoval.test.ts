@@ -1,3 +1,4 @@
+// @vitest-environment node
 import { expect, it } from 'vitest';
 import { createBootstrapBlock } from '@signalsafe/content-editor-react/bootstrapRegistry';
 import { removeBlockFamily } from '@signalsafe/content-editor-react/authoringActions';
