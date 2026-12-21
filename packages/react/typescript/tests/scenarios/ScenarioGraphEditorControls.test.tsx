@@ -188,7 +188,7 @@ it('deletes a node, selects choices and edge links, and opens the retained JSON 
     fireEvent.click(screen.getByRole('tab', { name: 'Source' }));
     expect(screen.getByLabelText('Scenario JSON')).toHaveAttribute('readonly');
     const beforeSource = current().tree;
-    act(() => capture.sourceChange?.('{\"nodes\":{}}'));
+    act(() => capture.sourceChange?.('{"nodes":{}}'));
     expect(current().tree).toBe(beforeSource);
     fireEvent.click(screen.getByRole('tab', { name: 'Canvas' }));
     fireEvent.click(screen.getByRole('button', { name: 'Add node' }));

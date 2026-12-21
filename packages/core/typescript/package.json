@@ -146,7 +146,7 @@
     "scripts": {
         "build": "node scripts/build.mjs",
         "typecheck": "tsc --noEmit",
-        "lint": "oxlint --deny-warnings src",
+        "lint": "cd .. && oxlint --deny-warnings --report-unused-disable-directives typescript scripts",
         "format:check": "oxfmt --check .",
         "test": "vitest run --configLoader native --no-cache --coverage && yarn test:configuration",
         "test:configuration": "node --experimental-strip-types --test --experimental-test-coverage --test-coverage-include=vitest.config.ts --test-coverage-include=vitest.contract-coverage.config.ts --test-coverage-lines=100 --test-coverage-branches=100 --test-coverage-functions=100 --test-reporter=spec --test-reporter-destination=stdout --test-reporter=lcov --test-reporter-destination=coverage/config.lcov tests/configuration-contract.mjs",

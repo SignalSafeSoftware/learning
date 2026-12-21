@@ -18,6 +18,9 @@ yarn dedupe --check
 yarn npm audit --all --recursive
 npm run audit:dependencies
 yarn build:workspaces
+yarn lint:tooling
+yarn workspaces foreach -A run lint
+yarn workspace @signalsafe/learning-react showcase:lint
 yarn workspace @signalsafe/learning-core test
 yarn workspace @signalsafe/learning-core coverage:contracts
 yarn workspace @signalsafe/learning-react test:coverage
