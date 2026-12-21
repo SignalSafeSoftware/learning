@@ -11,6 +11,7 @@
         "audit:dependencies": "node scripts/audit-dependencies.mjs"
     },
     "devDependencies": {
+        "ace-builds": "1.45.2",
         "semver": "7.8.6",
         "yaml": "^2.8.2"
     }

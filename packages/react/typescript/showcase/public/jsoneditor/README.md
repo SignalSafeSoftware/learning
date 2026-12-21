@@ -1,7 +1,7 @@
-# JSONEditor
+# Showcase JSON editor
 
-Pinned npm package jsoneditor@9.10.0, matching the lesson host.
-Integrity: sha512-vmVSD3ubZ8jwkiDKVW5MB5ESI/MUm4trVUw5WnT4j5FV6m81liA2YfQ0l84PlN4qJ3DCeYWFWfprOUoCjzkDhQ==
+The gallery uses JSONEditor 9.10.0 in its minimalist distribution. The stylesheet, icon sprite and LICENSE come from the same upstream release. The full distribution embeds Ajv and uri-js.
 
-The bundled JavaScript, stylesheet and icon sprite come from the package's dist directory.
-See LICENSE for the upstream license. No CDN fetch is needed by this showcase.
+Run `yarn showcase:assets` before starting Vite directly. The normal gallery build prepares these files automatically. First use requires curl, tar and access to the npm registry. The build verifies the archive and extracted script, then checks the local script on every reuse. Delete a damaged generated script and rerun the command to restore it.
+
+Ace comes from the locked ace-builds development dependency. Load Ace, JSON mode, language tools and search before JSONEditor. Keep the worker and Ace license beside ace.js. The finished JSON editor loads all of its assets locally.

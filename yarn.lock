@@ -3000,6 +3000,7 @@ __metadata:
   version: 0.0.0-use.local
   resolution: "@signalsafe/learning@workspace:."
   dependencies:
+    ace-builds: "npm:1.45.2"
     semver: "npm:7.8.6"
     yaml: "npm:^2.8.2"
   languageName: unknown
@@ -4091,6 +4092,13 @@ __metadata:
   version: 5.0.0
   resolution: "abbrev@npm:5.0.0"
   checksum: 10c0/8e88f5c798ea4562d28c5a3e9ad69e3879890bc5d695d8f2dffb8609be4c890aacc8f80ef4553fdd2c6a62d70c2ce8bc57b38074e383beb7487bdafa9ed42ea5
+  languageName: node
+  linkType: hard
+
+"ace-builds@npm:1.45.2":
+  version: 1.45.2
+  resolution: "ace-builds@npm:1.45.2"
+  checksum: 10c0/8d256b40e3cea6bd00fea4fa9068b4a9284d41b8b6f49aa90b35dd75e63b3e6fec8bf4ec9ee1e7afe60267b78d7a6ef2067826ae1463767385b1664b192c74cd
   languageName: node
   linkType: hard
 

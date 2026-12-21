@@ -19,3 +19,7 @@ coverage.xml
 /packages/react/vendor/
 test-results/
 playwright-report/
+
+# Reproduced by showcase:assets
+/packages/react/typescript/showcase/public/jsoneditor/jsoneditor-minimalist.min.js
+/packages/react/typescript/showcase/public/jsoneditor/ace/
