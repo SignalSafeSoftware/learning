@@ -100,33 +100,11 @@ jobs:
     timeout-minutes: 45
     steps:
       - uses: $/.github/actions/setup
-      - &download-build
-        uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8
-        with:
-          name: learning-browser-build-${{ github.sha }}
-          path: ${{ runner.temp }}/build
-          skip-decompress: true
-      - &unpack-build
-        name: Restore Core, React and showcase builds
-        run: python3 -m zipfile -e "$RUNNER_TEMP/build/"* packages
-      - &check-types
-        name: Check strict types
+      - uses: $/.github/actions/restore-build
+      - name: Check strict types
         timeout-minutes: 5
         run: yarn workspace @signalsafe/learning-react typecheck --checkers 1
-      - &check-package
-        name: Check React formatting and archive in an isolated consumer
-        run: |
-          yarn workspace @signalsafe/learning-react lint
-          yarn workspace @signalsafe/learning-react format:check
-          yarn workspace @signalsafe/learning-react pack:dry-run
-          upstream=$(node -p "require('./upstreams.json')['learning-react']")
-          git archive "$upstream" vendor/reactflow13 | tar -xf - -C packages/react
-          node packages/react/scripts/check_npm_artifact.mjs
-      - &check-peers
-        name: Verify all four React and TypeScript consumer combinations
-        run: |
-          node packages/react/scripts/check_react_peers.mjs
-          git diff --exit-code
+      - uses: $/.github/actions/check-react
 
   react-26:
     name: react on Node 26
@@ -137,9 +115,10 @@ jobs:
         with:
           node: '26'
       - run: yarn build:workspaces
-      - *check-types
-      - *check-package
-      - *check-peers
+      - name: Check strict types
+        timeout-minutes: 5
+        run: yarn workspace @signalsafe/learning-react typecheck --checkers 1
+      - uses: $/.github/actions/check-react
 
   browser:
     name: Browser shard ${{ matrix.shard }} of 4
@@ -152,8 +131,7 @@ jobs:
         shard: [1, 2, 3, 4]
     steps:
       - uses: $/.github/actions/setup
-      - *download-build
-      - *unpack-build
+      - uses: $/.github/actions/restore-build
       - name: Verify real components and responsive navigation
         working-directory: packages/react/typescript
         env:

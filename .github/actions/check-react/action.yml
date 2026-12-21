@@ -1,0 +1,19 @@
+name: Check React packaging and consumer compatibility
+description: Validate the built workspace against the supported React and TypeScript combinations
+runs:
+  using: composite
+  steps:
+    - name: Check React formatting and archive in an isolated consumer
+      shell: bash
+      run: |
+        yarn workspace @signalsafe/learning-react lint
+        yarn workspace @signalsafe/learning-react format:check
+        yarn workspace @signalsafe/learning-react pack:dry-run
+        upstream=$(node -p "require('./upstreams.json')['learning-react']")
+        git archive "$upstream" vendor/reactflow13 | tar -xf - -C packages/react
+        node packages/react/scripts/check_npm_artifact.mjs
+    - name: Verify all four React and TypeScript consumer combinations
+      shell: bash
+      run: |
+        node packages/react/scripts/check_react_peers.mjs
+        git diff --exit-code

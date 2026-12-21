@@ -1,5 +1,11 @@
 import { defineConfig } from '@playwright/test';
 
+// Playwright forces color in its children. Express plain output with one setting before they start.
+if (process.env.NO_COLOR) {
+    delete process.env.NO_COLOR;
+    process.env.FORCE_COLOR = '0';
+}
+
 export default defineConfig({
     testDir: '.',
     testMatch: '*.spec.ts',
