@@ -255,5 +255,6 @@ def test_responsive_spacing_matches_authoring_shorthand(spacing: str) -> None:
 
 @pytest.mark.parametrize("length", ["٣px", "1.٢rem", ".\uff15em"])
 def test_slide_spacing_requires_ascii_digits(length: str) -> None:
+    group = block("Group", "group", minHeight=length)
     with pytest.raises(ValidationError):
-        content(block("Group", "group", minHeight=length))
+        content(group)
