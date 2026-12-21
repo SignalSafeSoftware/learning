@@ -1,0 +1,165 @@
+body {
+    margin: 0;
+    font-family: var(--bs-body-font-family);
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+}
+.workspace-shell {
+    --workspace-header-height: 56px;
+    --workspace-sidebar-width: 70px;
+    display: flex;
+    flex-direction: column;
+    min-height: 100vh;
+}
+.workspace-shell > main {
+    flex: 1;
+}
+.workspace-shell[data-collapsed='false'] {
+    --workspace-sidebar-width: 280px;
+}
+.workspace-header {
+    position: sticky;
+    top: 0;
+    z-index: 1020;
+}
+.workspace-header .container-fluid {
+    flex-wrap: wrap;
+}
+.workspace-header .navbar-brand,
+.workspace-header .navbar-nav {
+    min-width: 0;
+    max-width: 100%;
+    overflow-wrap: anywhere;
+}
+.workspace-header .navbar-brand {
+    white-space: normal;
+}
+.workspace-header button.nav-link {
+    width: auto;
+    align-self: center;
+    padding: 0.25rem 0;
+    border: 0;
+    border-radius: 0;
+    background: transparent;
+    box-shadow: none;
+    font: inherit;
+    text-decoration: none;
+}
+.workspace-sidebar {
+    position: fixed;
+    top: var(--workspace-header-height);
+    bottom: 0;
+    left: 0;
+    z-index: 1000;
+    width: var(--workspace-sidebar-width);
+    padding: 1rem 0;
+    overflow: auto;
+}
+.workspace-sidebar-heading {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+}
+.workspace-sidebar-heading button {
+    font-size: 1.5rem;
+    font-weight: bold;
+}
+.workspace-shell[data-collapsed='false'] .workspace-sidebar {
+    padding-inline: 1rem;
+}
+.workspace-shell[data-collapsed='false'] .workspace-sidebar-heading {
+    justify-content: space-between;
+}
+.workspace-sidebar-nav .nav-link {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.5rem;
+    white-space: normal;
+    overflow-wrap: anywhere;
+}
+.workspace-sidebar-icon {
+    font-size: 1.35rem;
+}
+.workspace-content {
+    --editor-status-inset: 1.5rem;
+    margin-left: var(--workspace-sidebar-width);
+    max-width: calc(100% - var(--workspace-sidebar-width));
+    padding: 1rem 1.5rem;
+}
+.workspace-stage {
+    min-width: 0;
+}
+.gallery-footer {
+    padding: 0.25rem 0.5rem;
+    font-size: 0.75rem;
+    line-height: 1.5;
+}
+.gallery-footer nav {
+    align-items: center;
+}
+/* Viewport layout utility supplied by both hosts to the package-owned graph. */
+.workspace-stage .h-70vh {
+    height: 70vh;
+    min-height: 20rem;
+}
+.workspace-skip {
+    position: fixed;
+    top: -10rem;
+    left: 1rem;
+    z-index: 2000;
+    padding: 0.75rem;
+    background: var(--bs-body-bg);
+}
+.workspace-skip:focus {
+    top: 0;
+}
+.workspace-menu-toggle {
+    display: none;
+}
+@media (max-width: 767px) {
+    .workspace-content {
+        margin-left: 0;
+        max-width: 100%;
+    }
+    .workspace-menu-toggle {
+        display: block;
+    }
+    .workspace-sidebar {
+        display: none;
+    }
+    .workspace-shell[data-menu-open='true'] .workspace-sidebar {
+        display: block;
+    }
+    .workspace-header .navbar-text {
+        display: none;
+    }
+}
+
+@media (min-width: 768px) {
+    .workspace-content:has(
+        .lesson-editor[data-editor-page='slides'] .editor-page-statusbar:not(:empty)
+    ) {
+        padding-bottom: 0;
+    }
+    .workspace-content:has(
+            .lesson-editor[data-editor-page='slides'] .editor-page-statusbar:not(:empty)
+        )
+        > footer {
+        position: absolute;
+        width: 1px;
+        height: 1px;
+        padding: 0;
+        margin: 0 !important;
+        overflow: hidden;
+        clip-path: inset(50%);
+        white-space: nowrap;
+    }
+}
+
+.workspace-sidebar-nav {
+    gap: 0.25rem;
+}
+.workspace-shell[data-collapsed='false'] .workspace-sidebar-nav .nav-link {
+    justify-content: start;
+}

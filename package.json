@@ -1,18 +1,17 @@
 {
-  "name": "learning-core-workspace",
-  "version": "0.0.0",
-  "private": true,
-  "workspaces": [
-    "typescript"
-  ],
-  "scripts": {
-    "build": "npm run build --workspace @signalsafe/learning-core",
-    "typecheck": "npm run typecheck --workspace @signalsafe/learning-core",
-    "test": "npm run test --workspace @signalsafe/learning-core --"
-  },
-  "devDependencies": {
-    "@vitest/coverage-v8": "5.1.2",
-    "vitest": "5.1.2",
-    "vitest-fail-on-console": "0.10.1"
-  }
+    "name": "@signalsafe/learning",
+    "private": true,
+    "packageManager": "yarn@4.19.0",
+    "workspaces": [
+        "packages/core/typescript",
+        "packages/react/typescript"
+    ],
+    "scripts": {
+        "build:workspaces": "yarn workspaces foreach -A -t run build",
+        "audit:dependencies": "node scripts/audit-dependencies.mjs"
+    },
+    "devDependencies": {
+        "semver": "7.8.6",
+        "yaml": "^2.8.2"
+    }
 }

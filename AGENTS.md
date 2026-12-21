@@ -1,11 +1,10 @@
-# learning-core development
+# Learning development
 
-Preserve uncommitted work. Do not commit, push, tag, publish or deploy without explicit user authorization.
-Read docs/README.md for boundaries and host adoption. Keep strict types and linting; no unsafe casts, type/lint suppressions, aliases for retired APIs, or hidden host imports.
-Use servicePhilosophy for Python service foundations and sqlPhilosophy for typed repositories; domain logic belongs here, not in copies of those frameworks. Core packages own default mapped models and reusable field contracts. Hosts provide authorization, transactions, application relationships, providers and deliberate repository/service overrides. Compose services from repositories; do not add per-column bindings, response callbacks, CRUD ports or repository-to-service calls. Preserve established IDs, tables, ordering and error envelopes.
-TypeScript source, docs, tests and outputs live in typescript/. Python implementations, when present, live in python/src, python/docs, python/tests and python/dist. UI packages contain no Python placeholder implementation.
-Run TypeScript typecheck, lint, format checks, tests, build and pack dry-run. For core packages run Python Ruff, strict mypy, tests, build and wheel validation. Verify installed artifacts and real host integration after repinning. UI changes need accessibility and host validation. Relevant persistence/authentication changes require independent review and disposable-database verification.
-Local .codex/skills contains general engineering skills and agents/openai.yaml metadata. Package-specific commands in this file and current workflows supersede copied assessment/TreeSpec instructions; use those compatibility skills only for changes to their actual contracts.
+Keep this verification workspace private. Preserve existing work. Commit and push only with explicit approval. Do not tag, publish, transfer grants or deploy from this workspace.
+
+Read README.md and the affected package's docs/README.md. Use the single root Yarn 4 workspace and Core's Python uv lock. Keep the original package names, exports, dependency ranges and separate versions. Build Core before React. Use npm for independent consumer and archive checks.
+
+Core owns portable course, content and progress contracts, domain behavior and persistence. Use the existing service and repository foundations. Hosts own transport, transactions, providers and authorization. React owns reusable authoring and delivery UI. Keep host integrations and deployment out of the libraries. Preserve generated contract drift checks, full coverage, installed consumers, verified provenance, strict types and accessibility checks. Use disposable databases for integration tests. Persistence and authorization changes require independent review.
 
 <!-- shared-sonar-policy:start -->
 

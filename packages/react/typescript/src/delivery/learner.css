@@ -1,0 +1,216 @@
+/**
+ * Learning domain styling for @signalsafe/tree-spec-assessment/react/learner.
+ *
+ * The learner package deliberately emits semantic hooks instead of importing
+ * Bootstrap. These rules make its decisions match the existing NodeCard UI.
+ */
+
+.tree-spec-decision-view__caption {
+    margin-bottom: 0.75rem;
+    color: var(--bs-secondary-color, #6c757d);
+    font-size: 0.875rem;
+}
+
+.tree-spec-decision-view__choices {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    min-inline-size: 0;
+    gap: 0.5rem;
+}
+
+.tree-spec-decision-view__choices-legend {
+    margin-bottom: 0;
+    font-size: 1rem;
+    overflow-wrap: anywhere;
+}
+
+.tree-spec-decision-view__choice {
+    --bs-btn-padding-x: 0.75rem;
+    --bs-btn-padding-y: 0.375rem;
+    --bs-btn-font-family: var(--bs-body-font-family);
+    --bs-btn-font-size: 1rem;
+    --bs-btn-font-weight: 400;
+    --bs-btn-line-height: 1.5;
+    --bs-btn-color: var(--bs-body-color, #212529);
+    --bs-btn-bg: transparent;
+    --bs-btn-border-width: var(--bs-border-width, 1px);
+    --bs-btn-border-color: var(--bs-secondary-color, #6c757d);
+    --bs-btn-hover-color: var(--bs-btn-color);
+    --bs-btn-hover-bg: var(--bs-btn-bg);
+    --bs-btn-hover-border-color: var(--bs-primary, #0d6efd);
+    --bs-btn-focus-shadow-rgb: var(--bs-primary-rgb, 13, 110, 253);
+    --bs-btn-disabled-color: var(--bs-secondary-color, #6c757d);
+    --bs-btn-disabled-bg: transparent;
+    --bs-btn-disabled-border-color: var(--bs-secondary-color, #6c757d);
+
+    display: block;
+    width: 100%;
+    padding: var(--bs-btn-padding-y) var(--bs-btn-padding-x);
+    font-family: var(--bs-btn-font-family);
+    font-size: var(--bs-btn-font-size);
+    font-weight: var(--bs-btn-font-weight);
+    line-height: var(--bs-btn-line-height);
+    color: var(--bs-btn-color);
+    text-align: center;
+    overflow-wrap: anywhere;
+    text-decoration: none;
+    vertical-align: middle;
+    cursor: pointer;
+    user-select: none;
+    border: var(--bs-btn-border-width) solid var(--bs-btn-border-color);
+    border-radius: var(--bs-border-radius, 0.375rem);
+    background-color: var(--bs-btn-bg);
+    transition:
+        color 0.15s ease-in-out,
+        background-color 0.15s ease-in-out,
+        border-color 0.15s ease-in-out,
+        box-shadow 0.15s ease-in-out;
+}
+
+.tree-spec-decision-view__choice:hover {
+    color: var(--bs-btn-hover-color);
+    background-color: var(--bs-btn-hover-bg);
+    border-color: var(--bs-btn-hover-border-color);
+}
+
+.tree-spec-decision-view__choice:focus-visible {
+    color: var(--bs-btn-hover-color);
+    background-color: var(--bs-btn-hover-bg);
+    border-color: var(--bs-btn-hover-border-color);
+    outline: 0;
+    box-shadow: 0 0 0 0.25rem rgba(var(--bs-btn-focus-shadow-rgb), 0.5);
+}
+
+.tree-spec-decision-view__choice:disabled {
+    color: var(--bs-btn-disabled-color);
+    pointer-events: none;
+    background-color: var(--bs-btn-disabled-bg);
+    border-color: var(--bs-btn-disabled-border-color);
+    opacity: var(--bs-btn-disabled-opacity, 0.65);
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .tree-spec-decision-view__choice {
+        transition: none;
+    }
+}
+
+.tree-spec-decision-feedback-toast.decision-feedback-toast-card {
+    position: fixed;
+    inset-inline-end: 0;
+    inset-block-end: 0;
+    margin: 1rem;
+    width: 420px;
+    max-width: calc(100vw - 32px);
+    z-index: 2000;
+    border: var(--bs-border-width, 1px) solid var(--bs-border-color, #dee2e6);
+    border-radius: 10px;
+    color: var(--bs-body-color, #212529);
+    background-color: var(--bs-body-bg, #fff);
+    box-shadow: var(--bs-box-shadow, 0 0.5rem 1rem rgb(0 0 0 / 15%));
+}
+
+.tree-spec-decision-feedback-toast__body {
+    padding: 1rem;
+}
+
+.tree-spec-decision-feedback-toast__header {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 0.5rem;
+}
+
+.tree-spec-decision-feedback-toast__content {
+    min-width: 0;
+    flex-grow: 1;
+}
+
+.tree-spec-decision-feedback-toast__title {
+    font-weight: 600;
+}
+
+.tree-spec-decision-feedback-toast__body-text,
+.tree-spec-decision-feedback-toast__red-flags-title {
+    color: var(--bs-secondary-color, #6c757d);
+    font-size: 0.875rem;
+}
+
+.tree-spec-decision-feedback-toast__body-text {
+    margin-top: 0.25rem;
+}
+
+.tree-spec-decision-feedback-toast__red-flags,
+.tree-spec-decision-feedback-toast__takeaway {
+    margin-top: 0.5rem;
+}
+
+.tree-spec-decision-feedback-toast__red-flags-list {
+    margin: 0;
+    padding-left: 1.25rem;
+}
+
+.tree-spec-decision-feedback-toast__red-flag {
+    font-size: 0.875rem;
+}
+
+.tree-spec-decision-feedback-toast__takeaway {
+    padding: 0.5rem;
+    border-radius: var(--bs-border-radius, 0.375rem);
+    background-color: rgba(var(--bs-primary-rgb, 13, 110, 253), 0.1);
+    font-size: 0.875rem;
+}
+
+.tree-spec-decision-feedback-toast__takeaway-label {
+    font-weight: 600;
+}
+
+.tree-spec-decision-feedback-toast__close {
+    display: inline-block;
+    flex: 0 0 auto;
+    padding: 0.375rem 0.75rem;
+    border: var(--bs-border-width, 1px) solid var(--bs-secondary, #6c757d);
+    border-radius: var(--bs-border-radius, 0.375rem);
+    color: var(--bs-secondary, #6c757d);
+    background-color: transparent;
+    cursor: pointer;
+    font: inherit;
+    line-height: 1.5;
+}
+
+.tree-spec-decision-feedback-toast__close:hover,
+.tree-spec-decision-feedback-toast__close:focus-visible {
+    color: var(--bs-white, #fff);
+    background-color: var(--bs-secondary, #6c757d);
+}
+
+.tree-spec-decision-feedback-toast__close:focus-visible {
+    outline: 0;
+    box-shadow: 0 0 0 0.25rem rgba(var(--bs-secondary-rgb, 108, 117, 125), 0.5);
+}
+
+/* Keep the decision reachable without scrolling past a full phone. */
+.scenario-decision-layout {
+    display: grid;
+    grid-template-areas: 'response' 'simulator';
+    grid-template-columns: minmax(0, 1fr);
+    align-items: start;
+    gap: 1.5rem;
+}
+
+.scenario-decision-layout > .simulator-host-device {
+    grid-area: simulator;
+    min-width: 0;
+}
+
+.scenario-decision-layout__response {
+    grid-area: response;
+    min-width: 0;
+}
+
+@media (min-width: 768px) {
+    .scenario-decision-layout {
+        grid-template-areas: 'simulator response';
+        grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    }
+}

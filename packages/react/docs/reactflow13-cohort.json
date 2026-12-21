@@ -1,0 +1,41 @@
+{
+    "schemaVersion": 1,
+    "learningCandidate": "0.6.1",
+    "published": false,
+    "registryPublicationAuthorized": true,
+    "reactFlowVersion": "13.1.0",
+    "packages": {
+        "@signalsafe/tree-spec-editor-react": {
+            "version": "0.4.1",
+            "path": "vendor/reactflow13/signalsafe-tree-spec-editor-react-0.4.1.tgz",
+            "sha256": "5e479c545eb74ac8cd7dee47e6bb0f940c57ea45897c7ad83f0e88608a2a9b70",
+            "integrity": "sha512-P+6Kober263TDLAxhMI4CY3vbhqxtVoFj0wnYsY1ra7WJfTsZcn0ssUXXY5zv47aisMdHatKd9o5ylhxbedLZw==",
+            "registryTarball": "https://registry.npmjs.org/@signalsafe/tree-spec-editor-react/-/tree-spec-editor-react-0.4.1.tgz",
+            "registryPublished": true,
+            "source": {
+                "repository": "SignalSafeSoftware/tree-spec-editor-react",
+                "revision": "d67309cc183c61adf13ae0052bf8bd6d6292ed7c",
+                "qualification": "default-qualified",
+                "sourceUrl": "https://github.com/SignalSafeSoftware/tree-spec-editor-react/commit/d67309cc183c61adf13ae0052bf8bd6d6292ed7c",
+                "releaseWorkflow": "https://github.com/SignalSafeSoftware/tree-spec-editor-react/actions/runs/49918896366",
+                "scope": "Public registry archive matches the approved SHA256 seal; historical archive is an integrity fixture only. Active runtime, build and consumer dependencies use normal registry versions."
+            }
+        },
+        "@signalsafe/tree-spec-editor": {
+            "version": "0.6.0",
+            "path": "vendor/reactflow13/signalsafe-tree-spec-editor-0.6.0.tgz",
+            "sha256": "474de32a19b59794c36310fb180387d87519f40ef04b5db330782f014cee0f19",
+            "integrity": "sha512-dBtpHsmxAl8rN/aaPnf1vozDJbYiH6G6o5Ffrk5i7TuoiAVYJuJfYtW3bPGPEeKyEj8aCxiXiGvHtYlv5VBxkg==",
+            "registryTarball": "https://registry.npmjs.org/@signalsafe/tree-spec-editor/-/tree-spec-editor-0.6.0.tgz",
+            "registryPublished": true,
+            "source": {
+                "repository": "SignalSafeSoftware/tree-spec-editor",
+                "revision": "5afae02e03f9127636b0ed1052a44b9bf6d25672",
+                "qualification": "default-qualified",
+                "sourceUrl": "https://github.com/SignalSafeSoftware/tree-spec-editor/commit/5afae02e03f9127636b0ed1052a44b9bf6d25672",
+                "releaseWorkflow": "https://github.com/SignalSafeSoftware/tree-spec-editor/actions/runs/49925341497",
+                "scope": "Public registry archive matches the approved SHA256 seal; historical archive is an integrity fixture only. Active runtime, build and consumer dependencies use normal registry versions."
+            }
+        }
+    }
+}

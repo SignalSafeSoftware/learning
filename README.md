@@ -1,24 +1,35 @@
-# learning-core
+# Learning
 
-[![Build](https://github.com/SignalSafeSoftware/learning-core/actions/workflows/ci.yml/badge.svg?branch=main&event=push)](https://github.com/SignalSafeSoftware/learning-core/actions/workflows/ci.yml)
-[![npm version](https://img.shields.io/npm/v/@signalsafe/learning-core?logo=npm)](https://www.npmjs.com/package/@signalsafe/learning-core)
-[![npm downloads per month](https://img.shields.io/npm/dm/@signalsafe/learning-core?label=downloads%2Fmonth)](https://www.npmjs.com/package/@signalsafe/learning-core)
-[![PyPI version](https://img.shields.io/pypi/v/signalsafe-learning-core?logo=pypi)](https://pypi.org/project/signalsafe-learning-core/)
-[![License: MIT](https://img.shields.io/badge/license-MIT-blue)](https://github.com/SignalSafeSoftware/learning-core/blob/main/LICENSE)
+Private verification workspace for [Learning Core](packages/core/docs/README.md) and [Learning React](packages/react/docs/README.md). The import has both [source commits](upstreams.json) as parents. The libraries keep their original names and versions.
 
-[Current ownership, verification and adoption](docs/current-state-summary.md) distinguishes the maintained package APIs from historical release pins.
+| Distribution | Version | Source |
+| --- | --- | --- |
+| @signalsafe/learning-core | 0.5.0 | [Core TypeScript](packages/core/typescript) |
+| signalsafe-learning-core | 0.9.0 | [Core Python](packages/core/python) |
+| @signalsafe/learning-react | 0.7.0 | [React](packages/react/typescript) |
 
-Python `0.8.0` and TypeScript `0.4.0` added portable mocked Page values, integrity checks and outcome snapshot policy. The [Page ownership guide](python/docs/pages.md) and [TypeScript Page API](typescript/docs/pages.md) show the defining imports. Versions remain independently declared in each language manifest.
+## Local verification
 
-See [documentation](docs/README.md) and [Python usage](python/docs/README.md). Maintained code and build outputs live under their language folders. Application permissions, HTTP contracts, providers and transaction commits stay in the host.
+Use Node 24 or 26, Yarn 4.19.0 and npm 11.21.2. Run these from the repository root.
 
-[Release instructions](RELEASING.md) record the current build and adoption gates. [The October preparation record](docs/release-candidate-2026-10-21.md) remains dated history.
+```sh
+yarn install --immutable --mode=skip-build
+yarn dedupe --check
+yarn npm audit --all --recursive
+npm run audit:dependencies
+yarn build:workspaces
+yarn workspace @signalsafe/learning-core test
+yarn workspace @signalsafe/learning-core coverage:contracts
+yarn workspace @signalsafe/learning-react test:coverage
+yarn workspace @signalsafe/learning-react showcase:build
+```
 
-Historical reconciliation and verification: [2026-11-15 release notes](docs/release-reconciliation-2026-11-15.md).
+React uses the local Core workspace. Keep its version in sync with the published dependency. For isolated archive checks restore the reviewed editor fixtures from the imported React parent in a clean checkout using the [CI steps](.github/workflows/ci.yml). The workspace supplies the same missing peer providers as the original npm installs. Remove each version-specific Yarn package extension when the upstream declares the provider and both installed consumer checks pass.
 
-See [Python 0.8 category migration](python/docs/0.8-category-migration.md) for category evidence, retired topic APIs and retained publication identity.
+For Python 3.12–3.15, run `uv sync --frozen --group dev --no-build --no-install-project` under packages/core/python. The [Python matrix](.github/workflows/python.yml) checks minimum and latest compatible versions with wheel hashes. Use only a disposable PostgreSQL database for integration tests.
 
-Python 0.9 moves generic JSON diagnostics to API Philosophy 0.9.2; see the [JSON boundary migration](python/docs/0.9-json-boundary-migration.md). TypeScript remains 0.4.0.
+## Release boundary
 
-TypeScript 0.5.0 dependency preparation adopts API Philosophy 0.4.0; see the
-[migration](typescript/docs/0.5-api-philosophy-migration.md). API Philosophy 0.4.0 is publicly verified. Core publication requires normal registry resolution and complete qualification; Python remains 0.9.0.
+These workflows verify the packages and the browser showcase. They have no registry publisher or Pages deployment. Release documents inside the imported packages describe their original repositories. Keep new releases paused when retiring the original workflows until publisher grants and release verification have been reviewed separately.
+
+Main uses the protected sonar-verification environment. PRs run without the private reader. The Sonar quality gate and the full inventory are separate checks. Rotate the reader before expiry.

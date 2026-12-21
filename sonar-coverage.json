@@ -1,23 +1,41 @@
 {
   "reports": [
-    "typescript/coverage/lcov.info",
-    "typescript/coverage/contracts/lcov.info",
-    "typescript/coverage/config.lcov",
-    "python/coverage.xml",
-    "coverage/sonar-policy.xml"
+    "coverage/audit.lcov",
+    "coverage/sonar-policy.xml",
+    "packages/core/typescript/coverage/lcov.info",
+    "packages/core/typescript/coverage/contracts/lcov.info",
+    "packages/core/typescript/coverage/config.lcov",
+    "packages/core/python/coverage.xml",
+    "packages/react/typescript/coverage/lcov.info",
+    "packages/react/typescript/coverage/configuration.lcov"
   ],
   "nonExecutable": {
-    "python/src/learning_core/__init__.py": "Namespace package initializer contains only its module docstring; no imports or executable runtime statements.",
-    "python/src/learning_core/common/__init__.py": "Namespace package initializer contains only its module docstring; no imports or executable runtime statements.",
-    "python/src/learning_core/content/__init__.py": "Namespace package initializer contains only its module docstring; no imports or executable runtime statements.",
-    "python/src/learning_core/content/contracts/__init__.py": "Namespace package initializer contains only its module docstring; no imports or executable runtime statements.",
-    "python/src/learning_core/content/models/__init__.py": "Namespace package initializer contains only its module docstring; no imports or executable runtime statements.",
-    "python/src/learning_core/models/__init__.py": "Namespace package initializer contains only its module docstring; no imports or executable runtime statements.",
-    "python/src/learning_core/repositories/__init__.py": "Namespace package initializer contains only its module docstring; no imports or executable runtime statements.",
-    "python/src/learning_core/services/__init__.py": "Namespace package initializer contains only its module docstring; no imports or executable runtime statements.",
-    "typescript/src/content/collectionPage.ts": "Type-only CollectionPage alias; TypeScript erases its declaration and it has no runtime imports or values.",
-    "typescript/src/content/lessonContracts/types.gen.ts": "Generated TypeScript type declarations only; no executable validators or values. Adjacent generated Zod/semantics runtime remains fully source-indexed and covered.",
-    "typescript/src/contracts/authoring/types.gen.ts": "Generated TypeScript type declarations only; no executable validators or values. Adjacent generated Zod/semantics runtime remains fully source-indexed and covered.",
-    "typescript/src/contracts/delivery/types.gen.ts": "Generated TypeScript type declarations only; no executable validators or values. Adjacent generated Zod/semantics runtime remains fully source-indexed and covered."
+    "packages/core/python/src/learning_core/__init__.py": "Namespace package initializer contains only its module docstring; no imports or executable runtime statements.",
+    "packages/core/python/src/learning_core/common/__init__.py": "Namespace package initializer contains only its module docstring; no imports or executable runtime statements.",
+    "packages/core/python/src/learning_core/content/__init__.py": "Namespace package initializer contains only its module docstring; no imports or executable runtime statements.",
+    "packages/core/python/src/learning_core/content/contracts/__init__.py": "Namespace package initializer contains only its module docstring; no imports or executable runtime statements.",
+    "packages/core/python/src/learning_core/content/models/__init__.py": "Namespace package initializer contains only its module docstring; no imports or executable runtime statements.",
+    "packages/core/python/src/learning_core/models/__init__.py": "Namespace package initializer contains only its module docstring; no imports or executable runtime statements.",
+    "packages/core/python/src/learning_core/repositories/__init__.py": "Namespace package initializer contains only its module docstring; no imports or executable runtime statements.",
+    "packages/core/python/src/learning_core/services/__init__.py": "Namespace package initializer contains only its module docstring; no imports or executable runtime statements.",
+    "packages/core/typescript/src/content/collectionPage.ts": "Type-only CollectionPage alias; TypeScript erases its declaration and it has no runtime imports or values.",
+    "packages/core/typescript/src/content/lessonContracts/types.gen.ts": "Generated TypeScript type declarations only; no executable validators or values. Adjacent generated Zod/semantics runtime remains fully source-indexed and covered.",
+    "packages/core/typescript/src/contracts/authoring/types.gen.ts": "Generated TypeScript type declarations only; no executable validators or values. Adjacent generated Zod/semantics runtime remains fully source-indexed and covered.",
+    "packages/core/typescript/src/contracts/delivery/types.gen.ts": "Generated TypeScript type declarations only; no executable validators or values. Adjacent generated Zod/semantics runtime remains fully source-indexed and covered.",
+    "packages/react/typescript/src/delivery/ports.ts": "Type-only authored declarations: the normal TypeScript compiler emits only an empty module (export {}); no executable line/function/condition exists.",
+    "packages/react/typescript/src/lessons/editor/slideCanvasTypes.ts": "Type-only authored declarations: the normal TypeScript compiler emits only an empty module (export {}); no executable line/function/condition exists.",
+    "packages/react/typescript/showcase/public/jsoneditor/jsoneditor.min.js": "Licensed third-party JSONEditor 9.10.0 generated/minified distribution, not authored package implementation; preserved SHA256 66f6d2e34cce842cf44c60e19ba131f34b45bf516c92bd1c67ba9cc9f8d598f0 and upstream LICENSE/THIRD-PARTY-NOTICES."
+  },
+  "testHarnesses": {
+    "packages/react/scripts/check_npm_artifact.mjs": "Installed-package assertion harness: packs the normal artifact and checks declared exports, file bytes and runtime consumers; it is test execution, not package implementation.",
+    "packages/react/scripts/check_react_peers.mjs": "React peer compatibility assertion harness that installs actual supported consumers and runs their type/runtime checks; production modules remain covered source.",
+    "packages/react/scripts/fixtures/bootstrap-provider-consumer.jsx": "React integration-test fixture rendered only by the installed-provider compatibility harness; no production package imports this test program.",
+    "packages/react/scripts/fixtures/react-peer-consumer.tsx": "Strict TypeScript consumer fixture compiled by the supported React peer compatibility test, outside the published runtime implementation.",
+    "packages/react/scripts/fixtures/check-bootstrap-provider.mjs": "Assertion-only installed-provider probe used by the React integration-test harness; it validates a fixture rather than implementing package behavior.",
+    "packages/react/typescript/showcase/check-build.mjs": "Post-build assertion harness that verifies the compiled gallery title, relative asset URLs and icon-font presence; the authored build and gallery host are covered source.",
+    "packages/react/typescript/showcase/lessonBrowser.ts": "Playwright assertion and editor-operation helpers used only by browser regression tests; not loaded by the authored gallery or package runtime.",
+    "packages/react/typescript/showcase/lessonBrowserTest.ts": "Playwright fixture extension that attaches browser diagnostics and rejects unexpected warnings/errors for the browser test context.",
+    "packages/react/typescript/showcase/lessonControlContrast.ts": "Playwright accessibility assertion helper for measuring painted control contrast in browser tests; no product or gallery runtime imports it.",
+    "packages/react/typescript/showcase/playwright.config.ts": "Browser test-runner configuration owning loopback preview setup, Chromium selection and test matching; not application/build configuration."
   }
 }

@@ -11,4 +11,11 @@ __pycache__/
 build/
 .coverage
 audit-requirements.txt
-python/coverage.xml
+sonar-verification.json
+coverage.xml
+
+/.yarn/install-state.gz
+/.scannerwork/
+/packages/react/vendor/
+test-results/
+playwright-report/
