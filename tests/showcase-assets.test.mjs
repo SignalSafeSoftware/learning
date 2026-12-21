@@ -2,13 +2,19 @@ import assert from 'node:assert/strict';
 import { execFileSync } from 'node:child_process';
 import { mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
-import { join } from 'node:path';
+import { join, resolve } from 'node:path';
 import test from 'node:test';
 
 test('prepare the standalone JSON editor, reuse it offline and reject changed bytes', (t) => {
-    const directory = mkdtempSync(join(tmpdir(), 'showcase-json-'));
-    t.after(() => rmSync(directory, { recursive: true, force: true }));
-    const prepare = () => execFileSync(process.execPath, ['scripts/showcase-assets.mjs', directory], { stdio: 'pipe' });
+    const root = mkdtempSync(join(tmpdir(), 'showcase-json-'));
+    t.after(() => rmSync(root, { recursive: true, force: true }));
+    const script = resolve('scripts/showcase-assets.mjs');
+    const run = (...args) => execFileSync(process.execPath, [script, ...args], {
+        cwd: root, env: { ...process.env, PATH: root }, stdio: 'pipe',
+    });
+    assert.throws(() => run('../outside'), /No output path is accepted/);
+    const directory = join(root, 'showcase/public/jsoneditor');
+    const prepare = () => run();
     prepare();
     const editor = join(directory, 'jsoneditor-minimalist.min.js');
     assert.doesNotMatch(readFileSync(editor, 'utf8'), /URI\.js v4\.4\.1|removeDotSegments|pctDecChars/);
