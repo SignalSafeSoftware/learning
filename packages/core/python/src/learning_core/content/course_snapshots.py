@@ -202,7 +202,7 @@ def course_assessment_fields(course: CourseReleaseData) -> dict[str, object]:
 def _categories(value: object) -> tuple[str, ...]:
     if type(value) is not list:
         raise ValueError("Stored course categories require an array")
-    return tuple(_text(category) for category in value)
+    return tuple(map(_text, value))
 
 
 def _stored_course_optional_fields(value: object) -> set[str]:

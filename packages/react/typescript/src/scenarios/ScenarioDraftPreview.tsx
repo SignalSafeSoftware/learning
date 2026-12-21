@@ -93,9 +93,9 @@ export function ScenarioPreviewSession({
                 ))}
                 {state.error ? <p role="alert">{state.error}</p> : null}
                 {state.nodeId === END_NODE_ID ? (
-                    <div role="status">
+                    <div>
                         <h3>{previewCompletionTitle(state.error, outcomes.byOutcome)}</h3>
-                        <div className="d-flex gap-2 flex-wrap" aria-label="Outcome counts">
+                        <output className="d-flex gap-2 flex-wrap" aria-label="Outcome counts">
                             {Object.entries(appearances).map(([key, appearance]) => {
                                 return (
                                     <span
@@ -114,7 +114,7 @@ export function ScenarioPreviewSession({
                             <span className="badge text-bg-secondary">
                                 Not reached: {notReached}
                             </span>
-                        </div>
+                        </output>
                     </div>
                 ) : (
                     <TreeSpecDecisionView

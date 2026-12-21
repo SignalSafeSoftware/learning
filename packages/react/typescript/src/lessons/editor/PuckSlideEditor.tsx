@@ -15,6 +15,7 @@ import {
     ContentAuthoringWorkspace,
     type CanvasData,
     type ContentCanvasRenderState,
+    type ContentWorkspaceExtension,
 } from '@signalsafe/content-editor-react/ContentAuthoringWorkspace';
 import type { ContentBlock } from '@signalsafe/content-editor-react/contentModel';
 import { requiredItem } from './requiredItem.js';
@@ -344,6 +345,106 @@ const WORKSPACE_VIEWPORT = {
     ),
 };
 
+function renderSimulatorOutline(
+    rowNumber: number,
+    {
+        selectedId,
+        selectBlock,
+        remove,
+    }: Parameters<ContentWorkspaceExtension<SlideRootProps>['outline']>[0],
+) {
+    return (
+        <div className={`editor-list-row${selectedId === '__simulator__' ? ' selected' : ''}`}>
+            <button
+                type="button"
+                className="block-row editor-list-item"
+                style={{ paddingLeft: '2rem' }}
+                aria-label={`${rowNumber}. Simulator`}
+                title="Simulator"
+                aria-pressed={selectedId === '__simulator__'}
+                onClick={() => selectBlock('__simulator__')}
+            >
+                <span className="content-outline-icon">
+                    <ComponentPickerIcon type="Simulator" />
+                </span>
+                <span className="content-outline-selector text-truncate">Simulator</span>
+            </button>
+            {selectedId === '__simulator__' && (
+                <div className="list-row-actions">
+                    <button
+                        type="button"
+                        className="editor-icon-action"
+                        aria-label="Delete block"
+                        title="Delete block"
+                        onClick={() => {
+                            remove();
+                            selectBlock('');
+                        }}
+                    >
+                        <EditorActionIcon action="delete" />
+                    </button>
+                </div>
+            )}
+        </div>
+    );
+}
+
+function renderSimulatorProperties(
+    layout: SlideSimulatorSettings,
+    simulatorSource: ReactNode,
+    simulatorEventsRef: (element: HTMLDivElement | null) => void,
+    update: (patch: Partial<SlideSimulatorSettings>) => void,
+) {
+    return (
+        <>
+            <EditorPanel fields={false} title={<>Simulator</>}>
+                <div className="editor-panel-fields">
+                    {simulatorSource}
+                    <Form.Label>
+                        Size
+                        <Form.Select
+                            aria-label="Simulator size"
+                            value={layout.size}
+                            onChange={(event) => {
+                                const result = zSlideSimulatorLayoutInput.shape.size.safeParse(
+                                    event.target.value,
+                                );
+                                if (result.success) update({ size: result.data });
+                            }}
+                        >
+                            {['small', 'medium', 'large'].map((value) => (
+                                <option key={value} value={value}>
+                                    {value.charAt(0).toUpperCase() + value.slice(1)}
+                                </option>
+                            ))}
+                        </Form.Select>
+                    </Form.Label>
+                    <Form.Label>
+                        Position
+                        <Form.Select
+                            aria-label="Simulator position"
+                            value={layout.position}
+                            onChange={(event) => {
+                                const result = zSlideSimulatorLayoutInput.shape.position.safeParse(
+                                    event.target.value,
+                                );
+                                if (result.success) update({ position: result.data });
+                            }}
+                        >
+                            {['left', 'right'].map((value) => (
+                                <option key={value} value={value}>
+                                    {value.charAt(0).toUpperCase() + value.slice(1)}
+                                </option>
+                            ))}
+                        </Form.Select>
+                    </Form.Label>
+                </div>
+            </EditorPanel>
+            <div ref={simulatorEventsRef} />
+        </>
+    );
+}
+
 export function PuckSlideEditor({
     properties,
     jsonEditor,
@@ -408,6 +509,13 @@ export function PuckSlideEditor({
     simulator: ReactNode;
 }>) {
     const layout = useMemo(() => simulatorSettings(data), [data]);
+    const withSimulator = (patch: Partial<SlideSimulatorSettings>): CanvasData<SlideRootProps> => ({
+        ...data,
+        root: {
+            ...data.root,
+            props: { ...data.root.props, simulator: { ...layout, ...patch } },
+        },
+    });
     const animationFrames = useMemo(
         () => (transition === 'none' ? undefined : transitionFrames(transition)),
         [transition],
@@ -488,144 +596,16 @@ export function PuckSlideEditor({
                         id: '__simulator__',
                         label: 'Simulator',
                         visible: Boolean(data.root.props?.simulator?.visible),
-                        enable: (change) =>
-                            change({
-                                ...data,
-                                root: {
-                                    ...data.root,
-                                    props: {
-                                        ...data.root.props,
-                                        simulator: { ...layout, visible: true },
-                                    },
-                                },
-                            }),
-                        remove: (change) =>
-                            change({
-                                ...data,
-                                root: {
-                                    ...data.root,
-                                    props: {
-                                        ...data.root.props,
-                                        simulator: { ...layout, visible: false },
-                                    },
-                                },
-                            }),
-                        outline: ({ selectedId, selectBlock, remove }) => (
-                            <div
-                                className={`editor-list-row${selectedId === '__simulator__' ? ' selected' : ''}`}
-                            >
-                                <button
-                                    type="button"
-                                    className="block-row editor-list-item"
-                                    style={{ paddingLeft: '2rem' }}
-                                    aria-label={`${data.content.length + 1}. Simulator`}
-                                    title="Simulator"
-                                    aria-pressed={selectedId === '__simulator__'}
-                                    onClick={() => selectBlock('__simulator__')}
-                                >
-                                    <span className="content-outline-icon">
-                                        <ComponentPickerIcon type="Simulator" />
-                                    </span>
-                                    <span className="content-outline-selector text-truncate">
-                                        Simulator
-                                    </span>
-                                </button>
-                                {selectedId === '__simulator__' && (
-                                    <div className="list-row-actions">
-                                        <button
-                                            type="button"
-                                            className="editor-icon-action"
-                                            aria-label="Delete block"
-                                            title="Delete block"
-                                            onClick={() => {
-                                                remove();
-                                                selectBlock('');
-                                            }}
-                                        >
-                                            <EditorActionIcon action="delete" />
-                                        </button>
-                                    </div>
-                                )}
-                            </div>
-                        ),
-                        properties: (change) => (
-                            <>
-                                <EditorPanel fields={false} title={<>Simulator</>}>
-                                    <div className="editor-panel-fields">
-                                        {simulatorSource}
-                                        <Form.Label>
-                                            Size
-                                            <Form.Select
-                                                aria-label="Simulator size"
-                                                value={layout.size}
-                                                onChange={(event) => {
-                                                    const result =
-                                                        zSlideSimulatorLayoutInput.shape.size.safeParse(
-                                                            event.target.value,
-                                                        );
-                                                    if (result.success)
-                                                        change({
-                                                            ...data,
-                                                            root: {
-                                                                ...data.root,
-                                                                props: {
-                                                                    ...data.root.props,
-                                                                    simulator: {
-                                                                        ...layout,
-                                                                        size: result.data,
-                                                                    },
-                                                                },
-                                                            },
-                                                        });
-                                                }}
-                                            >
-                                                {['small', 'medium', 'large'].map((value) => (
-                                                    <option key={value} value={value}>
-                                                        {value.charAt(0).toUpperCase() +
-                                                            value.slice(1)}
-                                                    </option>
-                                                ))}
-                                            </Form.Select>
-                                        </Form.Label>
-                                        <Form.Label>
-                                            Position
-                                            <Form.Select
-                                                aria-label="Simulator position"
-                                                value={layout.position}
-                                                onChange={(event) => {
-                                                    const result =
-                                                        zSlideSimulatorLayoutInput.shape.position.safeParse(
-                                                            event.target.value,
-                                                        );
-                                                    if (result.success)
-                                                        change({
-                                                            ...data,
-                                                            root: {
-                                                                ...data.root,
-                                                                props: {
-                                                                    ...data.root.props,
-                                                                    simulator: {
-                                                                        ...layout,
-                                                                        position: result.data,
-                                                                    },
-                                                                },
-                                                            },
-                                                        });
-                                                }}
-                                            >
-                                                {['left', 'right'].map((value) => (
-                                                    <option key={value} value={value}>
-                                                        {value.charAt(0).toUpperCase() +
-                                                            value.slice(1)}
-                                                    </option>
-                                                ))}
-                                            </Form.Select>
-                                        </Form.Label>
-                                    </div>
-                                </EditorPanel>
-                                <div ref={simulatorEventsRef} />
-                            </>
-                        ),
+                        enable: (change) => change(withSimulator({ visible: true })),
+                        remove: (change) => change(withSimulator({ visible: false })),
+                        outline: (state) => renderSimulatorOutline(data.content.length + 1, state),
+                        properties: (change) =>
+                            renderSimulatorProperties(
+                                layout,
+                                simulatorSource,
+                                simulatorEventsRef,
+                                (patch) => change(withSimulator(patch)),
+                            ),
                     }}
                     renderCanvas={(state) => <LessonAuthoringCanvas {...state} />}
                 >

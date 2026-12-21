@@ -251,3 +251,9 @@ def test_media_captions_are_safe_and_round_trip(kind: str) -> None:
 )
 def test_responsive_spacing_matches_authoring_shorthand(spacing: str) -> None:
     assert content(block("Group", "group", marginMd=spacing))
+
+
+@pytest.mark.parametrize("length", ["٣px", "1.٢rem", ".\uff15em"])
+def test_slide_spacing_requires_ascii_digits(length: str) -> None:
+    with pytest.raises(ValidationError):
+        content(block("Group", "group", minHeight=length))

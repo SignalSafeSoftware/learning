@@ -19,25 +19,26 @@ import { readPageCanvas, type PageCanvas } from './pageCanvas.js';
 
 function usePagePortalLinks({
     document,
-    destinations,
     surface,
-    enabled,
+    onNavigate,
 }: Readonly<{
     document: PageCanvas;
-    destinations: RefObject<WeakMap<HTMLAnchorElement, string>>;
     surface: RefObject<HTMLDivElement | null>;
-    enabled: boolean;
+    onNavigate: ((href: string) => void) | undefined;
 }>) {
     const { scopeId } = useContentRuntime();
+    const destinations = useRef(new WeakMap<HTMLAnchorElement, string>());
     useLayoutEffect(() => {
-        if (!enabled) return;
+        if (!onNavigate) return;
         const identities = new Set(document.blocks.map((block) => `${scopeId}-${block.props.id}`));
+        function ownsLink(anchor: Element) {
+            let owner: Element | null = anchor;
+            while (owner && !identities.has(owner.id)) owner = owner.parentElement;
+            return owner !== null || surface.current?.contains(anchor);
+        }
         function retainDestinations() {
             for (const anchor of window.document.querySelectorAll('a[href]')) {
-                if (!(anchor instanceof HTMLAnchorElement)) continue;
-                let owner: Element | null = anchor;
-                while (owner && !identities.has(owner.id)) owner = owner.parentElement;
-                if (!owner && !surface.current?.contains(anchor)) continue;
+                if (!(anchor instanceof HTMLAnchorElement) || !ownsLink(anchor)) continue;
                 const href = anchor.getAttribute('href');
                 if (href && !href.startsWith('#')) {
                     destinations.current.set(anchor, href);
@@ -54,8 +55,21 @@ function usePagePortalLinks({
             attributes: true,
             attributeFilter: ['href'],
         });
-        return () => observer.disconnect();
-    }, [document, destinations, scopeId, surface, enabled]);
+        // Native links emit one click for pointer or Enter, including inside portalled blocks.
+        const followLink = (event: MouseEvent) => {
+            if (event.defaultPrevented || !(event.target instanceof Element)) return;
+            const anchor = event.target.closest('a[href]');
+            if (!anchor || !ownsLink(anchor)) return;
+            event.preventDefault();
+            const href = anchor instanceof HTMLAnchorElement && destinations.current.get(anchor);
+            if (href) onNavigate(href);
+        };
+        window.document.addEventListener('click', followLink);
+        return () => {
+            observer.disconnect();
+            window.document.removeEventListener('click', followLink);
+        };
+    }, [document, scopeId, surface, onNavigate]);
 }
 
 function PageCanvasSurface({
@@ -63,8 +77,7 @@ function PageCanvasSurface({
     onNavigate,
 }: Readonly<{ document: PageCanvas; onNavigate?: ((href: string) => void) | undefined }>) {
     const surface = useRef<HTMLDivElement>(null);
-    const destinations = useRef(new WeakMap<HTMLAnchorElement, string>());
-    usePagePortalLinks({ document, destinations, surface, enabled: onNavigate !== undefined });
+    usePagePortalLinks({ document, surface, onNavigate });
     return (
         <div className="bg-body" data-bs-theme="light">
             <div
@@ -78,19 +91,6 @@ function PageCanvasSurface({
                     .filter(Boolean)
                     .join(' ')}
                 data-bs-theme="light"
-                onClick={(event) => {
-                    if (onNavigate && event.target instanceof Element) {
-                        const anchor = event.target.closest('a[href]');
-                        if (anchor && !event.defaultPrevented) {
-                            const href =
-                                anchor instanceof HTMLAnchorElement
-                                    ? (destinations.current.get(anchor) ?? '')
-                                    : '';
-                            event.preventDefault();
-                            if (href && href !== '#') onNavigate(href);
-                        }
-                    }
-                }}
                 onSubmit={(event) => event.preventDefault()}
             >
                 <ContentCanvasRenderingProvider

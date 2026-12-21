@@ -64,7 +64,7 @@ def _row(value: object, fields: set[str]) -> dict[str, object]:
         raise TemplatePublicationConflict(
             "Stored template fields disagree with the closed snapshot format"
         )
-    return {key: value[key] for key in fields}
+    return dict(value)
 
 
 def _text(value: object) -> str:

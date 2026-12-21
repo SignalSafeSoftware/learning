@@ -214,6 +214,7 @@ it('canonicalizes legacy calls in the main device and variants without mutating 
     expect(publication.variants[0]?.simulator_json).toMatchObject({
         phone: { calls: [{ id: 'legacy', type: 'received' }] },
     });
+    expect(publication.simulator_json).not.toHaveProperty('phone.calls.0.duration_seconds');
     expect(publication.simulator_json).not.toHaveProperty('phone.history');
     expect(publication.variants[0]?.simulator_json).not.toHaveProperty('phone.history');
     expect(JSON.parse(draft.content_json_text)).toEqual(content);

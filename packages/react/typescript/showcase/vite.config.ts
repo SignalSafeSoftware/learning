@@ -21,6 +21,11 @@ export default defineConfig({
                     includeDependenciesRecursively: false,
                     groups: [
                         { name: 'react', test: /node_modules\/(?:react|react-dom|scheduler)\// },
+                        {
+                            name: 'learning',
+                            test: /packages\/(?:core|react)\/typescript\/dist\//,
+                            maxSize: 550_000,
+                        },
                         { name: 'vendor', test: /node_modules\//, maxSize: 550_000 },
                     ],
                 },

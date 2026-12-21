@@ -66,12 +66,17 @@ it('keeps dynamic Page links local while leaving unrelated document links alone'
     const link = document.createElement('a');
     link.href = 'https://mock.test/dynamic';
     link.target = '_blank';
-    link.textContent = 'Dynamic';
+    const label = document.createElement('strong');
+    label.textContent = 'Dynamic';
+    link.append(label);
     await act(async () => surface.append(link));
     await waitFor(() => expect(link).toHaveAttribute('href', '#'));
     expect(outside).toHaveAttribute('href', 'https://outside.test/');
-    fireEvent.click(link);
-    expect(navigate).toHaveBeenCalledWith('https://mock.test/dynamic');
+    expect(fireEvent(outside, new Event('click', { bubbles: true, cancelable: true }))).toBe(true);
+    link.focus();
+    expect(fireEvent.click(label)).toBe(false);
+    expect(link).toHaveFocus();
+    expect(navigate).toHaveBeenCalledExactlyOnceWith('https://mock.test/dynamic');
     const fragment = document.createElement('a');
     fragment.href = '#section';
     fragment.textContent = 'Section';
@@ -81,6 +86,12 @@ it('keeps dynamic Page links local while leaving unrelated document links alone'
     const submit = new Event('submit', { bubbles: true, cancelable: true });
     form.dispatchEvent(submit);
     expect(submit.defaultPrevented).toBe(true);
+    const next = vi.fn();
+    view.rerender(
+        <PageContent content={writePageCanvas({ version: 1, blocks: [] })} onNavigate={next} />,
+    );
+    fireEvent.click(link);
+    expect(next).toHaveBeenCalledExactlyOnceWith('https://mock.test/dynamic');
     expect(navigate).toHaveBeenCalledTimes(1);
     view.unmount();
     outside.remove();

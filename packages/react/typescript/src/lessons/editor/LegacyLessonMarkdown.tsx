@@ -451,14 +451,6 @@ function getCheckpointFeedbackClass(correct: boolean): string {
         : 'markdown-preview-checkpoint-feedback markdown-preview-checkpoint-feedback-incorrect';
 }
 
-function renderCheckpointFeedback(result: CheckpointResult): ReactNode {
-    return (
-        <p className={getCheckpointFeedbackClass(result.correct)}>
-            {result.correct ? 'Correct!' : 'Incorrect. Review the material and try again.'}
-        </p>
-    );
-}
-
 function renderCheckpointForm(
     block: CheckpointBlock,
     blockKey: string,
@@ -514,7 +506,7 @@ function MarkdownCheckpointBlock({
 }: MarkdownCheckpointBlockProps) {
     const [failed, setFailed] = useState(false);
     const { validationRef, requestValidationFocus } = useValidationFocus();
-    const feedback = useRef<HTMLDivElement>(null);
+    const feedback = useRef<HTMLOutputElement>(null);
     useEffect(() => {
         if (result?.submitted) feedback.current?.focus();
     }, [result?.submitted]);
@@ -556,9 +548,13 @@ function MarkdownCheckpointBlock({
                 </p>
             )}
             {result?.submitted ? (
-                <div ref={feedback} tabIndex={-1} role="status">
-                    {renderCheckpointFeedback(result)}
-                </div>
+                <output
+                    ref={feedback}
+                    tabIndex={-1}
+                    className={getCheckpointFeedbackClass(result.correct)}
+                >
+                    {result.correct ? 'Correct!' : 'Incorrect. Review the material and try again.'}
+                </output>
             ) : (
                 renderCheckpointForm(block, blockKey, submitting, handleSubmit)
             )}

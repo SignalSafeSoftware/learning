@@ -167,11 +167,16 @@ class SlideRootContainer(BootstrapModel):
     background: BootstrapBackground = "transparent"
 
 
+_SPACING_LENGTH = re.compile(
+    r"^(?:\d+(?:\.\d+)?|\.\d+)(?:px|rem|em|%)(?![\s\S])", re.ASCII
+)
 SpacingLength = Annotated[
     str,
     Field(
         max_length=32,
-        pattern=re.compile(r"^(?:[0-9]+(?:\.[0-9]+)?|\.[0-9]+)(?:px|rem|em|%)(?![\s\S])"),
+        pattern=_SPACING_LENGTH,
+        # JSON Schema cannot carry Python's ASCII flag.
+        json_schema_extra={"pattern": _SPACING_LENGTH.pattern.replace(r"\d", "[0-9]")},
     ),
 ]
 SpacingValue = Annotated[int, Field(ge=0, le=5)] | SpacingLength

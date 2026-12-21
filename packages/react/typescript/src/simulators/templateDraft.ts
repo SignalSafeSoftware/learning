@@ -112,11 +112,12 @@ function assertActivityDates(content: Record<string, unknown>): void {
 function canonicalCallDevice(value: unknown): unknown {
     if (!contentObject(value) || !contentObject(value.phone)) return value;
     validateDeviceJson(value);
-    // Optional legacy fields become omitted JSON properties at the transport boundary.
-    const canonical: unknown = JSON.parse(
-        JSON.stringify({ ...value, phone: migratePhoneCalls(value.phone) }),
+    const phone = migratePhoneCalls(value.phone);
+    // Omit absent legacy call fields without serializing the entire device.
+    const calls = phone.calls?.map((call) =>
+        Object.fromEntries(Object.entries(call).filter(([, field]) => field !== undefined)),
     );
-    return canonical;
+    return { ...value, phone: { ...phone, calls } };
 }
 function hasUnifiedCalls(value: unknown): boolean {
     return contentObject(value) && contentObject(value.phone) && Array.isArray(value.phone.calls);
