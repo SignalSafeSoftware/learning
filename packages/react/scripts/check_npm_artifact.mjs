@@ -306,6 +306,11 @@ export function checkNpmArtifact(
       ],
       { cwd: temporary, stdio: "pipe" },
     );
+    execFileSync(
+      process.execPath,
+      [npmCli, "audit", "--package-lock-only", "--audit-level=info", "--include=dev", "--include=optional", "--include=peer"],
+      { cwd: temporary, stdio: "inherit" },
+    );
     const installedRoot = join(
       temporary,
       "node_modules",

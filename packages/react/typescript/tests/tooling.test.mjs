@@ -53,7 +53,7 @@ function fixture(name = '@signalsafe/learning-react') {
         version: '1.2.3',
         devDependencies: { typescript: '7.0.2', ...editorCohort.devDependencies },
         dependencies: {
-            '@signalsafe/learning-core': '^0.2.0',
+            '@signalsafe/learning-core': '0.2.0',
             '@signalsafe/platform-core': '^0.1.3',
             '@signalsafe/platform-react': '^0.4.0',
             ...editorCohort.dependencies,
@@ -83,6 +83,17 @@ function command(_executable, args, options) {
         const temporary = args[args.indexOf('--pack-destination') + 1];
         temporaryPaths.push(temporary);
         if (failCommand === 'pack') throw new Error('Pack failed');
+        if (options.cwd.endsWith('core/typescript')) {
+            return JSON.stringify([
+                {
+                    name: '@signalsafe/learning-core',
+                    version: failCommand === 'core-pin' ? '0.3.0' : '0.2.0',
+                    filename: 'core.tgz',
+                    integrity: 'sha512-fixture',
+                    files: [{ path: 'dist/index.d.ts' }, { path: 'dist/index.js' }],
+                },
+            ]);
+        }
         return JSON.stringify([{ filename: 'candidate.tgz', files }]);
     }
     if (args[1] === 'install') {
@@ -94,6 +105,34 @@ function command(_executable, args, options) {
         const rootManifest = command.rootManifest;
         const installedRoot = join(options.cwd, 'node_modules', name);
         writeInstalledEditorCohortFixture(options.cwd, command.rootCohort);
+        if (consumer.dependencies['@signalsafe/learning-core']) {
+            const lock = join(options.cwd, 'package-lock.json');
+            const contents = JSON.parse(readFileSync(lock, 'utf8'));
+            const location = 'node_modules/@signalsafe/learning-core';
+            contents.packages[location] = {
+                resolved:
+                    failCommand === 'core-registry'
+                        ? 'https://registry.npmjs.org/core'
+                        : 'file:../core.tgz',
+                integrity: failCommand === 'core-integrity' ? 'other' : 'sha512-fixture',
+            };
+            if (failCommand === 'core-duplicate') contents.packages['nested/' + location] = {};
+            writeFileSync(lock, JSON.stringify(contents));
+            const core = join(options.cwd, location);
+            mkdirSync(join(core, 'dist'), { recursive: true });
+            writeFileSync(
+                join(core, 'package.json'),
+                JSON.stringify({
+                    name: '@signalsafe/learning-core',
+                    exports: {
+                        './index': { import: './dist/index.js', types: './dist/index.d.ts' },
+                    },
+                }),
+            );
+            writeFileSync(join(core, 'dist/index.js'), 'export {};');
+            if (failCommand !== 'core-types')
+                writeFileSync(join(core, 'dist/index.d.ts'), 'export {};');
+        }
         const compiler = {
             name: 'typescript',
             version: consumer.devDependencies?.typescript,
@@ -170,7 +209,7 @@ it('validates every packed module/style export and performs a strict clean insta
     command.rootManifest = manifest;
     const { checkNpmArtifact } = await import('../../scripts/check_npm_artifact.mjs');
     await checkNpmArtifact(root);
-    expect(state.run).toHaveBeenCalledTimes(2);
+    expect(state.run).toHaveBeenCalledTimes(3);
     expect(state.run.mock.calls[1][1]).toContain('--strict-peer-deps');
 });
 it('retains exact reviewed registry versions for a normal packed consumer', async () => {
@@ -179,7 +218,7 @@ it('retains exact reviewed registry versions for a normal packed consumer', asyn
     const { checkNpmArtifact, editorCohortDependencies } =
         await import('../../scripts/check_npm_artifact.mjs');
     checkNpmArtifact(root, editorCohortDependencies(root));
-    expect(state.run).toHaveBeenCalledTimes(2);
+    expect(state.run).toHaveBeenCalledTimes(3);
 });
 it.each([
     ['TypeScript source', [{ path: 'src/Form.ts' }], 'wrong-language'],
@@ -208,7 +247,7 @@ it.each(['version', 'exports'])('detects installed artifact mismatch: %s', async
     const { checkNpmArtifact } = await import('../../scripts/check_npm_artifact.mjs');
     expect(() => checkNpmArtifact(root)).toThrow();
 });
-it.each(['pack', 'install'])(
+it.each(['pack', 'install', 'audit'])(
     'cleans temporary artifact consumer when %s fails',
     async (failure) => {
         const { root, manifest } = fixture();
@@ -225,11 +264,11 @@ it.each(['@signalsafe/platform-react', '@signalsafe/learning-react'])(
         command.rootManifest = manifest;
         const { checkReactPeers } = await import('../../scripts/check_react_peers.mjs');
         checkReactPeers(root);
-        expect(state.run).toHaveBeenCalledTimes(25);
-        expect(state.run.mock.calls.filter((call) => call[1][1] === 'install')).toHaveLength(4);
-        expect(state.run.mock.calls.filter((call) => call[1][1] === 'ci')).toHaveLength(4);
-        expect(state.run.mock.calls.filter((call) => call[1][1] === 'audit')).toHaveLength(4);
-        expect(console.log).toHaveBeenCalledTimes(4);
+        expect(state.run).toHaveBeenCalledTimes(32);
+        expect(state.run.mock.calls.filter((call) => call[1][1] === 'install')).toHaveLength(5);
+        expect(state.run.mock.calls.filter((call) => call[1][1] === 'ci')).toHaveLength(5);
+        expect(state.run.mock.calls.filter((call) => call[1][1] === 'audit')).toHaveLength(5);
+        expect(console.log).toHaveBeenCalledTimes(5);
     },
 );
 it.each([
@@ -240,6 +279,11 @@ it.each([
     'types',
     'tests',
     'duplicate',
+    'core-pin',
+    'core-registry',
+    'core-integrity',
+    'core-duplicate',
+    'core-types',
     'compiler-name',
     'compiler-version',
     'compiler-bin',
@@ -262,8 +306,8 @@ it('explicitly compiles every shipped declaration with both compilers and suppor
     ];
     const { checkReactPeers } = await import('../../scripts/check_react_peers.mjs');
     checkReactPeers(root);
-    expect(compilerPrograms).toHaveLength(4);
-    for (const program of compilerPrograms) {
+    expect(compilerPrograms).toHaveLength(5);
+    for (const [index, program] of compilerPrograms.entries()) {
         expect(program.compilerOptions.skipLibCheck).toBe(false);
         expect(program.compilerOptions.strict).toBe(true);
         expect(program.compilerOptions.exactOptionalPropertyTypes).toBe(true);
@@ -272,6 +316,7 @@ it('explicitly compiles every shipped declaration with both compilers and suppor
             'consumer.test.tsx',
             join('node_modules', manifest.name, 'dist/public.d.ts'),
             join('node_modules', manifest.name, 'dist/internal/private.d.ts'),
+            ...(index === 4 ? ['node_modules/@signalsafe/learning-core/dist/index.d.ts'] : []),
         ]);
     }
     expect(
@@ -281,6 +326,7 @@ it('explicitly compiles every shipped declaration with both compilers and suppor
         expect.stringContaining('react-18.3.1-typescript-7.0.2'),
         expect.stringContaining('react-19.3.1-typescript-5.9.3'),
         expect.stringContaining('react-19.3.1-typescript-7.0.2'),
+        expect.stringContaining('/paired'),
     ]);
 });
 it('rejects a packed peer candidate without shipped declarations before installing it', async () => {
@@ -356,5 +402,5 @@ it('checks declaration-only and runtime-only conditional exports', async () => {
     command.rootManifest = manifest;
     const { checkNpmArtifact } = await import('../../scripts/check_npm_artifact.mjs');
     checkNpmArtifact(root);
-    expect(state.run).toHaveBeenCalledTimes(2);
+    expect(state.run).toHaveBeenCalledTimes(3);
 });

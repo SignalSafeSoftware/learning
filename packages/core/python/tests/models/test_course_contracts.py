@@ -4,6 +4,7 @@ from copy import deepcopy
 from dataclasses import replace
 
 import pytest
+from owned_content_fixtures import course
 from pydantic import ValidationError
 
 from learning_core.content.course_snapshots import course_snapshot_row
@@ -13,7 +14,6 @@ from learning_core.content.models.course import (
     StaffCoursePublish,
     StaffCourseReceipt,
 )
-from models.publication_fixtures import course
 
 OPERATION_ID = "00000000-0000-0000-0000-000000000099"
 

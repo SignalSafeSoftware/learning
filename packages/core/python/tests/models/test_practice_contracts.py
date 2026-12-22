@@ -4,6 +4,7 @@ from dataclasses import replace
 from uuid import UUID
 
 import pytest
+from owned_content_fixtures import course, lesson, scenario
 from pydantic import ValidationError
 
 from learning_core.content.closure import CourseReleaseBundle
@@ -18,7 +19,6 @@ from learning_core.content.courses import (
 )
 from learning_core.content.models.course import StaffCoursePublish
 from learning_core.enums import CourseStepType
-from models.publication_fixtures import course, lesson, scenario
 
 
 def test_practice_closure_roundtrip_and_different_rubric() -> None:

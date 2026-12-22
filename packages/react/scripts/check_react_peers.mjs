@@ -5,6 +5,7 @@ import { execFileSync } from "node:child_process";
 import { createRequire } from "node:module";
 import {
   mkdirSync,
+  statSync,
   mkdtempSync,
   readFileSync,
   rmSync,
@@ -40,7 +41,7 @@ export function checkReactPeers(
   const compilers = [
     ...new Set(["5.9.3", manifest.devDependencies.typescript]),
   ];
-  try {
+  function pack(directory) {
     const [packed] = JSON.parse(
       execFileSync(
         process.execPath,
@@ -54,7 +55,7 @@ export function checkReactPeers(
           "--workspaces=false",
         ],
         {
-          cwd: join(root, "typescript"),
+          cwd: directory,
           encoding: "utf8",
           env: {
             ...process.env,
@@ -63,6 +64,10 @@ export function checkReactPeers(
         },
       ),
     );
+    return packed;
+  }
+  try {
+    const packed = pack(join(root, "typescript"));
     const declarations = packed.files
       .filter((file) => file.path.endsWith(".d.ts"))
       .map((file) => join("node_modules", manifest.name, file.path));
@@ -70,11 +75,17 @@ export function checkReactPeers(
       declarations.length > 0,
       "The packed consumer must check shipped declarations",
     );
-    for (const peer of peers) {
-      for (const compilerVersion of compilers) {
+    // Keep all registry combinations, then exercise both new archives together.
+    const coreName = "@signalsafe/learning-core";
+    const core = pack(join(root, "../core/typescript"));
+    assert.equal(core.name, coreName);
+    assert.equal(core.version, manifest.dependencies[coreName], "Core pin mismatch");
+    const latest = peers.at(-1);
+    for (const peer of [...peers, { ...latest, paired: true }]) {
+      for (const compilerVersion of peer.paired ? [compilers.at(-1)] : compilers) {
         const consumer = join(
           temporary,
-          `react-${peer.react}-typescript-${compilerVersion}`,
+          peer.paired ? "paired" : `react-${peer.react}-typescript-${compilerVersion}`,
         );
         mkdirSync(consumer);
         const dependencies = {
@@ -85,6 +96,7 @@ export function checkReactPeers(
           ...PUCK_PEER_DEPENDENCIES,
           ...dependencyVersions,
         };
+        if (peer.paired) dependencies[coreName] = "file:" + join(temporary, core.filename);
         writeFileSync(
           join(consumer, "package.json"),
           JSON.stringify({
@@ -137,6 +149,19 @@ export function checkReactPeers(
             },
           });
         }
+        if (peer.paired) {
+          const { packages } = JSON.parse(readFileSync(join(consumer, "package-lock.json"), "utf8"));
+          const location = "node_modules/" + coreName;
+          assert.deepEqual(Object.keys(packages).filter(key => key.endsWith(location)), [location]);
+          assert.equal(packages[location].integrity, core.integrity, "Unexpected Core archive");
+          assert.match(packages[location].resolved, /^file:/);
+          const installed = join(consumer, location);
+          const metadata = JSON.parse(readFileSync(join(installed, "package.json"), "utf8"));
+          for (const entry of Object.values(metadata.exports)) {
+            assert.ok(statSync(join(installed, entry.import)).isFile());
+            assert.ok(statSync(join(installed, entry.types)).isFile());
+          }
+        }
         const localRequire = createRequire(join(consumer, "package.json"));
         assertInstalledEditorCohort(root, consumer);
         const installedRequire = createRequire(
@@ -173,7 +198,12 @@ export function checkReactPeers(
               types: ["node", "react", "react-dom"],
               lib: ["ES2022", "DOM", "DOM.Iterable", "ESNext.Disposable"],
             },
-            files: ["consumer.test.tsx", ...declarations],
+            files: [
+              "consumer.test.tsx",
+              ...declarations,
+              ...(peer.paired ? core.files.filter(file => file.path.endsWith(".d.ts"))
+                .map(file => join("node_modules", coreName, file.path)) : []),
+            ],
           }),
         );
         writeFileSync(
@@ -232,7 +262,7 @@ export function checkReactPeers(
           },
         );
         console.log(
-          `${manifest.name}: normal packed React ${peer.react}/TypeScript ${compilerVersion} consumer types, UI and client-bundle provider context passed`,
+          `${manifest.name}: ${peer.paired ? "paired Core and" : "registry Core and"} packed React ${peer.react}/TypeScript ${compilerVersion} consumer types, UI and client-bundle provider context passed`,
         );
       }
     }

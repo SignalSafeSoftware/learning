@@ -3,7 +3,7 @@ description: Validate the built workspace against the supported React and TypeSc
 runs:
   using: composite
   steps:
-    - name: Check React formatting and archive in an isolated consumer
+    - name: Check React formatting and restore consumer fixtures
       shell: bash
       run: |
         yarn workspace @signalsafe/learning-react lint
@@ -11,9 +11,14 @@ runs:
         yarn workspace @signalsafe/learning-react pack:dry-run
         upstream=$(node -p "require('./upstreams.json')['learning-react']")
         git archive "$upstream" vendor/reactflow13 | tar -xf - -C packages/react
-        node packages/react/scripts/check_npm_artifact.mjs
-    - name: Verify all four React and TypeScript consumer combinations
+    - name: Verify the isolated archive, four peer combinations and paired Core candidate
       shell: bash
       run: |
-        node packages/react/scripts/check_react_peers.mjs
+        # Both scripts read the same built inputs and use separate temporary installs.
+        node packages/react/scripts/check_npm_artifact.mjs &
+        archive_pid=$!
+        status=0
+        node packages/react/scripts/check_react_peers.mjs || status=$?
+        wait "$archive_pid" || status=$?
+        if (( status != 0 )); then exit "$status"; fi
         git diff --exit-code
