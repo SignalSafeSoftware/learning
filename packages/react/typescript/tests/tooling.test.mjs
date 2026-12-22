@@ -84,6 +84,7 @@ function command(_executable, args, options) {
         temporaryPaths.push(temporary);
         if (failCommand === 'pack') throw new Error('Pack failed');
         if (options.cwd.endsWith('core/typescript')) {
+            writeFileSync(join(temporary, 'core.tgz'), 'paired');
             return JSON.stringify([
                 {
                     name: '@signalsafe/learning-core',
@@ -94,7 +95,8 @@ function command(_executable, args, options) {
                 },
             ]);
         }
-        return JSON.stringify([{ filename: 'candidate.tgz', files }]);
+        writeFileSync(join(temporary, 'candidate.tgz'), 'tested');
+        return JSON.stringify([{ filename: 'candidate.tgz', integrity: 'sha512-fixture', files }]);
     }
     if (args[1] === 'install') {
         if (failCommand === 'install') throw new Error('Install failed');
@@ -305,7 +307,10 @@ it('explicitly compiles every shipped declaration with both compilers and suppor
         { path: 'dist/public.js' },
     ];
     const { checkReactPeers } = await import('../../scripts/check_react_peers.mjs');
-    checkReactPeers(root);
+    checkReactPeers(root, undefined, root);
+    expect(readFileSync(join(root, 'core.tgz'), 'utf8')).toBe('paired');
+    expect(readFileSync(join(root, 'candidate.tgz'), 'utf8')).toBe('tested');
+    expect(readFileSync(join(root, 'candidate.tgz.sri'), 'utf8')).toBe('sha512-fixture');
     expect(compilerPrograms).toHaveLength(5);
     for (const [index, program] of compilerPrograms.entries()) {
         expect(program.compilerOptions.skipLibCheck).toBe(false);

@@ -26,6 +26,7 @@ const scriptUrl = import.meta.url;
 export function checkReactPeers(
   root = fileURLToPath(new URL("../", scriptUrl)),
   dependencyVersions = editorCohortDependencies(root),
+  rehearsalDir,
 ) {
   const npmCli = npmCliPath();
   const manifest = JSON.parse(
@@ -266,10 +267,17 @@ export function checkReactPeers(
         );
       }
     }
+    if (rehearsalDir) {
+      for (const candidate of [core, packed]) {
+        const destination = join(rehearsalDir, candidate.filename);
+        writeFileSync(destination, readFileSync(join(temporary, candidate.filename)), { flag: "wx" });
+        writeFileSync(destination + ".sri", candidate.integrity, { flag: "wx" });
+      }
+    }
   } finally {
     rmSync(temporary, { recursive: true, force: true });
   }
 }
 if (process.argv[1] && scriptUrl === pathToFileURL(resolve(process.argv[1])).href) {
-  checkReactPeers();
+  checkReactPeers(undefined, undefined, process.env.REHEARSAL_DIR);
 }

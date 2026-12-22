@@ -94,6 +94,7 @@ jobs:
           retention-days: 1
 
   react-24:
+    if: github.event.repository.private && !github.event.repository.fork && github.repository == 'SignalSafeSoftware/learning'
     name: react on Node 24
     needs: showcase
     runs-on: ubuntu-latest
@@ -104,7 +105,20 @@ jobs:
       - name: Check strict types
         timeout-minutes: 5
         run: yarn workspace @signalsafe/learning-react typecheck --checkers 1
+      - run: mkdir "$RUNNER_TEMP/tested-npm"
       - uses: $/.github/actions/check-react
+        env:
+          REHEARSAL_DIR: ${{ runner.temp }}/tested-npm
+      - name: Seal the tested npm archives
+        run: |
+          test "$(git rev-parse HEAD)" = "$GITHUB_SHA"
+          printf '%s\n' "$GITHUB_SHA" > "$RUNNER_TEMP/tested-npm/revision.txt"
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7
+        with:
+          name: rehearsal-paired-${{ github.run_id }}-${{ github.run_attempt }}
+          path: ${{ runner.temp }}/tested-npm/
+          if-no-files-found: error
+          retention-days: 1
 
   react-26:
     name: react on Node 26
@@ -141,8 +155,9 @@ jobs:
           node tests/browser/runShard.mjs "$SHARD/4"
 
   verify:
+    if: github.event.repository.private && !github.event.repository.fork && github.repository == 'SignalSafeSoftware/learning'
     name: Combined coverage and dependency audit
-    needs: [core, python, react-tests-24]
+    needs: [core, python, react-tests-24, react-24]
     runs-on: ubuntu-latest
     timeout-minutes: 25
     environment:
@@ -174,6 +189,33 @@ jobs:
           pattern: coverage-*-${{ github.sha }}
           path: ${{ runner.temp }}/reports
           skip-decompress: true
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8
+        with:
+          pattern: rehearsal-*-${{ github.run_id }}-${{ github.run_attempt }}
+          path: ${{ runner.temp }}/archives
+          skip-decompress: true
+      - name: Rehearse the tested npm and PyPI archives without publishing
+        env:
+          REHEARSAL_INPUTS: ${{ runner.temp }}/tested
+        run: |
+          for directory in "$RUNNER_TEMP"/archives/*; do
+            python -m zipfile -e "$directory/"* "$REHEARSAL_INPUTS/${directory##*/}"
+          done
+          bash tests/rehearse-release.sh
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7
+        id: receipt
+        with:
+          name: rehearsal-${{ github.run_id }}-${{ github.run_attempt }}
+          path: coverage/rehearsal.json
+          if-no-files-found: error
+          retention-days: 7
+      - name: Record the private rehearsal receipt
+        env:
+          ARTIFACT_ID: ${{ steps.receipt.outputs.artifact-id }}
+          DIGEST: ${{ steps.receipt.outputs.artifact-digest }}
+        run: |
+          [[ "$ARTIFACT_ID" =~ ^[1-9][0-9]*$ && "$DIGEST" =~ ^[0-9a-f]{64}$ ]] || exit 1
+          echo "Rehearsal receipt $ARTIFACT_ID SHA-256 $DIGEST. Publication disabled." >> "$GITHUB_STEP_SUMMARY"
       - name: Require all three revision seals and complete native coverage
         run: |
           for group in core react python; do

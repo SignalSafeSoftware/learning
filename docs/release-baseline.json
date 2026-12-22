@@ -1,0 +1,17 @@
+{
+  "@signalsafe/learning-core": {
+    "version": "0.5.0",
+    "integrity": "sha512-YO/HhbGFTNzmFvAwjbAEmdfvR34j+/83Ja/Qy6oDyjv9rY57H7ILOZSJLMdLiaA4OVN8I6TgCbQWwRHeqbiGKA=="
+  },
+  "@signalsafe/learning-react": {
+    "version": "0.7.0",
+    "integrity": "sha512-ftHJbC/QBtweDj5zEJ2RYYfki69aV/b4+ppLE1AQs764iMjZv1mlZHZZ3rFTUwzpBFNJFCGv1TzAdhHcU6bfzA=="
+  },
+  "signalsafe-learning-core": {
+    "version": "0.9.0",
+    "files": {
+      "signalsafe_learning_core-0.9.0-py3-none-any.whl": "819bad7c8d8f7f43a4c6d01f48217a60daad7fc3d0c18a6569b1ba1ddb968ba7",
+      "signalsafe_learning_core-0.9.0.tar.gz": "28312b2d1cb753ccd1b48a32a38969713b3dc23fe8c68b5136f281b584373f68"
+    }
+  }
+}
