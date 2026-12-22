@@ -26,7 +26,7 @@ const scriptUrl = import.meta.url;
 export function checkReactPeers(
   root = fileURLToPath(new URL("../", scriptUrl)),
   dependencyVersions = editorCohortDependencies(root),
-  rehearsalDir,
+  rehearsalDir = null,
 ) {
   const npmCli = npmCliPath();
   const manifest = JSON.parse(
