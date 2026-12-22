@@ -5,7 +5,6 @@ import '@xyflow/react/style.css';
 import '@signalsafe/simulator-theme-bootstrap/styles.css';
 import '@signalsafe/tree-spec-editor-theme-bootstrap/styles.css';
 import '@signalsafe/content-editor-react/styles.css';
-import '@signalsafe/learning-react/lessons/editor/lesson-slides.css';
 import './showcase.css';
 import { App } from './App.js';
 

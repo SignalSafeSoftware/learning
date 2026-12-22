@@ -15,7 +15,13 @@ export default defineConfig({
         maxWorkers: 2,
         server: { deps: { inline: [/@signalsafe\//, '@puckeditor/core', '@mdxeditor/editor'] } },
         setupFiles: ['tests/setup.ts'],
-        css: { include: [/lesson-slides\.css/, /bootstrap\.min\.css\?url/] },
+        css: {
+            include: [
+                /lesson-slide(?:s|-layout)\.css/,
+                /@signalsafe\/(?:slide|content)-editor-react\/.*-editor\.css/,
+                /bootstrap\.min\.css\?url/,
+            ],
+        },
         include: ['tests/**/*.test.ts', 'tests/**/*.test.tsx', 'tests/**/*.test.mjs'],
         coverage: {
             provider: 'v8',

@@ -49,7 +49,9 @@ import { lessonNarrationWarnings, slideNarration, lessonNarrationText } from './
 import { zPuckSlideContentInput } from '@signalsafe/learning-core/content/lessonContracts/zod';
 import { validateDeviceJson } from '@signalsafe/simulator-core/validateDeviceJson';
 import { createSlideTemplate, SLIDE_TEMPLATES, type SlideTemplateId } from './slideTemplates.js';
-import './lesson-slides.css';
+import '@signalsafe/slide-editor-react/styles.css';
+import '@signalsafe/content-editor-react/styles.css';
+import './lesson-slide-layout.css';
 
 const normalizeContent = (value: unknown) => zPuckSlideContentInput.parse(value);
 
