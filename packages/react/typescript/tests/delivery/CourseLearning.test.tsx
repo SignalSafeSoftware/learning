@@ -438,8 +438,10 @@ describe('course evidence and retained delivery states', () => {
             ...enrollment,
             steps: [{ ...lessonStep, name: '' }],
         });
-        renderLearning(<CourseLearning {...props} />);
-        fireEvent.click(await screen.findByRole('button', { name: 'Review lesson completion' }));
+        await act(async () => {
+            renderLearning(<CourseLearning {...props} />);
+        });
+        fireEvent.click(screen.getByRole('button', { name: 'Review lesson completion' }));
         expect(screen.getByText('Confirm that you have completed this lesson.')).toBeVisible();
     });
     it('does not report a detail rejection after leaving', async () => {
