@@ -21,6 +21,12 @@ vi.mock('node:url', async (importOriginal) => {
                 : original.fileURLToPath(url, options),
     };
 });
+vi.mock('../../../../scripts/release.mjs', () => ({
+    packForConsumer(directory, packed) {
+        writeFileSync(join(directory, packed.filename), 'yarn-' + packed.filename);
+        return 'sha512-yarn-' + packed.filename;
+    },
+}));
 vi.mock('node:child_process', () => ({ execFileSync: state.run }));
 vi.mock('node:module', () => ({
     createRequire: (location) => ({
@@ -101,25 +107,30 @@ function command(_executable, args, options) {
     if (args[1] === 'install') {
         if (failCommand === 'install') throw new Error('Install failed');
         const consumer = JSON.parse(readFileSync(join(options.cwd, 'package.json'), 'utf8'));
-        const name = Object.keys(consumer.dependencies).find(
-            (key) => key.startsWith('@signalsafe/') && key !== '@signalsafe/platform-core',
-        );
         const rootManifest = command.rootManifest;
+        const { name } = rootManifest;
         const installedRoot = join(options.cwd, 'node_modules', name);
         writeInstalledEditorCohortFixture(options.cwd, command.rootCohort);
+        const lock = join(options.cwd, 'package-lock.json');
+        const contents = JSON.parse(readFileSync(lock, 'utf8'));
+        const integrity = (filename) =>
+            readFileSync(join(temporaryPaths.at(-1), filename), 'utf8').startsWith('yarn-')
+                ? 'sha512-yarn-' + filename
+                : 'sha512-fixture';
+        contents.packages['node_modules/' + name] = {
+            resolved: 'file:../candidate.tgz',
+            integrity: failCommand === 'react-integrity' ? 'wrong' : integrity('candidate.tgz'),
+        };
         if (consumer.dependencies['@signalsafe/learning-core']) {
-            const lock = join(options.cwd, 'package-lock.json');
-            const contents = JSON.parse(readFileSync(lock, 'utf8'));
             const location = 'node_modules/@signalsafe/learning-core';
             contents.packages[location] = {
                 resolved:
                     failCommand === 'core-registry'
                         ? 'https://registry.npmjs.org/core'
                         : 'file:../core.tgz',
-                integrity: failCommand === 'core-integrity' ? 'other' : 'sha512-fixture',
+                integrity: failCommand === 'core-integrity' ? 'other' : integrity('core.tgz'),
             };
             if (failCommand === 'core-duplicate') contents.packages['nested/' + location] = {};
-            writeFileSync(lock, JSON.stringify(contents));
             const core = join(options.cwd, location);
             mkdirSync(join(core, 'dist'), { recursive: true });
             writeFileSync(
@@ -135,6 +146,7 @@ function command(_executable, args, options) {
             if (failCommand !== 'core-types')
                 writeFileSync(join(core, 'dist/index.d.ts'), 'export {};');
         }
+        writeFileSync(lock, JSON.stringify(contents));
         const compiler = {
             name: 'typescript',
             version: consumer.devDependencies?.typescript,
@@ -284,6 +296,7 @@ it.each([
     'core-pin',
     'core-registry',
     'core-integrity',
+    'react-integrity',
     'core-duplicate',
     'core-types',
     'compiler-name',
@@ -308,9 +321,11 @@ it('explicitly compiles every shipped declaration with both compilers and suppor
     ];
     const { checkReactPeers } = await import('../../scripts/check_react_peers.mjs');
     checkReactPeers(root, undefined, root);
-    expect(readFileSync(join(root, 'core.tgz'), 'utf8')).toBe('paired');
-    expect(readFileSync(join(root, 'candidate.tgz'), 'utf8')).toBe('tested');
-    expect(readFileSync(join(root, 'candidate.tgz.sri'), 'utf8')).toBe('sha512-fixture');
+    expect(readFileSync(join(root, 'core.tgz'), 'utf8')).toBe('yarn-core.tgz');
+    expect(readFileSync(join(root, 'candidate.tgz'), 'utf8')).toBe('yarn-candidate.tgz');
+    for (const file of ['candidate.tgz', 'core.tgz']) {
+        expect(readFileSync(join(root, file + '.sri'), 'utf8')).toBe('sha512-yarn-' + file);
+    }
     expect(compilerPrograms).toHaveLength(5);
     for (const [index, program] of compilerPrograms.entries()) {
         expect(program.compilerOptions.skipLibCheck).toBe(false);

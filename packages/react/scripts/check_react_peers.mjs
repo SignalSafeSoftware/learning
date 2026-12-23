@@ -1,3 +1,4 @@
+import { packForConsumer } from "../../../scripts/release.mjs";
 import assert from "node:assert/strict";
 import console from "node:console";
 import process from "node:process";
@@ -65,6 +66,7 @@ export function checkReactPeers(
         },
       ),
     );
+    if (rehearsalDir) packed.integrity = packForConsumer(temporary, packed);
     return packed;
   }
   try {
@@ -90,12 +92,12 @@ export function checkReactPeers(
         );
         mkdirSync(consumer);
         const dependencies = {
+          ...dependencyVersions,
           [manifest.name]: "file:" + join(temporary, packed.filename),
           react: peer.react,
           "react-dom": peer.react,
           "react-bootstrap": "2.10.10",
           ...PUCK_PEER_DEPENDENCIES,
-          ...dependencyVersions,
         };
         if (peer.paired) dependencies[coreName] = "file:" + join(temporary, core.filename);
         writeFileSync(
@@ -150,13 +152,17 @@ export function checkReactPeers(
             },
           });
         }
-        if (peer.paired) {
-          const { packages } = JSON.parse(readFileSync(join(consumer, "package-lock.json"), "utf8"));
-          const location = "node_modules/" + coreName;
+        const { packages } = JSON.parse(readFileSync(join(consumer, "package-lock.json"), "utf8"));
+        function requireArchive(name, expected) {
+          const location = "node_modules/" + name;
           assert.deepEqual(Object.keys(packages).filter(key => key.endsWith(location)), [location]);
-          assert.equal(packages[location].integrity, core.integrity, "Unexpected Core archive");
+          assert.equal(packages[location].integrity, expected.integrity, "Unexpected archive for " + name);
           assert.match(packages[location].resolved, /^file:/);
-          const installed = join(consumer, location);
+          return join(consumer, location);
+        }
+        requireArchive(manifest.name, packed);
+        if (peer.paired) {
+          const installed = requireArchive(coreName, core);
           const metadata = JSON.parse(readFileSync(join(installed, "package.json"), "utf8"));
           for (const entry of Object.values(metadata.exports)) {
             assert.ok(statSync(join(installed, entry.import)).isFile());
