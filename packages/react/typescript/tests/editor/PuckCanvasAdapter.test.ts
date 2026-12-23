@@ -54,6 +54,27 @@ function nested(): PuckSlideData {
 }
 
 describe('Puck canvas projection', () => {
+    it.each([
+        { transition: { 'part.name': 'fade' } },
+        { durationSeconds: { '1': 10 } },
+        { durationSeconds: Number.NaN },
+    ])('rejects invalid editor timing in either direction: %j', (timing) => {
+        const original = data([]);
+        const projected = toCanvasData(original);
+        Object.assign(projected.root.props!, timing);
+        expect(fromCanvasData(projected, original)).toBeNull();
+        Object.assign(original.root.props!, timing);
+        expect(() => toCanvasData(original)).toThrow('Cannot project an invalid slide tree.');
+    });
+
+    it('retains a finite unfinished draft duration through projection', () => {
+        const original = data([]);
+        original.root.props!.durationSeconds = 0;
+        expect(fromCanvasData(toCanvasData(original), original)?.root.props?.durationSeconds).toBe(
+            0,
+        );
+    });
+
     it('roundtrips all structural zones and preserves root settings and host metadata', () => {
         const original = nested();
         const projected = toCanvasData(original);

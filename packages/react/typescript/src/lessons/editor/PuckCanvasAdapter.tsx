@@ -8,6 +8,7 @@ import {
 import { layoutParent } from '@signalsafe/content-editor-react/layout';
 import { validateSlideContent } from './slideDocument.js';
 import {
+    zLessonSlide,
     zPuckSlideContentInput,
     zSlideSimulatorLayoutInput,
 } from '@signalsafe/learning-core/content/lessonContracts/zod';
@@ -41,6 +42,18 @@ function persistedRoot(data: Pick<PuckSlideData, 'root'>) {
     };
 }
 
+// Editor-only timing bypasses the persisted content schema. Keep it scalar in
+// both directions without applying publication limits to unfinished drafts.
+function validCanvasTiming({
+    transition,
+    durationSeconds,
+}: Pick<NonNullable<PuckSlideData['root']['props']>, 'transition' | 'durationSeconds'>) {
+    return (
+        (transition === undefined || zLessonSlide.shape.transition.safeParse(transition).success) &&
+        (durationSeconds === undefined || Number.isFinite(durationSeconds))
+    );
+}
+
 /** Slots contain editable fields; opaque saved values stay in the semantic document. */
 export function toCanvasData(data: PuckSlideData): PuckSlideSlotData {
     const props = data.root.props;
@@ -51,6 +64,7 @@ export function toCanvasData(data: PuckSlideData): PuckSlideSlotData {
     if (
         !props?.simulator ||
         props.title === undefined ||
+        !validCanvasTiming(props) ||
         !validateSlideContent({
             root: persistedRoot(data),
             content: data.content,
@@ -148,6 +162,7 @@ export function fromCanvasData(
     if (!projectedRootProps) return null;
     if (
         projectedRootProps.title === undefined ||
+        !validCanvasTiming(projectedRootProps) ||
         Object.keys(projectedRootProps).some((key) => !CANVAS_ROOT_FIELDS.has(key)) ||
         Object.hasOwn(projectedRootProps.simulator ?? {}, 'snapshot')
     )
