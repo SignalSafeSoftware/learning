@@ -138,6 +138,7 @@ for (const [reason, change, expected] of [
         react.status = 'unpublished';
         b.policy.candidate = react.name + '@' + react.version;
     }, /version change/],
+    ['an absent package', b => { b.policy.candidate = '@signalsafe/learning-core@99.0.0'; }, /Expected a Yarn candidate/],
     ['a Python request', b => {
         const python = b.receipt.packages[2];
         b.policy.candidate = python.name + '@' + python.version;

@@ -1038,7 +1038,7 @@ YARN_REHEARSALS = {
         PAIRED_INPUTS,
     ),
     "SignalSafeSoftware/learning": YarnRehearsal(
-        "91c229e9fd65e11eeee7655b7245c7accfa095a36b1861309682a22b83a84c91",
+        "03d9cf527324da142bf25f0da28b51d1070594b9df5ee85e5f0ee69076a4a43e",
         PAIRED_INPUTS + evidence_inputs("learning", "learning-fixture") + (
             ".github/actions/check-react/action.yml",
             ".github/actions/restore-build/action.yml",

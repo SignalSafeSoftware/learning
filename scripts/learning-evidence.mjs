@@ -235,7 +235,7 @@ export function dispatchInput(directory, policy, metadata) {
     const { context, inputs, hashes, yarn, receipt, packages, scan, paired } =
         reconstruct(directory, policy.contextSHA256, true);
     const pkg = packages.find(item => item.name + '@' + item.version === policy.candidate);
-    assert(pkg && pkg.slot === 'paired', 'Expected a Yarn candidate');
+    assert(pkg?.slot === 'paired', 'Expected a Yarn candidate');
     checkApproval(policy, context, receipt);
     assert.equal(yarn, 'yarn@4.19.0');
     const [core] = packages;
