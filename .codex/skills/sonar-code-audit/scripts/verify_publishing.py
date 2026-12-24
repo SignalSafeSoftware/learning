@@ -16,6 +16,7 @@ import subprocess
 import sys
 import tomllib
 from dataclasses import dataclass
+from itertools import pairwise
 from pathlib import Path
 from typing import TextIO
 
@@ -209,7 +210,7 @@ def mandatory_success(expression: str, gate: str) -> bool:
         if splits:
             edges = [-2, *splits, len(expression)]
             return combine(
-                mandatory_success(expression[a + 2 : b], gate) for a, b in zip(edges, edges[1:])
+                mandatory_success(expression[a + 2 : b], gate) for a, b in pairwise(edges)
             )
     reference = rf"needs(?:\.{re.escape(gate)}|\[['\"]{re.escape(gate)}['\"]\])\.result"
     return bool(re.fullmatch(reference + r"\s*==\s*['\"]success['\"]", expression))
@@ -645,7 +646,9 @@ def check_registry(job: dict[str, object], workflow: dict[str, object]) -> None:
         )
 
 
-def check_publisher(job: dict[str, object], workflow: dict[str, object], registry: str) -> None:
+def check_publisher(
+    job: dict[str, object], workflow: dict[str, object], registry: str, repository: str
+) -> None:
     check_shell(job, workflow)
     require(
         isinstance(job.get("runs-on"), str)
@@ -693,6 +696,13 @@ def check_publisher(job: dict[str, object], workflow: dict[str, object], registr
             not ({"password", "user", "repository-url"} & set(options)),
             "PyPI alternate authentication/repository is forbidden",
         )
+        # Historical source snapshots cannot set the cutover policy.
+        if repository.casefold() in {"signalsafesoftware/platform", "signalsafesoftware/learning"}:
+            require(
+                options.get("attestations") == "true"
+                and set(options) <= {"attestations", "packages-dir"},
+                "Private PyPI releases require explicit attestations and reviewed inputs",
+            )
 
 
 def check_bindings(policy: dict[str, object], publishers: list[Publisher], repository: str) -> None:
@@ -857,7 +867,10 @@ def check_reusable(publisher: Publisher, workflows: dict[str, dict[str, object]]
 
 
 def check_discovered_publishers(
-    root: Path, workflows: dict[str, dict[str, object]], contract: WorkflowContract
+    root: Path,
+    workflows: dict[str, dict[str, object]],
+    contract: WorkflowContract,
+    repository: str,
 ) -> None:
     expected = {(p.workflow, p.job): p for p in contract.publishers}
     actual: set[tuple[str, str]] = set()
@@ -879,7 +892,7 @@ def check_discovered_publishers(
                 )
                 check_reusable(publisher, workflows)
                 check_manifest(root, publisher)
-                check_publisher(job, workflow, registry)
+                check_publisher(job, workflow, registry, repository)
                 require_gates(job, contract.gates, f"{filename}/{name}")
             except PolicyError as exc:
                 raise PolicyError(f"{filename}/{name}: {exc}") from exc
@@ -967,7 +980,7 @@ def verify(root: Path, policy_path: Path, repository: str) -> dict[str, object]:
     contract = parse_contract(policy, repository)
     workflows = read_workflows(root)
     check_npmrc(root)
-    check_discovered_publishers(root, workflows, contract)
+    check_discovered_publishers(root, workflows, contract, repository)
     check_oidc_scope(workflows, contract)
     check_workflow_gates(workflows, contract, repository)
     check_completion(workflows, contract, repository)
@@ -1099,7 +1112,7 @@ def verify_yarn_rehearsal(root: Path, repository: str) -> dict[str, object]:
         require(
             not TOKEN_FALLBACK.search(source)
             and not NAMED_CREDENTIAL.search(source)
-            and not re.search(r"YARN_NPM_AUTH|npmAuth(?:Token|Ident)", source, re.I),
+            and not re.search(r"YARN_NPM_AUTH|npmAuth(?:Token|Ident)", source, re.IGNORECASE),
             f"{filename}: registry credentials forbidden",
         )
         for name, raw in jobs(workflow).items():

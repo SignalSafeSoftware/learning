@@ -95,6 +95,11 @@ opaque publication mechanisms require explicit support and tests before use.
   Do not add a `password`, alternate repository URL or token credential. Preserve
   existing artifact-only publisher isolation, immutable artifact selection and
   digest validation; checks run in the read-only producer.
+  Platform and Learning must explicitly set `attestations: true` on the pinned
+  PyPA action. Only `packages-dir` may accompany it. Reject missing, dynamic,
+  disabled or ambiguous settings. Historical publisher snapshots grant no
+  authority to these monorepos. Verify each file's provenance independently
+  after an authorized release. A source check alone cannot establish it.
 - Every actual publisher and publishing reusable caller depends directly on the
   source gate and fresh-inventory gate, and explicitly requires both to succeed.
   `always()`, `!cancelled()`, skipped jobs and partial dependency lists must not
