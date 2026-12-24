@@ -87,9 +87,10 @@ def unique_pairs(pairs: list[tuple[str, object]]) -> dict[str, object]:
 
 def read_document(root: Path, path: str) -> str:
     with repository_file(root, path) as stream:
-        value = stream.read(MAX_DOCUMENT_BYTES + 1)
-    require(len(value.encode("utf-8")) <= MAX_DOCUMENT_BYTES, "document exceeds one MiB limit")
-    return value
+        # Preserve the reviewed line endings when hashing workflow and helper sources.
+        data = stream.buffer.read(MAX_DOCUMENT_BYTES + 1)
+    require(len(data) <= MAX_DOCUMENT_BYTES, "document exceeds one MiB limit")
+    return data.decode("utf-8")
 
 
 def load_json(path: Path, root: Path | None = None) -> dict[str, object]:
@@ -1004,22 +1005,48 @@ EDITOR_INPUTS = YARN_INPUTS + (
     "scripts/rehearse.mjs",
     "scripts/workspaces.mjs",
 )
-PLANNED_INPUTS = EDITOR_INPUTS + ("scripts/plan.mjs", "tests/packed-consumer.sh")
+
+
+def evidence_inputs(name: str, fixture: str) -> tuple[str, ...]:
+    # The trusted host installs the shared authority separately. Pin the local reader and its tests here.
+    return (
+        "scripts/private-provenance.mjs",
+        "scripts/private-signature.mjs",
+        f"scripts/collect-{name}.mjs",
+        f"scripts/{name}-evidence.mjs",
+        "tests/private-signature.test.mjs",
+        f"tests/collect-{name}.test.mjs",
+        f"tests/{name}-evidence.test.mjs",
+        f"tests/{fixture}.mjs",
+    )
+
+
+def planned_inputs(name: str) -> tuple[str, ...]:
+    return EDITOR_INPUTS + evidence_inputs(name, "dispatch-fixture") + (
+        "scripts/plan.mjs",
+        "tests/packed-consumer.sh",
+        "scripts/audit-dependencies.mjs",
+        "tests/audit-dependencies.test.mjs",
+        "tests/rehearse.test.mjs",
+        "tests/release.test.mjs",
+    )
+
+
 YARN_REHEARSALS = {
     "SignalSafeSoftware/platform": YarnRehearsal(
         "01a828df68a51caa967f20c3d0c56fa4211b1793d6aee3bc2207c5b980a26496",
         PAIRED_INPUTS,
     ),
     "SignalSafeSoftware/learning": YarnRehearsal(
-        "6a35c3cc11405c2d77fb2e19c9754278841af97876ed1881582740a1bed8c010",
-        PAIRED_INPUTS + (
+        "91c229e9fd65e11eeee7655b7245c7accfa095a36b1861309682a22b83a84c91",
+        PAIRED_INPUTS + evidence_inputs("learning", "learning-fixture") + (
             ".github/actions/check-react/action.yml",
             ".github/actions/restore-build/action.yml",
         ),
     ),
     "SignalSafeSoftware/content-editors": YarnRehearsal(
-        "0c75fd16a0b52849a99eac397f765efe10c30ba59f920b867da25d894369477f",
-        EDITOR_INPUTS + (
+        "6775f5eb39f7d5ba56917868e890502141ce0d3b858c6ba21a332dc86f24d001",
+        EDITOR_INPUTS + evidence_inputs("content-editors", "private-bundle") + (
             "packages/page/react/scripts/check-package.mjs",
             "packages/slide/react/tests/package/check.mjs",
             "packages/slide/react/tests/package/cohort-policy.mjs",
@@ -1030,14 +1057,18 @@ YARN_REHEARSALS = {
         gates=("complete", "verify", "slide"),
     ),
     "SignalSafeSoftware/simulator": YarnRehearsal(
-        "8529d3b70f4a7495158c46e6ac3edb6fe1378c38567b7a601b8517e15aaff5b0",
-        PLANNED_INPUTS + ("scripts/smoke-consumer.mjs", "scripts/smoke-package-checks.mjs"),
+        "90011650b17c36e72fab073a6ecfcf3795cf898daac5fa11fc8ed53421194bd2",
+        planned_inputs("simulator") + (
+            "scripts/smoke-consumer.mjs",
+            "scripts/smoke-package-checks.mjs",
+            "scripts/node-esm.mjs",
+        ),
         verifier_job="plan",
         gates=("complete", "consumers"),
     ),
     "SignalSafeSoftware/tree-spec-editors": YarnRehearsal(
-        "e770a83a28c7401902a766bbe4b0958a008091df2fe8fa379fe43979e46b6edf",
-        PLANNED_INPUTS + ("scripts/package-archive.mjs",),
+        "fb7cd123afa3913f924162a400f2a49b4b17dbd26ec0b26364b868a514569800",
+        planned_inputs("tree-spec-editors") + ("scripts/package-archive.mjs",),
         verifier_job="plan",
         gates=("complete", "consumers"),
     ),
