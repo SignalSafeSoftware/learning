@@ -26,6 +26,7 @@ jobs:
           yarn workspace @signalsafe/learning-core build
           upstream=$(node -p "require('./upstreams.json')['learning-react']")
           git archive "$upstream" vendor/reactflow13 | tar -xf - -C packages/react
+          node "$GITHUB_WORKSPACE/scripts/check-paths.mjs"
       - name: Run React tests with V8 coverage
         working-directory: packages/react/typescript
         env:
@@ -61,10 +62,12 @@ jobs:
           NODE_VERSION: ${{ inputs.node }}
         run: |
           yarn workspace @signalsafe/learning-core build
+          node "$GITHUB_WORKSPACE/scripts/check-paths.mjs"
           for shard in 1 2 3; do
             python3 -m zipfile -e "$RUNNER_TEMP/reports/react-$NODE_VERSION-$GITHUB_SHA-$shard/"* "$RUNNER_TEMP/blobs"
             test -s "$RUNNER_TEMP/blobs/$shard.json"
           done
+          node "$GITHUB_WORKSPACE/scripts/check-paths.mjs" "$RUNNER_TEMP/blobs"
           yarn vitest list --configLoader native --filesOnly --json="$RUNNER_TEMP/files.json"
           yarn vitest --configLoader native --mergeReports="$RUNNER_TEMP/blobs" --coverage \
             --reporter=default --reporter=json --outputFile.json="$RUNNER_TEMP/results.json"

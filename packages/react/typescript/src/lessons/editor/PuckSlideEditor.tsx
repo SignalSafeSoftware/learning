@@ -24,7 +24,6 @@ import { EditorPanel } from '@signalsafe/content-editor-react/EditorPanel';
 import { slideContentPolicy, slideActions } from './slideContentPolicy.js';
 import type { ZodError } from 'zod';
 import { SlideInteractionProvider } from '@signalsafe/slide-editor-react/SlideInteractions';
-import { responsiveContainerClassName } from '@signalsafe/content-editor-react/responsiveLayout';
 import {
     slideAppearance,
     spacingStyles,
@@ -48,9 +47,7 @@ import { CanvasToolsContext, CanvasImage, ColumnResizeHandle } from './CanvasLay
 import { AuthoringNumberField } from '@signalsafe/content-editor-react/NumericDraftField';
 import { layoutParent as parentId } from '@signalsafe/content-editor-react/layout';
 import { validateSlideContent } from './slideDocument.js';
-import ContainerModule from '#bootstrap/Container';
 import FormModule from '#bootstrap/Form';
-const Container = ContainerModule.default ?? ContainerModule;
 const Form = FormModule.default ?? FormModule;
 import {
     isBootstrapBlockType,
@@ -62,14 +59,19 @@ import { ImageAssetPicker } from './ImageAssetPicker.js';
 import { EditorActionIcon } from '@signalsafe/content-editor-react/EditorActionIcon';
 import { MarkdownContent } from '@signalsafe/content-editor-react/MarkdownContent';
 import { slideFields, markdownField, calloutTimingFields } from './puckFields.js';
-import { type Data } from '@puckeditor/core';
+import type { Data } from '@puckeditor/core';
 import type {
     LessonSlide,
     PuckSlideContentInput,
     SlideSimulatorLayoutInput as SlideSimulatorSettings,
 } from '@signalsafe/learning-core/content/lessonContracts/types';
-import { TextSimulatorSlide } from './TextSimulatorSlide.js';
-import { createContext, useContext, useMemo, type ReactNode, type ContextType } from 'react';
+import {
+    DEFAULT_SIMULATOR_LAYOUT,
+    SimulatorLayout,
+    SimulatorSlot,
+    SlideRoot,
+} from './SlideRoot.js';
+import { useMemo, type ReactNode, type ContextType } from 'react';
 
 import {
     zPuckSlideContentInput,
@@ -81,12 +83,6 @@ const CORE_PALETTE_TYPE_SET: ReadonlySet<string> = new Set(CORE_COMPONENT_TYPES)
 function isCorePaletteType(type: string): type is CorePaletteType {
     return CORE_PALETTE_TYPE_SET.has(type);
 }
-const DEFAULT_SIMULATOR_LAYOUT: SlideSimulatorSettings = {
-    visible: true,
-    size: 'medium',
-    position: 'right',
-};
-const SimulatorLayout = createContext<SlideSimulatorSettings>(DEFAULT_SIMULATOR_LAYOUT);
 function simulatorSettings(data: PuckSlideData): SlideSimulatorSettings {
     const result = zSlideSimulatorLayoutInput.safeParse(data.root.props?.simulator ?? {});
     return result.success ? result.data : DEFAULT_SIMULATOR_LAYOUT;
@@ -94,34 +90,6 @@ function simulatorSettings(data: PuckSlideData): SlideSimulatorSettings {
 
 type SlideBlock = PuckSlideContentInput['content'][number];
 
-const SimulatorSlot = createContext<ReactNode>(null);
-function SlideRoot({
-    children,
-    container,
-}: Readonly<
-    { id: string; children?: ReactNode } & Partial<Record<'container', SlideRootProps['container']>>
->) {
-    const simulator = useContext(SimulatorSlot);
-    const layout = useContext(SimulatorLayout);
-    return (
-        <Container
-            fluid={container?.fluid ?? true}
-            className={`p-${container?.padding ?? 3} bg-${container?.background ?? 'transparent'} lesson-slide-container ${responsiveContainerClassName(container?.fluid ?? true)}`}
-        >
-            <div
-                className={`simulator-placement-${layout.position} simulator-size-${layout.size}${layout.visible ? '' : ' simulator-omitted'}`}
-            >
-                <TextSimulatorSlide
-                    simulator={
-                        layout.visible ? <div data-block-id="__simulator__">{simulator}</div> : null
-                    }
-                >
-                    {children}
-                </TextSimulatorSlide>
-            </div>
-        </Container>
-    );
-}
 type RootRenderer = NonNullable<NonNullable<SlideCanvasConfig['root']>['render']>;
 // SlotComponent is a pure render prop. Calling it retains the returned element's
 // identity when Puck regenerates the slot function after an external data change.

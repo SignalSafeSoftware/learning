@@ -49,6 +49,7 @@ jobs:
           yarn test
           yarn coverage:contracts
           yarn build
+          node "$GITHUB_WORKSPACE/scripts/check-paths.mjs"
           yarn pack:dry-run
           node ../scripts/check_npm_artifact.mjs
           git diff --exit-code
@@ -89,8 +90,10 @@ jobs:
         working-directory: packages/react/typescript
         run: |
           yarn workspace @signalsafe/learning-core build
+          node "$GITHUB_WORKSPACE/scripts/check-paths.mjs"
           yarn showcase:lint
           yarn showcase:build
+          node "$GITHUB_WORKSPACE/scripts/check-paths.mjs"
           node --test tests/browser/*.node.mjs
           git diff --exit-code
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7
@@ -139,6 +142,7 @@ jobs:
         with:
           node: '26'
       - run: yarn build:workspaces
+      - run: node scripts/check-paths.mjs
       - name: Check strict types
         timeout-minutes: 5
         run: yarn workspace @signalsafe/learning-react typecheck --checkers 1

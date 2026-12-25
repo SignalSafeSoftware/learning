@@ -117,7 +117,8 @@ for (const slot of ['core', 'react']) {
         assert.equal(evidence.priorVersion, prior.version);
         assert.equal(evidence.yarn, 'yarn@4.19.0');
         assert.deepEqual(evidence.coverage, JSON.parse(readFileSync('sonar-coverage.json')));
-        assert.equal(Object.keys(evidence.inputs).length, 15);
+        assert.equal(Object.keys(evidence.inputs).length, 16);
+        assert.ok(Object.hasOwn(evidence.inputs, 'scripts/check-paths.mjs'));
         for (const [path, hash] of Object.entries(evidence.inputs)) assert.equal(hash, sha(readFileSync(path)));
         assert.throws(() => statement(directory, policy.contextSHA256));
         assert.throws(() => dispatchInput(directory, policy, () => ({ manifest: { ...manifest, private: true } })),

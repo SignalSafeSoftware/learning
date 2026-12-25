@@ -10,4 +10,6 @@ runs:
         skip-decompress: true
     - name: Restore Core, React and showcase builds
       shell: bash
-      run: python3 -m zipfile -e "$RUNNER_TEMP/build/"* packages
+      run: |
+        python3 -m zipfile -e "$RUNNER_TEMP/build/"* packages
+        node scripts/check-paths.mjs
