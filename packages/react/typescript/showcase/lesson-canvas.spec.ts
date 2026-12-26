@@ -40,8 +40,13 @@ for (const input of ['keyboard', 'drag']) {
             await move.press('Enter');
             await move.press('Tab');
             await expect(destination).toBeFocused();
-            await destination.pressSequentially('inside 4');
-            await expect(destination.locator('option:checked')).toHaveText(/^inside .*Group/i);
+            // Cycle through the two inside options without relying on a timed prefix.
+            const selected = destination.locator('option:checked');
+            await destination.press('i');
+            await expect(selected).toHaveText('inside 1. Group');
+            await destination.press('i');
+            await expect(selected).toHaveText('inside 4. Group');
+            await expect(parent).toHaveAttribute('data-lesson-drop', 'inside');
             await destination.press('Tab');
             await expect(
                 page.getByRole('button', { name: 'Move here', exact: true }),
