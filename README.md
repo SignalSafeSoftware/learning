@@ -25,10 +25,13 @@ node scripts/prepare-page.mjs < artifacts/contracts.tar
 The build verifies both tar files by SHA-256 before extraction, then checks
 the exact Yarn archive against the reviewed SHA-512 for the packing OS.
 Hosted checks use the masked `LEARNING_26_PAGE_CONTRACTS` input in
-`pr-checks` (base64 of gzipped contracts.tar). The producer builds once.
-Each consumer checks the package from that same run and attempt before
-extraction and immutable install. The coverage test independently rebuilds
-and compares the package. No job needs a Content Editors credential.
+`pr-checks` (base64 of gzipped contracts.tar). The producer builds the package and runs
+the independent rebuild and substitution test with full coverage. Only
+`page.tgz` and `page.lcov` travel in the same-run artifact. The producer
+removes the decoded contracts after the test. Each consumer checks the
+package before extraction and immutable install. The audit job combines
+the producer report with the remaining tooling coverage. No job needs a
+Content Editors credential.
 
 Keep the pinned source branch and masked contract input available for
 same-repository pull requests and protected main builds. The source commit

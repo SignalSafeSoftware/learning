@@ -73,7 +73,7 @@ runs:
         if source.is_symlink() or not source.is_file():
             raise ValueError('Expected one regular artifact')
         with zipfile.ZipFile(source) as archive:
-            if sorted(archive.namelist()) != ['contracts.tar', 'page.tgz']:
+            if sorted(archive.namelist()) != ['page.lcov', 'page.tgz']:
                 raise ValueError('Unexpected Page artifact members')
             for entry in archive.infolist():
                 if entry.file_size > 1024 * 1024:
