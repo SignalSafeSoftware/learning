@@ -15,6 +15,28 @@ const workspaces = new Set([
     ...Array.from(libraries.values(), ({ pkg, dir }) => `${pkg.name}@workspace:${dir}`),
 ]);
 
+function auditLocator(entry) {
+    // Audit the private Page build by its declared identity as well as its
+    // registry dependencies. Reject other local sources and changed bytes.
+    const locator = entry.resolution;
+    if (locator.startsWith('@signalsafe/content-editor-react@')) {
+        assert.equal(locator, '@signalsafe/content-editor-react@file:./artifacts/page#./artifacts/page::hash=872922&locator=%40signalsafe%2Flearning%40workspace%3A.');
+        assert.equal(entry.checksum, '10c0/a2da23d399c165a65c0e746b0fc3e3b786f9e2004badf003b2d737b94db2b389fbd418eed8d79ccf55e4fbc5d5189c254750e54d036274a7a283a3107bc0f36d');
+        return '@signalsafe/content-editor-react@npm:0.2.0';
+    }
+    // CVE-2026-138148, micromatch/picomatch#202. Keep auditing the original
+    // registry identity and reject any change to this temporary backport.
+    if (locator.startsWith('picomatch@patch:')) {
+        const patch = '.yarn/patches/picomatch-npm-4.0.7-2906b103fe.patch';
+        assert.equal(locator, `picomatch@patch:picomatch@npm%3A4.0.7#~/${patch}::version=4.0.7&hash=45036e`);
+        assert.equal(entry.checksum, '10c0/891faa6ed74bd5ec07d8bd267f3d9b389f76127111c55ee908ee04e50a129bb50a5e8f123f5fa515e228e0f74e7c7cb86752c99fddd961a6eb377585a9740cd5');
+        const bytes = readFileSync(new URL('../' + patch, import.meta.url));
+        assert.equal(createHash('sha256').update(bytes).digest('hex'), 'f10928d999fcb91a16f3151aaee3e1afad14278371c3db2e6a071a666368aa49');
+        return 'picomatch@npm:4.0.7';
+    }
+    return locator;
+}
+
 // Audit every unique locked registry version, including optional packages for other
 // platforms. A physical installation omits those packages and is insufficient.
 export function createAuditLock(source) {
@@ -26,14 +48,7 @@ export function createAuditLock(source) {
     for (const [selector, entry] of Object.entries(parsed)) {
         if (selector === '__metadata') continue;
         if (workspaces.has(entry.resolution)) continue;
-        // Audit the private Page build by its declared identity as well as its
-        // registry dependencies. Reject other local sources and changed bytes.
-        let locator = entry.resolution;
-        if (locator.startsWith('@signalsafe/content-editor-react@')) {
-            assert.equal(locator, '@signalsafe/content-editor-react@file:./artifacts/page#./artifacts/page::hash=872922&locator=%40signalsafe%2Flearning%40workspace%3A.');
-            assert.equal(entry.checksum, '10c0/a2da23d399c165a65c0e746b0fc3e3b786f9e2004badf003b2d737b94db2b389fbd418eed8d79ccf55e4fbc5d5189c254750e54d036274a7a283a3107bc0f36d');
-            locator = '@signalsafe/content-editor-react@npm:0.2.0';
-        }
+        const locator = auditLocator(entry);
         // Yarn's built-in compatibility patches also have a registry entry.
         if (/^(?:typescript|fsevents)@patch:/.test(locator)) {
             const original = decodeURIComponent(locator.split('@patch:')[1].split('#')[0]);
@@ -42,16 +57,6 @@ export function createAuditLock(source) {
                     Object.values(parsed).some((item) => item.resolution === original),
             );
             continue;
-        }
-        // CVE-2026-138148, micromatch/picomatch#202. Keep auditing the original
-        // registry identity and reject any change to this temporary backport.
-        if (locator.startsWith('picomatch@patch:')) {
-            const patch = '.yarn/patches/picomatch-npm-4.0.7-2906b103fe.patch';
-            assert.equal(locator, `picomatch@patch:picomatch@npm%3A4.0.7#~/${patch}::version=4.0.7&hash=45036e`);
-            assert.equal(entry.checksum, '10c0/891faa6ed74bd5ec07d8bd267f3d9b389f76127111c55ee908ee04e50a129bb50a5e8f123f5fa515e228e0f74e7c7cb86752c99fddd961a6eb377585a9740cd5');
-            const bytes = readFileSync(new URL('../' + patch, import.meta.url));
-            assert.equal(createHash('sha256').update(bytes).digest('hex'), 'f10928d999fcb91a16f3151aaee3e1afad14278371c3db2e6a071a666368aa49');
-            locator = 'picomatch@npm:4.0.7';
         }
         const [name, version] = locator.split('@npm:');
         assert.match(name, /^(?:@[a-z0-9._-]+\/)?[a-z0-9._-]+$/i);
