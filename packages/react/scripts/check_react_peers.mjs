@@ -1,3 +1,4 @@
+import { checkBuildPaths } from "../../../scripts/check-paths.mjs";
 import { packForConsumer } from "../../../scripts/release.mjs";
 import assert from "node:assert/strict";
 import console from "node:console";
@@ -234,6 +235,7 @@ export function checkReactPeers(
           cwd: consumer,
           stdio: "inherit",
         });
+        checkBuildPaths(consumer);
         execFileSync(
           process.execPath,
           [
@@ -258,6 +260,7 @@ export function checkReactPeers(
             join(root, "scripts/fixtures/check-bootstrap-provider.mjs"),
           ),
         );
+        checkBuildPaths(consumer);
         execFileSync(
           process.execPath,
           [join(consumer, "check-bootstrap-provider.mjs")],
