@@ -24,6 +24,8 @@ for (const input of ['keyboard', 'drag']) {
     test('native subtree move with ' + input + ' preserves undo and redo', async ({ page }) => {
         await openLesson(page);
         await replaceFirstSlide(page, blocks);
+        // A move cannot span revisions. Let the fixture autosave before starting the gesture.
+        await expect(page).toHaveURL(/\/drafts\/[^/]+\/edit\/slides$/);
         const original = await readLesson(page);
         const select = page.locator('[data-outline-block="branch"]');
         await select.click();

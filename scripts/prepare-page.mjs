@@ -24,11 +24,36 @@ const source = execFileSync('/usr/bin/git', [
 assert.equal(createHash('sha256').update(source).digest('hex'),
     '9a35328d8f801111c3a65fb31eb5eaa685819678ca7cee77f6be6ba3c9724fbe', 'Unexpected Page source');
 
+// The immutable source predates the reviewed globstar backport. Reuse only
+// Learning's two picomatch records before installing the isolated Page build.
+function patchSnapshot(directory) {
+    const patch = '.yarn/patches/picomatch-npm-4.0.7-2906b103fe.patch';
+    const bytes = readFileSync(resolve(import.meta.dirname, '..', patch));
+    assert.equal(createHash('sha256').update(bytes).digest('hex'),
+        'f10928d999fcb91a16f3151aaee3e1afad14278371c3db2e6a071a666368aa49', 'Unexpected Page patch');
+    const manifest = join(directory, 'package.json');
+    const pkg = JSON.parse(readFileSync(manifest, 'utf8'));
+    const locator = 'patch:picomatch@npm%3A4.0.7#~/' + patch;
+    pkg.resolutions = { 'picomatch@npm:^4.0.4': locator, 'picomatch@npm:^4.0.7': locator };
+    const lock = join(directory, 'yarn.lock');
+    const blocks = readFileSync(resolve(import.meta.dirname, '../yarn.lock'), 'utf8')
+        .split('\n\n').filter(block => block.startsWith('"picomatch@'));
+    const updated = readFileSync(lock, 'utf8').split('\n\n')
+        .map(block => block.startsWith('"picomatch@') ? blocks.join('\n\n') : block).join('\n\n');
+    assert.equal(createHash('sha256').update(updated).digest('hex'),
+        'd799db7a7fc2b2f421933a3ff69049349f016b2e059f3cc8a5fc4d454f3d0662', 'Unexpected Page patch lock');
+    mkdirSync(join(directory, '.yarn/patches'), { recursive: true });
+    writeFileSync(join(directory, patch), bytes, { flag: 'wx' });
+    writeFileSync(manifest, JSON.stringify(pkg));
+    writeFileSync(lock, updated);
+}
+
 const tarEnv = { PATH: '/usr/bin:/bin' };
 const work = mkdtempSync(join(tmpdir(), 'learning-page-'));
 try {
     execFileSync('/usr/bin/tar', ['-xf', '-'], { env: tarEnv, cwd: work, input: source });
     execFileSync('/usr/bin/tar', ['-xf', '-'], { env: tarEnv, cwd: work, input: contracts });
+    patchSnapshot(work);
     mkdirSync(join(work, 'packages/page/react/src/themes'));
     const bin = dirname(process.execPath);
     const yarn = join(bin, 'yarn');

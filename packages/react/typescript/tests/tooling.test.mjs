@@ -1,4 +1,5 @@
 // @vitest-environment node
+import { matcherPin } from '../../../../scripts/check-paths.mjs';
 import { afterEach, beforeEach, expect, it, vi } from 'vitest';
 import { existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
@@ -119,6 +120,7 @@ function command(_executable, args, options) {
         writeInstalledEditorCohortFixture(options.cwd, command.rootCohort);
         const lock = join(options.cwd, 'package-lock.json');
         const contents = JSON.parse(readFileSync(lock, 'utf8'));
+        if (consumer.overrides) contents.packages['node_modules/picomatch'] = matcherPin;
         const integrity = (filename) =>
             readFileSync(join(temporaryPaths.at(-1), filename), 'utf8').startsWith('yarn-')
                 ? 'sha512-yarn-' + filename

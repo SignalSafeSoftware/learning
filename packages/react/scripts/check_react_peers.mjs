@@ -1,4 +1,4 @@
-import { checkBuildPaths } from "../../../scripts/check-paths.mjs";
+import { checkBuildPaths, checkNpmMatcher, matcherOverride } from "../../../scripts/check-paths.mjs";
 import { packForConsumer } from "../../../scripts/release.mjs";
 import assert from "node:assert/strict";
 import console from "node:console";
@@ -103,6 +103,7 @@ export function checkReactPeers(
           join(consumer, "package.json"),
           JSON.stringify({
             private: true,
+            overrides: matcherOverride,
             type: "module",
             dependencies,
             devDependencies: {
@@ -119,6 +120,7 @@ export function checkReactPeers(
         for (const command of [
           [
             "install",
+            "--package-lock-only",
             "--ignore-scripts",
             "--strict-peer-deps",
             "--engine-strict",
@@ -142,6 +144,9 @@ export function checkReactPeers(
             "--include=peer",
           ],
         ]) {
+          if (command[0] === "ci") {
+            checkNpmMatcher(JSON.parse(readFileSync(join(consumer, "package-lock.json"), "utf8")).packages);
+          }
           execFileSync(process.execPath, [npmCli, ...command], {
             cwd: consumer,
             stdio: "pipe",
