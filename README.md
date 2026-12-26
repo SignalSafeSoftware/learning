@@ -96,6 +96,10 @@ Main uses the protected sonar-verification environment. PRs run without the priv
 
 ## Label-controlled Yarn 4 releases (paused)
 
+The [private npm policy](.codex/skills/sonar-code-audit/references/publishing-enforcement.md#private-npm-cutover-requirements)
+requires signed private build evidence, stage-only OIDC and individual npm
+2FA approval. This workflow only rehearses the checks. It cannot stage or publish.
+
 The private Page verification path currently accepts only ordinary checks.
 Retire it before requesting a labeled rehearsal.
 
