@@ -13,7 +13,7 @@ export default defineConfig({
     test: {
         environment: 'jsdom',
         maxWorkers: 2,
-        server: { deps: { inline: [/@signalsafe\//, '@puckeditor/core', '@mdxeditor/editor'] } },
+        server: { deps: { inline: [/@signalsafe\//] } },
         setupFiles: ['tests/setup.ts'],
         css: {
             include: [

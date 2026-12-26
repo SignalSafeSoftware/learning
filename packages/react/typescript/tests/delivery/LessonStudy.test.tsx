@@ -13,6 +13,7 @@ describe('standalone lesson study navigation', () => {
             onBack = vi.fn(),
             onFailure = vi.fn();
         renderLearning(<LessonStudy api={api} onBack={onBack} onFailure={onFailure} />);
+        expect(await screen.findByText(lessonEntry.title)).toBeVisible();
         fireEvent.click(await screen.findByRole('button', { name: `Study ${lessonEntry.title}` }));
         await screen.findByRole('heading', { name: lessonDetail.title });
         expect(api.lessons.detail).toHaveBeenCalledWith(

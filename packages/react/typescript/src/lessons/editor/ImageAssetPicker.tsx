@@ -125,7 +125,7 @@ export function ImageAssetPicker({
                 type="button"
                 variant="outline-primary"
                 onClickCapture={(event) => {
-                    // Puck uses native ancestor click listeners for selection. Handle the trigger
+                    // The canvas uses ancestor click listeners for selection. Handle the trigger
                     // in capture so opening this modal cannot select a containing row instead.
                     event.stopPropagation();
                     setUploading(false);

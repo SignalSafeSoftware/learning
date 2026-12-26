@@ -1,5 +1,47 @@
 # Learning
 
+## Verify the native Page Editor
+
+The registry version lacks the native API. Learning verifies against the private
+Page build from Content Editors `90d71d614a17115092b67600f55cdf8394e55f0f`.
+The pinned Learning ref `codex/page-inputs-26` holds just the source,
+licensed theme inputs, package documents, build helpers and Yarn workspace
+metadata from that commit. It has no parents. The Slide manifest is needed
+for the immutable workspace install. The build regenerates the scoped CSS.
+
+Use Node 24 with the Yarn 4.19.0 shim and npm 11.21.2 installed alongside
+Node in a fresh Learning checkout on macOS or Linux. Fetch the snapshot
+or use a clone that already contains it. Prepare the three generated contracts
+from the same Content Editors revision in an ignored directory.
+
+```sh
+git cat-file -e e063038179f4dbe67cf5656b7cd774ebdddd998b^{commit} || git fetch origin refs/heads/codex/page-inputs-26
+mkdir artifacts
+git -C ../content-editors -c tar.umask=0022 archive --format=tar \
+  90d71d614a17115092b67600f55cdf8394e55f0f -- packages/page/react/src/contracts > artifacts/contracts.tar
+node scripts/prepare-page.mjs < artifacts/contracts.tar
+```
+
+The build verifies both tar files by SHA-256 before extraction, then checks
+the exact Yarn archive against the reviewed SHA-512 for the packing OS.
+Hosted checks use the masked `LEARNING_26_PAGE_CONTRACTS` input in
+`pr-checks` (base64 of gzipped contracts.tar). The producer builds once.
+Each consumer checks the package from that same run and attempt before
+extraction and immutable install. The coverage test independently rebuilds
+and compares the package. No job needs a Content Editors credential.
+
+Keep the pinned source branch and masked contract input available for
+same-repository pull requests and protected main builds. The source commit
+has no parent, and CI checks its archive before executing the build. Jobs
+without the reviewed inputs fail closed. The Sonar reader remains restricted
+to the protected environment. The private build cannot authorize a release.
+
+When a compatible Page Editor package is available, verify the public API
+and packed bytes, replace the local resolution, regenerate the lockfile and
+remove the private build and its workflow steps. Retire the source branch and
+masked input only after full verification with the replacement passes on main.
+Never substitute a registry package under the same version.
+
 Private verification workspace for [Learning Core](packages/core/docs/README.md) and [Learning React](packages/react/docs/README.md). The import has both [source commits](upstreams.json) as parents. The libraries keep their original names and versions.
 
 | Distribution | Version | Source |
@@ -53,6 +95,9 @@ These workflows verify the packages and the browser showcase. They have no regis
 Main uses the protected sonar-verification environment. PRs run without the private reader. The Sonar quality gate and the full inventory are separate checks. Rotate the reader before expiry.
 
 ## Label-controlled Yarn 4 releases (paused)
+
+The private Page verification path currently accepts only ordinary checks.
+Retire it before requesting a labeled rehearsal.
 
 1. Apply exactly one release label to a same-repository version PR. Use an unused
    version. A label alone cannot start a release.

@@ -19,7 +19,6 @@ import {
   assertInstalledEditorCohort,
   editorCohortDependencies,
   npmCliPath,
-  PUCK_PEER_DEPENDENCIES,
 } from "./check_npm_artifact.mjs";
 
 // Keep Vite URL rewriting outside the default argument so every shard maps the same branch.
@@ -97,7 +96,6 @@ export function checkReactPeers(
           react: peer.react,
           "react-dom": peer.react,
           "react-bootstrap": "2.10.10",
-          ...PUCK_PEER_DEPENDENCIES,
         };
         if (peer.paired) dependencies[coreName] = "file:" + join(temporary, core.filename);
         writeFileSync(
@@ -217,7 +215,7 @@ export function checkReactPeers(
           join(consumer, "vitest.config.mjs"),
           `export default {
             test: { environment: 'jsdom', include: ['consumer.test.tsx'],
-                server: { deps: { inline: [/@signalsafe\\//, '@puckeditor/core', '@mdxeditor/editor'] } } },
+                server: { deps: { inline: [/@signalsafe\\//, '@mdxeditor/editor'] } } },
         };`,
         );
         const compilerRoot = join(consumer, "node_modules/typescript");

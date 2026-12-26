@@ -568,7 +568,6 @@
     "devDependencies": {
         "@playwright/test": "1.66.0",
         "@popperjs/core": "2.11.8",
-        "@puckeditor/core": "0.24.3",
         "@signalsafe/tree-spec-editor": "0.6.0",
         "@signalsafe/tree-spec-editor-react": "0.4.1",
         "@signalsafe/tree-spec-editor-theme-bootstrap": "0.3.21",
@@ -601,15 +600,9 @@
         "vitest-fail-on-console": "0.10.1"
     },
     "peerDependencies": {
-        "@puckeditor/core": "0.24.3",
         "react": "^18.3.1 || ^19.3.1",
         "react-bootstrap": ">=2.10 <3",
         "react-dom": "^18.3.1 || ^19.3.1"
-    },
-    "peerDependenciesMeta": {
-        "@puckeditor/core": {
-            "optional": true
-        }
     },
     "engines": {
         "node": ">=24"

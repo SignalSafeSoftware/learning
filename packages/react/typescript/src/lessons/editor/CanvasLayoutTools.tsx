@@ -38,7 +38,7 @@ export function CanvasImage({ id, ...props }: Readonly<SlideImageProps>) {
                 <div
                     data-slide-canvas-tools
                     className="lesson-canvas-tools d-flex flex-wrap gap-2 p-2 border rounded bg-body"
-                    data-puck-overlay-portal="true"
+                    data-canvas-control="true"
                     onPointerDown={(event) => event.stopPropagation()}
                 >
                     <ImageAssetPicker

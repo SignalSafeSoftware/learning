@@ -5,7 +5,7 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import {
     assertInstalledEditorCohort,
-    assertNoLegacyReactFlow,
+    assertInstalledGraph,
     editorCohortDependencies,
 } from '../../scripts/check_npm_artifact.mjs';
 import {
@@ -33,7 +33,7 @@ it('inspects scoped and nested installed packages while ignoring npm internal en
     const nested = join(root, 'node_modules/@signalsafe/tree-spec-editor/node_modules/current');
     mkdirSync(nested, { recursive: true });
     writeFileSync(join(nested, 'package.json'), JSON.stringify({ name: 'current' }));
-    expect(() => assertNoLegacyReactFlow(root)).not.toThrow();
+    expect(() => assertInstalledGraph(root)).not.toThrow();
 });
 
 it.each([
@@ -41,6 +41,9 @@ it.each([
     '@reactflow/core',
     'alias-reactflow',
     'alias-core',
+    'alias-puck',
+    'alias-flat',
+    'alias-page',
     'missing-name',
     'malformed',
     'symlink',
@@ -60,13 +63,16 @@ it.each([
         const installed = { name: 'current' };
         if (failure === 'alias-reactflow') installed.name = 'reactflow';
         if (failure === 'alias-core') installed.name = '@reactflow/core';
+        if (failure === 'alias-puck') installed.name = '@puckeditor/core';
+        if (failure === 'alias-flat') installed.name = 'flat';
+        if (failure === 'alias-page') installed.name = '@signalsafe/content-editor-react';
         if (failure === 'missing-name') delete installed.name;
         writeFileSync(
             join(target, 'package.json'),
             failure === 'malformed' ? '{' : JSON.stringify(installed),
         );
     }
-    expect(() => assertNoLegacyReactFlow(root)).toThrow();
+    expect(() => assertInstalledGraph(root)).toThrow();
 });
 it('resolves portable editor archives only after checking the actual owned bytes and declarations', () => {
     const { root, cohort } = fixture();
@@ -137,6 +143,13 @@ it.each([
     'locked-version',
     'locked-url',
     'locked-integrity',
+    'page-path',
+    'page-duplicate',
+    'page-alias',
+    'page-replaced',
+    'page-integrity',
+    'page-registry',
+    'page-version',
 ])('rejects incorrect installed editor identity or a legacy graph: %s', (failure) => {
     const { root } = fixture();
     writeInstalledEditorCohortFixture(root);
@@ -148,6 +161,17 @@ it.each([
     if (failure === 'locked-version') locked.version = '0.5.6';
     if (failure === 'locked-url') locked.resolved = 'file:../unreviewed.tgz';
     if (failure === 'locked-integrity') locked.integrity = 'sha512-wrong';
+    const location = 'node_modules/@signalsafe/content-editor-react';
+    const page = lock.packages[location];
+    if (failure === 'page-path') page.resolved = 'file:../other.tgz';
+    if (failure === 'page-duplicate') lock.packages['nested/' + location] = page;
+    if (failure === 'page-alias')
+        lock.packages['node_modules/alias'] = { ...page, name: '@signalsafe/content-editor-react' };
+    if (failure === 'page-replaced')
+        writeFileSync(join(root, location, 'package.json'), JSON.stringify({ name: 'unrelated' }));
+    if (failure === 'page-integrity') page.integrity = 'sha512-wrong';
+    if (failure === 'page-registry') page.resolved = 'https://registry.npmjs.org/page.tgz';
+    if (failure === 'page-version') page.version = '0.1.19';
     writeFileSync(lockPath, JSON.stringify(lock));
     const flowPath = join(root, 'node_modules/@xyflow/react/package.json');
     const flow = JSON.parse(readFileSync(flowPath, 'utf8'));

@@ -1,6 +1,7 @@
 import { createHash } from 'node:crypto';
 import { mkdirSync, readFileSync, writeFileSync } from 'node:fs';
-import { dirname, join } from 'node:path';
+import { dirname, join, relative } from 'node:path';
+import { fileURLToPath } from 'node:url';
 
 export function writeEditorCohortFixture(root) {
     const versions = {
@@ -40,11 +41,22 @@ export function writeInstalledEditorCohortFixture(
     root,
     cohort = JSON.parse(readFileSync(join(root, 'docs/reactflow13-cohort.json'), 'utf8')),
 ) {
-    const lock = { packages: {} };
+    const page = fileURLToPath(new URL('../../../../../artifacts/page.tgz', import.meta.url));
+    const lock = {
+        packages: {
+            'node_modules/@signalsafe/content-editor-react': {
+                version: '0.2.0',
+                resolved: 'file:' + relative(root, page),
+                integrity:
+                    'sha512-' + createHash('sha512').update(readFileSync(page)).digest('base64'),
+            },
+        },
+    };
     const versions = Object.fromEntries(
         Object.entries(cohort.packages).map(([name, entry]) => [name, entry.version]),
     );
     versions['@xyflow/react'] = cohort.reactFlowVersion;
+    versions['@signalsafe/content-editor-react'] = '0.2.0';
     for (const [name, version] of Object.entries(versions)) {
         const directory = join(root, 'node_modules', name);
         mkdirSync(directory, { recursive: true });

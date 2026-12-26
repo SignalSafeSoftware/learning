@@ -20,7 +20,7 @@ Object.defineProperty(globalThis, 'matchMedia', {
     }),
 });
 
-// Puck and the shared simulator observe dimensions; jsdom has no layout observer.
+// The canvas and shared simulator observe dimensions; jsdom has no layout observer.
 vi.stubGlobal(
     'ResizeObserver',
     class {

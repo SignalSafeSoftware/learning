@@ -773,7 +773,11 @@ test('multiple response answers use Select2 tags and protect referenced options'
             Array.from(select.selectedOptions, (option) => option.value),
         );
     const input = field.locator('.select2-search__field');
+    await input.click();
     await input.fill('Another answer');
+    await expect(page.getByRole('option', { name: 'Another answer', exact: true })).toContainClass(
+        'select2-results__option--highlighted',
+    );
     await input.press('Enter');
     await expect(tags).toHaveCount(3);
     await tags
@@ -1028,7 +1032,7 @@ test('display nodes use rich Markdown and an automatic Next link without choices
     await page.screenshot({ path: '/tmp/scenario-display-node.png', fullPage: true });
 });
 
-test('choice labels use MDXEditor and retain rich text when saved', async ({ page }) => {
+test('choice labels retain rich text when saved', async ({ page }) => {
     await page.goto('/#/scenarios/drafts/00000000-0000-4000-8000-000000000402/edit/graph');
     await page.getByRole('button', { name: 'Prompt request', exact: true }).click();
     await page.locator('.graph-editor-outline-choice').first().click();

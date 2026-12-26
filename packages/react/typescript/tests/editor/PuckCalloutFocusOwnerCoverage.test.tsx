@@ -119,7 +119,7 @@ it('keeps double-click and keyboard events inside the real selected-image tools 
     ]);
     fireEvent.click(outline('image-tool-owner'));
     const properties = screen.getByRole('button', { name: 'Image properties' });
-    expect(properties.closest('[data-puck-overlay-portal]')).not.toBeNull();
+    expect(properties.closest('[data-canvas-control]')).not.toBeNull();
     properties.focus();
     expect(fireEvent.doubleClick(properties)).toBe(true);
     fireEvent.keyDown(properties, { key: 'Delete' });

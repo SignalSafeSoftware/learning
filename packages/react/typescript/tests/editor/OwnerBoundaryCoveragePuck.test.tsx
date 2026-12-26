@@ -1,5 +1,5 @@
 import { useRef, useState } from 'react';
-import { createUsePuck } from '@puckeditor/core';
+import { useContentEditor } from '@signalsafe/content-editor-react/ContentEditor';
 import { cleanup, fireEvent, render, screen, waitFor } from '@testing-library/react';
 import { afterEach, expect, it, vi } from 'vitest';
 import { BOOTSTRAP_BLOCK_TYPES } from '@signalsafe/content-editor-react/bootstrapRegistry';
@@ -16,155 +16,70 @@ import type {
 import { opaqueCanvasFixture } from './opaqueCanvasFixture.js';
 
 type CanvasConfig = SlideCanvasConfig;
-const useCanvas = createUsePuck<CanvasConfig>();
-
-/** Real host controls use Puck's supported UI command API, never mocked hook state. */
 function SelectionControls() {
-    const api = useCanvas((value) => value);
-    const initialProjection = useRef(api.appState.data);
+    const { data, change, selectedId, select, move } = useContentEditor<PuckSlideSlotData>();
+    const initialProjection = useRef(data);
+    const props = data.root.props;
+    if (!props) throw new Error('Missing engine root');
+    const roots = props.slideBlocks;
+    function replace(slideBlocks: typeof roots) {
+        change({ ...data, root: { ...data.root, props: { ...props, slideBlocks } } });
+    }
     return (
         <>
+            <button onClick={() => select('heading')}>Select engine heading</button>
+            <button onClick={() => select('')}>Clear engine selection</button>
             <button
-                onClick={(event) => {
-                    event.stopPropagation();
-                    api.dispatch({
-                        type: 'setUi',
-                        ui: { itemSelector: api.getSelectorForId('heading') ?? null },
-                        recordHistory: false,
-                    });
-                }}
-            >
-                Select engine heading
-            </button>
-            <button
-                onClick={(event) => {
-                    event.stopPropagation();
-                    api.dispatch({
-                        type: 'setUi',
-                        ui: { itemSelector: null },
-                        recordHistory: false,
-                    });
-                }}
-            >
-                Clear engine selection
-            </button>
-            <button
-                onClick={(event) => {
-                    event.stopPropagation();
-                    api.dispatch({
-                        type: 'reorder',
-                        sourceIndex: 1,
-                        destinationIndex: 0,
-                        destinationZone: 'root:slideBlocks',
-                    });
+                onClick={() => {
+                    const second = roots[1];
+                    if (!second) throw new Error('Missing second component');
+                    move(second.props.id, JSON.stringify([null, 'slideBlocks']), 0);
                 }}
             >
                 Move second engine block first
             </button>
+            <button onClick={() => replace([...roots])}>Keep engine order</button>
             <button
-                onClick={(event) => {
-                    event.stopPropagation();
-                    api.dispatch({
-                        type: 'reorder',
-                        sourceIndex: 0,
-                        destinationIndex: 0,
-                        destinationZone: 'root:slideBlocks',
-                    });
-                }}
-            >
-                Keep engine order
-            </button>
-            <button
-                onClick={(event) => {
-                    event.stopPropagation();
-                    const roots = api.appState.data.root.props?.slideBlocks;
-                    if (!roots) throw new Error('Missing engine fixture root slot');
-                    const next: PuckSlideSlotData = {
-                        ...api.appState.data,
-                        root: {
-                            ...api.appState.data.root,
-                            props: {
-                                ...api.appState.data.root.props,
-                                slideBlocks: roots.map((block) =>
-                                    block.type === 'Heading'
-                                        ? {
-                                              ...block,
-                                              props: {
-                                                  ...block.props,
-                                                  parentId: 'stale-parent-hint',
-                                              },
-                                          }
-                                        : block,
-                                ),
-                            },
-                        },
-                    };
-                    api.dispatch({ type: 'setData', data: () => next });
-                }}
+                onClick={() =>
+                    replace(
+                        roots.map((block) =>
+                            block.type === 'Heading'
+                                ? {
+                                      ...block,
+                                      props: { ...block.props, parentId: 'stale-parent-hint' },
+                                  }
+                                : block,
+                        ),
+                    )
+                }
             >
                 Refresh engine parent hints
             </button>
             <output aria-label="Engine heading parent hint">
-                {api.appState.data.root.props?.slideBlocks?.find(
-                    (block) => block.type === 'Heading',
-                )?.props.parentId ?? 'none'}
+                {String(roots.find((block) => block.type === 'Heading')?.props.parentId ?? 'none')}
             </output>
             <button
-                onClick={(event) => {
-                    event.stopPropagation();
-                    const roots = api.appState.data.root.props?.slideBlocks;
-                    if (!roots) throw new Error('Missing engine fixture root slot');
-                    const next: PuckSlideSlotData = {
-                        ...api.appState.data,
-                        root: {
-                            ...api.appState.data.root,
-                            props: {
-                                ...api.appState.data.root.props,
-                                slideBlocks: roots.map((block, index) =>
-                                    index === 0
-                                        ? {
-                                              type: 'Heading',
-                                              props: { id: 'foreign', text: 'Foreign' },
-                                          }
-                                        : block,
-                                ),
-                            },
-                        },
-                    };
-                    api.dispatch({ type: 'setData', data: () => next });
-                }}
+                onClick={() =>
+                    replace(
+                        roots.map((block, i) =>
+                            i === 0
+                                ? { type: 'Heading', props: { id: 'foreign', text: 'Foreign' } }
+                                : block,
+                        ),
+                    )
+                }
             >
                 Replace engine identity
             </button>
-            <button
-                onClick={(event) => {
-                    event.stopPropagation();
-                    api.dispatch({ type: 'remove', index: 0, zone: 'root:slideBlocks' });
-                }}
-            >
-                Remove engine block
-            </button>
-            <button
-                onClick={(event) => {
-                    event.stopPropagation();
-                    api.dispatch({ type: 'setData', data: () => initialProjection.current });
-                }}
-            >
+            <button onClick={() => replace(roots.slice(1))}>Remove engine block</button>
+            <button onClick={() => change(initialProjection.current)}>
                 Restore old engine snapshot
             </button>
             <output aria-label="Engine order">
-                {api.appState.data.root.props?.slideBlocks
-                    ?.map((block) => block.props.id)
-                    .join(',')}
+                {roots.map((block) => block.props.id).join(',')}
             </output>
-            <output aria-label="Engine selection">{api.selectedItem?.props.id ?? 'none'}</output>
-            <output aria-label="Engine projection">{JSON.stringify(api.appState.data)}</output>
-            <button disabled={!api.history.hasPast} onClick={() => api.history.back()}>
-                Undo engine change
-            </button>
-            <button disabled={!api.history.hasFuture} onClick={() => api.history.forward()}>
-                Redo engine change
-            </button>
+            <output aria-label="Engine selection">{selectedId ?? 'none'}</output>
+            <output aria-label="Engine projection">{JSON.stringify(data)}</output>
         </>
     );
 }
@@ -209,8 +124,34 @@ it('preserves opaque saved values through real engine moves, undo, redo and sour
     const changed = vi.fn();
     function Host() {
         const [data, setData] = useState<PuckSlideData>(original);
+        const [past, setPast] = useState<PuckSlideData>();
+        const [future, setFuture] = useState<PuckSlideData>();
         return (
             <>
+                <button
+                    disabled={!past}
+                    onClick={() => {
+                        if (past) {
+                            setFuture(data);
+                            setData(past);
+                            setPast(undefined);
+                        }
+                    }}
+                >
+                    Undo engine change
+                </button>
+                <button
+                    disabled={!future}
+                    onClick={() => {
+                        if (future) {
+                            setPast(data);
+                            setData(future);
+                            setFuture(undefined);
+                        }
+                    }}
+                >
+                    Redo engine change
+                </button>
                 <button
                     onClick={() =>
                         setData((current) => ({
@@ -242,6 +183,8 @@ it('preserves opaque saved values through real engine moves, undo, redo and sour
                     onSelect={() => undefined}
                     onChange={(next) => {
                         changed(next);
+                        setPast(data);
+                        setFuture(undefined);
                         setData(next);
                     }}
                 />
@@ -303,6 +246,10 @@ it('preserves opaque saved values through real engine moves, undo, redo and sour
     fireEvent.click(screen.getByRole('button', { name: 'Refresh authoritative library' }));
     expectOpaque(updated.root.props.simulator.snapshot);
     fireEvent.click(screen.getByRole('button', { name: 'Restore old engine snapshot' }));
+    expect(screen.getByRole('status', { name: 'Saved order' })).toHaveTextContent('second,first');
+    expect(changed).toHaveBeenCalledTimes(1);
+    expectOpaque(updated.root.props.simulator.snapshot);
+    fireEvent.click(screen.getByRole('button', { name: 'Move second engine block first' }));
     await waitFor(() =>
         expect(screen.getByRole('status', { name: 'Saved order' })).toHaveTextContent(
             'first,second',
@@ -316,7 +263,7 @@ it('preserves opaque saved values through real engine moves, undo, redo and sour
     );
 });
 
-it('keeps the host simulator selection when real Puck item selection is cleared', async () => {
+it('keeps the host simulator selection when native item selection is cleared', async () => {
     const selected = vi.fn();
     const data: PuckSlideData = {
         root: {
@@ -348,7 +295,7 @@ it('keeps the host simulator selection when real Puck item selection is cleared'
     expect(selected).not.toHaveBeenCalled();
 });
 
-it('accepts actual Puck slot reorders once while ignoring an equal engine update', async () => {
+it('accepts native slot reorders once while ignoring an equal engine update', async () => {
     const changed = vi.fn();
     const supplied: PuckSlideData = {
         root: {
@@ -388,7 +335,7 @@ it('accepts actual Puck slot reorders once while ignoring an equal engine update
     await waitFor(() =>
         expect(
             screen.getByRole('status', { name: 'Engine heading parent hint' }),
-        ).toHaveTextContent(/^stale-parent-hint$/),
+        ).toHaveTextContent(/^none$/),
     );
     expect(changed).not.toHaveBeenCalled();
     fireEvent.click(screen.getByRole('button', { name: 'Keep engine order' }));
@@ -404,7 +351,7 @@ it('accepts actual Puck slot reorders once while ignoring an equal engine update
     expect(changed).toHaveBeenCalledTimes(1);
 });
 
-it('rolls back actual Puck foreign identities, engine deletion and stale resurrection after host deletion', async () => {
+it('rolls back native foreign identities, engine deletion and stale resurrection after host deletion', async () => {
     const changed = vi.fn();
     const initial: PuckSlideData = {
         root: {
@@ -458,4 +405,43 @@ it('rolls back actual Puck foreign identities, engine deletion and stale resurre
         expect(screen.getByRole('status', { name: 'Engine order' })).toHaveTextContent(/^first$/),
     );
     expect(changed).not.toHaveBeenCalled();
+});
+
+it('supports standalone clicks and keyboard selection without hijacking simulator or control input', () => {
+    const data = opaqueCanvasFixture();
+    const selected = vi.fn();
+    const element = (selectedId: string) => (
+        <InteractiveSlideCanvas
+            data={data}
+            config={config}
+            selectedId={selectedId}
+            onSelect={selected}
+            onChange={vi.fn()}
+        />
+    );
+    const view = render(element('__simulator__'));
+    const surface = view.container.querySelector<HTMLElement>('[data-canvas-slot]');
+    if (!surface) throw new Error('Missing canvas slot');
+    fireEvent.click(surface);
+    const control = screen.getByText('Keep engine order');
+    fireEvent.keyDown(control, { key: 'Enter' });
+    fireEvent.click(control);
+    expect(selected).not.toHaveBeenCalled();
+    fireEvent.click(screen.getByText('first', { selector: '[data-block-id]' }));
+    expect(selected).toHaveBeenCalledExactlyOnceWith('first');
+    view.rerender(element('first'));
+    fireEvent.click(screen.getByText('first', { selector: '[data-block-id]' }));
+    expect(selected).toHaveBeenCalledTimes(1);
+    const wrapper = screen.getByText('second').closest<HTMLElement>('[data-canvas-component]');
+    if (!wrapper) throw new Error('Missing canvas wrapper');
+    fireEvent.click(wrapper);
+    expect(selected).toHaveBeenLastCalledWith('second');
+    fireEvent.click(surface);
+    expect(selected).toHaveBeenLastCalledWith('');
+    // A standalone host can place focus on its current block.
+    wrapper.tabIndex = -1;
+    wrapper.focus();
+    expect(wrapper).toHaveFocus();
+    fireEvent.keyDown(wrapper, { key: 'Enter' });
+    expect(selected).toHaveBeenLastCalledWith('second');
 });

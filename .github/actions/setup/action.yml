@@ -2,7 +2,7 @@ name: Install Learning
 description: Install the immutable workspace
 inputs:
   tools-only:
-    description: Skip the workspace install during isolated release replay
+    description: Provision tools without installing the Learning workspace
     default: 'false'
   node:
     description: Node version for the supported cohort
@@ -52,6 +52,41 @@ runs:
         )
         test "$(npm --version)" = 11.21.2
         test "$(yarn --version)" = 4.19.0
+    - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8
+      if: inputs.tools-only != 'true'
+      with:
+        name: private-page-${{ github.run_id }}-${{ github.run_attempt }}
+        digest-mismatch: error
+        skip-decompress: true
+        path: ${{ runner.temp }}/private-page
+    - name: Verify the exact same-run Page package before extraction
+      if: inputs.tools-only != 'true'
+      shell: bash
+      run: |
+        set -euo pipefail
+        jq -e '.resolutions["@signalsafe/content-editor-react"] == "file:./artifacts/page"' package.json >/dev/null
+        mkdir artifacts
+        python3 - "$RUNNER_TEMP"/private-page/* <<'PY'
+        import sys, zipfile
+        from pathlib import Path
+        source, = map(Path, sys.argv[1:])
+        if source.is_symlink() or not source.is_file():
+            raise ValueError('Expected one regular artifact')
+        with zipfile.ZipFile(source) as archive:
+            if sorted(archive.namelist()) != ['contracts.tar', 'page.tgz']:
+                raise ValueError('Unexpected Page artifact members')
+            for entry in archive.infolist():
+                if entry.file_size > 1024 * 1024:
+                    raise ValueError('Unexpected Page artifact size')
+                with (Path('artifacts') / entry.filename).open('xb') as output:
+                    output.write(archive.read(entry))
+        PY
+        node --input-type=module -e '
+          import { verifyPageArchive } from "./packages/react/scripts/check_npm_artifact.mjs";
+          verifyPageArchive();
+        '
+        mkdir artifacts/page
+        tar -xzf artifacts/page.tgz --strip-components=1 -C artifacts/page
     - name: Install dependencies
       if: inputs.tools-only != 'true'
       shell: bash

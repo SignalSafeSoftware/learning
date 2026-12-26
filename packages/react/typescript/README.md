@@ -6,7 +6,11 @@ presentation uses configured background and foreground colors. See
 [ownership and host integration](docs/README.md), [Page integration](docs/pages.md)
 and [the coordinated migration](docs/current-release-candidate.md).
 
-Install `@puckeditor/core@0.24.3` explicitly before upgrading hosts that use lesson slides,
+The native canvas experiment requires the matching local Page Editor archive.
+It cannot supply the original renderer hook context. Keep the experiment isolated
+and keep registry consumers on their existing packages.
+
+For the published editor integration, install `@puckeditor/core@0.24.3` explicitly before upgrading hosts that use lesson slides,
 lesson editing, or authoring surfaces that load them. The standalone scenario graph
 editor can be installed without Puck.
 

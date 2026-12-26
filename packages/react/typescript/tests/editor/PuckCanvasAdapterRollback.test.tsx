@@ -1,6 +1,6 @@
 import { fireEvent, render, waitFor } from '@testing-library/react';
 import { describe, expect, it, vi } from 'vitest';
-import type { PuckAction } from '@puckeditor/core';
+import { useContentEditor } from '@signalsafe/content-editor-react/ContentEditor';
 import { bootstrapCanvasConfig } from '@signalsafe/content-editor-react/bootstrapCanvasConfig';
 import {
     InteractiveSlideCanvas,
@@ -13,67 +13,49 @@ import type {
 } from '../../src/lessons/editor/slideCanvasTypes.js';
 
 type CanvasConfig = SlideCanvasConfig;
-const state = vi.hoisted(
-    (): {
-        dispatch: ReturnType<typeof vi.fn<(action: PuckAction) => void>>;
-        invalid?: PuckSlideSlotData;
-        engine?: { data: PuckSlideSlotData; config: CanvasConfig };
-    } => ({ dispatch: vi.fn<(action: PuckAction) => void>() }),
-);
-vi.mock('@puckeditor/core', async (importOriginal) => {
-    const actual = await importOriginal<typeof import('@puckeditor/core')>();
-    function engine() {
-        if (!state.engine) throw new Error('The mock engine is not mounted');
-        return state.engine;
-    }
-    const api = {
-        dispatch: state.dispatch,
-        selectedItem: null,
-        getSelectorForId: () => null,
-        get config() {
-            return engine().config;
-        },
-        get appState() {
-            return { ui: { itemSelector: null }, data: engine().data };
-        },
-    };
-    function Puck({
-        children,
-        onChange,
-        data,
-        config,
-    }: {
-        children: React.ReactNode;
-        onChange: (data: PuckSlideSlotData) => void;
-        data: PuckSlideSlotData;
-        config: CanvasConfig;
-    }) {
-        state.engine ??= { data, config };
-        return (
-            <>
-                <button
-                    onClick={() => {
-                        if (!state.invalid) throw new Error('Missing rejected movement fixture');
-                        engine().data = state.invalid;
-                        onChange(state.invalid);
-                    }}
-                >
-                    Invalid movement
-                </button>
-                {children}
-            </>
-        );
-    }
-    Puck.Preview = () => null;
-    return {
-        ...actual,
-        Puck,
-        createUsePuck: () => (selector: (value: typeof api) => unknown) => selector(api),
-    };
-});
-
+function TableControls() {
+    const { data, change, move } = useContentEditor<PuckSlideSlotData>();
+    return (
+        <>
+            <button onClick={() => move('body', JSON.stringify(['table', 'childBlocks']), 0)}>
+                Move body before head
+            </button>
+            <output aria-label="Engine projection">{JSON.stringify(data)}</output>
+            <button
+                onClick={() => {
+                    const next = structuredClone(data);
+                    const children = next.root.props?.slideBlocks[0]?.props.childBlocks;
+                    if (!Array.isArray(children)) throw new Error('Missing table sections');
+                    children.reverse();
+                    change(next);
+                }}
+            >
+                Invalid movement
+            </button>
+            <button
+                onClick={() => {
+                    const next = structuredClone(data);
+                    delete next.root.props?.title;
+                    change(next);
+                }}
+            >
+                Remove required title
+            </button>
+            <button
+                onClick={() => {
+                    const next = structuredClone(data);
+                    if (!next.root.props) throw new Error('Missing root');
+                    next.root.props.title = 'Valid edit';
+                    change(next);
+                }}
+            >
+                Edit title
+            </button>
+        </>
+    );
+}
 const config: CanvasConfig = {
-    root: { fields: { slideBlocks: { type: 'slot' } }, render: () => <></> },
+    root: { fields: { slideBlocks: { type: 'slot' } }, render: TableControls },
     components: {
         ...bootstrapCanvasConfig(() => <></>),
         Row: { render: () => <></> },
@@ -106,10 +88,6 @@ describe('Puck invalid movement rollback', () => {
             ],
         };
         const projected = toCanvasData(data);
-        state.invalid = structuredClone(projected);
-        const table = state.invalid.root.props?.slideBlocks?.[0];
-        if (!table?.props.childBlocks) throw new Error('Missing table sections');
-        table.props.childBlocks.reverse();
         const onChange = vi.fn();
         const view = render(
             <InteractiveSlideCanvas
@@ -121,18 +99,27 @@ describe('Puck invalid movement rollback', () => {
             />,
         );
         fireEvent.click(view.getByRole('button', { name: 'Invalid movement' }));
-        await waitFor(() => expect(state.dispatch).toHaveBeenCalledTimes(1));
-        const action = state.dispatch.mock.calls[0]?.[0];
-        if (action?.type !== 'setData' || typeof action.data !== 'function')
-            throw new Error('Expected a functional rollback transaction');
-        expect(action.recordHistory).toBe(false);
-        const rejected = state.engine?.data;
-        if (!rejected) throw new Error('Missing current engine projection');
-        expect(rejected).toEqual(state.invalid);
-        expect({ ...rejected, ...action.data(rejected) }).toEqual({
-            ...projected,
-            zones: {},
-        });
+        await waitFor(() =>
+            expect(view.getByLabelText('Engine projection').textContent).toBe(
+                JSON.stringify(projected),
+            ),
+        );
         expect(onChange).not.toHaveBeenCalled();
+        fireEvent.click(view.getByRole('button', { name: 'Move body before head' }));
+        expect(view.getByLabelText('Engine projection').textContent).toBe(
+            JSON.stringify(projected),
+        );
+        expect(onChange).not.toHaveBeenCalled();
+        fireEvent.click(view.getByRole('button', { name: 'Remove required title' }));
+        expect(view.getByLabelText('Engine projection').textContent).toBe(
+            JSON.stringify(projected),
+        );
+        expect(onChange).not.toHaveBeenCalled();
+        fireEvent.click(view.getByRole('button', { name: 'Edit title' }));
+        expect(onChange).toHaveBeenCalledTimes(1);
+        expect(onChange.mock.calls[0]?.[0]).toMatchObject({
+            root: { props: { title: 'Valid edit' } },
+            content: data.content,
+        });
     });
 });

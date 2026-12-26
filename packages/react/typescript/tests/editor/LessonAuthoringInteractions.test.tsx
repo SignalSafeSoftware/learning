@@ -88,8 +88,8 @@ it('edits rich text on the canvas, preserves focus between changes, and previews
     const state = editor();
     const canvas = screen.getByRole('group', { name: 'Slide canvas' });
     const heading = await within(canvas).findByText('Slide 1', { selector: 'h2' });
-    const dragSurface = heading.closest('[data-puck-component]');
-    if (!dragSurface) throw new Error('Missing Puck selection surface');
+    const dragSurface = heading.closest('[data-canvas-component]');
+    if (!dragSurface) throw new Error('Missing canvas selection surface');
     fireEvent.doubleClick(dragSurface);
     const input = await screen.findByLabelText('Edit heading on canvas');
     input.focus();
@@ -493,7 +493,7 @@ it('clears the canvas immediately when the final item in a column is deleted', a
     });
     expect(
         document.querySelectorAll(
-            '.lesson-layout-column > .content-column-content[data-empty="true"][data-puck-dropzone]',
+            '.lesson-layout-column > .content-column-content[data-empty="true"][data-canvas-slot]',
         ),
     ).toHaveLength(1);
 });

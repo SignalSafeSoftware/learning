@@ -248,7 +248,7 @@ it('offers the two-column layout through the Templates menu', async () => {
     expect(slideButton(/02 Two-column slide/)).toBeInTheDocument();
 });
 
-it('selects canvas content in the existing inspector without mounting Puck sidebars', async () => {
+it('selects canvas content in the existing inspector without mounting duplicate sidebars', async () => {
     editor();
     fireEvent.click(await screen.findByText('Slide 1', { selector: 'h2' }));
     expect(slideButton('1. Heading')).toHaveAttribute('aria-pressed', 'true');

@@ -14,7 +14,7 @@ Hosts may opt into Layout theme controls through `LearningAppearanceContext.edit
 
 Generic Markdown/canvas controls belong to content-editor-react; deck layout, playback and timeline measurement belong to slide-editor-react. TreeSpec and simulator packages remain their implementation authorities. Learning components adapt lesson semantics and snapshot data to those existing owners.
 
-The lesson canvas projects editable fields into the declared content-editor-react dependency. Simulator snapshots and additive saved root metadata remain in the authoritative semantic document, outside Puck's field data. Direct codec consumers call `fromCanvasData(projected, authoritative)` with the current document; saved values are restored by stable component identity before validation. The engine cannot supply replacement snapshots or saved metadata. Read-only lesson rendering keeps its existing semantic document and renderer.
+The lesson canvas projects editable fields into the declared content-editor-react dependency. Simulator snapshots and additive saved root metadata remain in the authoritative semantic document, outside the canvas field data. Direct codec consumers call `fromCanvasData(projected, authoritative)` with the current document; saved values are restored by stable component identity before validation. The engine cannot supply replacement snapshots or saved metadata. Read-only lesson rendering keeps its existing semantic document and renderer.
 
 ## Delivery
 

@@ -1,4 +1,3 @@
-import { migrate } from '@puckeditor/core';
 import { describe, expect, it } from 'vitest';
 import { fromCanvasData, toCanvasData } from '../../src/lessons/editor/PuckCanvasAdapter.js';
 import type {
@@ -64,41 +63,20 @@ describe('supported Puck Slots projection', () => {
         expect(() => toCanvasData({ root: {}, content: [] })).toThrow('invalid slide tree');
     });
 
-    it('matches Puck own zone-to-slot migration while retaining the flat document and input identities', () => {
+    it('matches the former Puck zone-to-slot migration while retaining the flat document and input identities', () => {
         const data = example();
         const before = structuredClone(data);
-        const empty = () => <></>;
-        const migrated = migrate(
-            {
-                root: data.root,
-                content: data.content.slice(0, 1),
-                zones: {
-                    'outer:childBlocks': data.content.slice(1, 2),
-                    'row:childBlocks': data.content.slice(2, 3),
-                    'column:childBlocks': data.content.slice(3),
-                },
-            },
-            {
-                components: {
-                    Container: {
-                        fields: { childBlocks: { type: 'slot' } },
-                        render: empty,
-                    },
-                    Row: {
-                        fields: { childBlocks: { type: 'slot' } },
-                        render: empty,
-                    },
-                    Column: {
-                        fields: { childBlocks: { type: 'slot' } },
-                        render: empty,
-                    },
-                    Heading: { render: empty },
-                    Paragraph: { render: empty },
-                },
-            },
-        );
+        // Snapshot of the former zone-to-slot migration for this document.
+        const [container, row, column, ...leaves] = data.content;
+        if (!container || !row || !column) throw new Error('Missing slot fixture.');
+        const migratedColumn = { ...column, props: { ...column.props, childBlocks: leaves } };
+        const migratedRow = { ...row, props: { ...row.props, childBlocks: [migratedColumn] } };
+        const migrated = {
+            ...container,
+            props: { ...container.props, childBlocks: [migratedRow] },
+        };
         const projected = toCanvasData(data);
-        expect(projected.root.props?.slideBlocks).toEqual(migrated.content);
+        expect(projected.root.props?.slideBlocks).toEqual([migrated]);
         expect(fromCanvasData(projected, data)).toEqual(data);
         expect(data).toEqual(before);
         expect(onlyRoot(projected)).not.toBe(data.content[0]);
@@ -123,6 +101,15 @@ describe('supported Puck Slots projection', () => {
                 .slice(3)
                 .map((block) => ('parentId' in block.props ? block.props.parentId : undefined)),
         ).toEqual(['column', 'column']);
+    });
+
+    it('discards stale parent hints on top-level projected blocks without changing the proposal', () => {
+        const source = example();
+        const proposal = toCanvasData(source);
+        const outer = onlyRoot(proposal);
+        outer.props.parentId = 'stale-parent-hint';
+        expect(fromCanvasData(proposal, source)).toStrictEqual(source);
+        expect(outer.props.parentId).toBe('stale-parent-hint');
     });
 
     it('preserves additive root metadata but rejects a reserved root-slot collision before overwriting it', () => {

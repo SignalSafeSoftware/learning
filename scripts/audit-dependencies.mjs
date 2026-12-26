@@ -25,8 +25,15 @@ export function createAuditLock(source) {
     for (const [selector, entry] of Object.entries(parsed)) {
         if (selector === '__metadata') continue;
         if (workspaces.has(entry.resolution)) continue;
+        // Audit the private Page build by its declared identity as well as its
+        // registry dependencies. Reject other local sources and changed bytes.
+        let locator = entry.resolution;
+        if (locator.startsWith('@signalsafe/content-editor-react@')) {
+            assert.equal(locator, '@signalsafe/content-editor-react@file:./artifacts/page#./artifacts/page::hash=872922&locator=%40signalsafe%2Flearning%40workspace%3A.');
+            assert.equal(entry.checksum, '10c0/a2da23d399c165a65c0e746b0fc3e3b786f9e2004badf003b2d737b94db2b389fbd418eed8d79ccf55e4fbc5d5189c254750e54d036274a7a283a3107bc0f36d');
+            locator = '@signalsafe/content-editor-react@npm:0.2.0';
+        }
         // Yarn's built-in compatibility patches also have a registry entry.
-        const locator = entry.resolution;
         if (/^(?:typescript|fsevents)@patch:/.test(locator)) {
             const original = decodeURIComponent(locator.split('@patch:')[1].split('#')[0]);
             assert.ok(

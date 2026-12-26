@@ -1,16 +1,9 @@
 import {
     ContentCanvasRenderingProvider,
-    CanvasText,
-    textAppearance,
-    TimedCallout,
-    BootstrapCanvasBlock,
-    CanvasColumn,
     ReadOnlyContentBlock,
-    rowFields,
-    columnFields,
 } from '@signalsafe/content-editor-react/ContentCanvasRendering';
-import { bootstrapCanvasConfig } from '@signalsafe/content-editor-react/bootstrapCanvasConfig';
-
+import { slideFields, calloutTimingFields } from './puckFields.js';
+import { authoringConfig } from './slideCanvasConfig.js';
 import {
     ContentAuthoringWorkspace,
     type CanvasData,
@@ -24,42 +17,22 @@ import { EditorPanel } from '@signalsafe/content-editor-react/EditorPanel';
 import { slideContentPolicy, slideActions } from './slideContentPolicy.js';
 import type { ZodError } from 'zod';
 import { SlideInteractionProvider } from '@signalsafe/slide-editor-react/SlideInteractions';
-import {
-    slideAppearance,
-    spacingStyles,
-    headingAppearance,
-} from '@signalsafe/content-editor-react/slideAppearance';
 import { InteractiveSlideCanvas } from './PuckCanvasAdapter.js';
-import type {
-    PuckSlideData,
-    SlideCanvasConfig,
-    SlideCanvasComponents as Components,
-    SlideCanvasRootProps as SlideRootProps,
-} from './slideCanvasTypes.js';
-import { headingMarkdown } from '@signalsafe/content-editor-react/headingMarkdown';
+import type { PuckSlideData, SlideCanvasRootProps as SlideRootProps } from './slideCanvasTypes.js';
 import {
     ViewportSelect,
     viewportWidth,
     type SlideViewport,
 } from '@signalsafe/slide-editor-react/ResponsiveViewport';
 import { focusIssueField } from './qualityIssues.js';
-import { CanvasToolsContext, CanvasImage, ColumnResizeHandle } from './CanvasLayoutTools.js';
+import { CanvasToolsContext, ColumnResizeHandle } from './CanvasLayoutTools.js';
 import { AuthoringNumberField } from '@signalsafe/content-editor-react/NumericDraftField';
 import { layoutParent as parentId } from '@signalsafe/content-editor-react/layout';
 import { validateSlideContent } from './slideDocument.js';
 import FormModule from '#bootstrap/Form';
 const Form = FormModule.default ?? FormModule;
-import {
-    isBootstrapBlockType,
-    type BootstrapBlockType,
-} from '@signalsafe/content-editor-react/bootstrapRegistry';
-import { IMAGE_DEFAULT_PROPS } from '@signalsafe/content-editor-react/ContentImage';
-
 import { ImageAssetPicker } from './ImageAssetPicker.js';
 import { EditorActionIcon } from '@signalsafe/content-editor-react/EditorActionIcon';
-import { MarkdownContent } from '@signalsafe/content-editor-react/MarkdownContent';
-import { slideFields, markdownField, calloutTimingFields } from './puckFields.js';
-import type { Data } from '@puckeditor/core';
 import type {
     LessonSlide,
     PuckSlideContentInput,
@@ -89,150 +62,6 @@ function simulatorSettings(data: PuckSlideData): SlideSimulatorSettings {
 }
 
 type SlideBlock = PuckSlideContentInput['content'][number];
-
-type RootRenderer = NonNullable<NonNullable<SlideCanvasConfig['root']>['render']>;
-// SlotComponent is a pure render prop. Calling it retains the returned element's
-// identity when Puck regenerates the slot function after an external data change.
-const renderInteractiveSlideRoot: RootRenderer = (props) => (
-    <SlideRoot {...props}>{props.slideBlocks()}</SlideRoot>
-);
-
-function childSlot(type: BootstrapBlockType) {
-    return {
-        type: 'slot' as const,
-        allow: [...slideContentPolicy.definition(type).allowedChildren],
-    };
-}
-
-function authoringConfig(selectedId: string): SlideCanvasConfig {
-    const config: SlideCanvasConfig = {
-        root: {
-            fields: {
-                ...slideFields,
-                slideBlocks: {
-                    type: 'slot',
-                    allow: slideContentPolicy.types.filter((type) =>
-                        slideContentPolicy.canContain(undefined, type),
-                    ),
-                },
-            },
-            render: renderInteractiveSlideRoot,
-        },
-        components: {
-            ...bootstrapCanvasConfig(BootstrapCanvasBlock),
-            Row: {
-                fields: { ...rowFields, childBlocks: childSlot('Row') },
-                defaultProps: { gap: 3, alignment: 'stretch', childBlocks: [] },
-                render: BootstrapCanvasBlock,
-            },
-            Column: {
-                inline: true,
-                fields: {
-                    ...columnFields,
-                    parentId: { type: 'text', label: 'Row' },
-                    childBlocks: childSlot('Column'),
-                },
-                defaultProps: { parentId: '', width: 6, mobileWidth: 12, childBlocks: [] },
-                render: CanvasColumn,
-            },
-            Heading: {
-                fields: { text: markdownField },
-                defaultProps: { text: 'Slide heading' },
-                render: ({ id, text, level, alignment, spacing, ...appearance }) => (
-                    <div
-                        data-block-id={id}
-                        data-selected={id === selectedId ? true : undefined}
-                        data-narration-segment="intro"
-                        aria-label={appearance.ariaLabel ?? undefined}
-                        style={spacingStyles(appearance)}
-                        className={`${textAppearance({ alignment, spacing })} ${slideAppearance(appearance)}`}
-                    >
-                        <CanvasText
-                            id={id}
-                            text={text}
-                            type="Heading"
-                            {...(level == null ? {} : { headingLevel: level })}
-                        >
-                            <MarkdownContent
-                                components={headingMarkdown(level, headingAppearance(appearance))}
-                            >
-                                {text}
-                            </MarkdownContent>
-                        </CanvasText>
-                    </div>
-                ),
-            },
-            Paragraph: {
-                fields: { text: markdownField },
-                defaultProps: { text: 'Add lesson content here.' },
-                render: ({ id, text, alignment, spacing, ...appearance }) => (
-                    <div
-                        data-block-id={id}
-                        data-selected={id === selectedId ? true : undefined}
-                        aria-label={appearance.ariaLabel ?? undefined}
-                        style={spacingStyles(appearance)}
-                        className={`slide-paragraph ${textAppearance({ alignment, spacing })} ${slideAppearance(appearance)}`}
-                        data-authoring-text-boundary
-                        data-narration-segment="intro"
-                    >
-                        <CanvasText id={id} text={text} type="Paragraph">
-                            <MarkdownContent>{text}</MarkdownContent>
-                        </CanvasText>
-                    </div>
-                ),
-            },
-            Image: {
-                fields: {
-                    src: { type: 'text', label: 'Image URL' },
-                    alt: { type: 'text', label: 'Alt text' },
-                    caption: { type: 'text', label: 'Caption' },
-                    size: {
-                        type: 'select',
-                        options: ['small', 'medium', 'large', 'full'].map((value) => ({
-                            label: value,
-                            value,
-                        })),
-                    },
-                    alignment: {
-                        type: 'select',
-                        options: ['start', 'center', 'end'].map((value) => ({
-                            label: value,
-                            value,
-                        })),
-                    },
-                },
-                defaultProps: IMAGE_DEFAULT_PROPS,
-                render: ({ id, ...props }) => (
-                    <div data-block-id={id} data-selected={id === selectedId ? true : undefined}>
-                        <CanvasImage id={id} {...props} />
-                    </div>
-                ),
-            },
-            Callout: {
-                fields: {
-                    text: markdownField,
-                    ...calloutTimingFields,
-                },
-                defaultProps: {
-                    text: 'Timed content',
-                    showAfterSeconds: 6,
-                    hideAfterSeconds: 13,
-                },
-                render: (props) => <TimedCallout {...props} editing selectedId={selectedId} />,
-            },
-        },
-    };
-    for (const type of slideContentPolicy.types) {
-        if (!isBootstrapBlockType(type) || type === 'Row' || type === 'Column') continue;
-        const slot = childSlot(type);
-        if (slot.allow.length)
-            config.components[type].fields = {
-                ...config.components[type].fields,
-                childBlocks: slot,
-            };
-    }
-    return config;
-}
 
 /** Shared first-frame/learner rendering, without mounting an editor or a live device session. */
 export function LessonSlidePreview({
@@ -468,8 +297,8 @@ export function PuckSlideEditor({
     inspectorTarget: HTMLElement | null;
     treeTarget: HTMLElement | null;
     slideId: string;
-    data: Data<Components, SlideRootProps>;
-    onChange: (data: Data<Components, SlideRootProps>, label?: string, group?: string) => void;
+    data: PuckSlideData;
+    onChange: (data: PuckSlideData, label?: string, group?: string) => void;
     editing: boolean;
     readOnly?: boolean;
     timeMs: number;

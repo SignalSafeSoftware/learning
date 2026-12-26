@@ -1,242 +1,262 @@
-import { canContainContentBlock } from '@signalsafe/content-editor-react/contentContainment';
-import { ContentEditor } from '@signalsafe/content-editor-react/ContentEditor';
-import { useMemo, useState } from 'react';
 import {
-    bootstrapBlockDefinition,
-    isBootstrapBlock,
-} from '@signalsafe/content-editor-react/bootstrapRegistry';
-import { layoutParent } from '@signalsafe/content-editor-react/layout';
-import { validateSlideContent } from './slideDocument.js';
-import {
-    zLessonSlide,
-    zPuckSlideContentInput,
-    zSlideSimulatorLayoutInput,
-} from '@signalsafe/learning-core/content/lessonContracts/zod';
-import type { PuckSlideData, SlideCanvasConfig, PuckSlideSlotData } from './slideCanvasTypes.js';
+    useCallback,
+    useEffect,
+    useMemo,
+    useRef,
+    useState,
+    type DragEvent,
+    type ReactNode,
+} from 'react';
+import { blockLabel } from '@signalsafe/content-editor-react/authoringActions';
+import { ContentEditor, useContentEditor } from '@signalsafe/content-editor-react/ContentEditor';
+import type { PuckSlideData, PuckSlideSlotData, SlideCanvasConfig } from './slideCanvasTypes.js';
+import { nativeSlideMoves, type Destination } from './nativeSlideMove.js';
+import { fromCanvasData, toCanvasData } from './slideProjection.js';
+export { fromCanvasData, toCanvasData } from './slideProjection.js';
 
-const CANVAS_ROOT_FIELDS = new Set([
-    'title',
-    'transition',
-    'durationSeconds',
-    'container',
-    'simulator',
-    'slideBlocks',
-]);
-
-function structural(block: PuckSlideData['content'][number]): boolean {
-    return (
-        block.type === 'Row' ||
-        block.type === 'Column' ||
-        (isBootstrapBlock(block) && bootstrapBlockDefinition(block.type).allowedChildren.length > 0)
-    );
+function canvasOwner(node: Element) {
+    const element = node.closest<HTMLElement>('[data-block-id],[data-canvas-component]');
+    return { element, id: element?.dataset.blockId ?? element?.dataset.canvasComponent ?? '' };
 }
 
-function persistedRoot(data: Pick<PuckSlideData, 'root'>) {
-    const container = data.root.props?.container;
-    return {
-        props: {
-            title: data.root.props?.title,
-            simulator: data.root.props?.simulator,
-            ...(container !== undefined ? { container } : {}),
-        },
-    };
-}
-
-// Editor-only timing bypasses the persisted content schema. Keep it scalar in
-// both directions without applying publication limits to unfinished drafts.
-function validCanvasTiming({
-    transition,
-    durationSeconds,
-}: Pick<NonNullable<PuckSlideData['root']['props']>, 'transition' | 'durationSeconds'>) {
-    return (
-        (transition === undefined || zLessonSlide.shape.transition.safeParse(transition).success) &&
-        (durationSeconds === undefined || Number.isFinite(durationSeconds))
-    );
-}
-
-/** Slots contain editable fields; opaque saved values stay in the semantic document. */
-export function toCanvasData(data: PuckSlideData): PuckSlideSlotData {
-    const props = data.root.props;
-    if (Object.hasOwn(props ?? {}, 'slideBlocks'))
-        throw new Error(
-            'Cannot project persisted root metadata using the reserved slideBlocks slot.',
-        );
-    if (
-        !props?.simulator ||
-        props.title === undefined ||
-        !validCanvasTiming(props) ||
-        !validateSlideContent({
-            root: persistedRoot(data),
-            content: data.content,
-        }).success
-    )
-        throw new Error('Cannot project an invalid slide tree.');
-    // A generic clone retains the block discriminant/props relationship while
-    // preserving property reads before recursive child projection.
-    function withChildBlocks<Block extends PuckSlideData['content'][number]>(block: Block) {
-        return { ...block, props: { ...block.props, childBlocks: project(block.props.id) } };
+function dropTarget(event: DragEvent, destinations: Destination[]) {
+    const { target } = event.nativeEvent;
+    if (!(target instanceof Element)) return;
+    const { element, id } = canvasOwner(target);
+    const rect = element?.getBoundingClientRect();
+    const ratio = rect?.height ? (event.clientY - rect.top) / rect.height : 0.5;
+    const matches = destinations.filter(({ target }) => target === id);
+    if (ratio >= 0.25 && ratio <= 0.75) {
+        const inside = matches.find(({ placement }) => placement === 'inside');
+        if (inside) return inside;
     }
-    function project(parent?: string): PuckSlideSlotData['content'] {
-        return data.content
-            .filter((block) => (parent ? layoutParent(block) === parent : !layoutParent(block)))
-            .map((block) => {
-                if (block.type === 'Row' || block.type === 'Column') {
-                    // Both layout kinds always declare a child slot in the owning config.
-                    return withChildBlocks(block);
-                }
-                const projected: PuckSlideSlotData['content'][number] = { ...block };
-                projected.props = { ...block.props };
-                if (structural(block)) projected.props.childBlocks = project(block.props.id);
-                return projected;
-            });
-    }
-    const simulator = props.simulator;
-    return {
-        root: {
-            ...(data.root.readOnly === undefined ? {} : { readOnly: data.root.readOnly }),
-            props: {
-                title: props.title,
-                ...(Object.hasOwn(props, 'transition') ? { transition: props.transition } : {}),
-                ...(Object.hasOwn(props, 'durationSeconds')
-                    ? { durationSeconds: props.durationSeconds }
-                    : {}),
-                ...(Object.hasOwn(props, 'container') ? { container: props.container } : {}),
-                simulator: {
-                    visible: simulator.visible,
-                    size: simulator.size,
-                    position: simulator.position,
-                },
-                slideBlocks: project(),
-            },
-        },
-        content: [],
-    };
+    return matches.find(({ placement }) => placement === (ratio < 0.5 ? 'before' : 'after'));
 }
 
-/** Restore saved values only from the current document, matched by stable component identities. */
-export function fromCanvasData(
-    data: PuckSlideSlotData,
-    authoritative: PuckSlideData,
-): PuckSlideData | null {
-    // Legacy zones or implicit-root blocks must never be silently discarded.
-    if (data.content.length || Object.keys(data.zones ?? {}).length) return null;
-    const content: unknown[] = [];
-    const seen = new Set<string>();
-    const originals = new Map(authoritative.content.map((block) => [block.props.id, block]));
-    function visit(
-        blocks: PuckSlideSlotData['content'],
-        parent?: PuckSlideSlotData['content'][number],
-        depth = 1,
-    ): boolean {
-        if (blocks.length === 0) return true;
-        if (depth > 12 || content.length + blocks.length > 100) return false;
-        for (const block of blocks) {
-            const original = originals.get(block.props.id);
-            if (
-                content.length >= 100 ||
-                seen.has(block.props.id) ||
-                original?.type !== block.type ||
-                !canContainContentBlock(parent?.type, block.type)
-            )
-                return false;
-            seen.add(block.props.id);
-            const { childBlocks, ...props } = block.props;
-            if ('parentId' in props) delete props.parentId;
-            content.push({
-                type: block.type,
-                props: {
-                    ...props,
-                    ...(parent ? { parentId: parent.props.id } : {}),
-                },
-            });
-            if (
-                Object.hasOwn(block.props, 'childBlocks') &&
-                (!structural(block) || !Array.isArray(childBlocks))
-            )
-                return false;
-            if (!visit(childBlocks ?? [], block, depth + 1)) return false;
-        }
-        return true;
-    }
-    const projectedRootProps = data.root.props;
-    if (!projectedRootProps) return null;
-    if (
-        projectedRootProps.title === undefined ||
-        !validCanvasTiming(projectedRootProps) ||
-        Object.keys(projectedRootProps).some((key) => !CANVAS_ROOT_FIELDS.has(key)) ||
-        Object.hasOwn(projectedRootProps.simulator ?? {}, 'snapshot')
-    )
-        return null;
-    const layout = zSlideSimulatorLayoutInput.safeParse(projectedRootProps.simulator);
-    if (!layout.success) return null;
-    const roots = projectedRootProps.slideBlocks;
-    if (!Array.isArray(roots) || !visit(roots)) return null;
-    const { slideBlocks: _slideBlocks, ...editableRootProps } = projectedRootProps;
-    const rootProps = {
-        ...authoritative.root.props,
-        ...editableRootProps,
-        simulator: {
-            ...authoritative.root.props?.simulator,
-            visible: layout.data.visible,
-            size: layout.data.size,
-            position: layout.data.position,
-        },
-    };
-    const persisted = { root: { ...authoritative.root, props: rootProps }, content };
-    const parsed = zPuckSlideContentInput.safeParse({
-        root: persistedRoot(persisted),
-        content,
-    });
-    if (!parsed.success || !validateSlideContent(parsed.data).success) return null;
-    const { title, ...parsedRootProps } = parsed.data.root.props;
-    return {
-        ...parsed.data,
-        root: {
-            ...authoritative.root,
-            props: { ...rootProps, ...parsedRootProps, title, simulator: rootProps.simulator },
-        },
-    };
-}
-
+type CanvasProps = Readonly<{
+    config: SlideCanvasConfig;
+    data: PuckSlideData;
+    selectedId: string;
+    onSelect: (id: string) => void;
+    onChange: (data: PuckSlideData, label?: string) => void;
+}>;
 export function InteractiveSlideCanvas({
     data,
     selectedId,
     onSelect,
     onChange,
     config,
-}: Readonly<{
-    config: SlideCanvasConfig;
-    data: PuckSlideData;
-    selectedId: string;
-    onSelect: (id: string) => void;
-    onChange: (data: PuckSlideData, label?: string) => void;
-}>) {
+}: CanvasProps) {
     const [rejectionRevision, setRejectionRevision] = useState(0);
     const projected = useMemo(() => toCanvasData(data), [data]);
+    const accept = useCallback(
+        (next: PuckSlideSlotData) => {
+            const restored = fromCanvasData(next, data);
+            // The host owns insertion and deletion.
+            // Ignore stale callbacks that would resurrect externally deleted blocks.
+            if (restored?.content.length !== data.content.length)
+                setRejectionRevision((revision) => revision + 1);
+            else if (JSON.stringify(restored) !== JSON.stringify(data))
+                onChange(restored, 'Component moved');
+        },
+        [data, onChange],
+    );
     return (
         <ContentEditor
             config={config}
+            moves={false}
+            renderSurface={(surface) => (
+                <SlideMovement selectedId={selectedId} data={data} onChange={onChange}>
+                    {surface}
+                </SlideMovement>
+            )}
             data={projected}
             selectedId={selectedId === '__simulator__' ? null : selectedId}
             onSelect={onSelect}
             rejectionRevision={rejectionRevision}
-            onChange={(next) => {
-                const restored = fromCanvasData(next, data);
-                // Puck owns movement only; insertion/deletion belong to the authoring document.
-                // Ignore stale callbacks that would resurrect externally deleted blocks.
-                const identities = new Set(data.content.map((block) => block.props.id));
-                if (
-                    restored?.content.length === data.content.length &&
-                    restored.content.every((block) => identities.has(block.props.id)) &&
-                    JSON.stringify(restored) !== JSON.stringify(data)
-                )
-                    onChange(restored, 'Component moved');
-                else if (
-                    restored?.content.length !== data.content.length ||
-                    restored.content.some((block) => !identities.has(block.props.id))
-                )
-                    setRejectionRevision((revision) => revision + 1);
-            }}
+            onChange={accept}
+            onMove={accept}
         />
+    );
+}
+
+function SlideMovement({
+    data,
+    selectedId,
+    onChange,
+    children,
+}: Pick<CanvasProps, 'data' | 'selectedId' | 'onChange'> & { children: ReactNode }) {
+    const { canMove, isCurrent, select } = useContentEditor();
+    const trigger = useRef<HTMLButtonElement>(null);
+    const surface = useRef<HTMLDivElement>(null);
+    const locked = data.root.readOnly?.slideBlocks || selectedId === '__simulator__';
+    const moves = useMemo(
+        () => nativeSlideMoves(data.content, locked ? '' : selectedId),
+        [data.content, selectedId, locked],
+    );
+    const permitted = (destination: Destination) => {
+        const parent = moves.parentOf(destination);
+        return canMove(selectedId, parent ?? null, parent ? 'childBlocks' : 'slideBlocks');
+    };
+    const destinations = moves.destinations.filter(permitted);
+    const [pending, setPending] = useState<{
+        moves: typeof moves;
+        dragging: boolean;
+        isCurrent: () => boolean;
+    }>();
+    const [status, setStatus] = useState('');
+    const [target, setTarget] = useState<Destination>();
+    const active =
+        pending?.moves === moves &&
+        destinations.length > 0 &&
+        (!target || destinations.includes(target));
+    if (pending && !active) setPending(undefined);
+    const dragging = active && pending.dragging;
+    useEffect(() => {
+        const canvas = surface.current;
+        if (!canvas || !active || !target) return;
+        const indicator =
+            Array.from(canvas.querySelectorAll<HTMLElement>('[data-block-id]')).find(
+                (node) => node.dataset.blockId === target.target,
+            ) ?? canvas;
+        indicator.dataset.lessonDrop = target.placement;
+        return () => {
+            delete indicator.dataset.lessonDrop;
+        };
+    }, [active, target]);
+    const finish = (message: string) => {
+        setStatus(message);
+        setPending(undefined);
+        setTarget(undefined);
+        trigger.current?.focus();
+    };
+    const commit = (destination: Destination | undefined) => {
+        // Recheck the gesture's starting authority and the live destination at commit.
+        const updated =
+            destination &&
+            pending?.isCurrent() &&
+            permitted(destination) &&
+            moves.move(data, destination);
+        finish(updated ? 'Move requested.' : 'Component unchanged.');
+        if (updated) onChange(updated, 'Component moved');
+    };
+    const describe = ({ target: id, placement }: Destination) => {
+        const index = data.content.findIndex((block) => block.props.id === id);
+        const block = data.content[index];
+        return block ? `${placement} ${index + 1}. ${blockLabel(block)}` : 'End of slide';
+    };
+    // Delegate selection to the focused block or clicked canvas background.
+    // The workspace handles its own selections first. Embedded controls own their keys.
+    const selectTarget = (node: EventTarget) => {
+        if (
+            !(node instanceof Element) ||
+            node.closest(
+                '[data-canvas-control],button,select,input,textarea,a[href],[role=tab],[role=button],[contenteditable=true]',
+            )
+        )
+            return;
+        select(canvasOwner(node).id);
+    };
+    return (
+        <div
+            onClickCapture={(event) => selectTarget(event.target)}
+            onKeyDownCapture={(event) => {
+                if (active && event.key === 'Escape') {
+                    event.stopPropagation();
+                    event.preventDefault();
+                    finish('Move cancelled.');
+                } else if (event.key === 'Enter') selectTarget(event.target);
+            }}
+        >
+            <fieldset
+                className="d-flex flex-wrap gap-2 align-items-center"
+                data-canvas-control="true"
+                aria-label="Move selected component"
+            >
+                <button
+                    ref={trigger}
+                    type="button"
+                    className="btn btn-outline-secondary"
+                    disabled={!destinations.length}
+                    draggable={!!destinations.length}
+                    onClick={() => {
+                        setPending({ moves, isCurrent, dragging: false });
+                        setTarget(undefined);
+                        setStatus('');
+                    }}
+                    onDragStart={(event) => {
+                        if (!destinations.length) {
+                            event.preventDefault();
+                            return;
+                        }
+                        event.dataTransfer.setData('application/x-lesson-move', 'move');
+                        event.dataTransfer.effectAllowed = 'move';
+                        setPending({ moves, isCurrent, dragging: true });
+                        setTarget(undefined);
+                        setStatus('');
+                    }}
+                    onDragEnd={() => {
+                        if (dragging) finish('Move cancelled.');
+                    }}
+                >
+                    Move component
+                </button>
+                {active && !dragging && (
+                    <>
+                        <select
+                            aria-label="Move destination"
+                            className="form-select w-auto"
+                            value={target ? destinations.indexOf(target) : ''}
+                            onChange={(event) => {
+                                setPending({ moves, isCurrent, dragging: false });
+                                setTarget(destinations[event.currentTarget.selectedIndex - 1]);
+                            }}
+                        >
+                            <option value="">Choose destination</option>
+                            {destinations.map((destination, index) => (
+                                <option
+                                    key={`${destination.placement}:${destination.target}`}
+                                    value={index}
+                                >
+                                    {describe(destination)}
+                                </option>
+                            ))}
+                        </select>
+                        <button
+                            className="btn btn-primary"
+                            type="button"
+                            disabled={!target}
+                            onClick={() => commit(target)}
+                        >
+                            Move here
+                        </button>
+                        <button
+                            className="btn btn-outline-secondary"
+                            type="button"
+                            onClick={() => finish('Move cancelled.')}
+                        >
+                            Cancel move
+                        </button>
+                    </>
+                )}
+                <output>{dragging && target ? describe(target) : status}</output>
+            </fieldset>
+            <div
+                ref={surface}
+                onDragOver={(event) => {
+                    if (!dragging) return;
+                    event.preventDefault();
+                    const next = dropTarget(event, moves.destinations);
+                    setTarget(next && permitted(next) ? next : undefined);
+                }}
+                onDrop={(event) => {
+                    if (!dragging) return;
+                    event.preventDefault();
+                    commit(dropTarget(event, moves.destinations));
+                }}
+            >
+                {children}
+            </div>
+        </div>
     );
 }

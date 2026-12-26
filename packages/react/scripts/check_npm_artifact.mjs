@@ -16,17 +16,25 @@ import {
 import { tmpdir } from "node:os";
 import { dirname, join, resolve } from "node:path";
 import { fileURLToPath, pathToFileURL } from "node:url";
-// Explicit normal peer roots keep Puck's supported React 18/19 cohort on one runtime.
-export const PUCK_PEER_DEPENDENCIES = Object.freeze({
-  "@puckeditor/core": "0.24.3",
-  "@dnd-kit/react": "0.4.0",
-  "@tanstack/react-virtual": "3.14.29",
-  "@radix-ui/react-popover": "1.3.1",
-  "@tiptap/react": "3.35.1",
-  "react-hotkeys-hook": "4.6.2",
-  "use-debounce": "9.0.4",
-  zustand: "5.1.0",
-});
+// The private Page build from Content Editors 90d71d6 is only for verification.
+// Yarn's gzip header identifies the packing OS. Verify the exact bytes for each.
+const pageName = "@signalsafe/content-editor-react";
+const pageFile = resolve(dirname(fileURLToPath(import.meta.url)), "../../../artifacts/page.tgz");
+export const pageIntegrity = {
+  darwin: "sha512-MJB6rjJ5lMKaJUKcBVl/RghCCl8vplaWLaWdVhHSup6rW5C5UMQIlHUoU3/au1ro71jlq15QJ6nuQJ0FFNrMWw==",
+  linux: "sha512-RCwosYNag7A3cVrtO1b5zhcAAklTe4/f5ZP/Tu3/6MFd5+fp1bkO9QF7D3CdTCsb6i8D0RtvRRaFDX4vgflJxQ==",
+}[process.platform];
+assert.ok(pageIntegrity, "No reviewed Page archive for this platform");
+
+export function verifyPageArchive() {
+  assert.ok(lstatSync(pageFile).isFile(), "Expected a regular Page archive");
+  assert.equal(
+    "sha512-" + createHash("sha512").update(readFileSync(pageFile)).digest("base64"),
+    pageIntegrity,
+    "Unexpected Page archive or unsupported packing platform",
+  );
+}
+
 const EDITOR_PACKAGES = [
   "@signalsafe/tree-spec-editor",
   "@signalsafe/tree-spec-editor-react",
@@ -115,6 +123,8 @@ export function editorCohortDependencies(root) {
     );
     dependencies[name] = entry.version;
   }
+  verifyPageArchive();
+  dependencies[pageName] = "file:" + pageFile;
   return dependencies;
 }
 
@@ -126,6 +136,19 @@ export function assertInstalledEditorCohort(root, consumer) {
   const lock = JSON.parse(
     readFileSync(join(consumer, "package-lock.json"), "utf8"),
   );
+  const location = "node_modules/" + pageName;
+  const copies = Object.keys(lock.packages).filter(
+    key => key.endsWith(location) || lock.packages[key].name === pageName,
+  );
+  assert.deepEqual(copies, [location]);
+  const page = lock.packages[location];
+  assert.equal(page.version, "0.2.0");
+  assert.equal(page.integrity, pageIntegrity);
+  assert.match(page.resolved, /^file:/);
+  assert.equal(resolve(consumer, page.resolved.slice(5)), pageFile);
+  const manifest = JSON.parse(readFileSync(join(consumer, location, "package.json"), "utf8"));
+  assert.equal(manifest.name, pageName);
+  assert.equal(manifest.version, page.version);
   for (const name of EDITOR_PACKAGES) {
     const locked = lock.packages[`node_modules/${name}`];
     const approved = cohort.packages[name];
@@ -170,13 +193,17 @@ export function assertInstalledEditorCohort(root, consumer) {
   );
   assert.equal(flow.name, "@xyflow/react");
   assert.equal(flow.version, cohort.reactFlowVersion);
-  assertNoLegacyReactFlow(consumer);
+  assertInstalledGraph(consumer);
 }
 
 /** Walk npm's actual installed closure, including aliases, scopes and nested dependencies. */
-export function assertNoLegacyReactFlow(consumer) {
+export function assertInstalledGraph(consumer) {
   const currentPackage = (name) => {
     assert.equal(typeof name, "string", "An installed package has no identity");
+    assert.ok(
+      name !== "flat" && !name.startsWith("@puckeditor/"),
+      `${name}: Unexpected editor dependency`,
+    );
     assert.ok(
       name !== "reactflow" && !name.startsWith("@reactflow/"),
       `${name}: Legacy ReactFlow remains installed`,
@@ -199,6 +226,9 @@ export function assertNoLegacyReactFlow(consumer) {
         readFileSync(join(target, "package.json"), "utf8"),
       );
       currentPackage(installed.name);
+      if (installed.name === pageName) {
+        assert.equal(target, join(consumer, "node_modules", pageName), "Unexpected Page alias or duplicate");
+      }
       const nested = join(target, "node_modules");
       if (existsSync(nested)) inspect(nested);
     }
@@ -283,7 +313,6 @@ export function checkNpmArtifact(
       react: "18.3.1",
       "react-dom": "18.3.1",
       "react-bootstrap": "2.10.10",
-      ...PUCK_PEER_DEPENDENCIES,
       ...(dependencyVersions ?? editorCohortDependencies(root)),
     };
     writeFileSync(

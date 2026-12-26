@@ -1,4 +1,4 @@
-import type { CustomField, Fields } from '@puckeditor/core';
+import type { CustomField, Fields } from '@signalsafe/content-editor-react/ContentEditor';
 import type { LessonSlide } from '@signalsafe/learning-core/content/lessonContracts/types';
 import { MarkdownEditor } from '@signalsafe/content-editor-react/MarkdownEditor';
 

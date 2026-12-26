@@ -165,3 +165,68 @@ it('roundtrips a schema-validated JSON recovery document without changing its op
     const before = JSON.stringify(recovered);
     expect(JSON.stringify(fromCanvasData(toCanvasData(recovered), recovered))).toBe(before);
 });
+
+it('enforces authoritative locks even if an extension changes the projected permissions', () => {
+    const source = opaqueCanvasFixture();
+    const locked = {
+        ...source,
+        root: { ...source.root, readOnly: { title: true, slideBlocks: true, transition: false } },
+    };
+    const next = toCanvasData(locked);
+    const props = next.root.props;
+    if (!props || !next.root.readOnly) throw new Error('Missing projected controls');
+    next.root.readOnly.title = false;
+    props.title = 'Replaced';
+    expect(fromCanvasData(next, locked)).toBeNull();
+    expect(locked.root.readOnly.title).toBe(true);
+    props.title = source.root.props.title;
+    expect(fromCanvasData(next, locked)).toBeNull();
+    next.root.readOnly.title = true;
+    props.title = 'Still locked';
+    expect(fromCanvasData(next, locked)).toBeNull();
+    props.title = source.root.props.title;
+    props.transition = 'zoom';
+    expect(fromCanvasData(next, locked)?.root.props?.transition).toBe('zoom');
+    props.slideBlocks.reverse();
+    expect(fromCanvasData(next, locked)).toBeNull();
+});
+
+it('rejects unsupported per-block locks rather than dropping them when restoring a projection', () => {
+    const source = opaqueCanvasFixture();
+    const projected = toCanvasData(source);
+    Object.assign(source.content[0] ?? {}, { readOnly: { parentId: true } });
+    expect(() => toCanvasData(source)).toThrow('invalid slide tree');
+    expect(fromCanvasData(projected, source)).toBeNull();
+});
+
+it('keeps nested locked content independent from renderer mutations and accepts an unrelated title change', () => {
+    const data = opaqueCanvasFixture();
+    const source = {
+        root: { ...data.root, readOnly: { slideBlocks: true, container: true } },
+        content: [
+            { type: 'Group' as const, props: { id: 'group' } },
+            { type: 'Heading' as const, props: { id: 'child', parentId: 'group', text: 'Inside' } },
+        ],
+    };
+    const next = toCanvasData(source);
+    const props = next.root.props;
+    if (!props?.container) throw new Error('Missing container');
+    props.title = 'Allowed';
+    expect(fromCanvasData(next, source)?.root.props?.title).toBe('Allowed');
+    props.container.padding = 0;
+    expect(source.root.props.container.padding).toBe(2);
+    expect(fromCanvasData(next, source)).toBeNull();
+});
+
+it('rejects a mixed resolver patch when the new locks cannot be saved', () => {
+    const source = opaqueCanvasFixture();
+    const projected = toCanvasData(source);
+    const first = projected.root.props?.slideBlocks[0];
+    if (first?.type !== 'Heading') throw new Error('Missing projected heading.');
+    first.props.text = 'Proposed text';
+    first.readOnly = { text: true };
+    expect(fromCanvasData(projected, source)).toBeNull();
+    delete first.readOnly;
+    projected.root.readOnly = { slideBlocks: true };
+    expect(fromCanvasData(projected, source)).toBeNull();
+});

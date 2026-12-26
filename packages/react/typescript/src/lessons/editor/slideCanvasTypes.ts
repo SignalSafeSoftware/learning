@@ -1,4 +1,8 @@
-import type { Config, Data, Slot } from '@puckeditor/core';
+import type {
+    CanvasConfig,
+    CanvasData,
+    CanvasSlot,
+} from '@signalsafe/content-editor-react/ContentEditor';
 import type {
     LessonSlide,
     PuckSlideContentInput,
@@ -19,21 +23,27 @@ export type SlideCanvasRootProps = {
     transition?: LessonSlide['transition'] | undefined;
     durationSeconds?: number | undefined;
 };
-export type PuckSlideData = Data<SlideCanvasComponents, SlideCanvasRootProps>;
+export type PuckSlideData = CanvasData<SlideCanvasComponents, SlideCanvasRootProps>;
 
 /** Editor-only recursive slots; persisted slide props remain flat and unchanged. */
-export type SlideCanvasSlotComponents = {
-    [Type in keyof SlideCanvasComponents]: SlideCanvasComponents[Type] &
-        (Type extends 'Row' | 'Column' ? { childBlocks: Slot } : { childBlocks?: Slot });
-};
-export type SlideCanvasSlotRootProps = Omit<SlideCanvasRootProps, 'simulator'> & {
+type ComponentProps<Kind extends keyof SlideCanvasComponents, Slot> = SlideCanvasComponents[Kind] &
+    (Kind extends 'Row' | 'Column' ? { childBlocks: Slot } : { childBlocks?: Slot });
+type RootProps<Slot> = Omit<SlideCanvasRootProps, 'simulator'> & {
     simulator?: Omit<NonNullable<SlideCanvasRootProps['simulator']>, 'snapshot'> | undefined;
     slideBlocks: Slot;
 };
-export type PuckSlideSlotData = Data<SlideCanvasSlotComponents, SlideCanvasSlotRootProps>;
+export type SlideCanvasSlotComponents = {
+    [Type in keyof SlideCanvasComponents]: ComponentProps<
+        Type,
+        CanvasSlot<SlideCanvasSlotComponents>
+    >;
+};
+export type SlideCanvasSlotRootProps = RootProps<CanvasSlot<SlideCanvasSlotComponents>>;
+export type PuckSlideSlotData = CanvasData<SlideCanvasSlotComponents, SlideCanvasSlotRootProps>;
 
-/** Preserve the component and root generics through Puck's parameter-object API. */
-export type SlideCanvasConfig = Config<{
-    components: SlideCanvasSlotComponents;
-    root: SlideCanvasSlotRootProps;
+/** Renderers receive slot functions. Only the wire projection needs recursive document types. */
+export type SlideCanvasConfig = CanvasConfig<{
+    shallow: true;
+    components: { [Type in keyof SlideCanvasComponents]: ComponentProps<Type, CanvasSlot> };
+    root: RootProps<CanvasSlot>;
 }>;

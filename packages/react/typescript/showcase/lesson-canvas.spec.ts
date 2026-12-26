@@ -1,6 +1,8 @@
 import { expect } from '@playwright/test';
-import { test } from '../../../showcase/lessonBrowserTest.js';
-import { openLesson, readLesson, replaceFirstSlide } from '../../../showcase/lessonBrowser.js';
+import { test } from './lessonBrowserTest.js';
+import { openLesson, readLesson, replaceFirstSlide } from './lessonBrowser.js';
+
+test.use({ viewport: { width: 1600, height: 1000 } });
 
 const blocks = [
     { type: 'Group', props: { id: 'left' } },
