@@ -4,7 +4,8 @@
     "license": "MIT",
     "repository": {
         "type": "git",
-        "url": "git+https://github.com/SignalSafeSoftware/learning-core.git"
+        "url": "git+https://github.com/SignalSafeSoftware/learning.git",
+        "directory": "packages/core/typescript"
     },
     "files": [
         "dist",
