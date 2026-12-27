@@ -66,6 +66,8 @@ try {
     assert.equal('sha512-' + createHash('sha512').update(bytes).digest('base64'), pageIntegrity,
         'Unexpected Page archive');
 
+    // Match CI extraction permissions for the immutable Yarn directory hash.
+    process.umask(0o077);
     const output = resolve('artifacts');
     mkdirSync(output, { recursive: true });
     assert.ok(lstatSync(output).isDirectory(), 'Expected a regular artifacts directory');
