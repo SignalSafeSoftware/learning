@@ -8,7 +8,7 @@ import { collect, collectDispatch } from '../scripts/collect-learning.mjs';
 
 const revision = 'a'.repeat(40);
 const tree = 'b'.repeat(40);
-const repoID = 1505168093;
+const repoID = 1513343442;
 const repository = 'SignalSafeSoftware/learning';
 const sha = data => createHash('sha256').update(data).digest('hex');
 const bytes = id => Buffer.from([0x50, 0x4b, 0xff, id]);
@@ -24,7 +24,7 @@ function fixture(t) {
     const main = { protected: true, commit: { sha: revision, commit: { tree: { sha: tree } } } };
     const run = {
         id: 53, run_attempt: 2, head_sha: revision, head_branch: 'main',
-        workflow_id: 462075111, path: '.github/workflows/ci.yml', event: 'push',
+        workflow_id: 469915050, path: '.github/workflows/ci.yml', event: 'push',
         status: 'completed', conclusion: 'failure', repository: repo, head_repository: repo,
     };
     const artifacts = ['rehearsal-paired', 'rehearsal-python', 'rehearsal', 'sonar-completion'].map(
@@ -59,8 +59,8 @@ test('private collection preserves the failed run, all four original ZIPs and a 
     assert.equal(statSync(directory).mode & 0o077, 0);
     for (const filename of readdirSync(directory)) assert.equal(statSync(join(directory, filename)).mode & 0o077, 0);
     assert.deepEqual(JSON.parse(context), {
-        repository, repositoryID: '1505168093', ownerID: '274973613', revision, tree, runId: '53', runAttempt: '2',
-        workflow: '.github/workflows/ci.yml', workflowID: '462075111', event: 'push', ref: 'refs/heads/main',
+        repository, repositoryID: '1513343442', ownerID: '274973613', revision, tree, runId: '53', runAttempt: '2',
+        workflow: '.github/workflows/ci.yml', workflowID: '469915050', event: 'push', ref: 'refs/heads/main',
         conclusion: 'failure', artifacts: Object.fromEntries(slots.map((slot, i) => {
             assert.deepEqual(readFileSync(join(directory, slot + '.zip')), bytes(i + 1));
             return [slot, { id: String(i + 1), digest: artifacts[i].digest }];

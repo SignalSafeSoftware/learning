@@ -1,6 +1,6 @@
 # Learning development
 
-Keep this verification workspace private. Preserve existing work. Commit and push only with explicit approval. Do not tag, publish, transfer grants or deploy from this workspace.
+Keep the original workspace private. Treat successor verification output as public. Preserve existing work. Commit and push only with explicit approval. Do not tag, publish, transfer grants or deploy from this workspace.
 
 Read README.md and the affected package's docs/README.md. Use the single root Yarn 4 workspace and Core's Python uv lock. Keep the original package names, exports, dependency ranges and separate versions. Build Core before React. Use npm for independent consumer and archive checks.
 

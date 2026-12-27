@@ -15,13 +15,13 @@ export function bundle(t, source = { revision, tree }) {
     const directory = join(base, 'bundle');
     mkdirSync(directory);
     const context = {
-        repository: 'SignalSafeSoftware/learning', repositoryID: '1505168093', ownerID: '274973613',
-        revision, tree, runId: '12', runAttempt: '1', workflow: '.github/workflows/ci.yml', workflowID: '462075111',
+        repository: 'SignalSafeSoftware/learning', repositoryID: '1513343442', ownerID: '274973613',
+        revision, tree, runId: '12', runAttempt: '1', workflow: '.github/workflows/ci.yml', workflowID: '469915050',
         event: 'push', ref: 'refs/heads/main', conclusion: 'failure', artifacts: {},
     };
     const receipt = { revision, runId: '12', runAttempt: '1', publish: false, packages: [] };
     const scan = {
-        project: 'SignalSafeSoftware_learning', scope: { branch: 'main' }, revision,
+        project: 'SignalSafeSoftware_learning-successor', scope: { branch: 'main' }, revision,
         revisionEvidence: { isMain: true, commit: { sha: revision } },
         task: { analysisId: 'scan', status: 'SUCCESS' }, analysisId: 'scan', qualityGate: { status: 'OK' },
         failures: ['open finding'], measures: { sca_count_any_issue: '1' }, dependencyRisks: [{ status: 'OPEN' }, { status: 'SAFE' }, { status: 'FIXED' }],

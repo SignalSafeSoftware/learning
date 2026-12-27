@@ -35,7 +35,9 @@ installed bytes, replace the local resolution, regenerate the lockfile and
 retire the producer after the replacement passes all required checks.
 The current pinned build is for verification only.
 
-Private verification workspace for [Learning Core](packages/core/docs/README.md) and [Learning React](packages/react/docs/README.md). The import has both [source commits](upstreams.json) as parents. The libraries keep their original names and versions.
+Publishing remains paused. This successor preserves the import history with sanitized commit IDs. Original signatures apply only to the private originals, which must remain private.
+
+Verification workspace for [Learning Core](packages/core/docs/README.md) and [Learning React](packages/react/docs/README.md). The import has both [source commits](upstreams.json) as parents. The libraries keep their original names and versions.
 
 | Distribution | Version | Source |
 | --- | --- | --- |
@@ -72,24 +74,26 @@ For Python 3.12–3.15, run `uv sync --frozen --group dev --no-build --no-instal
 
 The Node 24 build supplies both the installed consumer checks and four browser jobs. To reproduce a browser shard after building Core, run `yarn showcase:build`, `yarn playwright install chromium` and `node tests/browser/runShard.mjs 1/4` from `packages/react/typescript`. Replace `1/4` with each shard in turn for a full run. The [browser schedule](packages/react/typescript/tests/browser/shards.mjs) uses historical timings and verifies all ten inspector themes plus light and dark contrast at six widths per theme.
 
-## Private release rehearsal
+## Release rehearsal
 
-Run the existing verification workflow in this private repository. The Node 24 paired install supplies both npm archives. React must depend on the exact Core candidate.
+Run the existing verification workflow. The Node 24 paired install supplies both npm archives. React must depend on the exact Core candidate.
 The Python 3.12 minimum job fingerprints its wheel and source distribution before consumer tests and checks both afterward. The other runtime, coverage, audit and browser checks remain required where applicable.
 
 The rehearsal downloads only this run and attempt’s candidates. It checks the revision, digests, embedded metadata, [reviewed registry baselines](docs/release-baseline.json) and proposed distribution-specific tags. It never invokes package lifecycle hooks or writes to a registry. After an upstream release, review the registry hashes against independent release evidence before updating the baseline.
 
-Inspect the private `rehearsal-<run>-<attempt>` receipt and its artifact ID and digest in the job summary. Candidates expire after one day and the receipt after seven. Rerun the entire workflow for a new attempt. A receipt always records `publish: false` and can precede a failed gate. Occupied versions require a new version. An absent version conveys no release authorization or provenance.
+Inspect the `rehearsal-<run>-<attempt>` receipt and its artifact ID and digest in the job summary. Candidates expire after one day and the receipt after seven. Rerun the entire workflow for a new attempt. A receipt always records `publish: false` and can precede a failed gate. Occupied versions require a new version. An absent version conveys no release authorization or provenance.
 
 ## Release boundary
 
 These workflows verify the packages and the browser showcase. They have no registry publisher or Pages deployment. Release documents inside the imported packages describe their original repositories. Keep new releases paused when retiring the original workflows until publisher grants and release verification have been reviewed separately.
 
-Main uses the protected sonar-verification environment. PRs run without the private reader. The Sonar quality gate and the full inventory are separate checks. Rotate the reader before expiry.
+The Sonar quality gate and the full inventory are separate checks. Both must pass.
 
-Pull requests run without a credentialed environment. Only protected main can transfer the reviewed coverage reports to a fresh analysis runner. A future public successor requires a reviewed repository ID and a separate main-only `public-sonar-verification` environment with project-scoped credentials. Keep inventory artifacts private.
+Pull requests run without a credentialed environment. Only protected main can transfer the reviewed coverage reports to a fresh analysis runner. Bind verification to the reviewed successor repository ID. Use `sonar-verification` during private preparation and `public-sonar-verification` after public transition. Restrict each environment to protected main. Use distinct project-scoped scanner and reader credentials and rotate both before expiry. Keep detailed inventory artifacts private.
 
 ## Label-controlled Yarn 4 releases (paused)
+
+The label procedure below is for private dry runs only. On the public successor, leave release approval at `none` and the release candidate blank. Public verification cannot authorize a release.
 
 The [private npm policy](.codex/skills/sonar-code-audit/references/publishing-enforcement.md#private-npm-cutover-requirements)
 requires signed private build evidence, stage-only OIDC and individual npm
