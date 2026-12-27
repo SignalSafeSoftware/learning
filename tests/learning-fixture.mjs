@@ -93,6 +93,8 @@ function sourceFor(t, slot) {
     for (const path of ['.github/workflows/ci.yml', '.github/workflows/python.yml', '.github/workflows/react-tests.yml',
         '.github/actions/setup/action.yml', '.github/actions/check-react/action.yml', '.github/actions/restore-build/action.yml',
         'yarn.lock', 'packages/core/python/uv.lock', 'package.json', core, react, 'packages/core/python/pyproject.toml',
+        'scripts/audit-dependencies.mjs',
+        '.yarn/patches/picomatch-npm-4.0.7-2906b103fe.patch',
         'sonar-coverage.json', 'scripts/check-paths.mjs', 'scripts/release.mjs', 'scripts/release-policy.mjs', 'docs/release-baseline.json']) {
         mkdirSync(dirname(path), { recursive: true });
         copyFileSync(join(root, path), path);

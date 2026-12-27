@@ -6,6 +6,7 @@ import { lstatSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync 
 import { tmpdir } from 'node:os';
 import { dirname, join, resolve } from 'node:path';
 import { pathToFileURL } from 'node:url';
+import { checkInstalledMatcher } from './check-paths.mjs';
 import { npmCliPath, pageIntegrity } from '../packages/react/scripts/check_npm_artifact.mjs';
 
 // Accept bytes on stdin. No caller-supplied path is opened.
@@ -63,6 +64,7 @@ try {
     assert.equal(execFileSync(process.execPath, [yarn, '--version'], { cwd: work, env, encoding: 'utf8' }).trim(), '4.19.0');
     assert.equal(execFileSync(process.execPath, [npm, '--version'], { cwd: work, env, encoding: 'utf8' }).trim(), '11.21.2');
     execFileSync(process.execPath, [yarn, 'install', '--immutable', '--mode=skip-build'], options);
+    for (const dir of ['page', 'slide']) checkInstalledMatcher(join(work, 'packages', dir, 'react/node_modules/picomatch'));
     execFileSync(process.execPath, ['scripts/check-paths.mjs'], options);
     execFileSync(process.execPath, [yarn, 'workspace', '@signalsafe/content-editor-react', 'themes:generate'], options);
     execFileSync(process.execPath, [yarn, 'workspace', '@signalsafe/content-editor-react', 'build'], options);
