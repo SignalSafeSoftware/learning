@@ -85,6 +85,8 @@ runs:
           import { verifyPageArchive } from "./packages/react/scripts/check_npm_artifact.mjs";
           verifyPageArchive();
         '
+        # Yarn includes extracted file modes in the local Page resolution.
+        umask 077
         mkdir artifacts/page
         tar -xzf artifacts/page.tgz --strip-components=1 -C artifacts/page
     - name: Install dependencies

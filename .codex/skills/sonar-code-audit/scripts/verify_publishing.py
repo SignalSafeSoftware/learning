@@ -1069,7 +1069,7 @@ YARN_REHEARSALS = {
         ),
     ),
     "SignalSafeSoftware/learning": YarnRehearsal(
-        "89688adc7dfc6912e43509f88912858fb3b9d4b58b6a8b2bb62c8955a1b2d38a",
+        "c07dd1e497982be986b068551d61d3badf0b156b2b36ce1db2b6b398201e4103",
         PAIRED_INPUTS + evidence_inputs("learning", "learning-fixture") + (
             "scripts/prepare-page.mjs",
             "tests/prepare-page.test.mjs",
