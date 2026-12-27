@@ -4,7 +4,8 @@
     "license": "MIT",
     "repository": {
         "type": "git",
-        "url": "git+https://github.com/SignalSafeSoftware/learning-react.git"
+        "url": "git+https://github.com/SignalSafeSoftware/learning.git",
+        "directory": "packages/react/typescript"
     },
     "files": [
         "dist",
@@ -600,6 +601,12 @@
         "vitest-fail-on-console": "0.10.1"
     },
     "peerDependencies": {
+        "@signalsafe/tree-spec-editor-theme-bootstrap": "^0.3.9",
+        "@tanstack/react-query": "^5.90.21",
+        "@xyflow/react": "^13.1.0",
+        "ag-grid-community": "^35.1.0 || ^36.1.0 || ^37.0.0",
+        "ag-grid-react": "^35.1.0 || ^36.1.0 || ^37.0.0",
+        "bootstrap": "^5.3.3",
         "react": "^18.3.1 || ^19.3.1",
         "react-bootstrap": ">=2.10 <3",
         "react-dom": "^18.3.1 || ^19.3.1"

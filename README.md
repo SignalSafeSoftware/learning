@@ -93,14 +93,21 @@ Pull requests run without a credentialed environment. Only protected main can tr
 
 ## Label-controlled Yarn 4 releases (paused)
 
-The label procedure below is for private dry runs only. On the public successor, leave release approval at `none` and the release candidate blank. Public verification cannot authorize a release.
+**Next React package version.** Hosts must supply matching versions of `ag-grid-community` and `ag-grid-react`,
+plus `@tanstack/react-query`, `@xyflow/react`, `bootstrap` and
+`@signalsafe/tree-spec-editor-theme-bootstrap`. Review the [peer ranges](packages/react/typescript/package.json)
+against the target application before upgrading. Treat these newly declared
+requirements as a consumer contract change and use a fresh version.
 
-The [private npm policy](.codex/skills/sonar-code-audit/references/publishing-enforcement.md#private-npm-cutover-requirements)
-requires signed private build evidence, stage-only OIDC and individual npm
-2FA approval. This workflow only rehearses the checks. It cannot stage or publish.
+The public workflow can replay a single consumer-tested archive on protected
+main. The candidate is public for one day. Keep ordinary verification at
+`none` with a blank candidate. No rehearsal can stage, publish, or grant npm
+access. [Release controls](.codex/skills/sonar-code-audit/references/publishing-enforcement.md#public-successor-boundary)
+require a separate cutover before registry writes.
 
-The source-built Page dependency is for ordinary verification only.
-Retire it before requesting a labeled rehearsal.
+**Learning is blocked for labeled rehearsals.** Keep the verified Page build
+for ordinary checks until a compatible registry package replaces the override.
+Only then follow these steps.
 
 1. Apply exactly one release label to a same-repository version PR. Use an unused
    version. A label alone cannot start a release.
