@@ -9,8 +9,7 @@ runs:
         yarn workspace @signalsafe/learning-react lint
         yarn workspace @signalsafe/learning-react format:check
         yarn workspace @signalsafe/learning-react pack:dry-run
-        upstream=$(node -p "require('./upstreams.json')['learning-react']")
-        git archive "$upstream" vendor/reactflow13 | tar -xf - -C packages/react
+        node scripts/restore-editor-fixtures.mjs
         node scripts/check-paths.mjs
     - name: Verify the isolated archive, four peer combinations and paired Core candidate
       shell: bash

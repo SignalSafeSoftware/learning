@@ -14,6 +14,6 @@ Compare clean installs for both entry points with fast paths on and off. Verify 
 
 The React peer matrix installs build tools outside Yarn. The temporary manifest uses the [upstream merge of #202](https://github.com/micromatch/picomatch/commit/838c9d791cbd0e7c92e858f71ae38f6597416c09), including its bracket negation and POSIX punctuation fixes. The [shared guard](../scripts/check-paths.mjs) pins the source and SHA-512, rejects missing or extra copies before `npm ci` and preserves the 4.0.7 audit identity. Remove this override with the Yarn patch on the same review schedule after verifying the official fix.
 
-Learning also verifies an older private Page snapshot. After checking the source and contracts, `patchSnapshot` applies the same patch and the two reviewed Yarn lock records before immutable installation. The overlaid lock has SHA-256 `d799db7a7fc2b2f421933a3ff69049349f016b2e059f3cc8a5fc4d454f3d0662`. The Page archive must still match its original digest. Retire the overlay with the snapshot or a verified fixed source.
+The reviewed Page source includes its own picomatch patch and lockfile. The Learning producer authenticates both as part of the complete source digest before the immutable Page install. Refresh that pin only after reviewing the upstream lock and patch and verifying the resulting archives on both supported systems.
 
 The [upstream license](picomatch-LICENSE.txt) accompanies the source patch.

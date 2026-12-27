@@ -1,4 +1,4 @@
-// Build only pinned inputs from the private Learning verification snapshot.
+// Rebuild only the authenticated Page inputs. No private branch or contract transport.
 import assert from 'node:assert/strict';
 import { execFileSync } from 'node:child_process';
 import { createHash } from 'node:crypto';
@@ -9,57 +9,45 @@ import { pathToFileURL } from 'node:url';
 import { checkInstalledMatcher } from './check-paths.mjs';
 import { npmCliPath, pageIntegrity } from '../packages/react/scripts/check_npm_artifact.mjs';
 
-// Accept bytes on stdin. No caller-supplied path is opened.
-const contracts = readFileSync(0);
-assert.equal(createHash('sha256').update(contracts).digest('hex'),
-    'f0f97c47a7db4203144e770ff379e97f3f40e93cb985b02eccfb65e962527dfd', 'Unexpected Page contracts');
-// Only the build inputs from Content Editors 90d71d6, without generated files.
-const revision = 'e063038179f4dbe67cf5656b7cd774ebdddd998b';
+// Accept an offline worktree or bare repository. Exclude unrelated history and
+// bind all executable inputs, contracts, licenses and docs before extraction.
+assert.ok(process.env.PAGE_SOURCE, 'Missing Content Editors repository');
 const source = execFileSync('/usr/bin/git', [
-    '--no-lazy-fetch', '--no-replace-objects', '-C', resolve(import.meta.dirname, '..'), '-c', 'tar.umask=0022',
-    'archive', '--format=tar', revision,
+    '--no-lazy-fetch', '--no-replace-objects', '-C', resolve(process.env.PAGE_SOURCE),
+    '-c', 'tar.umask=0022', 'archive', '--format=tar', '--mtime=2026-01-01T00:00:00Z', 'HEAD^{tree}', '--',
+    '.yarnrc.yml', '.yarn/patches', 'package.json', 'yarn.lock', 'packages/slide/react/package.json',
+    'scripts/check-paths.mjs', 'scripts/release.mjs', 'scripts/release-policy.mjs',
+    ...['LICENSE', 'CHANGELOG.md', 'RELEASING.md', 'README.md', 'tsconfig.json', 'package.json',
+        'scripts/build.mjs', 'scripts/canvas-themes.mjs', 'src', 'docs', 'assets/theme-integrity.json',
+        'assets/public/THEME-LICENSE.txt'].map(file => 'packages/page/react/' + file),
+    // The scoped stylesheet is regenerated from sealed theme inputs below.
+    ':(exclude)packages/page/react/src/themes/canvas-themes.css',
+    ':(glob)packages/page/react/assets/public/*.min.css',
 ], {
     env: { TMPDIR: tmpdir(), GIT_ALLOW_PROTOCOL: '', GIT_CONFIG_NOSYSTEM: '1', GIT_CONFIG_GLOBAL: '/dev/null' },
     maxBuffer: 32 * 1024 * 1024,
 });
 assert.equal(createHash('sha256').update(source).digest('hex'),
-    '9a35328d8f801111c3a65fb31eb5eaa685819678ca7cee77f6be6ba3c9724fbe', 'Unexpected Page source');
-
-// The immutable source predates the reviewed globstar backport. Reuse only
-// Learning's two picomatch records before installing the isolated Page build.
-function patchSnapshot(directory) {
-    const patch = '.yarn/patches/picomatch-npm-4.0.7-2906b103fe.patch';
-    const bytes = readFileSync(resolve(import.meta.dirname, '..', patch));
-    assert.equal(createHash('sha256').update(bytes).digest('hex'),
-        'f10928d999fcb91a16f3151aaee3e1afad14278371c3db2e6a071a666368aa49', 'Unexpected Page patch');
-    const manifest = join(directory, 'package.json');
-    const pkg = JSON.parse(readFileSync(manifest, 'utf8'));
-    const locator = 'patch:picomatch@npm%3A4.0.7#~/' + patch;
-    pkg.resolutions = { 'picomatch@npm:^4.0.4': locator, 'picomatch@npm:^4.0.7': locator };
-    const lock = join(directory, 'yarn.lock');
-    const blocks = readFileSync(resolve(import.meta.dirname, '../yarn.lock'), 'utf8')
-        .split('\n\n').filter(block => block.startsWith('"picomatch@'));
-    const updated = readFileSync(lock, 'utf8').split('\n\n')
-        .map(block => block.startsWith('"picomatch@') ? blocks.join('\n\n') : block).join('\n\n');
-    assert.equal(createHash('sha256').update(updated).digest('hex'),
-        'd799db7a7fc2b2f421933a3ff69049349f016b2e059f3cc8a5fc4d454f3d0662', 'Unexpected Page patch lock');
-    mkdirSync(join(directory, '.yarn/patches'), { recursive: true });
-    writeFileSync(join(directory, patch), bytes, { flag: 'wx' });
-    writeFileSync(manifest, JSON.stringify(pkg));
-    writeFileSync(lock, updated);
-}
+    '02d7d592790058a5386f4d3602f2396653f11eb4497d1a83854b750c7333a5ef', 'Unexpected Page source');
 
 const tarEnv = { PATH: '/usr/bin:/bin' };
 const work = mkdtempSync(join(tmpdir(), 'learning-page-'));
 try {
     execFileSync('/usr/bin/tar', ['-xf', '-'], { env: tarEnv, cwd: work, input: source });
-    execFileSync('/usr/bin/tar', ['-xf', '-'], { env: tarEnv, cwd: work, input: contracts });
-    patchSnapshot(work);
     mkdirSync(join(work, 'packages/page/react/src/themes'));
     const bin = dirname(process.execPath);
     const yarn = join(bin, 'yarn');
     const npm = npmCliPath();
-    const env = { ...process.env, PATH: bin + ':/usr/bin:/bin' };
+    // Keep user credentials, npm configuration and Node hooks out of the build.
+    const env = {
+        HOME: work, PATH: bin + ':/usr/bin:/bin', TMPDIR: tmpdir(),
+        YARN_ENABLE_SCRIPTS: '0', YARN_IGNORE_PATH: '1', YARN_ENABLE_TELEMETRY: '0',
+        YARN_ENABLE_NETWORK: process.env.YARN_ENABLE_NETWORK,
+        YARN_CACHE_FOLDER: process.env.YARN_CACHE_FOLDER,
+        YARN_ENABLE_GLOBAL_CACHE: process.env.YARN_ENABLE_GLOBAL_CACHE,
+        YARN_ENABLE_IMMUTABLE_CACHE: process.env.YARN_ENABLE_IMMUTABLE_CACHE,
+        YARN_ENABLE_MIRROR: process.env.YARN_ENABLE_MIRROR,
+    };
     const options = { cwd: work, env, stdio: 'inherit' };
     assert.equal(execFileSync(process.execPath, [yarn, '--version'], { cwd: work, env, encoding: 'utf8' }).trim(), '4.19.0');
     assert.equal(execFileSync(process.execPath, [npm, '--version'], { cwd: work, env, encoding: 'utf8' }).trim(), '11.21.2');
@@ -76,7 +64,7 @@ try {
     packForConsumer(work, seed);
     const bytes = readFileSync(join(work, seed.filename));
     assert.equal('sha512-' + createHash('sha512').update(bytes).digest('base64'), pageIntegrity,
-        'Unexpected private Page archive');
+        'Unexpected Page archive');
 
     const output = resolve('artifacts');
     mkdirSync(output, { recursive: true });

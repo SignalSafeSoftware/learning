@@ -6,16 +6,12 @@ Actual availability is established only by the matching OIDC release workflow an
 
 ## Portable source inputs
 
-The Yarn workspace pins both editors directly in development and retains the
-published dependency ranges for consumers. The installed consumer checks verify
-these releases against the historical archives from the imported React commit.
-To restore those fixtures before checking the packed artifacts, run the following
-commands at the root of a full clone.
-
-```sh
-upstream=$(node -p "require('./upstreams.json')['learning-react']")
-git archive "$upstream" vendor/reactflow13 | tar -xf - -C packages/react
-```
+The Yarn workspace pins both editors directly for development and retains the
+published dependency ranges for consumers. Before testing a fresh checkout,
+run `node scripts/restore-editor-fixtures.mjs` from the root. This downloads the
+exact npm releases over HTTPS with redirects disabled and a 256 KiB limit per
+archive. It checks the recorded SHA-256 and SHA-512 before writing each file to
+the ignored vendor directory and refuses to overwrite existing files.
 
 The fixtures stay outside the published package and are ignored by Git. The
 isolated npm consumers install the reviewed registry versions, check registry

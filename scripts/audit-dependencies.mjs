@@ -17,12 +17,12 @@ const workspaces = new Set([
 ]);
 
 function auditLocator(entry) {
-    // Audit the private Page build by its declared identity as well as its
+    // Audit the pinned Page build by its declared identity as well as its
     // registry dependencies. Reject other local sources and changed bytes.
     const locator = entry.resolution;
     if (locator.startsWith('@signalsafe/content-editor-react@')) {
-        assert.equal(locator, '@signalsafe/content-editor-react@file:./artifacts/page#./artifacts/page::hash=872922&locator=%40signalsafe%2Flearning%40workspace%3A.');
-        assert.equal(entry.checksum, '10c0/a2da23d399c165a65c0e746b0fc3e3b786f9e2004badf003b2d737b94db2b389fbd418eed8d79ccf55e4fbc5d5189c254750e54d036274a7a283a3107bc0f36d');
+        assert.equal(locator, '@signalsafe/content-editor-react@file:./artifacts/page#./artifacts/page::hash=d8c654&locator=%40signalsafe%2Flearning%40workspace%3A.');
+        assert.equal(entry.checksum, '10c0/0a91a8a817f4d043a71e00202be4646943313c04fb91869ddc9193f88ebafa587e787dd181fddb525b8949941e5883f1ae75eee41f7acb65d842e362fbbe1773');
         return '@signalsafe/content-editor-react@npm:0.2.0';
     }
     return locator === patchedLocator ? registry : locator;

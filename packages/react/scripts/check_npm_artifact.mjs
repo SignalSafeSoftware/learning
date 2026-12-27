@@ -16,13 +16,13 @@ import {
 import { tmpdir } from "node:os";
 import { dirname, join, resolve } from "node:path";
 import { fileURLToPath, pathToFileURL } from "node:url";
-// The private Page build from Content Editors 90d71d6 is only for verification.
+// The pinned native Page build from Content Editors is only for verification.
 // Yarn's gzip header identifies the packing OS. Verify the exact bytes for each.
 const pageName = "@signalsafe/content-editor-react";
 const pageFile = resolve(dirname(fileURLToPath(import.meta.url)), "../../../artifacts/page.tgz");
 export const pageIntegrity = {
-  darwin: "sha512-MJB6rjJ5lMKaJUKcBVl/RghCCl8vplaWLaWdVhHSup6rW5C5UMQIlHUoU3/au1ro71jlq15QJ6nuQJ0FFNrMWw==",
-  linux: "sha512-RCwosYNag7A3cVrtO1b5zhcAAklTe4/f5ZP/Tu3/6MFd5+fp1bkO9QF7D3CdTCsb6i8D0RtvRRaFDX4vgflJxQ==",
+  darwin: "sha512-OnaVCbNMZVGFKx9cbUXGz/lBXgv29ji/W8uE9u0QhUVOwHgNRNjtx60J/a6D5PuWv/aNK7uFPY3IGMNvgXMamg==",
+  linux: "sha512-VJ8jZYDJu1N4lVDSXyLEMBdl+aIsFUzOt5MR2pgUfyiQoSuDS/ypiugirJ4A7HZXsAguiZub3Wu4+7ILaEjwQw==",
 }[process.platform];
 assert.ok(pageIntegrity, "No reviewed Page archive for this platform");
 

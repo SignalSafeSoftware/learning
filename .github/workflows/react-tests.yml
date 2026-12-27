@@ -24,8 +24,7 @@ jobs:
       - name: Build local Core and restore verified test fixtures
         run: |
           yarn workspace @signalsafe/learning-core build
-          upstream=$(node -p "require('./upstreams.json')['learning-react']")
-          git archive "$upstream" vendor/reactflow13 | tar -xf - -C packages/react
+          node scripts/restore-editor-fixtures.mjs
           node "$GITHUB_WORKSPACE/scripts/check-paths.mjs"
       - name: Run React tests with V8 coverage
         working-directory: packages/react/typescript
