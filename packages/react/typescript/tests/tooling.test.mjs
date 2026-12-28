@@ -155,7 +155,10 @@ function command(_executable, args, options) {
                 writeFileSync(join(core, 'dist/index.d.ts'), 'export {};');
         } else {
             const baseline = JSON.parse(
-                readFileSync(new URL('../../../../docs/release-baseline.json', import.meta.url), 'utf8'),
+                readFileSync(
+                    new URL('../../../../docs/release-baseline.json', import.meta.url),
+                    'utf8',
+                ),
             )['@signalsafe/learning-core'];
             contents.packages['node_modules/@signalsafe/learning-core'] = {
                 version: consumer.dependencies['@signalsafe/learning-core'],
