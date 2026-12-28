@@ -44,7 +44,7 @@ jobs:
           node: ${{ matrix.node }}
       - name: Check strict types
         timeout-minutes: 5
-        run: yarn workspace @signalsafe/learning-react typecheck --checkers 1
+        run: yarn workspace @signalsafe/learning-core typecheck --checkers 1
       - name: Check formatting, coverage and installed package
         working-directory: packages/core/typescript
         run: |
@@ -93,7 +93,7 @@ jobs:
       - name: Verify the React showcase and browser test plan
         working-directory: packages/react/typescript
         run: |
-          yarn workspace @signalsafe/learning-react build
+          yarn workspace @signalsafe/learning-core build
           node "$GITHUB_WORKSPACE/scripts/check-paths.mjs"
           yarn showcase:lint
           yarn showcase:build
