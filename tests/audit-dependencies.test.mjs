@@ -11,21 +11,19 @@ import { auditDependencies, createAuditLock } from '../scripts/audit-dependencie
 
 const entry = (name, version, range = version) =>
     `"${name}@${range}":\n  version: "${version}"\n  resolution: "${name}@npm:${version}"\n  checksum: 10c0/${'a'.repeat(128)}\n`;
-test('audits the native Page build and rejects a different source or checksum', () => {
-    const source = readFileSync('yarn.lock', 'utf8');
-    const { manifest } = createAuditLock(source);
-    assert.ok(Object.values(manifest.dependencies).includes('npm:@signalsafe/content-editor-react@0.2.0'));
-    assert.throws(() => createAuditLock(source.replaceAll('artifacts/page', 'artifacts/other')));
-    assert.throws(() => createAuditLock(source.replace(
-        /resolution: "@signalsafe\/content-editor-react@file:[^"]+"/,
-        'resolution: "@signalsafe/content-editor-react@npm:0.2.0"',
-    )));
-    const changed = source.replace(
-        /(resolution: "@signalsafe\/content-editor-react@file:[\s\S]*?checksum: 10c0\/)[a-f0-9]{128}/,
-        '$1' + '0'.repeat(128),
-    );
-    assert.throws(() => createAuditLock(changed));
-});
+for (const [name, version] of [['content-editor-react', '0.3.0-beta.0'], ['slide-editor-react', '0.2.0-beta.0']]) {
+    test('audits the exact registry source and checksum of ' + name, () => {
+        const source = readFileSync('yarn.lock', 'utf8');
+        const { manifest } = createAuditLock(source);
+        assert.ok(Object.values(manifest.dependencies).includes('npm:@signalsafe/' + name + '@' + version));
+        const locator = '@signalsafe/' + name + '@npm:' + version;
+        const part = source.split('\n\n').find(block => block.includes('resolution: "' + locator + '"'));
+        for (const bad of ['@signalsafe/' + name + '@file:./local', locator + '1']) {
+            assert.throws(() => createAuditLock(source.replace(part, part.replaceAll(locator, bad))));
+        }
+        assert.throws(() => createAuditLock(source.replace(part, part.replace(/[a-f0-9]{128}/, '0'.repeat(128)))));
+    });
+}
 
 const require = createRequire(import.meta.url);
 const blocks = readFileSync(new URL('../yarn.lock', import.meta.url), 'utf8').split('\n\n');

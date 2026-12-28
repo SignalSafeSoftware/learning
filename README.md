@@ -1,39 +1,10 @@
 # Learning
 
-## Verify the native Page Editor
+## Verify the native editors
 
-The public 0.2.0 release lacks the native API. Use the reviewed Content
-Editors Git repository with the approved revision at HEAD. A bare clone also
-works. Only Git objects are read, so local edits do not enter the build.
-
-Use Node 24, Yarn 4.19.0 and npm 11.21.2 installed alongside Node. From a clean
-Learning checkout, run the producer before the workspace install.
-
-```sh
-export PAGE_SOURCE="$(cd ../content-editors && pwd)"
-node scripts/prepare-page.mjs
-node --test tests/prepare-page.test.mjs
-```
-
-The producer checks the SHA-256 of a timestamp-normalized archive containing
-only approved Page sources, contracts, theme inputs, notices, documentation,
-build scripts, manifests, Yarn lock and patch. It verifies the source before
-extraction or execution. The build regenerates themes, packs the editor with
-Yarn and verifies the exact archive SHA-512 for macOS or Linux. An independent
-test rejects a changed contract set and compares a fresh build byte for byte.
-
-Hosted verification requires the full public Content Editors commit ID in
-the nonsecret repository variable `PAGE_SOURCE_REVISION`. The job fetches
-that revision without credentials. Until the approved source is public,
-hosted verification must fail closed. Never grant pull requests access to a
-private checkout. Only `page.tgz` and the producer coverage report pass
-between jobs in the same attempt. Each consumer verifies the archive seal
-before extraction. No producer step authorizes publishing.
-
-When a compatible published Page Editor is available, verify its API and
-installed bytes, replace the local resolution, regenerate the lockfile and
-retire the producer after the replacement passes all required checks.
-The current pinned build is for verification only.
+Learning uses exact Page and Slide releases from npm. Verify both tarballs, their
+provenance, lockfile checksums and single installed copies before accepting an
+update. Do not use source overrides, local archives or cross-repository credentials.
 
 Publishing remains paused. This successor preserves the import history with sanitized commit IDs. Original signatures apply only to the private originals, which must remain private.
 
@@ -41,7 +12,7 @@ Verification workspace for [Learning Core](packages/core/docs/README.md) and [Le
 
 | Distribution | Version | Source |
 | --- | --- | --- |
-| @signalsafe/learning-core | 0.5.0 | [Core TypeScript](packages/core/typescript) |
+| @signalsafe/learning-core | 0.6.0-beta.0 | [Core TypeScript](packages/core/typescript) |
 | signalsafe-learning-core | 0.9.0 | [Core Python](packages/core/python) |
 | @signalsafe/learning-react | 0.7.0 | [React](packages/react/typescript) |
 
@@ -76,7 +47,7 @@ The Node 24 build supplies both the installed consumer checks and four browser j
 
 ## Release rehearsal
 
-Run the existing verification workflow. The Node 24 paired install supplies both npm archives. React must depend on the exact Core candidate.
+Run the existing verification workflow. The Node 24 paired install supplies both npm archives. React accepts the exact stable Core baseline or the paired Core beta. Verify both combinations.
 The Python 3.12 minimum job fingerprints its wheel and source distribution before consumer tests and checks both afterward. The other runtime, coverage, audit and browser checks remain required where applicable.
 
 The rehearsal downloads only this run and attempt’s candidates. It checks the revision, digests, embedded metadata, [reviewed registry baselines](docs/release-baseline.json) and proposed distribution-specific tags. It never invokes package lifecycle hooks or writes to a registry. After an upstream release, review the registry hashes against independent release evidence before updating the baseline.
@@ -105,9 +76,7 @@ main. The candidate is public for one day. Keep ordinary verification at
 access. [Release controls](.codex/skills/sonar-code-audit/references/publishing-enforcement.md#public-successor-boundary)
 require a separate cutover before registry writes.
 
-**Learning is blocked for labeled rehearsals.** Keep the verified Page build
-for ordinary checks until a compatible registry package replaces the override.
-Only then follow these steps.
+Check that the clean installed consumers resolve one copy each of Page and Slide at the reviewed versions before requesting a labeled run.
 
 1. Apply exactly one release label to a same-repository version PR. Use an unused
    version. A label alone cannot start a release.
@@ -157,7 +126,7 @@ supply publisher evidence or provenance. Publishing remains paused.
 Leave `stage_beta` off for ordinary verification and dry replays. The only
 eligible candidate is `@signalsafe/learning-core@0.6.0-beta.0`.
 First prepare a reviewed version PR, check sibling ranges and the immutable
-install, and review the updated source fingerprint. Retire the temporary Page Editor resolution and verify its replacement before requesting a labeled run.
+install, and review the updated source fingerprint.
 
 1. Verify the main-only `npm` environment and the entire [stage policy](.github/stage-policy.json)
    against authenticated npm settings. Only `createStagedPackage` is allowed.

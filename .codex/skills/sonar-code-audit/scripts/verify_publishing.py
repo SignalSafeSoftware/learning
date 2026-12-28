@@ -1083,8 +1083,6 @@ YARN_REHEARSALS = {
     "SignalSafeSoftware/learning": YarnRehearsal(
         "4e4edc937141a539127a275011a21a39df1eae7b749f0e19f2b4d4305fcef9be",
         PAIRED_INPUTS + evidence_inputs("learning", "learning-fixture") + (
-            "scripts/prepare-page.mjs",
-            "tests/prepare-page.test.mjs",
             "scripts/restore-editor-fixtures.mjs",
             "tests/restore-editor-fixtures.test.mjs",
             "packages/react/docs/reactflow13-cohort.json",
@@ -1145,7 +1143,7 @@ PILOT_INPUTS = (
     ".codex/skills/sonar-code-audit/scripts/verify_publishers.py",
     ".codex/skills/sonar-code-audit/scripts/verify_sonar.py",
 )
-PILOT_DIGEST = "af3ff6f95bcc79c29243c9ec985a90da516a62581e120c735059d458e7ea1e8d"
+PILOT_DIGEST = "9579fd8fccc06ec79228259e5e2aad04ea1c6ba9c57111ae543622d2d9909194"
 
 
 def check_pilot_job(job: dict[str, object], profile: YarnRehearsal) -> None:

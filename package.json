@@ -19,7 +19,6 @@
     },
     "resolutions": {
         "picomatch@npm:^4.0.7": "patch:picomatch@npm%3A4.0.7#~/.yarn/patches/picomatch-npm-4.0.7-2906b103fe.patch",
-        "picomatch@npm:^4.0.4": "patch:picomatch@npm%3A4.0.7#~/.yarn/patches/picomatch-npm-4.0.7-2906b103fe.patch",
-        "@signalsafe/content-editor-react": "file:./artifacts/page"
+        "picomatch@npm:^4.0.4": "patch:picomatch@npm%3A4.0.7#~/.yarn/patches/picomatch-npm-4.0.7-2906b103fe.patch"
     }
 }

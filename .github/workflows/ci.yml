@@ -27,61 +27,10 @@ permissions:
   contents: read
 
 jobs:
-  page:
-    name: Verify the pinned Page Editor source
-    if: >-
-      github.repository == 'SignalSafeSoftware/learning' && github.repository_id == '1513343442' &&
-      github.repository_owner_id == '274973613' && !github.event.repository.fork && !github.event.repository.archived &&
-      ((github.event_name == 'pull_request' && github.base_ref == 'main') ||
-       ((github.event_name == 'push' || github.event_name == 'workflow_dispatch') &&
-        github.ref == 'refs/heads/main' && github.ref_protected && github.event.repository.default_branch == 'main'))
-    runs-on: ubuntu-latest
-    timeout-minutes: 10
-    steps:
-      - uses: $/.github/actions/setup
-        with:
-          tools-only: 'true'
-      - name: Fetch only the approved public revision without credentials
-        env:
-          REVISION: ${{ vars.PAGE_SOURCE_REVISION }}
-          GIT_TERMINAL_PROMPT: '0'
-          GIT_CONFIG_GLOBAL: /dev/null
-          GIT_CONFIG_NOSYSTEM: '1'
-          GIT_ALLOW_PROTOCOL: https
-        run: |
-          set -euo pipefail
-          [[ "$REVISION" =~ ^[0-9a-f]{40}$ ]] || { echo "::error::An approved public Page revision is required"; exit 1; }
-          source="$RUNNER_TEMP/page-source"
-          git init --bare --template= "$source"
-          git -C "$source" -c http.followRedirects=false fetch --no-tags --depth=1 --no-recurse-submodules \
-            https://github.com/SignalSafeSoftware/content-editors.git "$REVISION"
-          test "$(git -C "$source" rev-parse 'FETCH_HEAD^{commit}')" = "$REVISION"
-          git -C "$source" update-ref HEAD "$REVISION"
-      - name: Verify the source digest and rebuild with Yarn
-        env:
-          PAGE_SOURCE: ${{ runner.temp }}/page-source
-        run: |
-          set -euo pipefail
-          mkdir artifacts
-          node scripts/prepare-page.mjs
-          node --experimental-test-coverage --test-coverage-include='scripts/prepare-page.mjs' \
-            --test-coverage-lines=100 --test-coverage-branches=100 --test-coverage-functions=100 \
-            --test-reporter=spec --test-reporter-destination=stdout --test-reporter=lcov \
-            --test-reporter-destination=artifacts/page.lcov --test tests/prepare-page.test.mjs
-      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7
-        with:
-          name: verified-page-${{ github.run_id }}-${{ github.run_attempt }}
-          path: |
-            artifacts/page.lcov
-            artifacts/page.tgz
-          if-no-files-found: error
-          retention-days: 1
-
   python:
     uses: $/.github/workflows/python.yml
 
   core:
-    needs: page
     name: core on Node ${{ matrix.node }}
     runs-on: ubuntu-latest
     timeout-minutes: 45
@@ -126,19 +75,16 @@ jobs:
 
   # Merge independently so Node 24 can release its sealed report to Sonar.
   react-tests-24:
-    needs: page
     uses: $/.github/workflows/react-tests.yml
     with:
       node: '24'
 
   react-tests-26:
-    needs: page
     uses: $/.github/workflows/react-tests.yml
     with:
       node: '26'
 
   showcase:
-    needs: page
     name: Build React package and showcase on Node 24
     runs-on: ubuntu-latest
     timeout-minutes: 20
@@ -197,7 +143,6 @@ jobs:
           retention-days: 1
 
   react-26:
-    needs: page
     name: react on Node 26
     runs-on: ubuntu-latest
     timeout-minutes: 45
@@ -271,13 +216,7 @@ jobs:
           for lock in packages/core/audit-requirements.txt .codex/skills/sonar-code-audit/requirements.txt; do
             uv tool run --no-build --from pip-audit==2.10.1 pip-audit --strict --require-hashes --disable-pip --progress-spinner off -r "$lock"
           done
-          suite=()
-          for file in tests/*.test.mjs; do
-            [[ "$file" == tests/prepare-page.test.mjs ]] || suite+=("$file")
-          done
-          node --experimental-test-coverage --test-coverage-include='scripts/*.mjs' --test-coverage-include=scripts/pilot-plugin.cjs --test-coverage-lines=100 --test-coverage-branches=100 --test-coverage-functions=100 --test-reporter=spec --test-reporter-destination=stdout --test-reporter=lcov --test-reporter-destination=coverage/audit.lcov --test "${suite[@]}"
-          test "$(grep '^SF:' artifacts/page.lcov)" = 'SF:scripts/prepare-page.mjs'
-          cat artifacts/page.lcov >> coverage/audit.lcov
+          node --experimental-test-coverage --test-coverage-include='scripts/*.mjs' --test-coverage-include=scripts/pilot-plugin.cjs --test-coverage-lines=100 --test-coverage-branches=100 --test-coverage-functions=100 --test-reporter=spec --test-reporter-destination=stdout --test-reporter=lcov --test-reporter-destination=coverage/audit.lcov --test tests/*.test.mjs
       - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8
         with:
           pattern: coverage-*-${{ github.sha }}
@@ -466,7 +405,7 @@ jobs:
   complete:
     name: Required migration checks
     if: always()
-    needs: [page, core, python, react-tests-24, react-tests-26, showcase, react-24, react-26, browser, verify, sonar]
+    needs: [core, python, react-tests-24, react-tests-26, showcase, react-24, react-26, browser, verify, sonar]
     runs-on: ubuntu-latest
     timeout-minutes: 5
     steps:
@@ -477,9 +416,9 @@ jobs:
         run: |
           if [[ "$GITHUB_EVENT_NAME" == pull_request ]]; then
             test "$ANALYSIS" = skipped
-            jq -e 'length == 11 and (map(select(. == "success")) | length) == 10' <<< "$RESULTS"
+            jq -e 'length == 10 and (map(select(. == "success")) | length) == 9' <<< "$RESULTS"
           else
-            jq -e 'length == 11 and all(. == "success")' <<< "$RESULTS"
+            jq -e 'length == 10 and all(. == "success")' <<< "$RESULTS"
           fi
 
   release:
