@@ -3,6 +3,11 @@ import assert from 'node:assert/strict';
 export const successor = {name: 'SignalSafeSoftware/learning', id: 1513343442, selector: ''};
 export const repo = '.';
 
+// A prerelease must still qualify against the exact published Core baseline.
+export function corePin(version, stable) {
+    return version.includes('-') ? stable + ' || ' + version : version;
+}
+
 export function archiveSeal(pkg, file) {
     assert.deepEqual(Object.keys(pkg.files), [file]);
     return pkg.files[file];

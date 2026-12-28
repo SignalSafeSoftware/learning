@@ -33,7 +33,7 @@ export function bundle(t, source = { revision, tree }) {
         const items = python ? artifacts.python : artifacts.paired;
         const { name, version } = python
             ? { name: 'signalsafe-learning-core', version: /^version = "(.+)"$/m.exec(readFileSync('packages/core/python/pyproject.toml', 'utf8'))[1] }
-            : JSON.parse(readFileSync('packages/' + slot + '/typescript/package.json'));
+            : JSON.parse(execFileSync('/usr/bin/git', ['show', revision + ':packages/' + slot + '/typescript/package.json'], { encoding: 'utf8' }));
         const files = {};
         receipt.packages.push({ name, version, previous: baseline[name], status: 'occupied', tag: name.replace('@signalsafe/', '') + '/v' + version, files });
         if (python) {
@@ -75,7 +75,7 @@ export function bundle(t, source = { revision, tree }) {
 }
 
 // A local first-parent version change with no branch, credentials or remote.
-function sourceFor(t, slot) {
+function sourceFor(t, slot, beta) {
     const root = process.cwd();
     const scratch = mkdtempSync(join(tmpdir(), 'learning-source-'));
     t.after(() => {
@@ -102,11 +102,12 @@ function sourceFor(t, slot) {
     run('add', '.');
     const prior = run('commit-tree', run('write-tree'), '-m', 'before');
     const path = slot === 'core' ? core : react;
-    const manifest = { ...JSON.parse(readFileSync(path)), version: '97.0.0' };
+    const manifest = { ...JSON.parse(readFileSync(path)), version: beta ? '97.0.0-beta.0' : '97.0.0' };
     writeFileSync(path, JSON.stringify(manifest));
     if (slot === 'core') {
         const companion = JSON.parse(readFileSync(react));
-        companion.dependencies[manifest.name] = manifest.version;
+        const stable = JSON.parse(readFileSync('docs/release-baseline.json'))[manifest.name].version;
+        companion.dependencies[manifest.name] = beta ? stable + ' || ' + manifest.version : manifest.version;
         writeFileSync(react, JSON.stringify(companion));
     }
     run('add', core, react);
@@ -115,9 +116,9 @@ function sourceFor(t, slot) {
     return { tree, revision, manifest };
 }
 
-export function dispatchBundle(t, { jobs, wire, slot = 'core' }) {
-    const { tree, revision, manifest } = sourceFor(t, slot);
-    const { approved, request } = wire(manifest.version, 'latest', manifest, revision, manifest.name);
+export function dispatchBundle(t, { jobs, wire, slot = 'core', beta = false }) {
+    const { tree, revision, manifest } = sourceFor(t, slot, beta);
+    const { approved, request } = wire(manifest.version, beta ? 'beta' : 'latest', manifest, revision, manifest.name);
     const b = bundle(t, { tree, revision, archives: { [slot]: approved.archive } });
     const { context, receipt, artifacts } = b;
     const pkg = receipt.packages.find(item => item.name === manifest.name);
@@ -130,10 +131,10 @@ export function dispatchBundle(t, { jobs, wire, slot = 'core' }) {
     context.approval = {
         actorId: '13615806', actor: 'owner', triggeringActor: 'owner', createdAt: new Date(Date.now() - 8000).toISOString(),
         pull: { number: 7, merged: true, merge_commit_sha: revision, base: { ref: 'main', repo }, head: { repo },
-            labels: [{ name: 'release:stable' }] },
+            labels: [{ name: beta ? 'release:beta' : 'release:stable' }] },
         jobs: [...jobs],
     };
-    const policy = { repo: 'learning', candidate: pkg.name + '@' + pkg.version, approval: 'production',
+    const policy = { repo: 'learning', candidate: pkg.name + '@' + pkg.version, approval: beta ? 'prerelease' : 'production',
         revision, runId: context.runId, pull: 7, required: jobs };
     return { ...b, policy, request, manifest, approved };
 }

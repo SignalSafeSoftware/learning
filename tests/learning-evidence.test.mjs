@@ -90,6 +90,14 @@ const wire = (_version, _tag, manifest) => ({ approved: { archive: Buffer.from(J
 const metadata = bytes => ({ manifest: JSON.parse(bytes) });
 const jobs = ['Required migration checks'];
 
+test('the paired Core beta requires prerelease approval and its exact sibling range', t => {
+    const b = dispatchBundle(t, { jobs, wire, beta: true });
+    b.policy.contextSHA256 = b.seal();
+    const { evidence } = dispatchInput(b.directory, b.policy, metadata);
+    assert.equal(evidence.pkg.channel, 'beta');
+    assert.throws(() => dispatchInput(b.directory, { ...b.policy, approval: 'production' }, metadata));
+});
+
 for (const slot of ['core', 'react']) {
     test('selects only the tested ' + slot + ' archive and retains independent evidence', t => {
         const prior = JSON.parse(readFileSync('packages/' + slot + '/typescript/package.json'));
