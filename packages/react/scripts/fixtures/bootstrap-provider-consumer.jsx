@@ -8,6 +8,9 @@ import { CategoriesSelect } from '@signalsafe/learning-react/authoring/Categorie
 import { CourseScenarioSelect } from '@signalsafe/learning-react/courses/CourseScenarioSelect';
 import { zCategoryRecord } from '@signalsafe/learning-core/contracts/authoring/zod';
 
+// Include the native slide editor and its icon imports in the installed client bundle.
+export { LessonSlides } from '@signalsafe/learning-react/lessons/editor/LessonSlides';
+
 const panels = { properties: <p>Properties</p>, canvas: <p>Canvas</p>, json: <p>JSON</p> };
 document.body.innerHTML = renderToStaticMarkup(
     <ThemeProvider
@@ -40,7 +43,9 @@ document.body.append(selection);
 const selectionRoot = createRoot(selection);
 function categoryPage() {
     return {
-        items: [zCategoryRecord.parse({ id: '9', key: 'report', name: 'Reporting', description: '' })],
+        items: [
+            zCategoryRecord.parse({ id: '9', key: 'report', name: 'Reporting', description: '' }),
+        ],
         total: 1,
     };
 }
