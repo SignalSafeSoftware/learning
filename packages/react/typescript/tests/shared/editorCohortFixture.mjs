@@ -1,7 +1,22 @@
 import { createHash } from 'node:crypto';
 import { mkdirSync, readFileSync, writeFileSync } from 'node:fs';
-import { dirname, join, relative } from 'node:path';
-import { fileURLToPath } from 'node:url';
+import { dirname, join } from 'node:path';
+
+const nativeEditors = {
+    '@signalsafe/content-editor-react': {
+        version: '0.3.0-beta.0',
+        integrity:
+            'sha512-uOV418m3TiH5dW5/mCdMIbsCLO/c5GXhAbKOzDuUxQU6sDuKpeFInznOCMmLO1HNlCUn0WE0EHG6EnjCygmDYg==',
+    },
+    '@signalsafe/slide-editor-react': {
+        version: '0.2.0-beta.0',
+        integrity:
+            'sha512-ZArOemhqNRiyBTF7Q7iHSldVRiG40w3Qa11xru9apzY5KoF1KI9a04762ioshO1IJyaWCme48Ix3JKNKSNzgZA==',
+    },
+};
+const nativeVersions = Object.fromEntries(
+    Object.entries(nativeEditors).map(([name, entry]) => [name, entry.version]),
+);
 
 export function writeEditorCohortFixture(root) {
     const versions = {
@@ -9,7 +24,7 @@ export function writeEditorCohortFixture(root) {
         '@signalsafe/tree-spec-editor-react': '0.4.1',
     };
     const cohort = { schemaVersion: 1, reactFlowVersion: '13.1.0', packages: {} };
-    const dependencies = {};
+    const dependencies = { ...nativeVersions };
     const devDependencies = { '@xyflow/react': cohort.reactFlowVersion };
     for (const [name, version] of Object.entries(versions)) {
         const path = `vendor/reactflow13/${name.slice(1).replace('/', '-')}-${version}.tgz`;
@@ -41,22 +56,25 @@ export function writeInstalledEditorCohortFixture(
     root,
     cohort = JSON.parse(readFileSync(join(root, 'docs/reactflow13-cohort.json'), 'utf8')),
 ) {
-    const page = fileURLToPath(new URL('../../../../../artifacts/page.tgz', import.meta.url));
-    const lock = {
-        packages: {
-            'node_modules/@signalsafe/content-editor-react': {
-                version: '0.2.0',
-                resolved: 'file:' + relative(root, page),
-                integrity:
-                    'sha512-' + createHash('sha512').update(readFileSync(page)).digest('base64'),
-            },
-        },
-    };
+    const lock = { packages: {} };
     const versions = Object.fromEntries(
         Object.entries(cohort.packages).map(([name, entry]) => [name, entry.version]),
     );
     versions['@xyflow/react'] = cohort.reactFlowVersion;
-    versions['@signalsafe/content-editor-react'] = '0.2.0';
+    Object.assign(versions, nativeVersions);
+    for (const [name, entry] of Object.entries(nativeEditors)) {
+        lock.packages['node_modules/' + name] = {
+            ...entry,
+            resolved:
+                'https://registry.npmjs.org/' +
+                name +
+                '/-/' +
+                name.split('/')[1] +
+                '-' +
+                entry.version +
+                '.tgz',
+        };
+    }
     for (const [name, version] of Object.entries(versions)) {
         const directory = join(root, 'node_modules', name);
         mkdirSync(directory, { recursive: true });

@@ -29,24 +29,16 @@ export function assertRegistryCore(packages) {
   assert.equal(resolved, `https://registry.npmjs.org/@signalsafe/learning-core/-/learning-core-${version}.tgz`);
 }
 
-// The pinned native Page build from Content Editors is only for verification.
-// Yarn's gzip header identifies the packing OS. Verify the exact bytes for each.
-const pageName = "@signalsafe/content-editor-react";
-const pageFile = resolve(dirname(fileURLToPath(import.meta.url)), "../../../artifacts/page.tgz");
-export const pageIntegrity = {
-  darwin: "sha512-OnaVCbNMZVGFKx9cbUXGz/lBXgv29ji/W8uE9u0QhUVOwHgNRNjtx60J/a6D5PuWv/aNK7uFPY3IGMNvgXMamg==",
-  linux: "sha512-VJ8jZYDJu1N4lVDSXyLEMBdl+aIsFUzOt5MR2pgUfyiQoSuDS/ypiugirJ4A7HZXsAguiZub3Wu4+7ILaEjwQw==",
-}[process.platform];
-assert.ok(pageIntegrity, "No reviewed Page archive for this platform");
-
-export function verifyPageArchive() {
-  assert.ok(lstatSync(pageFile).isFile(), "Expected a regular Page archive");
-  assert.equal(
-    "sha512-" + createHash("sha512").update(readFileSync(pageFile)).digest("base64"),
-    pageIntegrity,
-    "Unexpected Page archive or unsupported packing platform",
-  );
-}
+const nativeEditors = {
+  "@signalsafe/content-editor-react": {
+    "version": "0.3.0-beta.0",
+    "integrity": "sha512-uOV418m3TiH5dW5/mCdMIbsCLO/c5GXhAbKOzDuUxQU6sDuKpeFInznOCMmLO1HNlCUn0WE0EHG6EnjCygmDYg=="
+  },
+  "@signalsafe/slide-editor-react": {
+    "version": "0.2.0-beta.0",
+    "integrity": "sha512-ZArOemhqNRiyBTF7Q7iHSldVRiG40w3Qa11xru9apzY5KoF1KI9a04762ioshO1IJyaWCme48Ix3JKNKSNzgZA=="
+  }
+};
 
 const EDITOR_PACKAGES = [
   "@signalsafe/tree-spec-editor",
@@ -136,8 +128,10 @@ export function editorCohortDependencies(root) {
     );
     dependencies[name] = entry.version;
   }
-  verifyPageArchive();
-  dependencies[pageName] = "file:" + pageFile;
+  for (const [name, pin] of Object.entries(nativeEditors)) {
+    assert.equal(manifest.dependencies[name], pin.version);
+    dependencies[name] = pin.version;
+  }
   return dependencies;
 }
 
@@ -149,19 +143,20 @@ export function assertInstalledEditorCohort(root, consumer) {
   const lock = JSON.parse(
     readFileSync(join(consumer, "package-lock.json"), "utf8"),
   );
-  const location = "node_modules/" + pageName;
-  const copies = Object.keys(lock.packages).filter(
-    key => key.endsWith(location) || lock.packages[key].name === pageName,
-  );
-  assert.deepEqual(copies, [location]);
-  const page = lock.packages[location];
-  assert.equal(page.version, "0.2.0");
-  assert.equal(page.integrity, pageIntegrity);
-  assert.match(page.resolved, /^file:/);
-  assert.equal(resolve(consumer, page.resolved.slice(5)), pageFile);
-  const manifest = JSON.parse(readFileSync(join(consumer, location, "package.json"), "utf8"));
-  assert.equal(manifest.name, pageName);
-  assert.equal(manifest.version, page.version);
+  for (const [name, pin] of Object.entries(nativeEditors)) {
+    const location = "node_modules/" + name;
+    const copies = Object.keys(lock.packages).filter(
+      key => key.endsWith(location) || lock.packages[key].name === name,
+    );
+    assert.deepEqual(copies, [location]);
+    const entry = lock.packages[location];
+    assert.equal(entry.version, pin.version);
+    assert.equal(entry.integrity, pin.integrity);
+    assert.equal(entry.resolved, `https://registry.npmjs.org/${name}/-/${name.split("/")[1]}-${pin.version}.tgz`);
+    const manifest = JSON.parse(readFileSync(join(consumer, location, "package.json"), "utf8"));
+    assert.equal(manifest.name, name);
+    assert.equal(manifest.version, pin.version);
+  }
   for (const name of EDITOR_PACKAGES) {
     const locked = lock.packages[`node_modules/${name}`];
     const approved = cohort.packages[name];
@@ -239,8 +234,8 @@ export function assertInstalledGraph(consumer) {
         readFileSync(join(target, "package.json"), "utf8"),
       );
       currentPackage(installed.name);
-      if (installed.name === pageName) {
-        assert.equal(target, join(consumer, "node_modules", pageName), "Unexpected Page alias or duplicate");
+      if (Object.hasOwn(nativeEditors, installed.name)) {
+        assert.equal(target, join(consumer, "node_modules", installed.name), "Unexpected editor alias or duplicate");
       }
       const nested = join(target, "node_modules");
       if (existsSync(nested)) inspect(nested);

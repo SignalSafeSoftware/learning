@@ -150,6 +150,7 @@ it.each([
     'page-integrity',
     'page-registry',
     'page-version',
+    'slide-integrity',
 ])('rejects incorrect installed editor identity or a legacy graph: %s', (failure) => {
     const { root } = fixture();
     writeInstalledEditorCohortFixture(root);
@@ -162,6 +163,8 @@ it.each([
     if (failure === 'locked-url') locked.resolved = 'file:../unreviewed.tgz';
     if (failure === 'locked-integrity') locked.integrity = 'sha512-wrong';
     const location = 'node_modules/@signalsafe/content-editor-react';
+    if (failure === 'slide-integrity')
+        lock.packages['node_modules/@signalsafe/slide-editor-react'].integrity = 'sha512-wrong';
     const page = lock.packages[location];
     if (failure === 'page-path') page.resolved = 'file:../other.tgz';
     if (failure === 'page-duplicate') lock.packages['nested/' + location] = page;

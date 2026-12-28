@@ -544,7 +544,7 @@
     },
     "dependencies": {
         "@signalsafe/api-philosophy": "0.4.0",
-        "@signalsafe/content-editor-react": "0.2.0",
+        "@signalsafe/content-editor-react": "0.3.0-beta.0",
         "@signalsafe/data-table": "0.1.12",
         "@signalsafe/learning-core": "0.5.0 || 0.6.0-beta.0",
         "@signalsafe/platform-core": "^0.1.3",
@@ -554,7 +554,7 @@
         "@signalsafe/simulator-editor-react": "0.1.6",
         "@signalsafe/simulator-react": "0.22.4",
         "@signalsafe/simulator-theme-bootstrap": "0.13.7",
-        "@signalsafe/slide-editor-react": "0.1.13",
+        "@signalsafe/slide-editor-react": "0.2.0-beta.0",
         "@signalsafe/tree-spec": "0.4.7",
         "@signalsafe/tree-spec-assessment": "0.4.5",
         "@signalsafe/tree-spec-editor": "^0.6.0",
