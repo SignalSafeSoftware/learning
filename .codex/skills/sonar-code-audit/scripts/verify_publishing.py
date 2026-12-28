@@ -1143,7 +1143,7 @@ PILOT_INPUTS = (
     ".codex/skills/sonar-code-audit/scripts/verify_publishers.py",
     ".codex/skills/sonar-code-audit/scripts/verify_sonar.py",
 )
-PILOT_DIGEST = "6bd1218172b6ef9c53b1982f2abbc4b25a61c927df223138bf27da2a6633965d"
+PILOT_DIGEST = "e94791542f9cec8c797a15f9562e11c3704f8105b8359a0883edce6883cc2747"
 
 
 def check_pilot_job(job: dict[str, object], profile: YarnRehearsal) -> None:
