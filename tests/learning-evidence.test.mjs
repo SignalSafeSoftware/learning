@@ -5,6 +5,7 @@ import { readFileSync, readdirSync, symlinkSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 import test from 'node:test';
 import { bundle, dispatchBundle, revision, sha } from './learning-fixture.mjs';
+import { channel } from '../scripts/release.mjs';
 import { dispatchInput, privateTransfer, statement } from '../scripts/learning-evidence.mjs';
 
 const cli = (...args) => execFileSync(process.execPath, ['scripts/private-provenance.mjs', ...args],
@@ -149,6 +150,9 @@ for (const [reason, change, expected] of [
         const react = b.receipt.packages[1];
         react.status = 'unpublished';
         b.policy.candidate = react.name + '@' + react.version;
+        const tag = channel(react.version);
+        b.context.approval.pull.labels = [{ name: 'release:' + (tag === 'latest' ? 'stable' : tag) }];
+        b.policy.approval = tag === 'latest' ? 'production' : 'prerelease';
     }, /version change/],
     ['an absent package', b => { b.policy.candidate = '@signalsafe/learning-core@99.0.0'; }, /Expected a Yarn candidate/],
     ['a Python request', b => {
