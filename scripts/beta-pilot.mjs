@@ -5,13 +5,13 @@ import { join } from 'node:path';
 import { stageGuard } from './stage.mjs';
 
 const registry = 'https://registry.npmjs.org';
-const endpoint = registry + '/-/stage/package/@signalsafe%2flearning-core';
-const exchange = registry + '/-/npm/v1/oidc/token/exchange/package/@signalsafe%2flearning-core';
+const endpoint = registry + '/-/stage/package/@signalsafe%2flearning-react';
+const exchange = registry + '/-/npm/v1/oidc/token/exchange/package/@signalsafe%2flearning-react';
 const digest = data => createHash('sha256').update(data).digest('hex');
 
 export function requirePilot(plan, reservation, runNumber, now) {
-    assert.equal(plan.approved.name, '@signalsafe/learning-core');
-    assert.equal(plan.approved.version, '0.6.0-beta.0');
+    assert.equal(plan.approved.name, '@signalsafe/learning-react');
+    assert.equal(plan.approved.version, '0.8.0-beta.0');
     assert.equal(plan.approved.channel, 'beta');
     assert.deepEqual(plan.args, ['npm', 'publish', '--staged', '--provenance', '--access', 'public', '--tag', 'beta', '--json']);
     const {inventory: review} = reservation;
