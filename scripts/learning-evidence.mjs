@@ -4,6 +4,7 @@ import { createHash } from 'node:crypto';
 import { closeSync, constants, fstatSync, lstatSync, mkdtempSync, openSync, readdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
+import { corePin } from './release-policy.mjs';
 import { approve, assertRehearsalReceipt, channel } from './release.mjs';
 
 const slots = ['paired', 'python', 'receipt', 'scan'];
@@ -243,13 +244,13 @@ export function dispatchInput(directory, policy, metadata) {
     assert.equal(yarn, 'yarn@4.19.0');
     const [core] = packages;
     const react = JSON.parse(inputs['packages/react/typescript/package.json']);
-    assert.equal(react.dependencies[core.name], core.version, 'Core pin mismatch');
     const path = 'packages/' + (pkg === core ? 'core' : 'react') + '/typescript/package.json';
     const prior = JSON.parse(git('cat-file', 'blob', context.revision + '^1:' + path));
     assert.equal(prior.name, pkg.name);
     assert.notEqual(prior.version, pkg.version, 'Expected a version change in the merged revision');
     const baseline = JSON.parse(inputs['docs/release-baseline.json']);
     for (const item of receipt.packages) assert.deepEqual(item.previous, baseline[item.name], 'Wrong release baseline');
+    assert.equal(react.dependencies[core.name], corePin(core.version, baseline[core.name].version), 'Core pin mismatch');
     const previous = baseline[pkg.name];
     assert.match(previous.integrity, /^sha512-[A-Za-z0-9+/]{86}==$/);
     const [file] = pkg.files;

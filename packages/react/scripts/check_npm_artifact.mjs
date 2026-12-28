@@ -16,6 +16,19 @@ import {
 import { tmpdir } from "node:os";
 import { dirname, join, resolve } from "node:path";
 import { fileURLToPath, pathToFileURL } from "node:url";
+export const registryCore = JSON.parse(
+  readFileSync(new URL("../../../docs/release-baseline.json", import.meta.url), "utf8"),
+)["@signalsafe/learning-core"];
+
+export function assertRegistryCore(packages) {
+  const path = "node_modules/@signalsafe/learning-core";
+  assert.deepEqual(Object.keys(packages).filter(key => key.endsWith(path)), [path]);
+  const { version, integrity, resolved } = packages[path];
+  assert.equal(version, registryCore.version, "Unexpected registry Core version");
+  assert.equal(integrity, registryCore.integrity, "Unexpected registry Core bytes");
+  assert.equal(resolved, `https://registry.npmjs.org/@signalsafe/learning-core/-/learning-core-${version}.tgz`);
+}
+
 // The pinned native Page build from Content Editors is only for verification.
 // Yarn's gzip header identifies the packing OS. Verify the exact bytes for each.
 const pageName = "@signalsafe/content-editor-react";
@@ -314,6 +327,7 @@ export function checkNpmArtifact(
       "react-dom": "18.3.1",
       "react-bootstrap": "2.10.10",
       ...(dependencyVersions ?? editorCohortDependencies(root)),
+      "@signalsafe/learning-core": registryCore.version,
     };
     writeFileSync(
       join(temporary, "package.json"),
@@ -346,6 +360,7 @@ export function checkNpmArtifact(
       "@signalsafe/learning-react",
     );
     assertInstalledEditorCohort(root, temporary);
+    assertRegistryCore(JSON.parse(readFileSync(join(temporary, "package-lock.json"), "utf8")).packages);
     const installed = JSON.parse(
       readFileSync(join(installedRoot, "package.json"), "utf8"),
     );

@@ -7,7 +7,12 @@ import { tmpdir } from 'node:os';
 import test from 'node:test';
 import { approve, channel, diagnostics, packageFiles, packForConsumer, prepare, replay, verifyDispatch } from '../scripts/release.mjs';
 import { verifyStageFixture } from './transfer-fixture.mjs';
-import { successor } from '../scripts/release-policy.mjs';
+import { corePin, successor } from '../scripts/release-policy.mjs';
+
+test('Core uses exact stable and paired pins during a prerelease', () => {
+    assert.equal(corePin('0.6.0-beta.0', '0.5.0'), '0.5.0 || 0.6.0-beta.0');
+    assert.equal(corePin('0.6.0', '0.5.0'), '0.6.0');
+});
 
 const repo = {full_name: 'owner/example'};
 function fixture(version, label, approval) {

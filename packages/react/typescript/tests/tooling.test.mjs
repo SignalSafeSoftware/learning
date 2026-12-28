@@ -129,7 +129,7 @@ function command(_executable, args, options) {
             resolved: 'file:../candidate.tgz',
             integrity: failCommand === 'react-integrity' ? 'wrong' : integrity('candidate.tgz'),
         };
-        if (consumer.dependencies['@signalsafe/learning-core']) {
+        if (consumer.dependencies['@signalsafe/learning-core'].startsWith('file:')) {
             const location = 'node_modules/@signalsafe/learning-core';
             contents.packages[location] = {
                 resolved:
@@ -153,6 +153,15 @@ function command(_executable, args, options) {
             writeFileSync(join(core, 'dist/index.js'), 'export {};');
             if (failCommand !== 'core-types')
                 writeFileSync(join(core, 'dist/index.d.ts'), 'export {};');
+        } else {
+            const baseline = JSON.parse(
+                readFileSync(new URL('../../../../docs/release-baseline.json', import.meta.url), 'utf8'),
+            )['@signalsafe/learning-core'];
+            contents.packages['node_modules/@signalsafe/learning-core'] = {
+                version: consumer.dependencies['@signalsafe/learning-core'],
+                integrity: failCommand === 'registry-integrity' ? 'wrong' : baseline.integrity,
+                resolved: `https://registry.npmjs.org/@signalsafe/learning-core/-/learning-core-${baseline.version}.tgz`,
+            };
         }
         writeFileSync(lock, JSON.stringify(contents));
         const compiler = {
@@ -301,6 +310,7 @@ it.each([
     'types',
     'tests',
     'duplicate',
+    'registry-integrity',
     'core-pin',
     'core-registry',
     'core-integrity',

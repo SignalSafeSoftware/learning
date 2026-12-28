@@ -1,4 +1,5 @@
 import { checkBuildPaths, checkNpmMatcher, matcherOverride } from "../../../scripts/check-paths.mjs";
+import { corePin } from "../../../scripts/release-policy.mjs";
 import { packForConsumer } from "../../../scripts/release.mjs";
 import assert from "node:assert/strict";
 import console from "node:console";
@@ -18,6 +19,8 @@ import { join, resolve, sep } from "node:path";
 import { fileURLToPath, pathToFileURL } from "node:url";
 import {
   assertInstalledEditorCohort,
+  assertRegistryCore,
+  registryCore,
   editorCohortDependencies,
   npmCliPath,
 } from "./check_npm_artifact.mjs";
@@ -82,7 +85,11 @@ export function checkReactPeers(
     const coreName = "@signalsafe/learning-core";
     const core = pack(join(root, "../core/typescript"));
     assert.equal(core.name, coreName);
-    assert.equal(core.version, manifest.dependencies[coreName], "Core pin mismatch");
+    assert.equal(
+      manifest.dependencies[coreName],
+      corePin(core.version, registryCore.version),
+      "Core pin mismatch",
+    );
     const latest = peers.at(-1);
     for (const peer of [...peers, { ...latest, paired: true }]) {
       for (const compilerVersion of peer.paired ? [compilers.at(-1)] : compilers) {
@@ -98,7 +105,9 @@ export function checkReactPeers(
           "react-dom": peer.react,
           "react-bootstrap": "2.10.10",
         };
-        if (peer.paired) dependencies[coreName] = "file:" + join(temporary, core.filename);
+        dependencies[coreName] = peer.paired
+          ? "file:" + join(temporary, core.filename)
+          : registryCore.version;
         writeFileSync(
           join(consumer, "package.json"),
           JSON.stringify({
@@ -172,6 +181,8 @@ export function checkReactPeers(
             assert.ok(statSync(join(installed, entry.import)).isFile());
             assert.ok(statSync(join(installed, entry.types)).isFile());
           }
+        } else {
+          assertRegistryCore(packages);
         }
         const localRequire = createRequire(join(consumer, "package.json"));
         assertInstalledEditorCohort(root, consumer);

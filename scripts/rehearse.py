@@ -117,7 +117,10 @@ def rehearse(directory, revision, run_id, attempt, registry, tags):
     python = tomllib.loads((root / "core/python/pyproject.toml").read_text())["project"]
     baseline = json.loads(Path("docs/release-baseline.json").read_bytes())
     require({p["name"] for p in (core, react, python)} == set(baseline), "Unexpected package family")
-    require(react["dependencies"][core["name"]] == core["version"], "Core pin mismatch")
+    version = core["version"]
+    stable = baseline[core["name"]]["version"]
+    pin = f"{stable} || {version}" if "-" in version else version
+    require(react["dependencies"][core["name"]] == pin, "Core pin mismatch")
     groups = {"paired": [core, react]}
     suffix = f"-{run_id}-{attempt}"
     folders = {p.name: p for p in directory.iterdir()}
