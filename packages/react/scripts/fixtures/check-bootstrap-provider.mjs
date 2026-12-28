@@ -1,14 +1,32 @@
 import assert from 'node:assert/strict';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { build } from 'vite';
+import { build, createLogger } from 'vite';
 import { JSDOM } from 'jsdom';
 
 const consumer = dirname(fileURLToPath(import.meta.url));
+// This probe emits one browser-only IIFE. Lift vendor client directives to its
+// prologue so they still apply after bundling, including after "use strict".
+const clientDirective = '"use client";';
+const clientModules = new Set();
+const clientBoundary = {
+    name: 'preserve-client-boundary',
+    transform(code, id) {
+        if (!/\/node_modules\/(?:react-bootstrap\/esm|lucide-react\/dist\/esm)\//.test(id)) return;
+        if (!/^(?:"use strict";\s*)?"use client";/.test(code)) return;
+        clientModules.add(id);
+        return code.replace(clientDirective, '');
+    },
+    banner({ moduleIds }) {
+        return moduleIds.some((id) => clientModules.has(id)) ? clientDirective : '';
+    },
+};
+const logger = createLogger();
 const bundle = await build({
     root: consumer,
     configFile: false,
-    logLevel: 'silent',
+    customLogger: logger,
+    plugins: [clientBoundary],
     define: { 'process.env.NODE_ENV': JSON.stringify('production') },
     build: {
         write: false,
@@ -25,6 +43,9 @@ const chunks = (Array.isArray(bundle) ? bundle : [bundle])
     .flatMap((output) => output.output)
     .filter((output) => output.type === 'chunk');
 assert.equal(chunks.length, 1, 'One actual client production bundle');
+assert.equal(logger.hasWarned, false, 'Unexpected client build warning');
+assert.ok(chunks[0].code.startsWith(clientDirective), 'Preserve the client boundary');
+assert.equal(chunks[0].code.split(clientDirective).length, 2, 'Emit one client directive');
 const channels = [];
 const browser = new JSDOM('', {
     runScripts: 'outside-only',
@@ -43,6 +64,7 @@ const browser = new JSDOM('', {
 });
 try {
     browser.window.eval(chunks[0].code);
+    assert.equal(typeof browser.window.BootstrapProviderConsumer.LessonSlides, 'function');
     const document = browser.window.document;
     for (
         let attempt = 0;
@@ -98,9 +120,15 @@ try {
         );
     }
     const scenario = document.getElementById('scenario');
-    assert.ok(scenario?.querySelector('.editor-workspace-tabs'), 'Scenario uses the shared editor tab row');
+    assert.ok(
+        scenario?.querySelector('.editor-workspace-tabs'),
+        'Scenario uses the shared editor tab row',
+    );
     const tabs = Array.from(scenario.querySelectorAll('[role="tab"]'));
-    assert.deepEqual(tabs.map((tab) => tab.textContent), ['Canvas', 'Settings', 'Source']);
+    assert.deepEqual(
+        tabs.map((tab) => tab.textContent),
+        ['Canvas', 'Settings', 'Source'],
+    );
     assert.equal(tabs[0].getAttribute('aria-selected'), 'true');
     for (const tab of tabs) {
         const panel = document.getElementById(tab.getAttribute('aria-controls'));
