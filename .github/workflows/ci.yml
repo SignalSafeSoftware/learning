@@ -498,7 +498,11 @@ jobs:
           archive="$RUNNER_TEMP/candidate/signalsafe-learning-react-0.8.0-beta.0.tgz"
           target=packages/react/typescript
           test ! -e "$target/dist"
-          tar -xzf "$archive" --strip-components=1 -C "$target" package/dist
+          # Yarn also picks up nested showcase licenses and READMEs from a checkout.
+          # Stage only the exact package validated by the replay step.
+          mv "$target" "$RUNNER_TEMP/react-source"
+          mkdir "$target"
+          tar -xzf "$archive" --strip-components=1 -C "$target"
           printf '\nhttpRetry: 0\nplugins:\n  - path: ./scripts/pilot-plugin.cjs\n    spec: "@signalsafe/learning-pilot"\n' >> .yarnrc.yml
           cd "$target"
           env -i HOME="$RUNNER_TEMP/clean-home" PATH="$(dirname "$(command -v node)"):/usr/bin:/bin" \
