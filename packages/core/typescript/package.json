@@ -1,6 +1,6 @@
 {
     "name": "@signalsafe/learning-core",
-    "version": "0.6.0-beta.0",
+    "version": "0.6.0",
     "license": "MIT",
     "repository": {
         "type": "git",
@@ -160,8 +160,8 @@
     "dependencies": {
         "@noble/hashes": "2.5.0",
         "@signalsafe/api-philosophy": "0.4.0",
-        "@signalsafe/platform-core": "^0.1.3",
-        "@signalsafe/simulator-core": "0.7.4",
+        "@signalsafe/platform-core": "0.2.0",
+        "@signalsafe/simulator-core": "0.8.0",
         "@signalsafe/tree-spec": "0.4.7",
         "zod": "4.6.7"
     },

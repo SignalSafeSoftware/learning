@@ -4,8 +4,9 @@ export const successor = {name: 'SignalSafeSoftware/learning', id: 1513343442, s
 export const repo = '.';
 
 // A prerelease must still qualify against the exact published Core baseline.
-export function corePin(version, stable) {
-    return version.includes('-') ? stable + ' || ' + version : version;
+export function corePin(version, stable, reactVersion) {
+    const preview = version.includes('-') || reactVersion.includes('-');
+    return preview && version !== stable ? stable + ' || ' + version : version;
 }
 
 export function archiveSeal(pkg, file) {

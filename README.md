@@ -12,7 +12,7 @@ Verification workspace for [Learning Core](packages/core/docs/README.md) and [Le
 
 | Distribution | Version | Source |
 | --- | --- | --- |
-| @signalsafe/learning-core | 0.6.0-beta.0 | [Core TypeScript](packages/core/typescript) |
+| @signalsafe/learning-core | 0.6.0 | [Core TypeScript](packages/core/typescript) |
 | signalsafe-learning-core | 0.9.0 | [Core Python](packages/core/python) |
 | @signalsafe/learning-react | 0.8.0-beta.0 | [React](packages/react/typescript) |
 

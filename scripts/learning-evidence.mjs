@@ -250,7 +250,7 @@ export function dispatchInput(directory, policy, metadata) {
     assert.notEqual(prior.version, pkg.version, 'Expected a version change in the merged revision');
     const baseline = JSON.parse(inputs['docs/release-baseline.json']);
     for (const item of receipt.packages) assert.deepEqual(item.previous, baseline[item.name], 'Wrong release baseline');
-    assert.equal(react.dependencies[core.name], corePin(core.version, baseline[core.name].version), 'Core pin mismatch');
+    assert.equal(react.dependencies[core.name], corePin(core.version, baseline[core.name].version, react.version), 'Core pin mismatch');
     const previous = baseline[pkg.name];
     assert.match(previous.integrity, /^sha512-[A-Za-z0-9+/]{86}==$/);
     const [file] = pkg.files;

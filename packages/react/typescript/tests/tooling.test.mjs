@@ -90,7 +90,8 @@ function command(_executable, args, options) {
     ) {
         writeFileSync(join(options.cwd, 'invalid\nname'), '');
     }
-    if (args[0].endsWith('/fixture-compiler.cjs'))
+    const compiler = args.some((arg) => arg.endsWith('/fixture-compiler.cjs'));
+    if (compiler)
         compilerPrograms.push(JSON.parse(readFileSync(join(options.cwd, 'tsconfig.json'), 'utf8')));
     if (args[1] === 'pack') {
         const temporary = args[args.indexOf('--pack-destination') + 1];
@@ -201,7 +202,7 @@ function command(_executable, args, options) {
         }
     } else if (['ci', 'audit'].includes(args[1]) && failCommand === args[1]) {
         throw new Error('Consumer dependency check failed');
-    } else if (failCommand === 'types' && args[0].endsWith('/fixture-compiler.cjs')) {
+    } else if (failCommand === 'types' && compiler) {
         throw new Error('Type check failed');
     } else if (failCommand === 'tests' && args[0].endsWith('/vitest.mjs')) {
         throw new Error('Consumer test failed');
@@ -348,6 +349,14 @@ it('explicitly compiles every shipped declaration with both compilers and suppor
         expect(readFileSync(join(root, file + '.sri'), 'utf8')).toBe('sha512-yarn-' + file);
     }
     expect(compilerPrograms).toHaveLength(5);
+    expect(
+        state.run.mock.calls
+            .filter(([, args]) => args.includes('--max-old-space-size=6656'))
+            .map(([, , options]) => options.cwd),
+    ).toEqual([
+        expect.stringContaining('react-18.3.1-typescript-5.9.3'),
+        expect.stringContaining('react-19.3.1-typescript-5.9.3'),
+    ]);
     for (const [index, program] of compilerPrograms.entries()) {
         expect(program.compilerOptions.skipLibCheck).toBe(false);
         expect(program.compilerOptions.strict).toBe(true);

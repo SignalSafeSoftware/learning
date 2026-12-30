@@ -1,6 +1,6 @@
 # learning-core documentation
 
-Current versions are Python `0.9.0` and TypeScript `0.5.0`. The maintained learning packages own portable content and learning behavior; hosts retain HTTP, authorization, tenant/actor binding and transactions. Publication was authorized on 2026-11-29; matching release workflows and verified registry archives establish availability. No deployment is included.
+The Python version is `0.9.0` and the TypeScript candidate is `0.6.0`. The maintained learning packages own portable content and learning behavior; hosts retain HTTP, authorization, tenant/actor binding and transactions. Publication was authorized on 2026-11-29; matching release workflows and verified registry archives establish availability. No deployment is included.
 
 - [Current ownership, APIs and adoption](current-state-summary.md)
 - [Python models, services and content](../python/docs/README.md)

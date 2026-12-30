@@ -119,7 +119,8 @@ def rehearse(directory, revision, run_id, attempt, registry, tags):
     require({p["name"] for p in (core, react, python)} == set(baseline), "Unexpected package family")
     version = core["version"]
     stable = baseline[core["name"]]["version"]
-    pin = f"{stable} || {version}" if "-" in version else version
+    preview = "-" in version or "-" in react["version"]
+    pin = f"{stable} || {version}" if preview and version != stable else version
     require(react["dependencies"][core["name"]] == pin, "Core pin mismatch")
     groups = {"paired": [core, react]}
     suffix = f"-{run_id}-{attempt}"

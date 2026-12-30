@@ -1,6 +1,6 @@
 # Temporary build dependency patch
 
-The learning maintainers should review [picomatch 4.0.7](https://github.com/advisories/GHSA-xf29-59h2-f9gj) by 2027-01-02 or when a supported fix ships, whichever comes first. Keep CVE-2026-138148 visible and the existing path restrictions enabled.
+The learning maintainers should review [picomatch 4.0.7](https://github.com/advisories/GHSA-xf29-59h2-f9gj) before 2027-01-02 00:00 UTC or when a supported fix ships, whichever comes first. Keep CVE-2026-138148 visible and the existing path restrictions enabled.
 
 The Yarn root backports the two globstar changes in [upstream #202](https://github.com/micromatch/picomatch/pull/202) at `1470a59e4e6c3bc3c1d04f98c9ab032837107baa` to both parser paths. Only the diff context changed. The registry archive has integrity `sha512-qcJu88Q2IWqJsDD529JKMdwGm/dvInW4HvQnRwiH9JtihJvzGOscDtHE3x1pBKeUOTysQ8kVmLnJ2kJu7yhcGA==`. The [patch](../.yarn/patches/picomatch-npm-4.0.7-2906b103fe.patch) has SHA-256 `f10928d999fcb91a16f3151aaee3e1afad14278371c3db2e6a071a666368aa49`.
 
@@ -14,6 +14,6 @@ Compare clean installs for both entry points with fast paths on and off. Verify 
 
 The React peer matrix installs build tools outside Yarn. The temporary manifest uses the [upstream merge of #202](https://github.com/micromatch/picomatch/commit/838c9d791cbd0e7c92e858f71ae38f6597416c09), including its bracket negation and POSIX punctuation fixes. The [shared guard](../scripts/check-paths.mjs) pins the source and SHA-512, rejects missing or extra copies before `npm ci` and preserves the 4.0.7 audit identity. Remove this override with the Yarn patch on the same review schedule after verifying the official fix.
 
-The reviewed Page source includes its own picomatch patch and lockfile. The Learning producer authenticates both as part of the complete source digest before the immutable Page install. Refresh that pin only after reviewing the upstream lock and patch and verifying the resulting archives on both supported systems.
+Learning consumes the published Page and Slide packages. Verify their exact npm identities and integrity in the installed consumer checks and their Yarn archive checksums in the workspace audit. Dependency patches from their build workspaces do not propagate to Learning.
 
 The [upstream license](picomatch-LICENSE.txt) accompanies the source patch.

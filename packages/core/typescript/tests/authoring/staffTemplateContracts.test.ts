@@ -40,7 +40,10 @@ function accepted(value: unknown): boolean {
 }
 describe('generated transport plus actual owner device rules', () => {
     it.each(fixtures.cases)('$name $path', (fixture) => {
-        expect(accepted(mutation(fixture))).toBe(fixture.accepted);
+        const value = mutation(fixture);
+        // A transport rejection can hide a more permissive simulator validator.
+        if (!fixture.accepted) expect(() => validateDeviceJson(value)).toThrow();
+        expect(accepted(value)).toBe(fixture.accepted);
     });
 });
 
