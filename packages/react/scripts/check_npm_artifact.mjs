@@ -31,12 +31,12 @@ export function assertRegistryCore(packages) {
 
 const nativeEditors = {
   "@signalsafe/content-editor-react": {
-    "version": "0.3.0-beta.0",
-    "integrity": "sha512-uOV418m3TiH5dW5/mCdMIbsCLO/c5GXhAbKOzDuUxQU6sDuKpeFInznOCMmLO1HNlCUn0WE0EHG6EnjCygmDYg=="
+    "version": "0.3.0",
+    "integrity": "sha512-ORRiPGm16HI9qrV0AHCMKVLZJwEhkbl2c6EoMFNM5xAS8WUw1QIHFYnyv2SKWQqhuPBTb/pE0DGiqWgCTkQftQ=="
   },
   "@signalsafe/slide-editor-react": {
-    "version": "0.2.0-beta.0",
-    "integrity": "sha512-ZArOemhqNRiyBTF7Q7iHSldVRiG40w3Qa11xru9apzY5KoF1KI9a04762ioshO1IJyaWCme48Ix3JKNKSNzgZA=="
+    "version": "0.2.0",
+    "integrity": "sha512-p7mFvSz5WwmL01XmHxChlefJwaS1iUuPN0L5NS0/davBc9kATNbiWtyKDuEvleo7aOa1vYFDlydMf70l1ZYbgQ=="
   }
 };
 
@@ -81,7 +81,7 @@ export function editorCohortDependencies(root) {
     );
     assert.equal(
       manifest.dependencies[name],
-      `^${entry.version}`,
+      entry.version,
       "Runtime dependency ownership must match the candidate",
     );
     assert.equal(
@@ -92,7 +92,7 @@ export function editorCohortDependencies(root) {
     assert.match(entry.sha256, /^[a-f0-9]{64}$/);
     assert.equal(
       entry.source.repository,
-      `SignalSafeSoftware/${name.split("/")[1]}`,
+      "SignalSafeSoftware/tree-spec-editors",
     );
     assert.match(entry.source.revision, /^[a-f0-9]{40}$/);
     assert.ok(

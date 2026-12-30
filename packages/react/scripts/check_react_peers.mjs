@@ -290,6 +290,7 @@ export function checkReactPeers(
         console.log(
           `${manifest.name}: ${peer.paired ? "paired Core and" : "registry Core and"} packed React ${peer.react}/TypeScript ${compilerVersion} consumer types, UI and client-bundle provider context passed`,
         );
+        rmSync(consumer, { recursive: true });
       }
     }
     if (rehearsalDir) {
