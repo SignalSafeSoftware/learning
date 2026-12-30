@@ -10,8 +10,10 @@ import { verifyStageFixture } from './transfer-fixture.mjs';
 import { corePin, successor } from '../scripts/release-policy.mjs';
 
 test('Core uses exact stable and paired pins during a prerelease', () => {
-    assert.equal(corePin('0.6.0-beta.0', '0.5.0'), '0.5.0 || 0.6.0-beta.0');
-    assert.equal(corePin('0.6.0', '0.5.0'), '0.6.0');
+    assert.equal(corePin('0.6.0-beta.0', '0.5.0', '0.8.0-beta.0'), '0.5.0 || 0.6.0-beta.0');
+    assert.equal(corePin('0.6.0', '0.5.0', '0.8.0-beta.0'), '0.5.0 || 0.6.0');
+    assert.equal(corePin('0.6.0', '0.6.0', '0.8.0-beta.0'), '0.6.0');
+    assert.equal(corePin('0.6.0', '0.5.0', '0.8.0'), '0.6.0');
 });
 
 const repo = {full_name: 'owner/example'};

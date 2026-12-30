@@ -1195,14 +1195,14 @@ __metadata:
   languageName: node
   linkType: hard
 
-"@signalsafe/learning-core@npm:0.5.0 || 0.6.0-beta.0, @signalsafe/learning-core@workspace:packages/core/typescript":
+"@signalsafe/learning-core@npm:0.5.0 || 0.6.0, @signalsafe/learning-core@workspace:packages/core/typescript":
   version: 0.0.0-use.local
   resolution: "@signalsafe/learning-core@workspace:packages/core/typescript"
   dependencies:
     "@noble/hashes": "npm:2.5.0"
     "@signalsafe/api-philosophy": "npm:0.4.0"
-    "@signalsafe/platform-core": "npm:^0.1.3"
-    "@signalsafe/simulator-core": "npm:0.7.4"
+    "@signalsafe/platform-core": "npm:0.2.0"
+    "@signalsafe/simulator-core": "npm:0.8.0"
     "@signalsafe/tree-spec": "npm:0.4.7"
     "@types/node": "npm:26.6.12"
     "@vitest/coverage-v8": "npm:5.1.2"
@@ -1226,7 +1226,7 @@ __metadata:
     "@signalsafe/api-philosophy": "npm:0.4.0"
     "@signalsafe/content-editor-react": "npm:0.3.0-beta.0"
     "@signalsafe/data-table": "npm:0.1.12"
-    "@signalsafe/learning-core": "npm:0.5.0 || 0.6.0-beta.0"
+    "@signalsafe/learning-core": "npm:0.5.0 || 0.6.0"
     "@signalsafe/platform-core": "npm:^0.1.3"
     "@signalsafe/platform-react": "npm:^0.4.2"
     "@signalsafe/simulator-core": "npm:0.7.4"
@@ -1297,6 +1297,13 @@ __metadata:
   languageName: unknown
   linkType: soft
 
+"@signalsafe/platform-core@npm:0.2.0":
+  version: 0.2.0
+  resolution: "@signalsafe/platform-core@npm:0.2.0"
+  checksum: 10c0/9281f7f83b7b02db9f95c672eb902da989df25ea60d9d517bf8f66a6d91aea20c7bc632f35c625b6e09393ca3bca994921c8ee29665075347659f3481bd3beb6
+  languageName: node
+  linkType: hard
+
 "@signalsafe/platform-core@npm:^0.1.3":
   version: 0.1.3
   resolution: "@signalsafe/platform-core@npm:0.1.3"
@@ -1326,6 +1333,16 @@ __metadata:
     "@signalsafe/tree-spec": "npm:^0.4.1"
     zod: "npm:^4.6.7"
   checksum: 10c0/ff3c848c0de8b211de71a3c33cc5ba95c2bb6d6e41870175dd3f8d5a0005ef298a2c28b0104bc6c328d56f474c51ef136c587c0d1002a072bd60d886b77b18c2
+  languageName: node
+  linkType: hard
+
+"@signalsafe/simulator-core@npm:0.8.0":
+  version: 0.8.0
+  resolution: "@signalsafe/simulator-core@npm:0.8.0"
+  dependencies:
+    "@signalsafe/tree-spec": "npm:^0.4.1"
+    zod: "npm:^4.6.7"
+  checksum: 10c0/ba3cc5f2558e907d8bee4ec8c92b9344f4b8cb5c4d9ac23ae9594f81b82494a880a7f661f27204da337ac4e42d3eefdfb6603fb3960dbf0e2c05f83c8451b0e0
   languageName: node
   linkType: hard
 

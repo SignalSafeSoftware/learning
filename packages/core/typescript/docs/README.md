@@ -1,12 +1,14 @@
 # learning-core TypeScript
 
-Version 0.5.0 owns framework-free course/scenario/topic draft and snapshot rules, category/portable JSON checks, learner scope/timing and run-playback refinements, self-study source matching and the historical lesson Markdown reader.
+Version 0.6.0 owns framework-free course/scenario/topic draft and snapshot rules, category/portable JSON checks, learner scope/timing and run-playback refinements, self-study source matching and the historical lesson Markdown reader.
 
 ## Contract authority
 
 Generated `contracts/authoring/{types,zod,semantics}`, `contracts/delivery/{types,zod,semantics}` and `content/lessonContracts/{types,zod,semantics}` derive from canonical Python Pydantic authority. Existing Staff-prefixed names retain schema identity and wire compatibility; ownership does not require renaming those public types. Never hand-edit generated modules or copy host HTTP schemas into components.
 
 The generated device checksum in `content/deviceContract` comes from the Python package's owned simulator provenance. `npm run generate:device-contract` writes it and `npm run check:device-contract` verifies drift. Tests check exact schema-byte hashing against the same provenance. Device validation remains with simulator-core and canonical Python compatibility validation.
+
+Learning Core 0.6.0 uses `@signalsafe/simulator-core` 0.8.0 at runtime. Python’s `simulator-device.provenance.json` records 0.7.4 because that release produced the schema and fixtures. Both versions export identical schema bytes and agree on all 335 cases in `simulator-device-contract.json`.
 
 ## Domain and host boundaries
 
@@ -26,4 +28,4 @@ See the [current release procedure](../../RELEASING.md) and [0.5 dependency migr
 
 [Mocked Page values and integrity](pages.md) documents the direct `content/pages` API and cross-language digest contract.
 
-TypeScript 0.5 requires API Philosophy 0.4.0. See the [dependency migration](0.5-api-philosophy-migration.md) for the compiler ownership and observable validation error change.
+TypeScript 0.6 requires API Philosophy 0.4.0. See the [dependency migration](0.5-api-philosophy-migration.md) for the compiler ownership and observable validation error change.

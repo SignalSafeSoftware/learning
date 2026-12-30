@@ -87,7 +87,7 @@ export function checkReactPeers(
     assert.equal(core.name, coreName);
     assert.equal(
       manifest.dependencies[coreName],
-      corePin(core.version, registryCore.version),
+      corePin(core.version, registryCore.version, manifest.version),
       "Core pin mismatch",
     );
     const latest = peers.at(-1);
@@ -247,7 +247,9 @@ export function checkReactPeers(
           compilerPath.startsWith(compilerRoot + sep),
           "Compiler executable escapes its package",
         );
-        execFileSync(process.execPath, [compilerPath, "--noEmit"], {
+        // TypeScript 5 checks the entire declaration graph in the Node heap.
+        const heap = compilerVersion === "5.9.3" ? ["--max-old-space-size=6656"] : [];
+        execFileSync(process.execPath, [...heap, compilerPath, "--noEmit"], {
           cwd: consumer,
           stdio: "inherit",
         });

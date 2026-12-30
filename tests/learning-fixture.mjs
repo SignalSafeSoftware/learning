@@ -101,15 +101,16 @@ function sourceFor(t, slot, beta) {
     }
     run('add', '.');
     const prior = run('commit-tree', run('write-tree'), '-m', 'before');
-    const path = slot === 'core' ? core : react;
-    const manifest = { ...JSON.parse(readFileSync(path)), version: beta ? '97.0.0-beta.0' : '97.0.0' };
-    writeFileSync(path, JSON.stringify(manifest));
-    if (slot === 'core') {
-        const companion = JSON.parse(readFileSync(react));
-        const stable = JSON.parse(readFileSync('docs/release-baseline.json'))[manifest.name].version;
-        companion.dependencies[manifest.name] = beta ? stable + ' || ' + manifest.version : manifest.version;
-        writeFileSync(react, JSON.stringify(companion));
-    }
+    const library = JSON.parse(readFileSync(core));
+    const companion = JSON.parse(readFileSync(react));
+    const manifest = slot === 'core' ? library : companion;
+    manifest.version = beta ? '97.0.0-beta.0' : '97.0.0';
+    const stable = JSON.parse(readFileSync('docs/release-baseline.json'))[library.name].version;
+    const preview = library.version.includes('-') || companion.version.includes('-');
+    companion.dependencies[library.name] = preview && library.version !== stable
+        ? stable + ' || ' + library.version : library.version;
+    writeFileSync(core, JSON.stringify(library));
+    writeFileSync(react, JSON.stringify(companion));
     run('add', core, react);
     const tree = run('write-tree');
     const revision = run('commit-tree', tree, '-p', prior, '-m', 'after');
