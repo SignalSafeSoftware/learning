@@ -1,7 +1,7 @@
 {
   "@signalsafe/learning-core": {
-    "version": "0.5.0",
-    "integrity": "sha512-YO/HhbGFTNzmFvAwjbAEmdfvR34j+/83Ja/Qy6oDyjv9rY57H7ILOZSJLMdLiaA4OVN8I6TgCbQWwRHeqbiGKA=="
+    "version": "0.6.0",
+    "integrity": "sha512-0qhTxzhLT7iINQ23PVabi0DiIA/0ILvdXUsaCkm5vm9xTMdlkU1Xr1q/aKxiamUgtaaCw6Qvczz3B9DyMwHYlw=="
   },
   "@signalsafe/learning-react": {
     "version": "0.7.0",
