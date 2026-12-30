@@ -4,8 +4,8 @@
     "integrity": "sha512-0qhTxzhLT7iINQ23PVabi0DiIA/0ILvdXUsaCkm5vm9xTMdlkU1Xr1q/aKxiamUgtaaCw6Qvczz3B9DyMwHYlw=="
   },
   "@signalsafe/learning-react": {
-    "version": "0.7.0",
-    "integrity": "sha512-ftHJbC/QBtweDj5zEJ2RYYfki69aV/b4+ppLE1AQs764iMjZv1mlZHZZ3rFTUwzpBFNJFCGv1TzAdhHcU6bfzA=="
+    "version": "0.8.0",
+    "integrity": "sha512-uxMzFw9zMvZQZp8XeAuZeBCpSn7gzoIhWt0rGfDnwDJmr/ZivxgdVcr5XS8cJ3ilyNR+/MvfNpvouRpB1XETsg=="
   },
   "signalsafe-learning-core": {
     "version": "0.9.0",
