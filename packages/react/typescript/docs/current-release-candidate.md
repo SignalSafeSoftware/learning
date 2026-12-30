@@ -1,29 +1,25 @@
-# Learning React 0.6.1 coordinated migration
+# Learning React 0.8.0 migration
 
-This correction preserves the 0.6.0 runtime and prerequisite cohort. It synchronizes course restart regression tests after the immutable 0.6.0 tag's Node 24 test failure; see the [correction record](https://github.com/SignalSafeSoftware/learning-react/blob/main/docs/changes/0.6.1-course-test-synchronization.md). Fresh owner, artifact, peer and browser qualification is required before publication.
+## Upgrading from 0.7.0
 
-Version 0.6.1 combines the managed Page/outcome ownership migration with the prepared
-ReactFlow 13.1.0 graph migration. [Page integration](pages.md) and the
-[release notes](https://github.com/SignalSafeSoftware/learning-react/blob/main/docs/release-notes-0.6.0.md) describe the public entry points.
+The public import paths and stored slide format remain available. The Page and
+Slide editors now use a native canvas. Review extensions using `puckFields`,
+`slideCanvasTypes`, `PuckCanvasAdapter` or `PuckSlideEditor` against the shipped
+declarations. Check custom field callbacks and slot types, editor styling in
+`LessonSlides`, and saving and reopening an existing lesson. Extensions using
+Puck hooks still need their original provider until they migrate.
 
-## Prepared prerequisites and normal resolution
+Supply the required peers in [the manifest](../package.json). The newly declared
+peers are `@signalsafe/tree-spec-editor-theme-bootstrap`, `@tanstack/react-query`,
+`@xyflow/react`, `ag-grid-community`, `ag-grid-react` and `bootstrap`.
+Check for a single React runtime and matching AG Grid versions in the host.
 
-The published prerequisite cohort comprises API Philosophy npm 0.4.0, learning-core TypeScript 0.5.0 and content-editor-react 0.1.21, retaining
-simulator-react 0.22.4, simulator-device 0.22.3 and simulator-editor-react 0.1.6.
-The graph runtime ranges are Canvas `^0.4.1` and TreeSpec Editor `^0.6.0`; development
-and installed-consumer roots pin those exact published versions. Puck 0.24.3 stays
-shared with the content editor so editing uses one runtime context.
+## Registry dependencies
 
-Activate this cohort only after all prerequisites have published and their served
-archives have been verified. Generate normal lockfiles through npm; final metadata
-contains no temporary runtime file dependencies or resolution overrides.
-
-Reviewed historical graph archives are integrity fixtures, not dependency inputs.
-The cohort verifier checks their SHA256/SHA512 seals and the normal development
-pins. Clean installed consumers must record the matching public registry tarball
-URLs, exact versions and SHA512 integrity in their npm-generated locks. It also
-checks installed identities, ReactFlow 13 peer declarations and the complete closure
-for legacy ReactFlow names, including aliases and nested packages.
+Learning React pins Learning Core 0.6.0, Page Editor 0.3.0, Slide Editor 0.2.0,
+TreeSpec Editor 0.7.0 and its React canvas 0.5.0. Verify that the application
+resolves one copy of each editor. The TreeSpec fixture archives are used only
+for integrity checks. Hosts install from the registry.
 
 ## Consumer and host boundaries
 
@@ -44,6 +40,12 @@ immutable attempt/source binding. The final registry metadata, strict checks, ra
 actual host checks must pass before the authorized publication workflow. Verify the
 served Learning archive before downstream adoption and update the existing Pages
 gallery after its own normal installation and browser checks.
+
+## Earlier 0.6.1 migration
+
+Version 0.6.1 preserved the 0.6.0 runtime and synchronized course restart tests.
+See the [correction record](https://github.com/SignalSafeSoftware/learning-react/blob/main/docs/changes/0.6.1-course-test-synchronization.md)
+and the [Page integration guide](pages.md).
 
 ## Earlier quality release preparation: 0.4.2
 

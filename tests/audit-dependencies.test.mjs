@@ -11,7 +11,7 @@ import { auditDependencies, createAuditLock } from '../scripts/audit-dependencie
 
 const entry = (name, version, range = version) =>
     `"${name}@${range}":\n  version: "${version}"\n  resolution: "${name}@npm:${version}"\n  checksum: 10c0/${'a'.repeat(128)}\n`;
-for (const [name, version] of [['content-editor-react', '0.3.0-beta.0'], ['slide-editor-react', '0.2.0-beta.0']]) {
+for (const [name, version] of [['content-editor-react', '0.3.0'], ['slide-editor-react', '0.2.0']]) {
     test('audits the exact registry source and checksum of ' + name, () => {
         const source = readFileSync('yarn.lock', 'utf8');
         const { manifest } = createAuditLock(source);

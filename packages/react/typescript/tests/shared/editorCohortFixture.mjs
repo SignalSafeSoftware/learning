@@ -4,14 +4,14 @@ import { dirname, join } from 'node:path';
 
 const nativeEditors = {
     '@signalsafe/content-editor-react': {
-        version: '0.3.0-beta.0',
+        version: '0.3.0',
         integrity:
-            'sha512-uOV418m3TiH5dW5/mCdMIbsCLO/c5GXhAbKOzDuUxQU6sDuKpeFInznOCMmLO1HNlCUn0WE0EHG6EnjCygmDYg==',
+            'sha512-ORRiPGm16HI9qrV0AHCMKVLZJwEhkbl2c6EoMFNM5xAS8WUw1QIHFYnyv2SKWQqhuPBTb/pE0DGiqWgCTkQftQ==',
     },
     '@signalsafe/slide-editor-react': {
-        version: '0.2.0-beta.0',
+        version: '0.2.0',
         integrity:
-            'sha512-ZArOemhqNRiyBTF7Q7iHSldVRiG40w3Qa11xru9apzY5KoF1KI9a04762ioshO1IJyaWCme48Ix3JKNKSNzgZA==',
+            'sha512-p7mFvSz5WwmL01XmHxChlefJwaS1iUuPN0L5NS0/davBc9kATNbiWtyKDuEvleo7aOa1vYFDlydMf70l1ZYbgQ==',
     },
 };
 const nativeVersions = Object.fromEntries(
@@ -20,8 +20,8 @@ const nativeVersions = Object.fromEntries(
 
 export function writeEditorCohortFixture(root) {
     const versions = {
-        '@signalsafe/tree-spec-editor': '0.6.0',
-        '@signalsafe/tree-spec-editor-react': '0.4.1',
+        '@signalsafe/tree-spec-editor': '0.7.0',
+        '@signalsafe/tree-spec-editor-react': '0.5.0',
     };
     const cohort = { schemaVersion: 1, reactFlowVersion: '13.1.0', packages: {} };
     const dependencies = { ...nativeVersions };
@@ -39,12 +39,12 @@ export function writeEditorCohortFixture(root) {
             registryTarball: `https://registry.npmjs.org/${name}/-/${name.split('/')[1]}-${version}.tgz`,
             registryPublished: true,
             source: {
-                repository: `SignalSafeSoftware/${name.split('/')[1]}`,
+                repository: 'SignalSafeSoftware/tree-spec-editors',
                 revision: 'a'.repeat(40),
                 qualification: 'library-candidate',
             },
         };
-        dependencies[name] = `^${version}`;
+        dependencies[name] = version;
         devDependencies[name] = version;
     }
     mkdirSync(join(root, 'docs'), { recursive: true });

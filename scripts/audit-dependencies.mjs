@@ -19,12 +19,12 @@ const workspaces = new Set([
 function auditLocator(entry) {
     const locator = entry.resolution;
     if (locator.startsWith('@signalsafe/content-editor-react@')) {
-        assert.equal(locator, '@signalsafe/content-editor-react@npm:0.3.0-beta.0');
-        assert.equal(entry.checksum, '10c0/373b319b837e42a315ba3de19e495f1b6efccbedac3ce173871bc42134ed8c4a9f12f6164c902d6ef1f9ee707f4abd0cec1c7021813dc32ed9c5437d1d8e861a');
+        assert.equal(locator, '@signalsafe/content-editor-react@npm:0.3.0');
+        assert.equal(entry.checksum, '10c0/961285384eab3161cf70583b6be97949b22e4a43ea3ac8f1897889a17d09ac2589674d75f2cd6bb6b2ba8e45ce2198fce0dedf91df442a0ec23ddaf30c9cab9f');
     }
     if (locator.startsWith('@signalsafe/slide-editor-react@')) {
-        assert.equal(locator, '@signalsafe/slide-editor-react@npm:0.2.0-beta.0');
-        assert.equal(entry.checksum, '10c0/f7aedf162841bdc46b97d40356751db485836b5cda1d0ee4a3ae7024d53077d0709cf3084bb5ea7b49ee5c50849809874b8763c229a136ecd3f0764789ccf42a');
+        assert.equal(locator, '@signalsafe/slide-editor-react@npm:0.2.0');
+        assert.equal(entry.checksum, '10c0/38428e2b5cf51afcd2bcf2b13b7c2ce5efa96db7cad46aefd5ba347ce96812aef28f75bb0aebd0a799d1a361ef670000fb01b82f9d3c8bed4d3d02be272b9073');
     }
     return locator === patchedLocator ? registry : locator;
 }

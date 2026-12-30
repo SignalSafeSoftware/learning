@@ -14,7 +14,7 @@ Verification workspace for [Learning Core](packages/core/docs/README.md) and [Le
 | --- | --- | --- |
 | @signalsafe/learning-core | 0.6.0 | [Core TypeScript](packages/core/typescript) |
 | signalsafe-learning-core | 0.9.0 | [Core Python](packages/core/python) |
-| @signalsafe/learning-react | 0.8.0-beta.0 | [React](packages/react/typescript) |
+| @signalsafe/learning-react | 0.8.0 | [React](packages/react/typescript) |
 
 ## Local verification
 
@@ -35,7 +35,7 @@ yarn workspace @signalsafe/learning-react test:coverage
 yarn workspace @signalsafe/learning-react showcase:build
 ```
 
-React uses the local Core workspace. Keep its version in sync with the published dependency. For isolated archive checks, run `node scripts/restore-editor-fixtures.mjs` in a clean checkout to verify and restore the sealed TreeSpec fixtures. The workspace supplies the same missing peer providers as the original npm installs. Remove each version-specific Yarn package extension when the upstream declares the provider and both installed consumer checks pass.
+React uses the local Core workspace. Keep its version in sync with the published dependency. For isolated archive checks, run `node scripts/restore-editor-fixtures.mjs` in a clean checkout to verify and restore the sealed TreeSpec fixtures.
 
 For Python 3.12–3.15, run `uv sync --frozen --group dev --no-build --no-install-project` under packages/core/python. The [Python matrix](.github/workflows/python.yml) checks minimum and latest compatible versions with wheel hashes. Use only a disposable PostgreSQL database for integration tests.
 
@@ -47,7 +47,7 @@ The Node 24 build supplies both the installed consumer checks and four browser j
 
 ## Release rehearsal
 
-Run the existing verification workflow. The Node 24 paired install supplies both npm archives. React accepts the exact stable Core baseline or the paired Core beta. Verify both combinations.
+Run the existing verification workflow. The Node 24 paired install supplies both npm archives. Stable React requires the exact released Core version. Verify both the registry and paired archives.
 The Python 3.12 minimum job fingerprints its wheel and source distribution before consumer tests and checks both afterward. The other runtime, coverage, audit and browser checks remain required where applicable.
 
 The rehearsal downloads only this run and attempt’s candidates. It checks the revision, digests, embedded metadata, [reviewed registry baselines](docs/release-baseline.json) and proposed distribution-specific tags. It never invokes package lifecycle hooks or writes to a registry. After an upstream release, review the registry hashes against independent release evidence before updating the baseline.
